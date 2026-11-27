@@ -12,7 +12,7 @@
 - **Template source:** https://github.com/jaff2836/coding-agent-docs-template
 - **Template revision:** release 검증 시 exact source commit으로 확정
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-26
+- **Last reviewed:** 2026-11-28
 - **Review cadence:** source·artifact 경계 또는 배포 계약 변경 시
 
 ## 1. Source와 artifact 구조
@@ -55,11 +55,11 @@ python3 scripts/check-locales.py --require-stable
 `scripts/check-docs.py`의 **무인자 실행**이 maintainer source 검사입니다.
 root `CHANGELOG.md`에서 현재 version 이력을 확인하고, top-level `locales/`와
 `template/`은 재귀 문서 탐색에서 제외합니다. `docs/locales/` 같은 중첩 경로는
-제외하지 않습니다. 별도로 self-contained skill(`project-analysis`, `bugfix`,
-`refactor`, `pr-review`)마다 root와 `locales/ko`의 `.agents`·`.claude`
-`SKILL.md` 네 사본이 byte-identical한지 확인하며, 파일 누락·
-읽기 실패·저장소 밖 경로·사본 차이는 실패로 진단합니다. `design`과
-`review-round`의 root↔ko 본문 차이는 이 동등성 검사 대상이 아닙니다.
+제외하지 않습니다. 별도로 bundle의 skill 여섯 개(`design`, `review-round`,
+`project-analysis`, `bugfix`, `refactor`, `pr-review`)마다 root와
+`locales/ko`의 `.agents`·`.claude` `SKILL.md` 네 사본이 byte-identical한지
+확인하며(D-024), 파일 누락·읽기 실패·저장소 밖 경로·사본 차이는 실패로
+진단합니다.
 
 root `docs/REVIEW.md`·`docs/REVIEW_ROUND.md`·`.cursor/BUGBOT.md`는
 `locales/ko`의 같은 파일과 줄 단위로 대조합니다(D-019). 이 저장소가 채우는

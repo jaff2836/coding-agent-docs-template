@@ -9,7 +9,7 @@
 - **Project:** coding-agent-docs-template
 - **Status:** Active — immutable Latest `v4.0.0` 공개와 Linux·Windows published 검증 완료
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-27
+- **Last reviewed:** 2026-11-28
 - **Review cadence:** 아키텍처·범위 변경 시 또는 마일스톤 종료 시
 
 ## 1. Context
@@ -42,6 +42,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - T-063 템플릿 행동 검증 사례 보강(PR #83)은 source에 통합됐고 `v3.1.0`에서 공개했습니다. 같은 PR의 T-061 release manifest schema 정합과 T-062 install 경로 조건 안내는 root·maintainer 변경이라 통합으로 바로 적용됐습니다.
 - T-065 위임 입력 규칙(Origin PR #86), D-020의 T-067 검사기 판정 수정(GitLab MR !1)과 T-068 리뷰 라운드·적용 기록 문구(GitLab MR !2)는 source에 통합됐고 `v3.2.0`에서 공개했습니다. T-069 GitLab 이전 반영(MR !3·!4)은 root·maintainer 변경이라 통합으로 바로 적용됐습니다.
 - T-071·T-072 검사기 참조 정의 처리(GitLab MR !9·!10), D-021의 T-073 분석·리뷰 skill과 D-022의 T-074 리뷰 라운드·skill 보강(MR !11)은 source에 통합됐고 `v3.3.1`에서 공개했습니다(T-076). `v3.3.0`은 tag만 잘못 만들어져 건너뛰었습니다. D-023의 T-075 템플릿 소유 문서 분리(설계 MR !12, 구현 MR !15)는 source에 통합됐고 `v4.0.0`에서 공개했습니다(T-077).
+- D-024의 T-079 root `design`·`review-round` skill 동기화와 무인자 source 검사 확장(이 변경의 MR)은 root·maintainer 변경이라 통합으로 바로 적용됩니다. artifact와 release는 바뀌지 않습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.
@@ -75,7 +76,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 | Component | Responsibility | Dependencies | Owner |
 | --------- | -------------- | ------------ | ----- |
 | root maintenance plane | 저장소 소개, 제품 결정, 변경 설계·TODO와 maintainer 도구 지침 | artifact source와 분리 | Chae Sangwon |
-| source 문서 검사 | 무인자 root wrapper가 root↔ko self-contained skill(`project-analysis`·`bugfix`·`refactor`·`pr-review`)의 네 사본을 byte로 대조하고, root `REVIEW.md`·`REVIEW_ROUND.md`·`.cursor/BUGBOT.md`를 프로젝트 소유 절 밖에서 ko 원본과 대조하고, root README locale 표의 locale이 manifest의 `complete` locale인지 확인(D-019)한 뒤 source 문서·이력을 검사 | canonical artifact checker, source의 top-level `locales`·`template`만 재귀 탐색에서 제외; CLI 인자 경로는 artifact 의미 유지 | Chae Sangwon |
+| source 문서 검사 | 무인자 root wrapper가 bundle의 skill 여섯 개(`design`·`review-round`·`project-analysis`·`bugfix`·`refactor`·`pr-review`)마다 root↔ko 네 사본을 byte로 대조하고(D-024), root `REVIEW.md`·`REVIEW_ROUND.md`·`.cursor/BUGBOT.md`를 프로젝트 소유 절 밖에서 ko 원본과 대조하고, root README locale 표의 locale이 manifest의 `complete` locale인지 확인(D-019)한 뒤 source 문서·이력을 검사 | canonical artifact checker, source의 top-level `locales`·`template`만 재귀 탐색에서 제외; CLI 인자 경로는 artifact 의미 유지 | Chae Sangwon |
 | locale source 검사 | 닫힌 inventory·locale 계약과 en·ko placeholder 검색의 단일 선언·공유 참조·독립 sentinel, root 검색 안내의 정본 위임을 검사 | manifest·common·locale source와 maintainer 검색 안내; artifact에는 포함하지 않음 | Chae Sangwon |
 | `template/common/` | 현재 언어 비의존으로 확인된 payload source | `locales/manifest.json` inventory | Chae Sangwon |
 | `locales/en/`, `locales/ko/` | complete locale별 prose·도구 계약 source | common source와 합성 | Chae Sangwon |
@@ -154,6 +155,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | D-021 | 2026-11-25 | Accepted | T-073: 버그·품질 분석(`bugfix`), 리팩터링 제안(`refactor`), PR 리뷰 게시(`pr-review`)를 locale별 self-contained skill로 번들에 추가합니다. 템플릿 문서가 있는 저장소와 없는 저장소를 한 본문에서 분기하고, `pr-review`는 특정 hosting 제품에 의존하지 않습니다. 세 skill 모두 명시 호출 전용입니다 | [분석·리뷰 skill 변경](./changes/2026-11-25-bugfix-refactor-pr-review-skills/01-CHANGE.md) | 변형별 skill 분리, 계정 skill로만 유지, GitHub 전용 `pr-review`를 기각. D-005의 self-contained skill 계약과 D-002의 locale skill bundle을 확장하고 artifact inventory가 늘어남 | Chae Sangwon, 2026-11-25 대화 — 범위(skill 세 개 반입, 변형 통합, host 중립, 이름) 지시, 변경 문서 §1.5 기본값에 대한 "전부 확인했어.", 호출 절 보완에 대한 "승인하고 올리기" |
 | D-022 | 2026-11-25 | Accepted | T-074: 리뷰 라운드에 push 시점, 대기 방법, 등록 계정 확인, 같은 head 재실행(`rereview = request`에서만), 리뷰되지 않은 head의 보고, 판정 기록 사본을 더하고 3단계의 수정 범위를 임계값에 필요한 것으로 좁힙니다. `review-round`·`design` 어댑터는 정본 문서가 없으면 멈추고, `project-analysis`·`bugfix`·`refactor`는 신뢰를 확인하지 못한 외부 저장소의 코드를 확인 없이 실행하지 않습니다 | [리뷰 라운드·skill 보강](./changes/2026-11-25-review-round-and-skill-hardening/01-CHANGE.md) | 리뷰어 표 열 추가, `rereview = auto`에서의 재실행, 4단계 이름 변경을 기각. D-020의 빈 commit 비위임과 D-005의 분석 계약은 유지 | Chae Sangwon, 2026-11-25 대화의 "개선안 적용", 적용 보고에 대한 "전부 확인했어.", prview 확인 뒤 보완에 대한 "승인하고 올리기" |
 | D-023 | 2026-11-25 | Accepted | T-075: 적용 저장소에서 템플릿이 설치하고 프로젝트가 읽기만 하는 문서를 `docs/template/`에 모읍니다. `copy` 문서 네 개를 옮기면서 `01-DESIGN.md`는 `DESIGN.md`로 번호를 떼고, 변경 양식은 `docs/template/changes/`로 옮깁니다. 이 폴더는 artifact와 byte 단위로 같게 두며, `TEMPLATE_GUIDE.md` 삭제와 프로젝트 기록에 적은 수정만 허용합니다. 프로젝트가 채우던 `Template source`·`Template revision`·「템플릿 적용 기록」은 새 `docs/TEMPLATE_RECORD.md`(`merge`)로 옮기고 `Owner`·`Last reviewed`는 지웁니다. root도 같은 경로를 씁니다. `v3.2.0` 뒤의 미공개 T-071~T-074를 `v3.3.0`(T-076. 2026-11-25 tag 사고로 실제 판은 `v3.3.1`)으로 먼저 내고 이 변경은 `v4.0.0`으로 냅니다 | [템플릿 소유 문서 분리 SPEC](./changes/2026-11-25-template-owned-docs-folder/02-SPEC.md) | 변경하지 않음, 소유 열만 추가, 칸을 둔 채 이동, 절차 문서 전부 이동, 내용 기반 폴더 이름, 숨김 폴더, `00-PROJECT.md`의 적용 기록 절, `docs/changes/_template/` 유지, 한데 묶은 `v4.0.0`을 기각. D-002 inventory, D-006 adoption policy 표, D-009 문서 소유권을 확장하고 D-021의 root 사본 규칙은 유지. 적용 저장소는 옛 경로를 가리키는 링크를 고쳐야 함 | Chae Sangwon, 2026-11-25 대화 — `docs/template/` 분리 질문, 초안 요청 "초안 쓰기", SPEC §6 질문 다섯 개에 "추천안대로" |
+| D-024 | 2026-11-28 | Accepted | T-079: root `design`·`review-round` skill도 ko payload와 byte 단위로 같게 두고, 무인자 `scripts/check-docs.py`가 bundle의 skill 여섯 개 모두를 root·ko의 `.agents`·`.claude` 네 사본으로 대조합니다. D-012가 허용한 두 skill의 root↔ko 차이를 없앱니다 | [TODO T-079](./02-TODO.md). `v4.0.0`의 두 skill은 root와 ko가 `[template-contract:v1]` 행동 계약 블록 11줄만 달랐고, root도 D-023으로 두 adapter가 가리키는 경로(`docs/template/DESIGN.md`, `docs/REVIEW_ROUND.md`, `docs/REVIEW.md`)를 갖습니다 | 차이 허용 유지를 기각. D-012의 나머지와 D-021은 유지. payload·artifact·release는 바뀌지 않는 root·maintainer 변경 | Chae Sangwon, 2026-11-28 대화 — root skill 동기화와 D-012 검사 확장 제안에 "Root skills first" |
 
 [T-021 preflight 순서 평가](./changes/2026-09-28-install-preflight-order/01-CHANGE.md)에서 사용자는 2026-09-28 PR #47 version 1 head `978be17`의 A안을 선택했습니다. D-010 §2.3의 현재 순서·오류 우선순위를 유지하며 별도 구현·release는 필요하지 않습니다. 기존 결정의 재확인이므로 새 결정 ID를 발급하지 않습니다.
 

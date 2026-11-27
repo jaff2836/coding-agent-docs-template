@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-27 (KST)
+- **Last reviewed:** 2026-11-28 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [TEMPLATE_GUIDE §5](./template/TEMPLATE_GUIDE.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -70,6 +70,7 @@
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-079 root `design`·`review-round` skill을 ko payload와 동기화** — D-024. 2026-11-28 사용자 선택("Root skills first")입니다. root 두 skill의 `.agents`·`.claude` 사본에 ko payload의 `[template-contract:v1]` 행동 계약 블록을 넣어 ko와 byte 단위로 같게 했습니다. 무인자 `scripts/check-docs.py`는 이제 bundle의 skill 여섯 개 모두를 root·ko 네 사본으로 대조하고, `tests/test_check_docs.py`는 두 skill의 drift도 거부하는지 확인합니다. red-green 결과는 MR 본문에 있습니다. root·maintainer 변경이라 artifact와 release는 바뀌지 않습니다. 통합: 이 변경의 MR.
 - [x] **T-077 `v4.0.0` release** — 준비는 MR !16으로 통합됐고, 2026-11-27(KST) 사용자가 exact source `77c62d5`를 immutable Latest로 공개했습니다. candidate(`--base-version 3.3.1`)와 Windows 로컬, Buildkite Windows Build #230·Linux Build #212의 published 검증이 모두 통과했습니다. root README의 병합 안내는 새 경로 `artifact/docs/template/TEMPLATE_GUIDE.md`로 바꿨습니다. 상세는 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 공개 기록은 이 변경의 MR입니다.
 - [x] **T-078 Linux Buildkite의 published 검증 step** — 2026-11-27 사용자 요청("Linux step 추가 후 검증해 줘")입니다. `.buildkite/linux.yml`에 Windows와 같은 선택형 step을 더해, `RELEASE_VERIFY_VERSION`을 준 수동 build에서만 `python3 .buildkite/verify_published_release.py`를 실행합니다. Linux agent에는 `gh`와 읽기 전용 `GH_TOKEN`을 사용자가 준비했습니다(CI.md §6). `tests/test_buildkite_release_verification.py`는 두 pipeline이 이 step을 같은 조건으로 두는지 확인합니다. 실환경 실행 결과는 MR에 있고, 검증기가 대상 판이 Latest일 때만 통과한다는 조건을 CI.md §6과 root TEMPLATE_GUIDE §5에 적었습니다. root 도구·문서만 바뀌어 release가 필요 없습니다. 통합: 이 변경의 MR.
 - [x] **T-076 `v3.3.1` release (`v3.3.0` 건너뜀)** — 준비는 MR !13으로 통합됐고, 2026-11-25(KST) 사용자가 exact source `90747da`를 immutable Latest로 공개했습니다. candidate(`--base-version 3.2.0`)와 Windows 로컬·Buildkite Windows Build #220의 published 검증이 통과했고, 공개 기록은 MR !14입니다. Linux published 검증은 하지 못했습니다. T-078로 Linux pipeline에 검증 step을 더한 2026-11-27에는 `v4.0.0`이 이미 Latest라, 검증기가 "published release is not the current GitHub latest release"로 거부했습니다. 2026-11-27 사용자 결정으로 불가로 기록하고 닫았습니다. 판 번호를 올리기 전 commit에 만들어진 `v3.3.0` tag는 보호 규칙에 따라 그대로 두었습니다. 상세는 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다.
