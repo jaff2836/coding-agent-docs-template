@@ -14,8 +14,8 @@
 
 ## Current Milestone
 
-- **Name:** `v4.0.0` — 템플릿 소유 문서 분리 공개 (T-075, T-077)
-- **Status:** In Progress — 2026-11-25에 합의한 T-075(D-023)가 MR !15로 통합됐고 T-077 `v4.0.0`으로 공개합니다. 앞선 `v3.3.1`(T-071~T-074 공개, T-076)은 Linux published 검증을 하지 못한 채 닫았습니다. Linux 검증 step(T-078)이 생겼을 때는 Latest가 이미 `v4.0.0`이었습니다. `v3.3.0`은 tag만 잘못 만들어져 건너뛰었습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
+- **Name:** 없음
+- **Status:** `v4.0.0` 공개로 템플릿 소유 문서 분리 마일스톤(T-075, T-077)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
 
 ## 운영 규칙
 
@@ -33,17 +33,11 @@
 
 ## In Progress
 
-- [ ] **T-077 `v4.0.0` release**
-  - 범위: T-075(D-023, MR !15)의 템플릿 소유 문서 분리를 D-007 단계로 공개합니다. 2026-11-26 사용자 요청("release 준비 시작")입니다.
-  - version 판단: D-023 Q5에 따라 `v4.0.0`(major)입니다. artifact 경로와 adoption plan의 `guide` 값이 바뀌고 적용 저장소의 링크가 깨질 수 있습니다. Python 3.12 하한, installer 명령, release manifest `schema_version` 2는 그대로이고, `installer.py`는 `guide` 값만 바뀝니다.
-  - [x] 준비: root·en·ko `docs/template/`의 `DOCS_GUIDE`·`TEMPLATE_GUIDE` Template version을 4.0.0으로 올렸습니다. en·ko `TEMPLATE_GUIDE` §6에 v4.0.0 이력(옛 경로→새 경로 표와 업그레이드 절차, T-075 PLAN §5)을, root `CHANGELOG` 영·한에 `unpublished candidate`·`미공개 후보`를 표시한 v4.0.0 항목(공개 시 표시를 release 링크로 교체)을 더했습니다. MR !15 리뷰 인계 `4329053365/2`(P3, 같은 지적 `4329614784/1`)에 따라 root `docs/template/TEMPLATE_GUIDE.md` §5의 적용 기준 기록 위치를 `docs/TEMPLATE_RECORD.md`로 고쳤습니다. `v3.3.1` 대비 artifact는 locale마다 39개에서 40개가 됐습니다. 이동 8개, 새 파일 `docs/TEMPLATE_RECORD.md`, 내용이 바뀐 파일 16개(skill 8개, `.omp/WATCHDOG.md`, `AGENTS.md`, `README.md`, `docs/02-TODO.md`, `docs/CI.md`, `docs/REVIEW_ROUND.md`, 공통 `scripts/check-docs.py`·`tests/test_check_docs.py`)입니다. 통합: 이 변경의 MR.
-  - [ ] tag·draft candidate: 준비가 통합된 exact source에 사용자가 annotated `v4.0.0` tag와 GitHub draft를 만들고, agent가 `verify-release.py candidate --base-version 3.3.1`을 실행합니다. tag 명령은 GitHub `main`이 준비 MR의 merge commit인지와 두 guide의 판 번호를 확인하고, package를 먼저 만든 뒤에 실행합니다(T-076의 tag 사고). verifier는 GitLab·GitHub `main`이 같고 exact source가 그 조상이어야 통과합니다.
-  - [ ] 공개·published: 사용자가 draft를 immutable release로 공개하고, Buildkite `coding-agent-docs-template-linux-ci`·`coding-agent-docs-template-windows-ci`의 수동 build로 `published --base-version 3.3.1`을 검증합니다. agent는 로컬 checkout에서도 같은 검증을 돌립니다.
-  - [ ] 기록: 공개 뒤 기록 MR에서 검증 결과를 남기고, root `CHANGELOG` v4.0.0 제목의 미공개 후보 표시를 release 링크로 바꾸며, PROJECT의 "`v4.0.0`으로 공개합니다" 표시를 고칩니다. root `README.md`·`README.ko.md`의 `artifact/docs/TEMPLATE_GUIDE.md` 안내도 새 경로로 바꿉니다(T-075 PLAN §5).
+없음. 다음 작업은 Current Milestone과 Backlog 순서를 따릅니다.
 
 ## Next
 
-T-077 `v4.0.0`의 published 검증 결과를 공개 기록 MR로 남깁니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+진행할 작업이 없습니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -76,6 +70,7 @@ T-077 `v4.0.0`의 published 검증 결과를 공개 기록 MR로 남깁니다. �
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-077 `v4.0.0` release** — 준비는 MR !16으로 통합됐고, 2026-11-27(KST) 사용자가 exact source `77c62d5`를 immutable Latest로 공개했습니다. candidate(`--base-version 3.3.1`)와 Windows 로컬, Buildkite Windows Build #230·Linux Build #212의 published 검증이 모두 통과했습니다. root README의 병합 안내는 새 경로 `artifact/docs/template/TEMPLATE_GUIDE.md`로 바꿨습니다. 상세는 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 공개 기록은 이 변경의 MR입니다.
 - [x] **T-078 Linux Buildkite의 published 검증 step** — 2026-11-27 사용자 요청("Linux step 추가 후 검증해 줘")입니다. `.buildkite/linux.yml`에 Windows와 같은 선택형 step을 더해, `RELEASE_VERIFY_VERSION`을 준 수동 build에서만 `python3 .buildkite/verify_published_release.py`를 실행합니다. Linux agent에는 `gh`와 읽기 전용 `GH_TOKEN`을 사용자가 준비했습니다(CI.md §6). `tests/test_buildkite_release_verification.py`는 두 pipeline이 이 step을 같은 조건으로 두는지 확인합니다. 실환경 실행 결과는 MR에 있고, 검증기가 대상 판이 Latest일 때만 통과한다는 조건을 CI.md §6과 root TEMPLATE_GUIDE §5에 적었습니다. root 도구·문서만 바뀌어 release가 필요 없습니다. 통합: 이 변경의 MR.
 - [x] **T-076 `v3.3.1` release (`v3.3.0` 건너뜀)** — 준비는 MR !13으로 통합됐고, 2026-11-25(KST) 사용자가 exact source `90747da`를 immutable Latest로 공개했습니다. candidate(`--base-version 3.2.0`)와 Windows 로컬·Buildkite Windows Build #220의 published 검증이 통과했고, 공개 기록은 MR !14입니다. Linux published 검증은 하지 못했습니다. T-078로 Linux pipeline에 검증 step을 더한 2026-11-27에는 `v4.0.0`이 이미 Latest라, 검증기가 "published release is not the current GitHub latest release"로 거부했습니다. 2026-11-27 사용자 결정으로 불가로 기록하고 닫았습니다. 판 번호를 올리기 전 commit에 만들어진 `v3.3.0` tag는 보호 규칙에 따라 그대로 두었습니다. 상세는 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다.
 - [x] **T-075 템플릿 소유 문서를 `docs/template/`로 분리** — D-023, 변경-ID `2026-11-25-template-owned-docs-folder`, [PLAN](./changes/2026-11-25-template-owned-docs-folder/03-PLAN.md). en·ko payload의 `copy` 문서 네 개와 변경 양식 네 개를 `docs/template/`로 옮기고, 프로젝트가 채우던 칸은 `docs/TEMPLATE_RECORD.md`로 뺐습니다. 검사기·도구는 새 경로를 읽고, locale 검사는 템플릿 소유 문서의 프로젝트 칸과 지울 수 있는 파일의 링크·절 참조를 거부합니다. root는 같은 구조이고, 이력 문서는 검사기가 따라가는 경로만 바꿨습니다. red-green과 업그레이드 E2E 결과는 PLAN §3에 있습니다. 리뷰 인계 `4329053365/2`(P3)는 T-077 준비에서 반영했습니다. 공개는 T-077입니다. 통합: MR !15.
