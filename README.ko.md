@@ -69,7 +69,7 @@ python3 installer.py list-locales --version latest
 python3 installer.py adopt --version latest --locale ko --repo-root /path/to/existing-project --output /path/to/empty-directory
 ```
 
-`adopt`는 프로젝트에 아무것도 쓰지 않습니다. 프로젝트 밖의 output 디렉터리에 검증된 파일을 담은 `artifact/`와, 각 경로를 `missing`, `identical`, `merge`, `decision`, `blocked`로 분류한 `adoption-plan.json`을 만듭니다. 병합은 `artifact/docs/TEMPLATE_GUIDE.md`의 절차를 따릅니다. 이전 exact release에서 적용한 프로젝트를 올릴 때는 `--base-version <older-exact-semver>`를 더하면, report가 경로를 `unchanged`, `template-only`, `project-only`, `converged`, `diverged`, `blocked`로 분류합니다. plan 형식은 실험적입니다.
+`adopt`는 프로젝트에 아무것도 쓰지 않습니다. 프로젝트 밖의 output 디렉터리에 검증된 파일을 담은 `artifact/`와, 각 경로를 `missing`, `identical`, `merge`, `decision`, `blocked`로 분류한 `adoption-plan.json`을 만듭니다. 병합은 `artifact/docs/template/TEMPLATE_GUIDE.md`의 절차를 따릅니다. 이전 exact release에서 적용한 프로젝트를 올릴 때는 `--base-version <older-exact-semver>`를 더하면, report가 경로를 `unchanged`, `template-only`, `project-only`, `converged`, `diverged`, `blocked`로 분류합니다. plan 형식은 실험적입니다.
 
 #### 선택 B: 새 프로젝트 (`install`)
 

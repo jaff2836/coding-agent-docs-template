@@ -69,7 +69,7 @@ Choose one option and set `--locale` to a supported locale.
 python3 installer.py adopt --version latest --locale en --repo-root /path/to/existing-project --output /path/to/empty-directory
 ```
 
-`adopt` does not write to the project. In an output directory outside the project, it creates `artifact/` with the verified files and `adoption-plan.json`, which classifies each path as `missing`, `identical`, `merge`, `decision`, or `blocked`. Merge the files by following `artifact/docs/TEMPLATE_GUIDE.md`. To upgrade a project adopted from an exact earlier release, add `--base-version <older-exact-semver>`; the report then classifies paths as `unchanged`, `template-only`, `project-only`, `converged`, `diverged`, or `blocked`. The plan format is experimental.
+`adopt` does not write to the project. In an output directory outside the project, it creates `artifact/` with the verified files and `adoption-plan.json`, which classifies each path as `missing`, `identical`, `merge`, `decision`, or `blocked`. Merge the files by following `artifact/docs/template/TEMPLATE_GUIDE.md`. To upgrade a project adopted from an exact earlier release, add `--base-version <older-exact-semver>`; the report then classifies paths as `unchanged`, `template-only`, `project-only`, `converged`, `diverged`, or `blocked`. The plan format is experimental.
 
 #### Option B: New project (`install`)
 
