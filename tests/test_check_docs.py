@@ -74,10 +74,16 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             "locales/ko/.claude/skills/project-analysis/SKILL.md",
         ):
             COMMON_TESTS.write(root, path, "# Analysis\n")
-        for name in ("bugfix", "pr-review", "refactor"):
+        for name, content in (
+            ("bugfix", "# Skill\n"),
+            ("pr-review", "# Skill\n"),
+            ("refactor", "# Skill\n"),
+            ("design", "# Design\n"),
+            ("review-round", "# Review\n"),
+        ):
             for prefix in (".claude", "locales/ko/.agents", "locales/ko/.claude"):
                 COMMON_TESTS.write(
-                    root, "%s/skills/%s/SKILL.md" % (prefix, name), "# Skill\n"
+                    root, "%s/skills/%s/SKILL.md" % (prefix, name), content
                 )
         COMMON_TESTS.write(
             root, "docs/template/TEMPLATE_GUIDE.md",
@@ -143,21 +149,16 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         )
         artifact_main.assert_called_once_with(arguments)
 
-    def test_matching_analysis_copies_allow_other_source_skill_differences(self) -> None:
+    def test_matching_skill_copies_pass(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.write_source(root)
-            for name in ("design", "review-round"):
-                COMMON_TESTS.write(
-                    root, "locales/ko/.agents/skills/%s/SKILL.md" % name,
-                    "# Different locale contract\n",
-                )
             result, stdout, stderr = self.run_wrapper(root, [])
             self.assertEqual(result, 0, stderr)
             self.assertIn("All checks passed", stdout)
 
-    def test_every_self_contained_skill_root_copy_must_match_the_ko_payload(self) -> None:
-        for name in ("bugfix", "pr-review", "refactor"):
+    def test_every_skill_root_copy_must_match_the_ko_payload(self) -> None:
+        for name in ("bugfix", "pr-review", "refactor", "design", "review-round"):
             with self.subTest(skill=name), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 self.write_source(root)

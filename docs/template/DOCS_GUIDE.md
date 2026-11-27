@@ -12,7 +12,7 @@
 - **Template source:** https://github.com/jaff2836/coding-agent-docs-template
 - **Template revision:** release 검증 시 exact source commit으로 확정
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-26
+- **Last reviewed:** 2026-11-28
 - **Review cadence:** maintainer 문서 체계 또는 source·artifact 소유권 변경 시
 
 ## 1. Maintainer 문서 지도
@@ -35,7 +35,7 @@ locale source의 가이드는 artifact 정본입니다. root maintainer 가이�
 본문을 번역·복제하지 않습니다.
 
 root `docs/template/`은 이 저장소가 템플릿을 적용한 결과가 아닙니다. root
-skill 사본이 ko payload와 byte 단위로 같아야 해서(D-021) 같은 경로를 쓰며,
+skill 사본이 ko payload와 byte 단위로 같아야 해서(D-021, D-024) 같은 경로를 쓰며,
 [DESIGN.md](./DESIGN.md)와 `changes/`의 변경 양식은 ko payload의 사본,
 이 문서와 [TEMPLATE_GUIDE.md](./TEMPLATE_GUIDE.md)는 maintainer 보충 문서입니다
 (D-023). 그래서 root에는 `CHANGELOG_GUIDE.md`와 `docs/TEMPLATE_RECORD.md`가 없고,

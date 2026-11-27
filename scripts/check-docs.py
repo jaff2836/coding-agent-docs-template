@@ -5,8 +5,8 @@ The distributable checker lives under ``template/common``. A source checkout
 also contains locale and common source directories that are not materialized
 project documentation, so the no-argument maintainer command excludes those
 two top-level trees from recursive Markdown discovery. It also checks the
-source project-analysis copies and the root review copies against the Korean
-payload, and the root README locale tables against the locale manifest.
+root skill copies and the root review copies against the Korean payload, and
+the root README locale tables against the locale manifest.
 Passing any CLI option delegates unchanged to the artifact checker; in
 particular, ``--root`` checks an arbitrary materialized artifact without
 maintainer exclusions.
@@ -68,9 +68,12 @@ def read_source_file(relative_path: str) -> bytes:
     return resolved.read_bytes()
 
 
-# Self-contained skills. No document under docs/ is canonical for them, so the
-# root copies this repository loads must be the Korean payload byte for byte.
-SOURCE_COPY_SKILLS = ("project-analysis", "bugfix", "pr-review", "refactor")
+# Every bundled skill. The root keeps the payload paths that the design and
+# review-round adapters link to, so the root copies this repository loads must
+# be the Korean payload byte for byte.
+SOURCE_COPY_SKILLS = (
+    "project-analysis", "bugfix", "pr-review", "refactor", "design", "review-round",
+)
 
 
 def check_source_analysis_copies() -> list[str]:
