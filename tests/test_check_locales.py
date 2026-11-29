@@ -194,7 +194,7 @@ class LocaleFixtureTests(unittest.TestCase):
             path = self.path("locales/%s/docs/template/DOCS_GUIDE.md" % tag)
             original = path.read_text(encoding="utf-8")
             pattern = self.search_pattern(tag)
-            for token in (r"\{\{", "YYYY-MM-DD", "template-example:project-invariant", *vocabulary):
+            for token in (r"\{\{[^.]", r"\{\{$", "YYYY-MM-DD", "template-example:project-invariant", *vocabulary):
                 with self.subTest(tag=tag, token=token):
                     # Remove one alternative while keeping all other declarations/references valid.
                     alternatives = re.split(r"(?<!\\)\|", pattern)
@@ -203,6 +203,24 @@ class LocaleFixtureTests(unittest.TestCase):
                     path.write_text(original.replace(pattern, altered, 1), encoding="utf-8", newline="\n")
                     self.assert_error("%s:docs/template/DOCS_GUIDE.md placeholder search misses sentinel" % tag)
                     path.write_text(original, encoding="utf-8", newline="\n")
+
+    def test_placeholder_search_skips_the_generic_placeholder_form(self) -> None:
+        # A filled repository keeps the rule text that names `{{...}}`.
+        for tag in ("en", "ko"):
+            path = self.path("locales/%s/docs/template/DOCS_GUIDE.md" % tag)
+            original = path.read_text(encoding="utf-8")
+            pattern = self.search_pattern(tag)
+            with self.subTest(tag=tag):
+                self.assertTrue(pattern.startswith("\\{\\{[^.]|\\{\\{$|"), pattern)
+                path.write_text(
+                    original.replace(pattern, "\\{\\{|" + pattern[len("\\{\\{[^.]|\\{\\{$|"):], 1),
+                    encoding="utf-8", newline="\n",
+                )
+                self.assert_error(
+                    "%s:docs/template/DOCS_GUIDE.md placeholder search matches permanent text" % tag
+                )
+                path.write_text(original, encoding="utf-8", newline="\n")
+        self.assertEqual(self.errors(), [])
 
     def test_placeholder_search_requires_one_literal_declaration(self) -> None:
         for tag in ("en", "ko"):

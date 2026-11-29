@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-28 (KST)
+- **Last reviewed:** 2026-11-29 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [TEMPLATE_GUIDE §5](./template/TEMPLATE_GUIDE.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -33,11 +33,17 @@
 
 ## In Progress
 
-없음. 다음 작업은 Current Milestone과 Backlog 순서를 따릅니다.
+- [ ] **T-080 payload README의 번들 skill 절 제거** — D-025. 2026-11-29 사용자 요청입니다. en·ko payload `README.md`에서 `## Bundled Skills`·`## 번들 스킬` 절과 그 아래 skill 경로 문장을 지웠습니다. root README의 같은 절은 그대로 둡니다. 기준은 GitLab `main` `35632f5`이고 branch `claude/t080-payload-readme-skills`에서 T-081과 함께 commit합니다.
+  - 남은 일: T-081과 같은 MR의 리뷰·필수 CI·통합, 그리고 다음 release의 release note와 en·ko TEMPLATE_GUIDE 변경 이력에 안내를 넣는 일입니다. README는 `merge` 정책이라 이미 적용한 저장소에서는 이 절을 직접 지워야 합니다.
+- [ ] **T-081 실사용 분석의 Medium 개선 세 건** — D-026. 2026-11-29 사용자 요청("Medium 먼저 하자", "이후 수정까지 합쳐서")입니다. T-080과 같은 branch·MR로 냅니다.
+  - placeholder 검색: en·ko DOCS_GUIDE 패턴의 `\{\{`를 `\{\{[^.]|\{\{$`로 좁혀, 채운 저장소에도 남는 일반형 `{{...}}` 줄(`AGENTS.md`와 `bugfix`·`refactor` skill 사본, locale마다 5줄)을 찾지 않습니다. 줄 끝에 남은 미완성 `{{`는 계속 찾습니다. `scripts/check_locales.py`는 패턴이 이 일반형을 찾으면 실패합니다(red-green 확인).
+  - 변경 이력: 2026-11-29 사용자 지시("changelog는 github/gitlab 전부 작성하는 식으로")에 따라 모든 판의 이력을 root `CHANGELOG.md`·`CHANGELOG.ko.md`에 적었습니다. locale TEMPLATE_GUIDE 「템플릿 변경 이력」의 v4.0.0~1.0 항목(판 28개, locale마다 164줄)을 판별 「적용 저장소용 상세」로 적고, 문서 링크는 파일 이름으로 바꿨습니다. locale에는 v4.0.0 항목과 GitHub changelog 링크만 남겼습니다. ko 판은 92.6KB에서 51.2KB, en 판은 89.6KB에서 49.3KB가 됐습니다. payload `check-docs.py`에 `HISTORY_TRANSLATIONS`를 더해 무인자 실행이 `CHANGELOG.ko.md`도 이력으로 읽습니다(red-green 확인). root `docs/template/TEMPLATE_GUIDE.md` §3·§6에 규칙을 적었습니다.
+  - locale TEMPLATE_GUIDE 「프로젝트에 적용하기」: 13단계 가운데 먼저 할 단계와 그 기능을 처음 쓸 때 해도 되는 단계를 한 문단으로 나눴습니다. 6단계를 미룰 때 `REVIEW.md`와 `.cursor/BUGBOT.md`의 불변조건 placeholder를 함께 지워야 한다는 것도 적었습니다. 두 경우를 export에서 흉내 내 `check-docs.py` 결과를 확인했습니다.
+  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release의 release note와 변경 이력 항목입니다. Low 권고(TEMPLATE_GUIDE의 외부 서비스 세부, agent가 읽는 분량)와 적용 저장소의 v4.0.0 업그레이드는 아직 정하지 않았습니다.
 
 ## Next
 
-진행할 작업이 없습니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+In Progress 다음에 시작할 작업이 없습니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 

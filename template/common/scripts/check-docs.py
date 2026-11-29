@@ -111,6 +111,9 @@ PROJECT_INVARIANT_EXAMPLE_PREFIXES = tuple(
 
 TEMPLATE_DIR = "docs/template"
 HISTORY_PATH = TEMPLATE_DIR + "/TEMPLATE_GUIDE.md"
+# Translations of the history file. A maintainer wrapper names them; an artifact
+# has none.
+HISTORY_TRANSLATIONS: Tuple[str, ...] = ()
 
 SKILL_PAIRS: List[Tuple[str, str]] = [
     (
@@ -1447,19 +1450,22 @@ def doc_short_names(errors: Optional[List[str]] = None) -> dict:
     return {name: resolve_doc_name(paths) for name, paths in candidates.items()}
 
 
-def history_cut(errors: List[str]) -> Optional[Tuple[Path, int]]:
-    """Return where marked release history starts; refs after it are skipped."""
-    path = ROOT / HISTORY_PATH
-    if not is_file_inside_root(path):
-        return None
-    text = path.read_text(encoding="utf-8")
-    try:
-        heading_index, _, _, _ = marked_section_bounds(text, RELEASE_HISTORY_MARKER)
-    except ValueError as error:
-        errors.append("%s: %s" % (HISTORY_PATH, error))
-        return None
-    lines = text.splitlines(keepends=True)
-    return path, sum(len(line) for line in lines[:heading_index])
+def history_cuts(errors: List[str]) -> dict:
+    """Return where marked release history starts per file; refs after it are skipped."""
+    cuts: dict = {}
+    for relative in (HISTORY_PATH, *HISTORY_TRANSLATIONS):
+        path = ROOT / relative
+        if not is_file_inside_root(path):
+            continue
+        text = path.read_text(encoding="utf-8")
+        try:
+            heading_index, _, _, _ = marked_section_bounds(text, RELEASE_HISTORY_MARKER)
+        except ValueError as error:
+            errors.append("%s: %s" % (relative, error))
+            continue
+        lines = text.splitlines(keepends=True)
+        cuts[path] = sum(len(line) for line in lines[:heading_index])
+    return cuts
 
 
 def check_section_refs(errors: List[str], notes: List[str]) -> None:
@@ -1470,7 +1476,7 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
     """
     names = doc_short_names(errors)
     named_files = named_doc_files()
-    cut_at = history_cut(errors)
+    cuts = history_cuts(errors)
     headings: dict = {}
     broken: List[str] = []
     checked = 0
@@ -1481,9 +1487,7 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
         searchable_without_inline_code = markdown_searchable_text(
             text, mask_inline_code=True
         )
-        limit = len(text)
-        if cut_at and md == cut_at[0]:
-            limit = cut_at[1]
+        limit = cuts.get(md, len(text))
         references: List[Tuple[str, str, str]] = []
         definitions = {}
         for label, destination in markdown_reference_definitions(text):

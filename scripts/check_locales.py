@@ -86,6 +86,9 @@ PLACEHOLDER_SEARCH_SENTINELS: Mapping[str, Tuple[str, ...]] = {
         "| 예시 |", "예시 결정", "예시 완료", "**예시:**",
     ),
 }
+# AGENTS.md and the bugfix and refactor skills name the generic form in rule
+# text that a filled repository keeps, so the search must not report it.
+PLACEHOLDER_SEARCH_PERMANENT = ("`{{...}}`",)
 PLACEHOLDER_SEARCH_DOCUMENT = "docs/template/DOCS_GUIDE.md"
 TEMPLATE_FOLDER = "docs/template/"
 TEMPLATE_RECORD_PATH = "docs/TEMPLATE_RECORD.md"
@@ -1621,6 +1624,9 @@ def _check_placeholder_searches(
         for sentinel in sentinels:
             if regex.search(sentinel) is None:
                 errors.append("%s placeholder search misses sentinel: %r" % (label, sentinel))
+        for text in PLACEHOLDER_SEARCH_PERMANENT:
+            if regex.search(text) is not None:
+                errors.append("%s placeholder search matches permanent text: %r" % (label, text))
         for command in ("rg", "grep"):
             matches = [
                 (index, line.strip()) for index, line in enumerate(lines)
