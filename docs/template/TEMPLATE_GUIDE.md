@@ -180,6 +180,9 @@ source 변경을 적용 프로젝트에 이관할 때는 기록된 이전 revisi
   root `CHANGELOG.md`를 만들거나 기존 형식을 덮어쓰지 않습니다.
 - 버전별 적용 변화는 locale `TEMPLATE_GUIDE.md` §6에 유지합니다. source
   changelog와 같은 이력을 이 문서에 다시 복제하지 않습니다.
+- locale §6에는 현재 major와 직전 major의 판만 둡니다. 새 major를 낼 때 그보다
+  오래된 판을 지우고, §6 첫머리의 링크가 지운 판을 모두 담은 tag를 가리키는지
+  확인합니다(D-026).
 
 **Maintainer source의 공개 준비 예외:** version을 올리는 준비 commit에서는
 현재 version의 plain heading에 `미공개 후보` 또는 `unpublished candidate`를

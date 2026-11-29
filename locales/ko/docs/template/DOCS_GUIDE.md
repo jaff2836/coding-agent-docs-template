@@ -138,7 +138,7 @@
 아래 검색 명령은 **Bash**용이며 Windows에서는 Git Bash 또는 WSL을 사용합니다. 저장소 root에서 선언을 먼저 실행하고 **같은 shell**에서 두 검색 명령 중 하나를 실행하세요. 이 선언 하나가 두 명령의 패턴 정본입니다.
 
 ```bash
-template_placeholder_pattern='\{\{|프로젝트에 맞게 작성|간단히 작성|YYYY-MM-DD|\| 예시|예시 결정|예시 완료|\*\*예시:\*\*|template-example:project-invariant'
+template_placeholder_pattern='\{\{[^.]|\{\{$|프로젝트에 맞게 작성|간단히 작성|YYYY-MM-DD|\| 예시|예시 결정|예시 완료|\*\*예시:\*\*|template-example:project-invariant'
 ```
 
 ```bash
@@ -156,7 +156,7 @@ grep -rnE "$template_placeholder_pattern" \
 
 이 검사는 **복사 후 프로젝트 값을 채운 저장소**를 대상으로 합니다. 원본 템플릿에는 placeholder와 예시가 의도적으로 남아 있습니다. `--hidden`으로 `.cursor/BUGBOT.md` 같은 숨김 폴더도 검색하되 `.git` 내부는 제외합니다.
 
-`docs/template/`은 placeholder를 설명하거나 복사용 양식으로 담고 있어 통째로 제외합니다. 이 문서도 그 안에 있으므로 위 선언이 자기 자신을 찾지 않습니다. 프로젝트가 채우는 값은 그 밖의 문서([TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) 포함)에 있고, 실제 변경 폴더에 양식에서 복사한 값이 남았다면 교체합니다. 결과가 0건이어도 이 패턴에 없는 README 안내 문구, 담당자·마일스톤·태스크 예시, 명령의 실행 가능성과 완료 주장의 근거까지 검증된 것은 아닙니다. 아래 Template Adoption Checklist와 함께 확인합니다.
+`docs/template/`은 placeholder를 설명하거나 복사용 양식으로 담고 있어 통째로 제외합니다. 이 문서도 그 안에 있으므로 위 선언이 자기 자신을 찾지 않습니다. `AGENTS.md`와 `bugfix`·`refactor` skill이 규칙 문장에 쓰는 일반형 `{{...}}`는 채운 저장소에도 남으므로 찾지 않습니다. 프로젝트가 채우는 값은 그 밖의 문서([TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) 포함)에 있고, 실제 변경 폴더에 양식에서 복사한 값이 남았다면 교체합니다. 결과가 0건이어도 이 패턴에 없는 README 안내 문구, 담당자·마일스톤·태스크 예시, 명령의 실행 가능성과 완료 주장의 근거까지 검증된 것은 아닙니다. 아래 Template Adoption Checklist와 함께 확인합니다.
 
 ## Template Adoption Checklist
 

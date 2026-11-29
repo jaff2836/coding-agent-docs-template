@@ -138,7 +138,7 @@ Find placeholders and examples remaining in the adopted repository in one pass. 
 These search commands use **Bash**; on Windows, use Git Bash or WSL. From the repository root, run the declaration first, then either search command in the **same shell**. The declaration is the single source for both patterns.
 
 ```bash
-template_placeholder_pattern='\{\{|Adapt to the project|Describe as appropriate for the project|Customize for the project|Briefly describe|YYYY-MM-DD|\| Example|Example decision|Example completion|\*\*Example:\*\*|template-example:project-invariant'
+template_placeholder_pattern='\{\{[^.]|\{\{$|Adapt to the project|Describe as appropriate for the project|Customize for the project|Briefly describe|YYYY-MM-DD|\| Example|Example decision|Example completion|\*\*Example:\*\*|template-example:project-invariant'
 ```
 
 ```bash
@@ -156,7 +156,7 @@ grep -rnE "$template_placeholder_pattern" \
 
 Run this check against the **adopted repository after filling in project values**. The source template intentionally retains placeholders and examples. Use `--hidden` to search hidden directories such as `.cursor/BUGBOT.md`, while excluding `.git` internals.
 
-`docs/template/` is excluded as a whole because its documents explain placeholders or hold them as copyable templates. This document is also in that folder, so the declaration above does not match itself. Values the project fills in are in the other documents (including [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)); if values copied from the templates remain in an actual change folder, replace them. Even a zero-result search does not verify README guidance outside this pattern, owner, milestone, or task examples, command executability, or evidence for completion claims. Check the Template Adoption Checklist below too.
+`docs/template/` is excluded as a whole because its documents explain placeholders or hold them as copyable templates. This document is also in that folder, so the declaration above does not match itself. The generic form `{{...}}`, which `AGENTS.md` and the `bugfix` and `refactor` skills use in rule text, stays in a filled repository, so the search skips it. Values the project fills in are in the other documents (including [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)); if values copied from the templates remain in an actual change folder, replace them. Even a zero-result search does not verify README guidance outside this pattern, owner, milestone, or task examples, command executability, or evidence for completion claims. Check the Template Adoption Checklist below too.
 
 ## Template Adoption Checklist
 
