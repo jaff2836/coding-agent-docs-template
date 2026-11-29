@@ -38,7 +38,7 @@
 - [ ] **T-081 실사용 분석의 Medium 개선 세 건** — D-026. 2026-11-29 사용자 요청("Medium 먼저 하자", "이후 수정까지 합쳐서")입니다. T-080과 같은 branch·MR로 냅니다.
   - placeholder 검색: en·ko DOCS_GUIDE 패턴의 `\{\{`를 `\{\{[^.]|\{\{$`로 좁혀, 채운 저장소에도 남는 일반형 `{{...}}` 줄(`AGENTS.md`와 `bugfix`·`refactor` skill 사본, locale마다 5줄)을 찾지 않습니다. 줄 끝에 남은 미완성 `{{`는 계속 찾습니다. `scripts/check_locales.py`는 패턴이 이 일반형을 찾으면 실패합니다(red-green 확인).
   - locale TEMPLATE_GUIDE 「템플릿 변경 이력」: v2.5.0~1.0 항목을 지우고 `v4.0.0` tag의 같은 문서로 연결했습니다. 같은 문서의 「템플릿 개정 반영하기」와 root `docs/template/TEMPLATE_GUIDE.md` §6에 그 규칙을 적었습니다. ko 판은 92.6KB에서 63.2KB가 됐습니다.
-  - locale TEMPLATE_GUIDE 「프로젝트에 적용하기」: 13단계 가운데 먼저 할 단계와 그 기능을 처음 쓸 때 해도 되는 단계를 한 문단으로 나눴습니다.
+  - locale TEMPLATE_GUIDE 「프로젝트에 적용하기」: 13단계 가운데 먼저 할 단계와 그 기능을 처음 쓸 때 해도 되는 단계를 한 문단으로 나눴습니다. 6단계를 미룰 때 `REVIEW.md`와 `.cursor/BUGBOT.md`의 불변조건 placeholder를 함께 지워야 한다는 것도 적었습니다. 두 경우를 export에서 흉내 내 `check-docs.py` 결과를 확인했습니다.
   - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release의 release note와 변경 이력 항목입니다. Low 권고(TEMPLATE_GUIDE의 외부 서비스 세부, agent가 읽는 분량)와 적용 저장소의 v4.0.0 업그레이드는 아직 정하지 않았습니다.
 
 ## Next
