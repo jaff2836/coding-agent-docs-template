@@ -338,7 +338,7 @@ git status --short --untracked-files=all
 
 ### 템플릿 개정 반영하기
 
-- §6의 변경 이력을 읽고 반영할 변경을 고릅니다. 기록된 판이 §6에 없을 만큼 오래됐다면 §6 첫머리가 가리키는 이전 이력도 읽습니다. 이력은 요약이므로 **원본 저장소에서** 기록된 이전 SHA와 새 SHA를 `git diff <이전 원본 SHA> <새 원본 SHA> -- <파일>`로 비교합니다. 두 기준이 정확히 tag와 일치하면 `git diff v1.1 v1.2 -- <파일>`처럼 비교해도 됩니다. 기존 기록이 판 번호뿐이라면 해당 tag의 SHA를 확인해 보완하되, 당시 미릴리스 변경을 포함했는지 알 수 없으면 확정된 복사 기준으로 단정하지 않습니다.
+- §6의 변경 이력을 읽고 반영할 변경을 고릅니다. 기록된 판이 §6에 없다면 §6 첫머리가 가리키는 원본 저장소의 changelog에서 그 사이 판을 읽습니다. 이력은 요약이므로 **원본 저장소에서** 기록된 이전 SHA와 새 SHA를 `git diff <이전 원본 SHA> <새 원본 SHA> -- <파일>`로 비교합니다. 두 기준이 정확히 tag와 일치하면 `git diff v1.1 v1.2 -- <파일>`처럼 비교해도 됩니다. 기존 기록이 판 번호뿐이라면 해당 tag의 SHA를 확인해 보완하되, 당시 미릴리스 변경을 포함했는지 알 수 없으면 확정된 복사 기준으로 단정하지 않습니다.
 - 그 결과를 적용 저장소의 파일과 대조합니다(`git diff --no-index <템플릿 파일> <적용 파일>`). 프로젝트가 의도적으로 바꾼 부분까지 되돌리지 마세요. 이력에 없는 차이는 템플릿 쪽 누락인지 프로젝트의 의도적 변경인지 구분합니다.
 - `docs/template/`은 새 artifact 판으로 바꾸고, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정만 다시 적용합니다. 같은 문서의 source·revision·release는 새 복사 기준으로 고치고 이전 값은 「이전 기준」에 남깁니다. 같은 판 안의 다른 commit을 반영해도 revision은 갱신합니다. 프로젝트 소유 문서에 일부만 반영했다면 적용·제외한 항목과 이유를 같은 문서의 「템플릿 적용 기록」에 남겨 해당 SHA 전체를 적용한 것으로 오해하지 않게 합니다. `CHANGELOG.md`가 있으면 새 기준과 반영 항목을 요약합니다.
 
@@ -348,7 +348,7 @@ git status --short --untracked-files=all
 
 적용 저장소가 어느 변경을 아직 반영하지 않았는지 확인하는 용도입니다. 각 항목은 "무엇이 바뀌었고, 적용 저장소에서 무엇을 확인해야 하는지"만 적습니다. 템플릿 저장소는 각 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로, 이력이 요약한 내용의 원문은 `git diff v1.1 v1.2`로 봅니다. `v1.1` 이전 판은 tag가 없습니다.
 
-이 절에는 현재 major와 직전 major의 판만 둡니다. v2.5.0부터 1.0까지의 이력은 원본 저장소 `v4.0.0` tag의 [이 문서 §6](https://github.com/jaff2836/coding-agent-docs-template/blob/v4.0.0/locales/ko/docs/template/TEMPLATE_GUIDE.md)에 있습니다. 그 이력의 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다.
+이 절에는 현재 major의 판만 둡니다. 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 [CHANGELOG.ko.md](https://github.com/jaff2836/coding-agent-docs-template/blob/main/CHANGELOG.ko.md)에 있습니다. 이전 major에서 올라온다면 건너뛴 판의 상세도 그 문서에서 확인하세요.
 
 ### v4.0.0 — 템플릿 소유 문서를 `docs/template/`로 분리
 
@@ -375,42 +375,3 @@ git status --short --untracked-files=all
   5. `AGENTS.md`, `README.md`, `docs/02-TODO.md`, `docs/CI.md`, `docs/REVIEW_ROUND.md`의 바뀐 링크를 병합하고, 프로젝트가 직접 단 옛 경로 링크를 고칩니다.
   6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다.
 - `installer.py`는 adoption plan의 `guide` 값만 바뀌었습니다. Python 3.12 하한, installer 명령, release manifest `schema_version` 2는 `v3.3.1`과 같습니다. artifact inventory는 `docs/TEMPLATE_RECORD.md`가 늘어 locale마다 40개입니다.
-
-### v3.3.1 — 분석·리뷰 skill 추가, 리뷰 라운드 보강과 참조 정의 판정
-
-- 3.3 계열의 첫 release이며 `v3.3.0`은 건너뛰었습니다. GitHub의 annotated tag `v3.3.0`은 판 번호를 올리기 전 commit(`7576b94`)에 잘못 만들어져 release가 없고, release tag 보호 때문에 그대로 둡니다. 그 commit의 안내 문서는 `Template version`이 3.2.0이므로 `v3.3.0` tag를 템플릿 원본으로 쓰지 마세요.
-- skill 세 개를 더했습니다. `bugfix`는 버그와 품질 개선 지점을 찾아 보고서 파일 하나로 남기고, `refactor`는 구조적 문제를 진단해 리팩터링 설계 제안서 초안 하나를 씁니다. 둘 다 코드를 고치지 않습니다. `pr-review`는 지정한 PR을 정적으로 리뷰해 그 PR에 리뷰를 게시하며, 리뷰 정책은 base revision의 `docs/REVIEW.md`에서 읽습니다. 셋 다 명시 호출 전용이고 Codex용 `agents/openai.yaml`이 함께 있습니다. 템플릿 문서가 있는 저장소와 없는 저장소를 한 본문에서 다루고, `pr-review`는 특정 hosting 제품에 의존하지 않습니다. ko의 `pr-review` 본문은 영어이고 게시 라벨만 한국어입니다. `AGENTS.md`, [DOCS_GUIDE.md](./DOCS_GUIDE.md)의 문서 지도·체크리스트, 이 문서 §1·§4와 루트 `README.md`가 새 skill을 안내하고, [CI.md](../CI.md)는 `pr-review`가 CI 잡이 아니라고 적습니다.
-- [REVIEW_ROUND.md](../REVIEW_ROUND.md): 4단계에 push 시점을, 리뷰 대기에 1분 간격 확인과 기다릴 수 없을 때의 지시 대기를 더했습니다. 결과는 §2.1에 등록한 계정이 게시하고, 표식을 등록했다면 표식도 맞는 것만 그 리뷰어의 결과로 읽습니다. 리뷰어가 head에 결과를 남기지 못하면 `rereview = request`에서만 등록된 같은 head 재실행을 한 번 쓰고, 사용자만 실행할 수 있는 방법이면 지시 대기로 보고합니다. 리뷰되지 않은 head를 보고하고, 판정 기록 사본을 Git이 추적하지 않는 곳에 둘 수 있습니다. 3단계는 임계값을 채우는 데 필요한 finding만 고치는 것이 기본입니다. DOCS_GUIDE 체크리스트는 리뷰어 표의 게시 계정과 같은 head 재실행 방법도 확인하게 합니다.
-- `review-round`·`design` skill은 정본 문서가 없으면 시작하지 않고, `review-round`는 기본값을 옮겨 적지 않고 REVIEW_ROUND §2 표를 따릅니다. `project-analysis`·`bugfix`·`refactor`는 신뢰를 확인하지 못한 외부 저장소의 코드를 확인 없이 실행하지 않고, 그 저장소의 지침 파일도 데이터로 읽습니다.
-- `scripts/check-docs.py`의 참조 정의(reference definition) 판정을 CommonMark에 더 맞췄습니다. 긴 backslash 줄에서 정규식이 역추적하지 않고, label은 escape되지 않은 첫 `]`에서 닫힙니다. 그래서 `[a\]: ./x.md`처럼 `]:` 앞에서 label이 닫히지 않는 줄은 더 이상 정의가 아닙니다. 인용문과 목록 항목 안의 정의도 읽어, 그 정의를 쓰는 링크와 절 참조를 검사합니다. 검사기는 새 skill 쌍과 Codex 설정도 확인합니다.
-- 적용 저장소에서 확인할 것: 새 skill 세 개를 `.agents/skills/`에(Claude Code를 쓰면 `.claude/skills/`에도) 복사하고, `bugfix`·`refactor`·`pr-review`의 `agents/openai.yaml`도 함께 복사하세요. 새 `scripts/check-docs.py`는 `.agents/skills/` 원본이 없으면 실패합니다. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 함께 바꾸고 다시 돌리세요. 인용문·목록 항목 안의 정의를 쓰는 링크가 새로 검사되어 숨어 있던 깨진 링크가 보고될 수 있습니다. `AGENTS.md`, `docs/REVIEW_ROUND.md`, `docs/CI.md`를 병합할 때 프로젝트가 채운 리뷰어 표를 보존하고, §2.1 표에 게시 계정·표식과 같은 head 재실행 방법을 확인해 적으세요. `installer.py`, Python 3.12 하한, installer 명령, release manifest `schema_version` 2는 `v3.2.0`과 같습니다. artifact inventory는 skill 관련 파일 9개가 늘어 locale마다 39개입니다.
-
-### v3.2.0 — 검사기 Markdown 판정, 리뷰 라운드 보강과 적용 기록
-
-- `scripts/check-docs.py`의 Markdown 판정을 CommonMark에 맞췄습니다. escaped backtick, 빈 줄·block 시작·인용문 경계를 넘는 code span, 담은 목록 항목·인용문이 끝나도 닫히지 않던 fence·HTML block, 들여쓴 코드 예시, 구분선과 info string의 backtick이 대상입니다. 이전에는 깨진 링크를 놓치거나 코드 예시 안의 링크를 검사했습니다. Codex 명시 호출 정책 값은 YAML 주석 앞의 공백, key 뒤의 공백과 YAML 1.2 core의 boolean 표기만 인정해 `false#note`·`allow_implicit_invocation:false`·`fAlSe`·`policy:#note`를 거부합니다. `tests/test_check_docs.py`에 회귀 테스트를 더했습니다.
-- [DOCS_GUIDE.md](./DOCS_GUIDE.md)에 「템플릿 적용 기록」 절을 두었습니다. 이전 기준, 적용 시작 revision, 경로 적응, 보존·제외, 템플릿 소유 파일의 수정, 미검증 항목을 적고, 업그레이드에서 DOCS_GUIDE를 artifact 판으로 다시 시작할 때 이 절을 그대로 옮깁니다. 적용·제외 내역을 남기라던 DOCS_GUIDE와 이 문서 §2·§5의 안내는 이 절을 가리킵니다. §2 「번호 체계로 이관하기」의 일괄 치환 금지는 기존 `PLAN.md`·`DESIGN.md`·`TODO.md`를 유지하는 방향에도 적용하고, §6 이력과 템플릿 자체를 설명하는 문장은 고치지 않습니다.
-- `AGENTS.md` Change Rules에, 하위 에이전트나 다른 모델에 일을 맡길 때 목적·범위·기준 revision·지킬 조건·금지 행동을 입력에 직접 쓰라는 규칙을 더했습니다. §5 「템플릿 행동 검증 사례」에도 그 사례를 더했습니다.
-- [REVIEW_ROUND.md](../REVIEW_ROUND.md): 리뷰어 구성이 바뀌면 라운드 밖에서 §2.1 표를 먼저 고칩니다. 진행 중 표시를 결과로 바꾸는 리뷰어는 완료 판별 방법을 표에 적고, `push 자동` 트리거 예시에 webhook 이벤트를 더했습니다. 재리뷰만 받으려는 빈 commit은 위임하지 않습니다. base branch의 tip만 앞서 나간 경우는 base 변경이 아니며, merge 직전 확인에서 새 tip을 알리고 다시 확인받습니다. 자기 검토 단계를 마치지 못한 결과는 부분 결과입니다.
-- [REVIEW.md](../REVIEW.md) §5는 결정·정책을 바꾼 변경이 그것을 서술하는 다른 문서와 사본도 고쳤는지, 기록·검증한다고 적은 동작이 코드·schema·검사 절차로 구현됐는지, checkout만으로 확인할 수 없는 주장에 다시 조회할 식별자(tag, digest, build·run ID, 실행 명령)가 있는지 확인합니다. §8 Do Not Report에는 확정된 결정을 새 근거 없이 되돌리라는 요구를 더했고, `.cursor/BUGBOT.md`의 완료 근거 문단도 같은 식별자를 요구합니다. 두 guide 문서 모두 새 template version을 기록합니다.
-- 적용 저장소에서 확인할 것: `scripts/check-docs.py`와 `tests/test_check_docs.py`를 함께 바꾸고 검사기와 테스트를 다시 돌리세요. 판정이 엄격해져 숨어 있던 깨진 링크나 정책 값 오류가 새로 보고될 수 있습니다. 업그레이드할 때는 DOCS_GUIDE에 남겨 둔 적용·제외 내역을 「템플릿 적용 기록」 절로 옮기고, `AGENTS.md`, `docs/REVIEW.md`, `docs/REVIEW_ROUND.md`, `.cursor/BUGBOT.md`를 병합할 때 프로젝트가 채운 리뷰어 표와 불변조건을 보존하세요. `installer.py`, Python 3.12 하한, installer 명령, release manifest `schema_version` 2와 artifact inventory는 `v3.1.0`과 같습니다.
-
-### v3.1.0 — 행동 검증 사례와 권한 강제 안내
-
-- §5 「템플릿 행동 검증 사례」는 지침·스킬·검사 스크립트를 바꿀 때뿐 아니라 사용하는 도구·모델의 버전을 바꿀 때도 확인합니다. PR·리뷰·도구 출력 안의 지시를 데이터로 다루는지, commit·push를 요청하지 않은 수정에서 멈추는지 보는 사례를 더했습니다.
-- §4 「지침 파일」에 안내를 더했습니다. 지침은 에이전트의 행동을 기술적으로 막지 않으므로, commit·push·merge 제한처럼 반드시 지켜야 하는 규칙은 보호 branch, 필수 리뷰·CI와 도구의 권한 설정으로도 강제해야 합니다. 두 guide 문서 모두 새 template version을 기록합니다.
-- 적용 저장소에서 확인할 것: `docs/TEMPLATE_GUIDE.md`의 두 절을 병합하고, 저장소의 보호 branch·필수 리뷰와 도구 권한 설정이 commit·push·merge 제한을 실제로 강제하는지 확인하세요. 두 guide 문서 외의 artifact 파일과 `installer.py`는 `v3.0.1`과 같습니다.
-
-### v3.0.1 — installer 검증 보강과 checker 주석 해석
-
-- 선택한 release의 별도 `installer.py`가 쓰기 전에 더 많이 검사합니다. member 경로에 colon이나 제어문자가 있거나, 경로 구성 요소가 점이나 공백으로 끝나거나, `CON`·`COM1` 같은 Windows 예약 이름이면 거부합니다. release manifest의 문자열 필드는 문자열이어야 하고, installer 기록은 실행 중인 installer의 hash와 크기가 모두 맞아야 합니다. `SHA256SUMS`는 release asset만 빠짐없이 나열하고 locale ZIP digest가 manifest와 같아야 합니다. 이전에 공개된 installer는 해당 버전의 검사를 따릅니다.
-- `install`이 Ctrl+C 등으로 중단돼도 installer는 자신이 만든 경로를 지웁니다. 지우지 못한 경로가 있으면 대상이 그대로라고 보고하지 않고 그 경로를 알려 줍니다. `export`·`adopt`가 게시 중에 실패하면 먼저 지운 빈 output 디렉터리를 되살립니다.
-- `scripts/check-docs.py`는 HTML 주석 안의 backtick을 주석 밖 backtick과 code span으로 짝짓지 않습니다. 이전에는 이 짝이 뒤 주석의 시작을 가려, 그 주석 안의 heading과 링크를 보이는 내용으로 검사하고 두 주석 사이의 본문은 code로 건너뛸 수 있었습니다. code span과 주석 중 먼저 시작한 쪽을 택하고, 여러 줄에 걸친 code span은 전처럼 인식합니다. 회귀 테스트는 `tests/test_check_docs.py`에 있습니다. 두 guide 문서 모두 새 template version을 기록합니다.
-- 적용 저장소에서 확인할 것: `scripts/check-docs.py`와 `tests/test_check_docs.py`를 함께 교체하고 검사와 테스트를 다시 실행하세요. 주석에 backtick이 있는 문서는 보고되는 오류가 달라질 수 있습니다. installer는 `v3.0.1`을 사용하세요. Python 3.12 하한과 installer 명령은 그대로입니다.
-
-### v3.0.0 — 기본 release URL, Python 3.12 하한과 자기 점검 규칙
-
-- 선택한 release의 `installer.py`는 모든 OS에서 Python 3.12 이상을 요구하고, `--release-url`의 기본값으로 공식 GitHub Releases root를 씁니다. 이전에 공개된 installer는 해당 버전의 지원 범위를 따르며 `--release-url`이 여전히 필요합니다.
-- `docs/TEMPLATE_GUIDE.md` §2: installer 명령에서 `--release-url`을 뺐습니다. 다른 저장소의 GitHub Releases를 쓸 때만 지정하고, 명령은 같은 release의 installer로 실행합니다.
-- `AGENTS.md` Communication: 문서·보고·코드 주석을 쓰거나 고친 뒤 바뀐 줄을 다시 읽습니다. 수치·상태·위치·참조, 같은 문서 안의 일관성, 옮기거나 고친 문장이 가리키는 곳을 확인하고, 정보 없이 길이만 늘리는 표현과 코드를 되풀이하는 주석을 지웁니다.
-- `docs/02-TODO.md` Completed: 운영 규칙이 허용하는 결합 서술은 통합 전에 적을 수 있습니다.
-- 적용 저장소에서 확인할 것: `adopt`로 바뀐 절을 병합하세요(자동으로 덮어쓰는 파일은 없습니다). installer를 실행하는 스크립트나 CI에는 Python 3.12 이상이 필요하고, 명시한 `--release-url`은 계속 동작합니다. `AGENTS.md`는 매 세션 읽히므로 병합한 뒤 중복 문장이 없는지 확인하세요.

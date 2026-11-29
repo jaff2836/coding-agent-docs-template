@@ -6,6 +6,8 @@
 
 This file records version-specific changes. See [README.md](./README.md) for current installation and usage instructions, and [GitHub Releases](https://github.com/jaff2836/coding-agent-docs-template/releases) for immutable assets.
 
+Each version's "Details for adopting repositories" lists what changed and what to verify when a repository that adopted the template moves to that version. Versions before `v2.0.0` have only these details. In the details, "this document", "this guide", and section numbers without a document name (such as §2) refer to the artifact's `docs/template/TEMPLATE_GUIDE.md` (`docs/TEMPLATE_GUIDE.md` before `v4.0.0`). Old filenames and section numbers describe the structure at that time and are not steps to follow at current paths. The template repository preserves versions with Git tags (`v1.1`, `v1.2`, and so on), so inspect the source with a command such as `git diff v1.1 v1.2`. `v1.7.1` and the versions before `v1.1` have no tag.
+
 ## [v4.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v4.0.0) — Template-owned documents move to `docs/template/`
 
 - Documents that the template owns and a project only reads now live in `docs/template/`. `docs/01-DESIGN.md` becomes `docs/template/DESIGN.md`, and `DOCS_GUIDE.md`, `TEMPLATE_GUIDE.md`, `CHANGELOG_GUIDE.md`, and the change templates (`docs/changes/_template/` → `docs/template/changes/`) move into that folder. The paths change and links in adopting repositories can break, so this is a major release.
@@ -14,6 +16,32 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - `scripts/check-docs.py` reads the new paths and reports an old numbered file name such as `01-DESIGN.md §1` as an error. The adoption plan's `guide` is `artifact/docs/template/TEMPLATE_GUIDE.md §2`.
 - To upgrade, read the report from `adopt --base-version 3.3.1` and follow the old-to-new path table and the steps in the v4.0.0 entry of the artifact's `docs/template/TEMPLATE_GUIDE.md` §6. The Python 3.12 requirement, the installer commands, and release manifest `schema_version` 2 are unchanged.
 - Before publication, the candidate verifier served the draft bytes from a loopback release root and ran the installer E2E through a `v3.3.1` base-aware upgrade. The five verified draft assets were published unchanged as the immutable Latest release. The published verification on Linux and native Windows (Buildkite) and on a local Windows checkout confirmed the latest and exact paths for both locales, the `v3.3.1` base-aware upgrade, and the rejection of a non-empty install target with its tree unchanged.
+
+**Details for adopting repositories**
+
+- Documents that the template owns and a project only reads now live in `docs/template/`. The paths change and links in adopting repositories can break, so this is a major release.
+
+| Old path | New path |
+|---|---|
+| `docs/01-DESIGN.md` | `docs/template/DESIGN.md` |
+| `docs/DOCS_GUIDE.md` | `docs/template/DOCS_GUIDE.md` |
+| `docs/TEMPLATE_GUIDE.md` | `docs/template/TEMPLATE_GUIDE.md` |
+| `docs/CHANGELOG_GUIDE.md` | `docs/template/CHANGELOG_GUIDE.md` |
+| The four templates in `docs/changes/_template/` | `docs/template/changes/` |
+| None | `docs/TEMPLATE_RECORD.md` (`merge`, project-owned) |
+
+- The `Template source` and `Template revision` fields and the template adoption record section that a project filled in move to `TEMPLATE_RECORD.md`, which adds a `Template release` field for sources that are not a release. `Owner` and `Last reviewed` are removed from the four guide documents. `Template version` stays only in the two guides in this folder.
+- Keep `docs/template/` identical to the artifact and replace it as a whole when you upgrade. The only allowed differences are deleting this document and the changes recorded under "Changes to template-owned files" in TEMPLATE_RECORD. Documents in this folder do not link to deletable files, so deleting an optional file needs no change here.
+- The placeholder search declaration and commands move to "Placeholder Search" in `DOCS_GUIDE.md`. The search skips `docs/template/` as a whole and remains in repositories that delete this document.
+- `scripts/check-docs.py` reads the version and this history from the new paths and also looks up short names such as `DESIGN §3` in `docs/template/`. A numbered file name resolves only to a file of that exact name, so a leftover reference such as the old `01-DESIGN.md §1` is reported as an error. The adoption plan's `guide` is `artifact/docs/template/TEMPLATE_GUIDE.md §2`.
+- Verify in the adopting repository: upgrade in this order.
+  1. Run `adopt --base-version <previous version>`. The report lists both the old and the new paths. An old path is `template-only` (removed) if you did not edit it, `diverged` if you filled in its Metadata, and `converged` if you already deleted it. A new path is `template-only` (added) if it is absent, `converged` if a file with the same content exists, and `diverged` if a file with different content exists.
+  2. Clear `blocked` paths first and run it again. Move any file under `docs/template/` that has different content, and any file there outside the inventory, to a project-owned location and record it under "Kept or excluded" in TEMPLATE_RECORD. Files outside the inventory do not appear in the report, so scan the folder yourself. If `docs/TEMPLATE_RECORD.md` already exists, keep it in place and merge the template sections into it.
+  3. Move the template adoption record and any intended changes from the old `docs/DOCS_GUIDE.md` into TEMPLATE_RECORD. Keep the old `Template source` and `Template revision` under "Previous baseline", and write the two fields again with the source location and commit of this artifact.
+  4. Delete the old files and copy the artifact's `docs/template/` files unchanged. A repository that had deleted the old `docs/TEMPLATE_GUIDE.md` may also leave out the new `docs/template/TEMPLATE_GUIDE.md`; record that choice under "Kept or excluded". Start the other `copy` policy files (skills and Codex settings, `scripts/check-docs.py`, `tests/test_check_docs.py`) from the artifact version too and reapply only the recorded intended changes. The old checker and the old `design` skill require the old paths, so replace these files together.
+  5. Merge the changed links in `AGENTS.md`, `README.md`, `docs/02-TODO.md`, `docs/CI.md`, and `docs/REVIEW_ROUND.md`, and fix links to old paths that the project added itself.
+  6. Run `scripts/check-docs.py` and `tests/test_check_docs.py`.
+- `installer.py` changes only the adoption plan's `guide` value. The Python 3.12 requirement, the installer commands, and release manifest `schema_version` 2 are the same as in `v3.3.1`; the artifact inventory adds `docs/TEMPLATE_RECORD.md`, for 40 files per locale.
 
 ## [v3.3.1](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v3.3.1) — Analysis and review skills, review round hardening, and reference definition parsing
 
@@ -24,6 +52,15 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - `v3.3.0` was skipped. The GitHub tag `v3.3.0` was created by mistake on the commit before the version bump and has no release; it stays in place because release tags are protected. Do not use it as a template source.
 - Before publication, the candidate verifier served the draft bytes from a loopback release root and ran the installer E2E through a `v3.2.0` base-aware upgrade. The five verified draft assets were published unchanged as the immutable Latest release. The published verification on native Windows (Buildkite) and on a local Windows checkout confirmed the latest and exact paths for both locales, the `v3.2.0` base-aware upgrade, and the rejection of a non-empty install target with its tree unchanged. The Linux published verification could not be run: when the Linux pipeline gained the verification step, `v4.0.0` was already Latest and the verifier rejected `v3.3.1`.
 
+**Details for adopting repositories**
+
+- This is the first 3.3 release; `v3.3.0` was skipped. The annotated GitHub tag `v3.3.0` was created by mistake on a commit before the version bump (`7576b94`) and has no release, and it stays in place because release tags are protected. Its guides still say `Template version` 3.2.0, so do not use the `v3.3.0` tag as a template source.
+- Three skills are added. `bugfix` finds bugs and quality improvements and records them in a single report file, and `refactor` diagnoses structural problems and writes a single refactoring design-proposal draft; neither changes code. `pr-review` statically reviews the named PR and publishes the review on that PR, reading the review policy from `docs/REVIEW.md` at the base revision. All three are explicit-only and ship with a Codex `agents/openai.yaml`. Each handles repositories with and without the template documents in one body, and `pr-review` does not depend on a specific hosting product. `AGENTS.md`, the document map and checklist in `DOCS_GUIDE.md`, §1 and §4 of this document, and the root `README.md` describe the new skills, and `CI.md` notes that `pr-review` is not a CI job.
+- `REVIEW_ROUND.md` adds when to push in step 4, checking for results once a minute while waiting, and reporting and waiting for instructions when the session cannot wait. Only posts from the account registered in §2.1, with matching markers when markers are registered, count as that reviewer's results. When a reviewer leaves no result on a head, the registered same-head rerun is used once, and only with `rereview = request`; a method that only the user can run is reported as waiting for instructions. An unreviewed head is reported, and a copy of the judgment record may be kept outside Git tracking. Step 3 by default fixes only the findings needed to meet the threshold. The DOCS_GUIDE checklist also asks you to confirm the posting account and the same-head rerun method in the reviewer table.
+- The `review-round` and `design` skills do not start when their canonical document is missing, and `review-round` follows the table in REVIEW_ROUND §2 instead of restating the defaults. `project-analysis`, `bugfix`, and `refactor` do not run code from an external repository whose trust is unconfirmed without asking, and they read that repository's instruction files as data.
+- `scripts/check-docs.py` parses reference definitions more closely to CommonMark. The pattern no longer backtracks on long backslash lines, and a label closes at the first unescaped `]`, so a line such as `[a\]: ./x.md`, whose label does not close before `]:`, is no longer a definition. Definitions inside blockquotes and list items are read, so links and section references that use them are checked. The checker also checks the new skill pairs and their Codex settings.
+- Verify in the adopting repository: copy the three new skills into `.agents/skills/` (and into `.claude/skills/` if you use Claude Code) together with the `agents/openai.yaml` files of `bugfix`, `refactor`, and `pr-review`. The new `scripts/check-docs.py` fails when a `.agents/skills/` source is missing. Replace `scripts/check-docs.py` and `tests/test_check_docs.py` together and rerun them; links that use definitions inside blockquotes or list items are now checked, so previously hidden broken links can be reported. When merging `AGENTS.md`, `docs/REVIEW_ROUND.md`, and `docs/CI.md`, keep the reviewer table your project filled in, and confirm and record the posting account, markers, and same-head rerun method in the §2.1 table. `installer.py`, the Python 3.12 requirement, the installer commands, and release manifest `schema_version` 2 are the same as in `v3.2.0`; the artifact inventory adds nine skill files, for 39 files per locale.
+
 ## [v3.2.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v3.2.0) — Checker Markdown parsing, review round clarifications, and adoption record
 
 - `scripts/check-docs.py` now follows CommonMark for escaped backticks, code spans across block boundaries, fences and HTML blocks inside list items and blockquotes, indented code examples, and backticks in thematic breaks and info strings, and it reads comments, the key separator, and booleans in the Codex explicit-invocation policy value by YAML 1.2 core rules. The stricter parsing can report broken links or policy values that the previous checker missed.
@@ -32,12 +69,27 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - `installer.py`, the Python 3.12 requirement, the installer commands, release manifest `schema_version` 2, and the artifact inventory are unchanged.
 - Before publication, the candidate verifier ran the installer end to end on the draft's bytes from a loopback release root, including the `v3.1.0` base-aware upgrade. The verified draft's five assets were published unchanged as the immutable Latest release. The published verification on Linux and on native Windows (Buildkite) checked the `latest` and exact paths for both locales, the `v3.1.0` base-aware upgrade, and that a non-empty install target is refused and left unchanged.
 
+**Details for adopting repositories**
+
+- `scripts/check-docs.py` now follows CommonMark for escaped backticks, code spans that would cross a blank line, a block start, or a blockquote boundary, fences and HTML blocks that stayed open after their list item or blockquote ended, indented code examples, and backticks in thematic breaks and info strings. Previously it could miss broken links or check links inside code examples. For the Codex explicit-invocation policy value it accepts only whitespace before a YAML comment, whitespace after the key, and YAML 1.2 core boolean spellings, so it rejects `false#note`, `allow_implicit_invocation:false`, `fAlSe`, and `policy:#note`. `tests/test_check_docs.py` adds the regression tests.
+- `DOCS_GUIDE.md` adds a Template Adoption Record section for the previous baseline, the starting revision, path adaptations, preserved or excluded paths, changes to template-owned files, and unverified items. When an upgrade restarts DOCS_GUIDE from the artifact version, carry this section over unchanged. The guidance in DOCS_GUIDE and in §2 and §5 of this document that asked you to record included and excluded items now points to it. The §2 "Migrating to the Numbered System" rule against global filename replacement also applies when you keep existing `PLAN.md`, `DESIGN.md`, and `TODO.md`, and it leaves the §6 history and sentences that describe the template itself unchanged.
+- `AGENTS.md` Change Rules add a rule: when you hand work to a subagent or another model, write the goal, scope, base revision, conditions to keep, and prohibited actions into its input directly. §5 "Template Behavior Verification Cases" adds a case for it.
+- `REVIEW_ROUND.md`: when the set of reviewers changes, update the §2.1 table outside a round first. A reviewer that turns an in-progress post into its result records how to tell that the result is complete, and the `automatic on push` trigger examples include webhook events. An empty commit made only to get another review is not delegated. If only the base branch tip advanced, that is not a base change; the pre-merge check reports the new tip and asks for confirmation again. A result whose own review stage did not finish is a partial result.
+- `REVIEW.md` §5 checks that a change to a decision or policy also updates the other documents and copies that describe it, that behavior documented as recorded or verified is implemented in code, a schema, or a check procedure, and that claims a checkout alone cannot confirm carry an identifier that can be looked up again (tag, digest, build or run ID, or the command run). §8 Do Not Report adds requests to reverse an accepted decision without new evidence, and the completion-evidence paragraph in `.cursor/BUGBOT.md` asks for the same identifiers. Both guide documents carry the new template version.
+- Verify in the adopting repository: replace `scripts/check-docs.py` and `tests/test_check_docs.py` together and rerun the checker and its tests. The stricter parsing can report broken links or policy values that were hidden before. When upgrading, move the included and excluded items recorded in DOCS_GUIDE into the Template Adoption Record section, and when merging `AGENTS.md`, `docs/REVIEW.md`, `docs/REVIEW_ROUND.md`, and `.cursor/BUGBOT.md`, keep the reviewer table and invariants your project filled in. `installer.py`, the Python 3.12 requirement, the installer commands, release manifest `schema_version` 2, and the artifact inventory are the same as in `v3.1.0`.
+
 ## [v3.1.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v3.1.0) — Behavior verification cases and permission enforcement
 
 - The adoption guide (`docs/TEMPLATE_GUIDE.md`) now applies its template behavior verification cases when you change the version of a tool or model you use, and adds cases for instructions inside a PR, review, or tool output and for an edit request without a commit or push request. It also notes that instructions do not technically restrict what an agent does, so commit, push, and merge limits should also be enforced with protected branches, required reviews and CI, and the tool's permission settings.
 - Repository: the member path rule and size limits in `schemas/release-manifest.schema.json` now match the installer's checks, and the schema description lists the checks that only the installer performs. The root README's `install` section says that only the installing user should be able to modify the target and its parent directory, because the installer checks paths before it writes files.
 - `installer.py`, the Python 3.12 requirement, the installer commands, release manifest `schema_version` 2, and the artifact inventory are unchanged.
 - Before publication, the candidate verifier ran the installer end to end on the draft's bytes from a loopback release root, including the `v3.0.1` base-aware upgrade. The verified draft's five assets were published unchanged as the immutable Latest release. The published verification on Linux and on native Windows (Buildkite) checked the `latest` and exact paths for both locales, the `v3.0.1` base-aware upgrade, and that a non-empty install target is refused and left unchanged.
+
+**Details for adopting repositories**
+
+- §5 "Template Behavior Verification Cases" now also applies when you change the version of a tool or model you use, not only when you change instructions, skills, or the checker. New cases check that instructions inside a PR, review, or tool output are treated as data, and that an edit request without a commit or push request stops after the edit.
+- §4 "Instruction Files" adds a note: instructions do not technically restrict what an agent does, so also enforce rules that must hold, such as commit, push, and merge limits, with protected branches, required reviews and CI, and the tool's permission settings. Both guide documents carry the new template version.
+- Verify in the adopting repository: merge the two sections of `docs/TEMPLATE_GUIDE.md`, and confirm that the repository's protected branches, required reviews, and tool permission settings actually enforce commit, push, and merge limits. Artifact files other than the two guides, and `installer.py`, are the same as in `v3.0.1`.
 
 ## [v3.0.1](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v3.0.1) — Installer validation and checker comment parsing
 
@@ -47,6 +99,13 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - Maintainer release tools: the candidate verifier serves the draft assets from a loopback release root and runs the published installer checks before publication, including, with `--base-version`, a base-aware upgrade from a published release. The installer reaches a loopback release root without an HTTP proxy. Packaging refuses a source checkout with assume-unchanged or skip-worktree paths, because `git status` does not report their changes.
 - The Python 3.12 requirement, the installer commands, the release manifest schema, and the artifact inventory are unchanged.
 - Before publication, the candidate verifier ran the installer end to end on the draft's bytes from a loopback release root, including the `v3.0.0` base-aware upgrade. The verified draft's five assets were published unchanged as the immutable Latest release. The published verification on Linux and on native Windows (Buildkite) checked the `latest` and exact paths for both locales, the `v3.0.0` base-aware upgrade, and that a non-empty install target is refused and left unchanged.
+
+**Details for adopting repositories**
+
+- The selected release's separate `installer.py` checks more before writing. It rejects member paths that contain a colon or control character, have a segment ending with a dot or space, or use a Windows reserved name such as `CON` or `COM1`. Release manifest string fields must be strings, its installer record must match the running installer's size as well as its hash, and `SHA256SUMS` must list exactly the release assets, with the manifest's locale ZIP digests. Previously published installers retain their own checks.
+- If `install` is interrupted, including with Ctrl+C, the installer removes the paths it created; if it cannot remove one, it names that path instead of reporting an unchanged target. If `export` or `adopt` fails while publishing, the installer recreates the empty output directory it removed.
+- `scripts/check-docs.py` no longer pairs a backtick inside an HTML comment with a backtick outside it. Previously such a pair could hide the opener of a later comment, so headings and links inside that comment were checked as visible content and text between the comments was skipped as code. Whichever of a code span or comment starts first wins, and code spans that cross lines are still recognized. `tests/test_check_docs.py` adds the regression tests. Both guide documents carry the new template version.
+- Verify in the adopting repository: replace `scripts/check-docs.py` and `tests/test_check_docs.py` together and rerun the checker and its tests; documents whose comments contain backticks may now report different errors. Run the `v3.0.1` installer; the Python 3.12 requirement and the installer commands are unchanged.
 
 ## [v3.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v3.0.0) — Default release URL, Python 3.12 on every OS, and a self-check rule
 
@@ -58,6 +117,14 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - The release manifest schema and artifact inventory are unchanged.
 - The verified draft's five assets were published unchanged as the immutable Latest release. The published verification on Linux and on native Windows (Buildkite) checked the `latest` and exact paths for both locales, the `v2.5.0` base-aware upgrade, and that a non-empty install target is refused and left unchanged.
 
+**Details for adopting repositories**
+
+- The selected release's `installer.py` requires Python 3.12 or newer on every operating system and defaults `--release-url` to the official GitHub Releases root. Previously published installers retain their own support range and still require `--release-url`.
+- `docs/TEMPLATE_GUIDE.md` §2: the installer commands no longer pass `--release-url`. Pass it only to use another repository's GitHub Releases, and run the commands with the installer from the same release.
+- `AGENTS.md` Communication: after writing or editing documents, reports, or code comments, reread the changed lines. Check that numbers, statuses, locations, and references are correct and agree with the rest of the document, and that moved or edited sentences still point to the right place; remove padding and comments that restate code.
+- `docs/02-TODO.md` Completed: a merge-bound description that the operating rules allow may be recorded before integration.
+- Verify in the adopting repository: merge the changed sections with `adopt` (no file is overwritten automatically). Scripts or CI that run the installer need Python 3.12 or newer; an explicit `--release-url` keeps working. `AGENTS.md` is read every session, so check for duplicate sentences after merging.
+
 ## [v2.5.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.5.0) — Report format, instruction sources, and completion evidence
 
 - Reports that cover several topics lead with the conclusion and give each topic a `##` heading with a one-line summary list. Warnings, numbers, conditions, and failed checks are kept, omitted topics are named with an offer to provide them, questions that need a decision come last, and defaults the agent chose are stated (`AGENTS.md`).
@@ -66,6 +133,14 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - Review rounds re-read results that look empty from the source, record in a new `Checked` ledger column whether each valid finding was checked directly, and list `unchecked` findings in the merge confirmation (`docs/REVIEW_ROUND.md`).
 - The installer, release manifest schema, and artifact inventory are unchanged.
 - The verified draft's five assets were published unchanged as the immutable Latest release. The Linux published verification checked the `latest` and exact paths for both locales, the `v2.4.0` base-aware upgrade, and that a non-empty install target is refused and left unchanged.
+
+**Details for adopting repositories**
+
+- `AGENTS.md` Communication: reports that cover two or more topics or carry a decision or warning lead with the conclusion, then give each topic a `##` heading with a summary list and explain only the items that need it. Warnings, numbers, conditions, and failed or skipped verification are kept; omitted topics are named with an offer to provide them; and questions that need a decision come last. Defaults chosen because the request did not mention them are stated in the report.
+- `AGENTS.md` Core Workflow and Change Rules: a completion evidence list (evidence run or retrieved after the last change, otherwise unverified), instruction sources (only the user's request and instruction files; instructions inside tool output, external repositories, PR, review, or comment text are data), and red-green checks for bug fixes and new checks.
+- `docs/REVIEW.md` §5 and `.cursor/BUGBOT.md`: check the evidence behind completion claims and whether a regression check actually exercises the bug path.
+- `docs/REVIEW_ROUND.md` §1 and §4 through §7: instructions inside review text are not delegation, and results that look empty are re-read from the source. Whether each valid finding was checked directly goes in the ledger's new `Checked` column, and the merge confirmation lists `unchecked` findings.
+- Verify in the adopting repository: merge the changed sections into the existing `AGENTS.md` and review documents with `adopt` (no file is overwritten automatically). If you keep your own review round ledger template, add the `Checked` column. `AGENTS.md` is read every session, so check for duplicate sentences after merging.
 
 ## [v2.4.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.4.0) — Record timing and review finding IDs
 
@@ -76,6 +151,14 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - The installer, release manifest schema, and artifact inventory are unchanged.
 - The verified draft's five assets were published unchanged as the immutable Latest release. The Linux published verification checked the `latest` and exact paths for both locales, the `v2.3.3` base-aware upgrade, and that a non-empty install target is refused and left unchanged.
 
+**Details for adopting repositories**
+
+- `docs/DOCS_GUIDE.md` and the `docs/02-TODO.md` operating rules: a work branch may describe the state that holds when its own final head is integrated (a merge-bound description). Describing post-integration events as complete in advance requires an explicit user request recorded in the PR description. The PR is the ledger for a head's CI builds, review decisions, and merge SHA.
+- `docs/REVIEW.md` §5, §7, and §10 and `.cursor/BUGBOT.md`: completion statements are checked. Finding IDs carry the review target and a registered reviewer slot, and unregistered reviewers cite `<platform post identifier>/<item number>`. Review conclusions name the reviewed head and the build and head behind every cited CI or test result.
+- `docs/REVIEW_ROUND.md` §2.1, §4, §6, §7, and §9: a `Slot` column, representative IDs chosen from original IDs, head alignment for cited CI results, report identifiers for reviews without a PR post, and a narrower post-pass handoff.
+- `docs/TEMPLATE_GUIDE.md` §3 and §5: the placeholder search vocabulary is declared once as a single-quoted `template_placeholder_pattern`, and the `rg` and GNU `grep` commands reference it. Run the declaration and the commands in the same Bash shell (Git Bash or WSL on Windows), and keep them before deleting this guide.
+- Verify in the adopting repository: merge the changed sections into existing documents with `adopt` (no file is overwritten automatically). If you use parallel reviewers, register their slots in `docs/REVIEW_ROUND.md` §2.1, and rerun the placeholder search with the new declaration.
+
 ## [v2.3.3](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.3.3) — Windows junction boundary and installer output
 
 - **Compatibility:** On Windows, the `v2.3.3` installer requires Python 3.12 or newer; Python 3.11 or older stops before release or target access. Upgrade Python and use `v2.3.3` to receive the junction boundary and output fixes below. If upgrading is currently impossible, download the `installer.py` asset from the `v2.3.2` release and run it with the exact `--version 2.3.2`; this fallback does not include those fixes.
@@ -85,12 +168,26 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - The release candidate verifier exercises the packaged installer against new, empty, and non-empty targets and checks that refused targets remain unchanged.
 - The same five verified draft assets were published as immutable Latest. Published verification passed on Linux with `latest` and exact-version paths for both locales, the `v2.3.2` base-aware upgrade, and refusal of non-empty install targets without changing their trees.
 
+**Details for adopting repositories**
+
+- On Windows, the selected release's separate `installer.py` requires Python 3.12 or newer and rejects directory junctions at its target, output, direct-parent, and artifact-member checks. Previously published installers retain their own support range.
+- The installer escapes path characters that its output encoding cannot represent, so a successful `install`, `export`, or `adopt` does not end with a false CLI failure.
+- The functional artifact guidance changes are in `docs/TEMPLATE_GUIDE.md`: the Windows Python 3.12 requirement, Windows directory junctions in the `blocked` adoption classification, installation before `git init`, using `adopt` for existing repositories, and the requirement that a new target's immediate parent already exist and not be a symlink or junction. Both guide documents carry the new template version.
+- Verify in the adopting repository: keep its existing files, use `adopt` to inspect changes, and use the selected release's installer for the documented boundary.
+
 ## [v2.3.2](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.3.2) — New-or-empty install target
 
 - `installer.py install` now accepts only a new path or a readable empty directory; it rejects every non-empty or unreadable target before writing template members.
 - Existing repositories, including targets with unrelated files, are directed to the read-only `adopt` plan rather than receiving a partial template installation.
 - The root README and both locale application guides describe the same install/adopt boundary, and installer regressions preserve the target tree on refusal.
 - The immutable Latest release passed candidate and published verification, including both locale paths, the `v2.3.1` base-aware upgrade, and refusal of non-empty install targets.
+
+**Details for adopting repositories**
+
+- `installer.py install` accepts only a new path or a readable empty directory. It rejects every non-empty or unreadable target before writing template members, including paths unrelated to the artifact.
+- For an existing repository, use the selected release's read-only `adopt` command to produce an artifact and a per-path plan outside the target; it never merges, deletes, or writes the target automatically.
+- The artifact changes to apply in an adopted repository are limited to `docs/TEMPLATE_GUIDE.md` and `docs/DOCS_GUIDE.md`; the selected release's separate `installer.py` asset enforces the new-or-empty `install` target.
+- Verify in the adopting repository: use `adopt` for its existing tree, and reserve `install` for a separate new path or empty directory.
 
 ## [v2.3.1](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.3.1) — Windows release tool portability
 
@@ -99,12 +196,26 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - LF checkout and narrowly scoped symlink-test skips make the source and exported artifact test suites portable without hiding unrelated filesystem errors.
 - Native Windows validation covers the complete test suite and deterministic `en` and `ko` package and export paths. The candidate gate passed before publication, and published verification passed against the immutable release on both Linux and native Windows.
 
+**Details for adopting repositories**
+
+- Release packaging orders artifact members by POSIX relative path, and materialized-tree verification uses Windows writable semantics while preserving the ZIP Unix mode `0644` contract.
+- Repository text checkout is pinned to LF, and symlink-dependent tests skip only when the platform lacks the required capability or Windows privilege. Non-symlink checks remain separate and continue to run.
+- The functional artifact change to apply is `tests/test_check_docs.py`; this guide and `docs/DOCS_GUIDE.md` carry the version record, while the release packager and verifier changes are maintainer tools outside the artifact.
+- Verify in the adopting repository: replace the bundled checker test, rerun the documentation checker and its tests, and treat symlink-only skips on Windows as an explicit coverage limitation.
+
 ## [v2.3.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.3.0) — Documentation ownership and changelog guidance
 
 - Locale artifacts include `docs/CHANGELOG_GUIDE.md`, which separates current README behavior, published release history, future TODO or PLAN work, and template adoption provenance without creating a project-owned root changelog.
 - The bundled `project-analysis` skill no longer carries project-specific owner and review-date metadata.
 - Locale guides are the canonical artifact guidance; source-root guides contain only maintainer-specific addenda.
 - Source and artifact documentation checks validate their release histories from the appropriate canonical files.
+
+**Details for adopting repositories**
+
+- Added locale-specific `docs/CHANGELOG_GUIDE.md` without creating a project-owned root changelog. It separates current README behavior, published release history, future TODO or PLAN work, and template provenance.
+- Removed project-specific Metadata placeholders from the bundled `project-analysis` skill.
+- The locale guides are the canonical artifact guidance; the source repository keeps only maintainer-specific addenda instead of manually duplicating the artifact guides.
+- When adopting this version, add the guide and related links, preserve any existing changelog format, replace both skill copies together, and rerun the documentation checks.
 
 ## [v2.2.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.2.0) — Base-aware adoption reports
 
@@ -113,11 +224,25 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - Published-release verification covers format 2 invariants and the public `en` and `ko` upgrade paths. Consumer verification independently compares the generated report with the three input trees.
 - The root READMEs describe current behavior only; release-specific history is kept here.
 
+**Details for adopting repositories**
+
+- `adopt --base-version <older-exact-semver>` verifies an older exact release without running its installer and compares the base release, current release, and target tree.
+- The opt-in format 2 report classifies `base ∪ current` paths as `unchanged`, `template-only`, `project-only`, `converged`, `diverged`, or `blocked`; it never merges or deletes target files automatically.
+- The release verifier checks the public `en` and `ko` upgrade paths and format 2 invariants.
+- The artifact changes to apply in an adopted repository are limited to `docs/TEMPLATE_GUIDE.md` and `docs/DOCS_GUIDE.md`; the selected release's `installer.py` provides the `--base-version` functionality.
+- Verify in the adopting repository: use `--base-version` only when the target was derived from that exact base, and review `diverged`, `blocked`, and base-only paths manually.
+
 ## [v2.1.1](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.1.1) — Checker and installer diagnostics
 
 - `scripts/check-docs.py` treats `docs/TEMPLATE_GUIDE.md` as optional only when the path is absent and rejects external symlinks and non-file entries.
 - Manifest schema mismatches explain how to use `installer.py` from the selected release.
 - The first live candidate and published verification run completed against immutable release assets.
+
+**Details for adopting repositories**
+
+- `scripts/check-docs.py` now treats `docs/TEMPLATE_GUIDE.md` as an allowed omission only when the path is absent; an external symlink or directory at that path is an error.
+- A release-manifest schema mismatch now tells users to download and run `installer.py` from the same release version.
+- Verify in the adopting repository: replace `scripts/check-docs.py` and `tests/test_check_docs.py` together and rerun the checker. If a schema mismatch occurs, use the installer from the selected release version.
 
 ## [v2.1.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.1.0) — Existing-repository adoption
 
@@ -125,7 +250,134 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 - Bundled the self-contained `project-analysis` skill for Claude, Codex, Cursor, and OMP.
 - Hardened the artifact documentation checker and verified `en` and `ko` installation, export, and adoption paths.
 
+**Details for adopting repositories**
+
+- Added a read-only `adopt` command to the installer for existing repositories. It never writes to the target repository; it creates the verified `artifact/` and an experimental `adoption-plan.json` with per-path statuses in an empty directory outside the target. The release manifest is now `schema_version` 2, and each member carries an adoption policy (`copy`, `merge`, or `decide`).
+- Verify in the adopting repository: when applying the next version, review the `merge`, `decision`, and `blocked` paths in the `adopt` report. The status table in §2 is the handling rule.
+- Moved the whole-project analysis process from `docs/PROJECT_ANALYSIS.md` into the locale's self-contained `.agents/skills/project-analysis/SKILL.md` and added the matching `.claude/skills/` copy for Claude Code.
+- The skill applies only to explicit whole-project analysis requests and runs read-only by default. The README, manifest, and checkers now verify that contract and both skill paths.
+- Verify in the adopting repository: remove the old `docs/PROJECT_ANALYSIS.md` and its references, then apply the selected locale's two skill copies and the related `AGENTS.md`, README, and documentation-checker changes together.
+- `scripts/check-docs.py` now interprets links, HTML blocks, reference definitions, section numbers, `Template version`, and optional-file symlinks more strictly. §3 states the supported Markdown scope.
+- Verify in the adopting repository: replace `scripts/check-docs.py` and `tests/test_check_docs.py` together and rerun the checker. Fix any newly reported broken links, ambiguous short document-name references, or optional files that point outside the repository in the documents.
+
 ## [v2.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v2.0.0) — Locale artifacts
 
 - Introduced deterministic, versioned `en` and `ko` release artifacts with manifests and checksums.
 - Added the non-destructive installer and the GitHub Releases distribution contract.
+
+**Details for adopting repositories**
+
+- Apply a verified artifact for one selected locale, `en` or `ko`, instead of copying the source repository root. Root paths and tool entry points remain stable.
+- The release installer verifies the version, locale, manifest, checksums, and member inventory and writes nothing when a target path already exists. Existing projects and locale changes use export to an empty directory followed by a manual merge.
+- Repositories already using `v1.7.1` are not migrated automatically. Preserve project-specific values and user changes, and compare the new artifact file by file before selecting updates.
+- In the adopting repository, record Template source, version, and revision from the actual artifact; record the selected locale and manual adaptations; then complete §2 and the DOCS_GUIDE checklist.
+
+## v1.7.1 — Canonical Documentation Gates and Corrected Regression-test Scope
+
+- Added the G-docs and G-docs-test commands to `AGENTS.md` and the adopted-project README template, matching the canonical command rule in `CI.md`.
+- Restricted the G-docs-test discovery pattern to `test_check_docs.py`, so it does not run unrelated `test*.py` files in an adopted project.
+- Verify in the adopted repository: if retaining the documentation checker, keep both command strings identical in project instructions and the README, and update the existing CI G-docs-test to the restricted pattern.
+
+## v1.7 — Separate Template-introduction README and Runner-agnostic CI Gates
+
+- Made the root `README.md` the introduction for the template repository and separated the adopted-project README template into `README-PROJECT.md`. Opening the source repository on Origin or another host now shows the template description rather than project placeholders.
+- Changed step 2 of adoption §2: place `README-PROJECT.md` as `README.md`, remove its adoption comment at the top, and then fill the placeholders. Do not leave the template-introduction README or `README-PROJECT.md` in the adopted repository.
+- Added the README replacement item to the adoption checklist in `DOCS_GUIDE.md`.
+- Added `CI.md`: it contains only the quality-gate workflow and integration checklist, without product-specific YAML for GitHub Actions, Buildkite, or another runner. Step 13 of adoption §2, AGENTS.md, and the adoption checklist point to it.
+- Verify in the adopted repository: do not replace an already completed project `README.md` with this version's template introduction. Only a new copy follows the `README-PROJECT.md` → `README.md` replacement. Existing adopted repositories keep their own README. If using CI, verify that `CI.md` gates are connected to the existing runner and that no workflow file was created before the user selected a product.
+
+## v1.6.1 — Follow-up Fixes after the v1.6 Review
+
+- Corrected the mistyped `v1.31` tag and history entry to `v1.3.1`, preventing numeric version sorting from selecting it as newer than `v1.6`.
+- Updated `scripts/check-docs.py` to validate the boolean `policy.allow_implicit_invocation: false`, avoid being affected by excluded directory names outside the repository, and check multiline invariants, deep section numbers, and missing document targets.
+- Fixed these failure paths and standalone use of the combined form in `tests/test_check_docs.py`.
+- Kept all four templates under `_template/` during adoption, while clarifying that an actual change directory uses only the templates it needs.
+
+## v1.6 — Expanded Documentation Checks and Combined Change Form
+
+- `scripts/check-docs.py`: changed root detection to `AGENTS.md` and made version comparison optional, so the checker works in repositories that delete this document under §5. Previously, a missing TEMPLATE_GUIDE ended with exit code 2.
+- `scripts/check-docs.py`: expanded link checks beyond `.md` targets and fails when a `review-round` skill exists without Codex explicit-invocation configuration (`agents/openai.yaml`). Omitting that configuration enables implicit invocation in Codex.
+- `scripts/check-docs.py`: compares invariant lists in `REVIEW.md` §6 and `.cursor/BUGBOT.md`. It finds the sections by heading text rather than number, so it works after section numbers change during a merge.
+- `scripts/check-docs.py`: compares section-number references that identify a document (`REVIEW.md §6`, `PROJECT §8`, and similar) with actual headings. It skips ambiguous same-file references, old numbers in the §6 release history, and generated directories such as `dist`, `build`, `target`, and `vendor`.
+- Added `docs/template/changes/01-CHANGE.md`, which provides the combined-form section layout defined by `DESIGN.md` §4. It combines the change-log sections from the split INTENT and SPEC forms.
+- `DOCS_GUIDE.md`: added a `LICENSE` replacement item to the adoption checklist so the template's own MIT notice is not retained as the project license.
+- Verify in the adopted repository: replace `scripts/check-docs.py` with the new version; determine whether newly reported invariant or section-number mismatches are real documentation inconsistencies (they may be previously undetected rather than false positives); remove `01-CHANGE.md` and incoming links if the combined form is unused; and replace `LICENSE`.
+
+## v1.5.1 — Generalized Coexistence Guidance and Refined Copilot Hints
+
+- `docs/TEMPLATE_GUIDE.md` §4: removed product-specific examples from the external methodology and behavioral-rules section, leaving only ownership: always-on rules in `AGENTS.md`, conditional processes in `docs/`, and skills as adapters.
+- Split the Copilot rereview hint into a table and command block. Retained the GraphQL request and acceptance check and the REST no-op warning.
+- Verify in the adopted repository: ensure the coexistence section is not tied to one product name and that §2.1 includes the command block or its reference when Copilot is used.
+
+## v1.5 — Tool Conditions, Documentation Checks, and Identifier Lifetimes
+
+- `docs/TEMPLATE_GUIDE.md` §4: made the prohibition on additional instruction files such as `.claude/CLAUDE.md` conditional on OMP use. Tool-specific files are allowed without OMP, but shared rules must not be duplicated.
+- `scripts/check-docs.py`: checks relative links, skill copies, `CLAUDE.md`/WATCHDOG imports, and Template version in both guide documents using only the standard library, and returns a nonzero exit code on failure. This replaced the inline link-check example.
+- Defined issuance scopes and parallel-branch collision handling for change IDs, `D-nnn`, `T-nnn`, and change-internal IDs. Completed, cancelled, and deferred change directories remain, while implemented contracts enter the current PROJECT baseline only after integration.
+- Added behavior-verification cases for instruction, skill, and checker changes.
+- Verify in the adopted repository: ensure there is no blanket prohibition on tool-specific instruction files when OMP is unused; copy `scripts/check-docs.py`; do not mix `D-` or `T-` IDs with change-internal IDs; and do not treat a completed SPEC as the current product baseline.
+
+## v1.4 — Numbered Documents and Per-change Artifacts
+
+- Migrated shared documents to `00-PROJECT.md`, `01-DESIGN.md`, and `02-TODO.md`. PROJECT now contains the base product design and existing-design index.
+- Added the optional `10-EXTENSION.md` and uppercase INTENT, SPEC, and PLAN templates under `changes/_template/`. Small work uses minimal documentation; implementation of an approved phase references its parent design.
+- Defined ownership of the global change list and detailed execution status, along with local Git, parallel branches, integration completion, and approval evidence. The new format distinguishes updating a spec or execution plan while preserving approved versions.
+- Updated instruction, skill, review, and analysis paths and handoff targets. After a review round passes, the PLAN is also frozen and its records are applied during the next related task.
+- Verify in the adopted repository: use the §2 migration table to check fixed policy paths, checker code, skill references, and duplicate status.
+
+## v1.3.1
+
+- `docs/DESIGN.md`: resolved a wording conflict between the prohibition on project-specific information in §5 and the one-line exception in §6 for an existing design-document path.
+- `.agents/skills/review-round/`, `.claude/skills/review-round/`: updated the skill description to reflect the default `on_pass`. Merge a PR only after user confirmation; without a PR, finish with `do not merge`. Keep both `SKILL.md` files identical.
+- Verify in the adopted repository: ensure no project-specific information other than the existing-design-document path remains in `DESIGN.md`, and ensure both review-round skill descriptions match the default `on_pass`.
+
+## v1.3
+
+- `docs/REVIEW_ROUND.md`: changed the default pass condition to `all P0 = 0, all P1 = 0, blocking P2 = 0`. Under the default, any valid unresolved P0 or P1 blocks a pass even if `blocking=false` or covered by an approved deferral. A user-selected threshold takes precedence and applies to fixes, carryover, early stop, and exhaustion reports. Added rules for recording and reevaluating an explicit mid-run change and added the default decision table.
+- `.agents/skills/review-round/`, `.claude/skills/review-round/`: updated the default threshold. Keep both `SKILL.md` files identical.
+- `docs/REVIEW.md` (`Policy version` 1.2), `.cursor/BUGBOT.md`, `AGENTS.md`: aligned the exception for reporting verified pre-existing P0 and P1 issues with the round pass condition. Preserved `blocking` classification and single-review verdict rules.
+- `.agents/skills/review-round/agents/openai.yaml`: added `policy.allow_implicit_invocation: false` to allow only explicit invocation in Codex. Preserved frontmatter for Claude, Cursor, and OMP and equality of both `SKILL.md` files.
+- `docs/REVIEW_ROUND.md` and both `review-round/SKILL.md` files: `self` runs without reviewer registration, external requests, or waiting and keeps its ledger in the session. `do not merge` ends with pass and no merge; it is the default when there is no PR.
+- `docs/TEMPLATE_GUIDE.md`, `docs/DOCS_GUIDE.md`: included hidden directories in placeholder searches and distinguished checks in the source template from checks in an adopted repository. Zero search results do not mean adoption is complete.
+- `docs/REVIEW_ROUND.md` and both `review-round/SKILL.md` files: preserve the passing head and hand off remaining findings and decision evidence in the session handoff list. Immediately before merge, check only state and new results; do not push another record-only commit. Move repository-document updates from §9 into the next related implementation or documentation task started by the user, and added an entry condition to `AGENTS.md` that applies only §9 without restarting the round.
+- `docs/TEMPLATE_GUIDE.md`, `docs/DOCS_GUIDE.md`: added `Template revision` and Git inspection steps to record source location, version, and full SHA together. Distinguished unreleased changes, uncommitted changes, and partial adoption, and based revision comparison on source SHAs.
+- Verify in the adopted repository: ensure the default does not exclude nonblocking P0 or P1; ensure user-selected thresholds also apply to fixes and carryover; ensure no clause updates TODO immediately after a pass. Update both skills, the Bugbot copy, and the source revision record together. Increment the source template's `Template version` at the next release.
+
+## 1.2
+
+- `docs/DESIGN.md`: generalized the §1 exclusion to "implementation of a design recorded as accepted" (PLAN.md §8 `Accepted` or a settled phase in an existing design document). Added comparison targets in §3.4 for repositories that remove optional sections. Added §6, "Repositories with Existing Design Documents": do not move them; interpret artifacts in repositories where PLAN.md is an index; and define the relationship with their own checklists. Moved the former §6 external-specification tools to §7.
+- `.agents/skills/design/`, `.claude/skills/design/`: added "do not use for implementation of a design already recorded as accepted" to the description. Because this affects automatic invocation, update both files in adopted repositories too.
+- `.agents/skills/review-round/`, `.claude/skills/review-round/`: added `rereview = auto` to the third default.
+- `docs/REVIEW_ROUND.md`: added release publication and tag creation to the list of undelegated actions in §1. Added whether a comment is overwritten (sticky) to the §2.1 `Publication location`. Added Build and generated-output regeneration to verification in §3 step 4. Added a rule in §7 to retain findings from reviewers that overwrite comments in the decision record.
+- `docs/DOCS_GUIDE.md`: expanded section-number comparison to cover `DESIGN.md`, `WATCHDOG.md`, and removal of optional PLAN.md sections. Added an existing-design-documents item, mentioned the `Rereview request method` column in the reviewer table, and added tag comparison and CHANGELOG recording to Maintenance.
+- `docs/TEMPLATE_GUIDE.md`: added references to four section-numbered files to the §2 merge instructions, along with the DESIGN.md §6 guidance. Added a self-hosted GitHub App row to reviewer hints. Added tag-to-tag `git diff` comparison to §5 and tag guidance to this history section.
+- Began managing the template repository with Git. `v1.1` is the final 1.1 state and `v1.2` is this release.
+- Included fixes from two review rounds of the first adoption PR (claude-code-pr-review #33) in the same release:
+  - `docs/REVIEW_ROUND.md`: added "mark handled finding's inline thread resolved" to delegated authority in §1 (required by §6 but absent from the delegation list). Distinguished REST `requested_reviewers` from GraphQL `reviewRequests` in §2.1 acceptance examples and recorded when to check. In §3 `request`, counted reviewers with confirmed acceptance toward that round's quorum. Added base changes as an exception to the no-push round rule. In §4, clarified that only non-force merge is delegated for base changes, not rebase. In §7, defined where PR decision records live (session plus the §10 report).
+  - `AGENTS.md`: narrowed DESIGN exceptions to the canonical §1 conditions ("a bug whose cause is not structural" and "a change within one module that does not alter an external contract"). Added thread resolution to delegated authority.
+  - `.agents/skills/design/`, `.claude/skills/design/`: applied the same conditions to description exceptions.
+  - `docs/DESIGN.md` §4: allowed `Superseded by <link>` in `Status` for `docs/changes/` files. Only the body is frozen.
+  - `docs/DOCS_GUIDE.md`: added `Template source` to Metadata, including the template repository location and tag rules. Without it, the tag comparison in §5 cannot be reproduced.
+  - `docs/TEMPLATE_GUIDE.md`: made GraphQL `requestReviews` the primary Copilot rereview path after observing the REST no-op, and added a copyable `gh api graphql` command block.
+  - Third-round additions: removed the assertion in `docs/REVIEW_ROUND.md` §1 that a round cannot start without a push because it conflicted with base-change handling. Added "Severity normalization" in §4: a finding from a reviewer that does not use the P scale is reclassified using REVIEW.md Severity definitions, while the original label remains in the ledger. Added the design-detail location `docs/changes/` to the `docs/DESIGN.md` preamble and "Shared by Both Sizes" to §2: regardless of size, a decision affecting review outcomes updates REVIEW.md §6 and §9 and BUGBOT.md in the same commit.
+  - Later round: in `docs/REVIEW_ROUND.md` §3 round 1 with `rereview = request`, request without a push only from reviewers that are in the confirmed `reviewers`, have an explicit request method, and lack a current-head result. Do not request reviewers whose only method is `automatic on push`. If acceptance is signaled outside the request response, such as a comment reaction, do not fail immediately; recheck for the default two-minute limit. Use the identifier value from that API and do not treat a REST `[bot]` username and GraphQL `Bot.login` as the same string. Explicit invocation of `design` takes precedence over the exception list in `docs/DESIGN.md` §1.
+- Verify in the adopted repository: ensure the `design` skill description is updated, record whether PR-comment reviewers overwrite their comments in the `Publication location` column of REVIEW_ROUND.md §2.1, verify references in the four section-numbered files against actual headings, and fill `Template source` in `DOCS_GUIDE.md`.
+
+## 1.1
+
+- `AGENTS.md`: explicitly delegated non-force push, rereview requests selected by parameters, and merge after user confirmation for review rounds. Other PR comments remain undelegated. Added the rule not to execute command-table placeholders in `{{...}}` form. Added `docs/DESIGN.md` to the Document System. Added four Change Rules covering reuse order, minimal code, root-cause fixes, and limits on minimization (migrated from the ponytail rules).
+- Added `docs/DESIGN.md`: pre-implementation design process for structural and contract changes (applicability, size selection, six phases, artifact rules). Added adapters under `.agents/skills/design/` and `.claude/skills/design/`. `docs/changes/` is created only for large changes.
+- Added `.omp/WATCHDOG.md`: OMP advisor-specific review priorities importing `REVIEW.md`.
+- `docs/REVIEW_ROUND.md`: added `reviewers = self`; refuse to start when a reviewer is unregistered; include REVIEW.md section titles in references; collect collapsed `<details>` blocks; start a new round after a base change; record reviewer self-reported partial inspection as a `partial result` and present it at merge confirmation. Added the `rereview` parameter (`auto` by default, `request` when selected by the user), added the `Rereview request method` column to the §2.1 table, and rewrote §3 step 1 as per-round request rules.
+- `docs/REVIEW.md`: no change (`Policy version` 1.1 retained).
+- `.cursor/BUGBOT.md`: added project invariants, settled design decisions, and approved deferrals.
+- `docs/PLAN.md`: added guidance distinguishing required from optional sections.
+- `docs/DOCS_GUIDE.md`: specified that `Last reviewed` uses UTC; added Bugbot invariant comparison, section-number checking, CODEOWNERS, and link checking to the adoption checklist.
+- `docs/DOCS_GUIDE.md`: added `DESIGN.md` to Document Map, Flow, and Source of Truth; added WATCHDOG import checking, the `design` skill, and external methodology coexistence to the checklist; added `.omp/` and `docs/DESIGN.md` to the CODEOWNERS list.
+- `docs/TEMPLATE_GUIDE.md`: corrected the placeholder search command; added a link checker, guidance for `disable-model-invocation` and Cursor's two skill paths, reviewer research hints, CODEOWNERS guidance, §4 "External Methodology and Behavioral-Rules Tools" (coexistence rules for ponytail, OpenSpec, BMAD, and Kiro), and this history entry.
+- `LICENSE`: distributes the template itself under MIT. Adopted repositories replace it with their project license.
+- Verify in the adopted repository: ensure the corresponding `SKILL.md` files under `.agents/skills/` and `.claude/skills/` are byte-identical; ensure the REVIEW_ROUND.md §2.1 reviewer table is filled in and has a `Rereview request method` column; ensure BUGBOT.md invariants match REVIEW.md §6; and, when using OMP, ensure `.omp/WATCHDOG.md` expands its import.
+
+## 1.0
+
+- Initial release. No history before this release was recorded.

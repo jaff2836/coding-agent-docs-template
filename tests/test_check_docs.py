@@ -131,6 +131,9 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         ) as run_checks:
             self.assertEqual(MAINTAINER_CHECKER.main([]), 0)
         self.assertEqual(MAINTAINER_CHECKER.CHECK_DOCS.HISTORY_PATH, "CHANGELOG.md")
+        self.assertEqual(
+            MAINTAINER_CHECKER.CHECK_DOCS.HISTORY_TRANSLATIONS, ("CHANGELOG.ko.md",)
+        )
         run_checks.assert_called_once_with(
             REPOSITORY_ROOT,
             excluded_top_level=("locales", "template"),
@@ -139,6 +142,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
     def test_explicit_arguments_use_artifact_cli_without_exclusions(self) -> None:
         arguments = ["--root", "/tmp/example-artifact"]
         MAINTAINER_CHECKER.CHECK_DOCS.HISTORY_PATH = "CHANGELOG.md"
+        MAINTAINER_CHECKER.CHECK_DOCS.HISTORY_TRANSLATIONS = ("CHANGELOG.ko.md",)
         with patch.object(
             MAINTAINER_CHECKER.CHECK_DOCS, "main", return_value=0
         ) as artifact_main:
@@ -147,6 +151,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             MAINTAINER_CHECKER.CHECK_DOCS.HISTORY_PATH,
             "docs/template/TEMPLATE_GUIDE.md",
         )
+        self.assertEqual(MAINTAINER_CHECKER.CHECK_DOCS.HISTORY_TRANSLATIONS, ())
         artifact_main.assert_called_once_with(arguments)
 
     def test_matching_skill_copies_pass(self) -> None:

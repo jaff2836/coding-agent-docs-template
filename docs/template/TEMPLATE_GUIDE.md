@@ -53,7 +53,8 @@ python3 scripts/check-locales.py --require-stable
 ```
 
 `scripts/check-docs.py`의 **무인자 실행**이 maintainer source 검사입니다.
-root `CHANGELOG.md`에서 현재 version 이력을 확인하고, top-level `locales/`와
+root `CHANGELOG.md`에서 현재 version 이력을 확인하고, 이 파일과 번역본
+`CHANGELOG.ko.md`의 이력 안에 있는 절 번호 참조는 대조하지 않습니다. top-level `locales/`와
 `template/`은 재귀 문서 탐색에서 제외합니다. `docs/locales/` 같은 중첩 경로는
 제외하지 않습니다. 별도로 bundle의 skill 여섯 개(`design`, `review-round`,
 `project-analysis`, `bugfix`, `refactor`, `pr-review`)마다 root와
@@ -178,11 +179,11 @@ source 변경을 적용 프로젝트에 이관할 때는 기록된 이전 revisi
 - 적용 프로젝트의 changelog 규칙은 locale
   `docs/template/CHANGELOG_GUIDE.md`가 소유합니다. artifact는 안내를 제공하지만 실제
   root `CHANGELOG.md`를 만들거나 기존 형식을 덮어쓰지 않습니다.
-- 버전별 적용 변화는 locale `TEMPLATE_GUIDE.md` §6에 유지합니다. source
-  changelog와 같은 이력을 이 문서에 다시 복제하지 않습니다.
-- locale §6에는 현재 major와 직전 major의 판만 둡니다. 새 major를 낼 때 그보다
-  오래된 판을 지우고, §6 첫머리의 링크가 지운 판을 모두 담은 tag를 가리키는지
-  확인합니다(D-026).
+- 두 changelog에는 모든 판을 적습니다. 판마다 release 요약 아래 「적용 저장소용
+  상세」(바뀐 것과 적용 저장소에서 확인할 것)를 둡니다(D-026).
+- locale `TEMPLATE_GUIDE.md` §6에는 현재 major의 판만 두고, 그 내용은 같은 판의
+  「적용 저장소용 상세」와 같게 씁니다. 새 major를 낼 때 이전 major의 판을 §6에서
+  지웁니다. 이 문서에는 이력을 복제하지 않습니다.
 
 **Maintainer source의 공개 준비 예외:** version을 올리는 준비 commit에서는
 현재 version의 plain heading에 `미공개 후보` 또는 `unpublished candidate`를

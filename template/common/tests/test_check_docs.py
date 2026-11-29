@@ -1205,6 +1205,35 @@ Translated guidance
                 self.assertTrue(errors)
                 self.assertIn("template-section:release-history", "\n".join(errors))
 
+    def test_history_translation_skips_section_refs_after_its_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            history = (
+                "# Releases\n\n<!-- template-section:release-history -->\n\n"
+                "`docs/REMOVED.md` §99\n"
+            )
+            write(root, "CHANGELOG.md", history)
+            write(root, "CHANGELOG.ko.md", history)
+
+            def errors_with(translations: tuple) -> list:
+                errors: list = []
+                with patch.object(CHECK_DOCS, "ROOT", root), patch.object(
+                    CHECK_DOCS, "HISTORY_PATH", "CHANGELOG.md"
+                ), patch.object(CHECK_DOCS, "HISTORY_TRANSLATIONS", translations):
+                    CHECK_DOCS.check_section_refs(errors, [])
+                return errors
+
+            self.assertIn("CHANGELOG.ko.md: docs/REMOVED.md §99", "\n".join(errors_with(())))
+            self.assertEqual(errors_with(("CHANGELOG.ko.md",)), [])
+            self.assertEqual(errors_with(("CHANGELOG.ko.md", "MISSING.md")), [])
+
+            write(root, "CHANGELOG.ko.md", history.replace(
+                "<!-- template-section:release-history -->\n\n", ""
+            ))
+            errors = "\n".join(errors_with(("CHANGELOG.ko.md",)))
+            self.assertIn("CHANGELOG.ko.md: marker", errors)
+            self.assertIn("CHANGELOG.ko.md: docs/REMOVED.md §99", errors)
+
     def test_current_version_heading_must_be_inside_marked_history(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
