@@ -78,25 +78,14 @@ Treat commands that still contain a `{{...}}` placeholder as unconfigured and do
 - As an exception, if the handoff list from a previous round is relevant to the current implementation or documentation request, read and apply only the documentation update process in §9. This does not restart the round or delegate commit, push, or merge authority.
 - This process performs commits and merges, so apply it together with the delegation provisions in Change Rules below.
 
-### [`project-analysis`](./.agents/skills/project-analysis/SKILL.md) — Whole-Project Analysis Skill
+### Skills to Use Only on Request
 
-- Use it only when the user explicitly requests whole-project analysis, technical due diligence, an architecture assessment, or an adoption decision.
-- It gathers evidence in read-only mode by default, distinguishes verified facts, inferences, and unverified items, and reaches an adoption decision. Do not apply it to ordinary implementation, bug fixes, question answering, or PR reviews.
+Read and follow a skill below only when the user invokes it by name or asks you to use it. Use `project-analysis` also when the user explicitly requests the analysis named on its line. Do not apply a skill to an ordinary request that merely looks similar (implementation, a bug fix, refactoring, a review).
 
-### [`bugfix`](./.agents/skills/bugfix/SKILL.md) — Bug and Quality Analysis Skill
-
-- Use it only when the user explicitly invokes it. It finds bugs and quality improvements in the repository and records them in a single report file; it does not modify code or project documents.
-- Do not apply it to an ordinary bug-fix request. The user requests fixes separately after reading the report.
-
-### [`refactor`](./.agents/skills/refactor/SKILL.md) — Refactoring Proposal Skill
-
-- Use it only when the user explicitly invokes it. It diagnoses structural problems and writes a single design-proposal draft file; it does not change code.
-- Carry an approved proposal into the [`docs/template/DESIGN.md`](./docs/template/DESIGN.md) procedure before implementing. Do not apply it to an ordinary refactoring request or to the design of a change whose content is already decided.
-
-### [`pr-review`](./.agents/skills/pr-review/SKILL.md) — PR Review Publishing Skill
-
-- Use it only when the user explicitly invokes it. It reviews the named PR statically and publishes the review on that PR. That publication is the only write the invocation delegates.
-- When asked for a review without publication, do not use this skill; apply only [`docs/REVIEW.md`](./docs/REVIEW.md).
+- [`project-analysis`](./.agents/skills/project-analysis/SKILL.md): whole-project analysis, technical due diligence, an architecture assessment, or an adoption decision. Read-only by default.
+- [`bugfix`](./.agents/skills/bugfix/SKILL.md): records bugs and quality improvements in a single report file. It does not fix code.
+- [`refactor`](./.agents/skills/refactor/SKILL.md): diagnoses structural problems and writes a single design-proposal draft file. It does not change code.
+- [`pr-review`](./.agents/skills/pr-review/SKILL.md): reviews the named PR and publishes the review on it. That publication is the only write it delegates. When asked for a review without publication, do not use it; apply only [`docs/REVIEW.md`](./docs/REVIEW.md).
 
 ### [`docs/template/CHANGELOG_GUIDE.md`](./docs/template/CHANGELOG_GUIDE.md) — Release Notes Guidance
 

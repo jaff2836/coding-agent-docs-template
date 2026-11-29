@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: 저장소와 PR(또는 MR) 번호를 받아 그 변경 요청을 정적으로 리뷰하고 결과를 그 PR에 리뷰 댓글로 게시합니다. 코드나 PR 상태는 바꾸지 않습니다. 사용자가 명시적으로 호출한 경우에만 실행합니다.
+description: 저장소와 PR(또는 MR) 번호를 받아 그 변경 요청을 정적으로 리뷰하고 결과를 그 PR에 리뷰 댓글로 게시합니다. 코드나 PR 상태는 바꾸지 않습니다. 일반적인 PR·diff 리뷰 요청에는 쓰지 않습니다. 사용자가 명시적으로 호출한 경우에만 실행합니다.
 argument-hint: "<PR URL | 저장소 번호 | 번호> [--no-publish] [slot=<라벨>] [추가 지시]"
 disable-model-invocation: true
 ---

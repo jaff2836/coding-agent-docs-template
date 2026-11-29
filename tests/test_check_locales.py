@@ -912,6 +912,112 @@ class LocaleFixtureTests(unittest.TestCase):
         )
         self.assert_error("skill pair differs for design")
 
+    def skill_text(self, tag: str, skill_id: str) -> str:
+        return self.path(
+            "locales/%s/.agents/skills/%s/SKILL.md" % (tag, skill_id)
+        ).read_text(encoding="utf-8")
+
+    def write_skill_pair(self, tag: str, skill_id: str, text: str) -> None:
+        for adapter in (".agents", ".claude"):
+            self.path(
+                "locales/%s/%s/skills/%s/SKILL.md" % (tag, adapter, skill_id)
+            ).write_text(text, encoding="utf-8", newline="\n")
+
+    def test_shared_skill_section_drift_is_rejected(self) -> None:
+        cases = (
+            ("refactor", "safety-rules", "Do not run `stash`", "Never run `stash`"),
+            (
+                "project-analysis",
+                "evidence-status",
+                "- **Inference:** reasonably derived",
+                "- **Inference:** derived",
+            ),
+            (
+                "refactor",
+                "analysis-baseline",
+                "### 4.3 Current-Working-Tree Baseline",
+                "### 4.3 Working-Tree Baseline\n\nExtra rule.",
+            ),
+        )
+        for skill_id, section, old, new in cases:
+            with self.subTest(skill=skill_id, section=section):
+                original = self.skill_text("en", skill_id)
+                self.assertEqual(original.count(old), 1)
+                self.write_skill_pair("en", skill_id, original.replace(old, new))
+                errors = self.errors()
+                self.assert_error(
+                    "en shared skill section %s differs: bugfix != %s"
+                    % (section, skill_id),
+                    errors,
+                )
+                self.assertFalse(
+                    any("skill pair differs" in error for error in errors), errors
+                )
+                self.write_skill_pair("en", skill_id, original)
+        self.assertEqual(self.errors(), [])
+
+    def test_shared_skill_section_marker_must_be_registered_and_placed(self) -> None:
+        marker = "<!-- template-skill-shared:evidence-status -->"
+        heading = "### 2.2 Evidence Status\n\n"
+        original = self.skill_text("en", "project-analysis")
+        self.assertEqual(original.count(heading + marker), 1)
+        body_start = original.index(heading + marker) + len(heading + marker)
+        body_end = original.index("### 2.3 ")
+        cases = (
+            (
+                "missing",
+                original.replace(marker + "\n", "", 1),
+                "shared section markers differ",
+            ),
+            (
+                "fenced decoy",
+                original.replace(marker, "```\n" + marker + "\n```", 1),
+                "shared section markers differ",
+            ),
+            (
+                "duplicate",
+                original.replace(marker, marker + "\n\n" + marker, 1),
+                "marker %s must appear exactly once" % marker,
+            ),
+            (
+                "detached from its heading",
+                original.replace(heading + marker, heading + "Intro.\n\n" + marker, 1),
+                "marker %s must directly follow a Markdown heading" % marker,
+            ),
+            (
+                "empty",
+                original[:body_start] + "\n\n" + original[body_end:],
+                "shared section evidence-status is empty",
+            ),
+        )
+        for name, replacement, expected in cases:
+            with self.subTest(name=name):
+                self.assertNotEqual(replacement, original)
+                self.write_skill_pair("en", "project-analysis", replacement)
+                self.assert_error(
+                    "en:.agents/skills/project-analysis/SKILL.md " + expected
+                )
+        self.write_skill_pair("en", "project-analysis", original)
+
+        design = self.skill_text("en", "design")
+        for name, added, expected in (
+            (
+                "unlisted carrier",
+                "<!-- template-skill-shared:safety-rules -->",
+                "en:.agents/skills/design/SKILL.md shared section markers differ",
+            ),
+            (
+                "unknown section",
+                "<!-- template-skill-shared:undeclared -->",
+                "has unknown template marker",
+            ),
+        ):
+            with self.subTest(name=name):
+                self.write_skill_pair(
+                    "en", "design", design + "\n## Extra\n\n" + added + "\n\nText.\n"
+                )
+                self.assert_error(expected)
+
     def test_skill_frontmatter_name_must_match_manifest_id(self) -> None:
         for relative in (
             "locales/en/.agents/skills/design/SKILL.md",

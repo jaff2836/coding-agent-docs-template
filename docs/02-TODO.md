@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-29 (KST)
+- **Last reviewed:** 2026-11-30 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [TEMPLATE_GUIDE §5](./template/TEMPLATE_GUIDE.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -33,13 +33,12 @@
 
 ## In Progress
 
-- [ ] **T-080 payload README의 번들 skill 절 제거** — D-025. 2026-11-29 사용자 요청입니다. en·ko payload `README.md`에서 `## Bundled Skills`·`## 번들 스킬` 절과 그 아래 skill 경로 문장을 지웠습니다. root README의 같은 절은 그대로 둡니다. 기준은 GitLab `main` `35632f5`이고 branch `claude/t080-payload-readme-skills`에서 T-081과 함께 commit합니다.
-  - 남은 일: T-081과 같은 MR의 리뷰·필수 CI·통합, 그리고 다음 release의 release note와 en·ko TEMPLATE_GUIDE 변경 이력에 안내를 넣는 일입니다. README는 `merge` 정책이라 이미 적용한 저장소에서는 이 절을 직접 지워야 합니다.
-- [ ] **T-081 실사용 분석의 Medium 개선 세 건** — D-026. 2026-11-29 사용자 요청("Medium 먼저 하자", "이후 수정까지 합쳐서")입니다. T-080과 같은 branch·MR로 냅니다.
-  - placeholder 검색: en·ko DOCS_GUIDE 패턴의 `\{\{`를 `\{\{[^.]|\{\{$`로 좁혀, 채운 저장소에도 남는 일반형 `{{...}}` 줄(`AGENTS.md`와 `bugfix`·`refactor` skill 사본, locale마다 5줄)을 찾지 않습니다. 줄 끝에 남은 미완성 `{{`는 계속 찾습니다. `scripts/check_locales.py`는 패턴이 이 일반형을 찾으면 실패합니다(red-green 확인).
-  - 변경 이력: 2026-11-29 사용자 지시("changelog는 github/gitlab 전부 작성하는 식으로")에 따라 모든 판의 이력을 root `CHANGELOG.md`·`CHANGELOG.ko.md`에 적었습니다. locale TEMPLATE_GUIDE 「템플릿 변경 이력」의 v4.0.0~1.0 항목(판 28개, locale마다 164줄)을 판별 「적용 저장소용 상세」로 적고, 문서 링크는 파일 이름으로 바꿨습니다. locale에는 v4.0.0 항목과 GitHub changelog 링크만 남겼습니다. ko 판은 92.6KB에서 51.2KB, en 판은 89.6KB에서 49.3KB가 됐습니다. payload `check-docs.py`에 `HISTORY_TRANSLATIONS`를 더해 무인자 실행이 `CHANGELOG.ko.md`도 이력으로 읽습니다(red-green 확인). root `docs/template/TEMPLATE_GUIDE.md` §3·§6에 규칙을 적었습니다.
-  - locale TEMPLATE_GUIDE 「프로젝트에 적용하기」: 13단계 가운데 먼저 할 단계와 그 기능을 처음 쓸 때 해도 되는 단계를 한 문단으로 나눴습니다. 6단계를 미룰 때 `REVIEW.md`와 `.cursor/BUGBOT.md`의 불변조건 placeholder를 함께 지워야 한다는 것도 적었습니다. 두 경우를 export에서 흉내 내 `check-docs.py` 결과를 확인했습니다.
-  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release의 release note와 변경 이력 항목입니다. Low 권고(TEMPLATE_GUIDE의 외부 서비스 세부, agent가 읽는 분량)와 적용 저장소의 v4.0.0 업그레이드는 아직 정하지 않았습니다.
+- [ ] **T-082 skill 공통 절 통일과 Low 개선 두 건** — D-027·D-028·D-029. 2026-11-29~30 사용자 요청("외부-1, AGENTS-1, skill-2", "A로 하고 문구를 최대한 통일하자", "한 줄씩 남기는 안으로 확정")입니다. 기준은 GitLab `main` `ba460ce`이고 branch `claude/t082-skill-common-rules`에서 commit합니다.
+  - skill: `bugfix`·`refactor`·`project-analysis`의 겹치는 절 여덟 개를 같은 글로 맞추고 `<!-- template-skill-shared:<id> -->` marker를 달았습니다. `scripts/check_locales.py`의 `SKILL_SHARED_SECTIONS`가 등록을 소유하고, marker 누락·중복·미등록·heading에서 떨어짐·빈 본문·본문 차이를 거부합니다(red-green 확인). 세 skill은 여전히 파일 하나로 동작합니다. 공통 절에 서로의 규칙을 합치고 marker를 달아 ko 기준 `bugfix`는 15.6KB에서 17.4KB, `refactor`는 19.8KB에서 22.0KB, `project-analysis`는 18.4KB에서 19.6KB가 됐습니다.
+  - skill 문구: 용어를 "근거 상태"(en `Verified`)와 "산출물"로 통일했습니다. `bugfix`·`refactor`의 `description`에 쓰지 않는 경우를 넣고, 산출물 파일 이름을 §1에 적고, 지정한 ref 기준과 `git fetch` 예외를 분석 기준 절에 밝혔습니다. `review-round`·`design`은 링크 표기와 §번호 안내만, `pr-review`는 `description`만 고쳤습니다.
+  - `AGENTS.md`: en·ko·root의 skill 항목 네 개를 한 절의 한 줄씩으로 줄였습니다. `project-analysis`는 명시적인 전체 분석 요청에도 쓴다는 문장을 남겼습니다. ko payload는 17,739B에서 17,040B가 됐습니다.
+  - 리뷰어 관찰 기록: locale TEMPLATE_GUIDE 「리뷰어 조사 힌트」를 요점과 링크로 줄이고(ko 3.4KB → 1.2KB) 관찰 표와 Copilot 재요청 명령을 root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`로 옮겼습니다.
+  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 그리고 다음 release의 release note 항목입니다(skill은 `copy`라 업그레이드로 바뀌고, `AGENTS.md`는 `merge`라 직접 다시 병합). 실제 agent로 세 skill을 실행해 보는 행동 검증은 하지 않았습니다.
 
 ## Next
 
@@ -76,6 +75,8 @@ In Progress 다음에 시작할 작업이 없습니다. 새 작업은 사용자�
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-081 실사용 분석의 Medium 개선 세 건** — D-026. placeholder 검색이 일반형 `{{...}}` 줄을 찾지 않게 좁혔고, 모든 판의 이력을 root `CHANGELOG.md`·`CHANGELOG.ko.md`에 적어 locale TEMPLATE_GUIDE에는 현재 major만 남겼으며(ko 92.6KB → 51.2KB), 「프로젝트에 적용하기」에 먼저 할 단계와 미뤄도 되는 단계를 나눠 적었습니다. 통합: GitLab MR !20(`main` `ba460ce`). 아직 공개하지 않았고 다음 release의 release note에 넣습니다. GitHub `main` 동기화는 2026-11-29 사용자 지시로 대기 중입니다.
+- [x] **T-080 payload README의 번들 skill 절 제거** — D-025. en·ko payload `README.md`에서 `## Bundled Skills`·`## 번들 스킬` 절을 지웠고 root README의 같은 절은 두었습니다. 통합: GitLab MR !20(`main` `ba460ce`). 아직 공개하지 않았습니다. README는 `merge` 정책이라 이미 적용한 저장소에서는 이 절을 직접 지워야 한다는 안내를 다음 release note에 넣습니다.
 - [x] **T-079 root `design`·`review-round` skill을 ko payload와 동기화** — D-024. 2026-11-28 사용자 선택("Root skills first")입니다. root 두 skill의 `.agents`·`.claude` 사본에 ko payload의 `[template-contract:v1]` 행동 계약 블록을 넣어 ko와 byte 단위로 같게 했습니다. 무인자 `scripts/check-docs.py`는 이제 bundle의 skill 여섯 개 모두를 root·ko 네 사본으로 대조하고, `tests/test_check_docs.py`는 두 skill의 drift도 거부하는지 확인합니다. red-green 결과는 MR 본문에 있습니다. root·maintainer 변경이라 artifact와 release는 바뀌지 않습니다. 통합: 이 변경의 MR.
 - [x] **T-077 `v4.0.0` release** — 준비는 MR !16으로 통합됐고, 2026-11-27(KST) 사용자가 exact source `77c62d5`를 immutable Latest로 공개했습니다. candidate(`--base-version 3.3.1`)와 Windows 로컬, Buildkite Windows Build #230·Linux Build #212의 published 검증이 모두 통과했습니다. root README의 병합 안내는 새 경로 `artifact/docs/template/TEMPLATE_GUIDE.md`로 바꿨습니다. 상세는 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 공개 기록은 이 변경의 MR입니다.
 - [x] **T-078 Linux Buildkite의 published 검증 step** — 2026-11-27 사용자 요청("Linux step 추가 후 검증해 줘")입니다. `.buildkite/linux.yml`에 Windows와 같은 선택형 step을 더해, `RELEASE_VERIFY_VERSION`을 준 수동 build에서만 `python3 .buildkite/verify_published_release.py`를 실행합니다. Linux agent에는 `gh`와 읽기 전용 `GH_TOKEN`을 사용자가 준비했습니다(CI.md §6). `tests/test_buildkite_release_verification.py`는 두 pipeline이 이 step을 같은 조건으로 두는지 확인합니다. 실환경 실행 결과는 MR에 있고, 검증기가 대상 판이 Latest일 때만 통과한다는 조건을 CI.md §6과 root TEMPLATE_GUIDE §5에 적었습니다. root 도구·문서만 바뀌어 release가 필요 없습니다. 통합: 이 변경의 MR.

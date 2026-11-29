@@ -12,7 +12,7 @@
 - **Template source:** https://github.com/jaff2836/coding-agent-docs-template
 - **Template revision:** release 검증 시 exact source commit으로 확정
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-28
+- **Last reviewed:** 2026-11-30
 - **Review cadence:** maintainer 문서 체계 또는 source·artifact 소유권 변경 시
 
 ## 1. Maintainer 문서 지도
@@ -30,6 +30,8 @@
 | [TEMPLATE_GUIDE.md](./TEMPLATE_GUIDE.md) | source·artifact·배포 유지관리 보충 규칙 |
 | [CHANGELOG.md](../../CHANGELOG.md) | 공개 완료된 영문 릴리스 이력 |
 | [CHANGELOG.ko.md](../../CHANGELOG.ko.md) | 공개 완료된 한국어 릴리스 이력 |
+| [REVIEWER_NOTES.md](../../REVIEWER_NOTES.md) | 외부 리뷰어의 관찰 기록과 재요청 명령(영문). artifact 밖에서 release와 따로 고침 |
+| [REVIEWER_NOTES.ko.md](../../REVIEWER_NOTES.ko.md) | 같은 기록의 한국어판 |
 
 locale source의 가이드는 artifact 정본입니다. root maintainer 가이드는 locale
 본문을 번역·복제하지 않습니다.
