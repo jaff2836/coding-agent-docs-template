@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-30 (KST)
+- **Last reviewed:** 2026-12-01 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [TEMPLATE_GUIDE §5](./template/TEMPLATE_GUIDE.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -33,9 +33,10 @@
 
 ## In Progress
 
-- [ ] **T-084 리뷰 대기 중 다른 작업의 조건** — D-031. 2026-11-30 사용자 요청("리뷰 라운드 스킬에서 리뷰를 대기하는 동안 다른 작업을 진행해도 된다는 내용을 스킬 자체에 넣을까, 아니면 사용자가 안내하는 게 좋을까?", 제안한 안에 "진행해 줘")입니다. 기준은 GitLab `main` `12dc969`이고 branch `claude/t084-review-wait-work`에서 작업합니다.
-  - 바꾼 것: en·ko payload와 root `docs/REVIEW_ROUND.md` §3 1단계 끝에 「대기 중의 다른 작업」 문단을 더했습니다. 사용자가 요청한 작업만 하고, 대상 branch의 작업 트리와 head를 바꾸지 않으며(파일 수정은 별도 worktree), 라운드 위임을 그 작업에 쓰지 않고, 결과 확인을 계속하며, 결과가 오면 라운드를 먼저 처리합니다. `review-round` skill 어댑터와 `AGENTS.md`는 바꾸지 않았습니다.
-  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release note 항목입니다. `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소는 직접 병합해야 반영됩니다.
+- [ ] **T-085 `change-design`·`review-round`의 템플릿 없는 대체 절차** — D-032. 2026-11-30~12-01 사용자 요청("현재 우리 template 관련 내용이 있는 스킬들은 template 없을 때의 절차도 같이 관리했으면 해", "DESIGN.md가 없으면 DESIGN.md 에 적힌 절차 진행대로 하도록 본문에 넣자. review-round도 대체 절차가 본문에 있으면 좋겠는데")입니다. 기준은 GitLab `main` `1232a2d`이고 branch `claude/t085-skill-fallback`에서 작업합니다.
+  - 바꾼 것: en·ko payload와 root의 두 skill에 「DESIGN.md가 없을 때」·「REVIEW_ROUND.md가 없을 때」 절을 더하고, 첫머리에서 저장소 루트 기준으로 어느 경로를 따를지 정하게 했습니다. `review-round`의 대체 절은 템플릿 없이 쓰는 것을 권장하지 않는다는 안내를 파라미터 되읽기 첫 줄과 종료 보고에 넣게 합니다. locale·root TEMPLATE_GUIDE의 어댑터 설명도 고쳤습니다.
+  - 그대로 둔 것: 행동 계약 assertion·fixture·manifest, `refactor`의 승인 이후 절(DESIGN.md가 없으면 사용자가 지정한 방식으로 진행. 사용자가 `change-design`을 지정할 수 있어 맞는 문장입니다), skill `description`, root README입니다.
+  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release note 항목입니다. skill은 `copy` 정책이라 업그레이드로 바뀝니다.
 - [ ] **T-083 `design` skill 이름을 `change-design`으로 변경** — D-030. 2026-11-30 사용자 요청("내 design 스킬의 이름이 claude의 design(Make a new Design artifact from a brief)와 겹치는 것 같은데, 다른 괜찮은 이름 있나?", "merge 이후 별도 작업으로 진행해 줘", "이거야. change-design대로 진행해 줘.")입니다. 이름은 제안한 `change-design`으로 사용자가 확정했습니다. 기준은 GitLab `main` `ea331e7`이고 branch `claude/t083-change-design-skill`에서 작업했습니다. 통합: GitLab MR !22(`main` `12dc969`). release 항목이 남아 Completed로 옮기지 않습니다.
   - 바꾼 것: en·ko payload와 root의 `.agents`·`.claude` skill 폴더, front matter `name`, 제목, 계약 marker와 fixture id 세 개, `locales/manifest.json`, `scripts/check_locales.py`의 fixture registry, payload `check-docs.py`의 `SKILL_PAIRS`, root `check-docs.py`의 `SOURCE_COPY_SKILLS`, 테스트 세 파일입니다. 현재 계약을 설명하는 문서(DESIGN §1, DOCS_GUIDE 적용 체크리스트, locale TEMPLATE_GUIDE의 구조·skill 설명, root TEMPLATE_GUIDE, `refactor`의 승인 이후 절, PROJECT 현재 상태 표)의 이름도 바꿨습니다. root `README.md`·`README.ko.md`의 가이드 링크에는 최신 원본이라 공개 전 변경이 들어 있을 수 있으니 설치한 판의 가이드를 보라는 안내를 더했습니다(MR !22 리뷰 라운드 3, `4353036653/2`).
   - 그대로 둔 것: 정본 문서 `docs/template/DESIGN.md`의 이름, 행동 계약 assertion, CHANGELOG·변경 폴더·결정 기록·locale TEMPLATE_GUIDE v4.0.0 항목의 옛 이름, installer 테스트의 가상 `v2.0.0` release입니다. root `README.md`·`README.ko.md`는 설치 명령이 공개된 `latest`를 받으므로 그 release의 이름 `design`을 그대로 둡니다(MR !22 리뷰 라운드 1, `4352870895/1`).
@@ -80,6 +81,7 @@ In Progress 다음에 시작할 작업이 없습니다. 새 작업은 사용자�
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-084 리뷰 대기 중 다른 작업의 조건** — D-031. en·ko payload와 root `docs/REVIEW_ROUND.md` §3 1단계 끝에 「대기 중의 다른 작업」 문단을 더했습니다. 통합: GitLab MR !23(`main` `1232a2d`). prview가 리뷰 한도에 걸려 리뷰 결과 없이("리뷰되지 않음") 사용자 지시로 merge했습니다. 아직 공개하지 않았고, `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소는 직접 병합해야 한다는 안내를 다음 release note에 넣습니다.
 - [x] **T-082 skill 공통 절 통일과 Low 개선 두 건** — D-027·D-028·D-029. `bugfix`·`refactor`·`project-analysis`의 겹치는 절 여덟 개를 같은 글로 맞추고 `scripts/check_locales.py`의 `SKILL_SHARED_SECTIONS`로 대조하게 했고, en·ko·root `AGENTS.md`의 skill 항목 네 개를 한 줄씩으로 줄였으며, 리뷰어 관찰 기록을 root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`로 옮겼습니다. 통합: GitLab MR !21(`main` `ea331e7`). 아직 공개하지 않았고 다음 release note에 skill 변경(`copy`), `AGENTS.md` 재병합(`merge`), `REVIEWER_NOTES` 링크를 넣습니다. 실제 agent로 세 skill을 실행하는 행동 검증은 하지 않았습니다. GitHub `main` 동기화는 대기 중입니다.
 - [x] **T-081 실사용 분석의 Medium 개선 세 건** — D-026. placeholder 검색이 일반형 `{{...}}` 줄을 찾지 않게 좁혔고, 모든 판의 이력을 root `CHANGELOG.md`·`CHANGELOG.ko.md`에 적어 locale TEMPLATE_GUIDE에는 현재 major만 남겼으며(ko 92.6KB → 51.2KB), 「프로젝트에 적용하기」에 먼저 할 단계와 미뤄도 되는 단계를 나눠 적었습니다. 통합: GitLab MR !20(`main` `ba460ce`). 아직 공개하지 않았고 다음 release의 release note에 넣습니다. GitHub `main` 동기화는 2026-11-29 사용자 지시로 대기 중입니다.
 - [x] **T-080 payload README의 번들 skill 절 제거** — D-025. en·ko payload `README.md`에서 `## Bundled Skills`·`## 번들 스킬` 절을 지웠고 root README의 같은 절은 두었습니다. 통합: GitLab MR !20(`main` `ba460ce`). 아직 공개하지 않았습니다. README는 `merge` 정책이라 이미 적용한 저장소에서는 이 절을 직접 지워야 한다는 안내를 다음 release note에 넣습니다.
