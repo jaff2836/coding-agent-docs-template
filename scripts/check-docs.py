@@ -68,11 +68,12 @@ def read_source_file(relative_path: str) -> bytes:
     return resolved.read_bytes()
 
 
-# Every bundled skill. The root keeps the payload paths that the design and
-# review-round adapters link to, so the root copies this repository loads must
-# be the Korean payload byte for byte.
+# Every bundled skill. The root keeps the payload paths that the change-design
+# and review-round adapters link to, so the root copies this repository loads
+# must be the Korean payload byte for byte.
 SOURCE_COPY_SKILLS = (
-    "project-analysis", "bugfix", "pr-review", "refactor", "design", "review-round",
+    "project-analysis", "bugfix", "pr-review", "refactor", "change-design",
+    "review-round",
 )
 
 

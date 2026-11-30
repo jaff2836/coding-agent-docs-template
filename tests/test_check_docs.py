@@ -78,7 +78,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             ("bugfix", "# Skill\n"),
             ("pr-review", "# Skill\n"),
             ("refactor", "# Skill\n"),
-            ("design", "# Design\n"),
+            ("change-design", "# Design\n"),
             ("review-round", "# Review\n"),
         ):
             for prefix in (".claude", "locales/ko/.agents", "locales/ko/.claude"):
@@ -163,7 +163,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             self.assertIn("All checks passed", stdout)
 
     def test_every_skill_root_copy_must_match_the_ko_payload(self) -> None:
-        for name in ("bugfix", "pr-review", "refactor", "design", "review-round"):
+        for name in ("bugfix", "pr-review", "refactor", "change-design", "review-round"):
             with self.subTest(skill=name), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 self.write_source(root)

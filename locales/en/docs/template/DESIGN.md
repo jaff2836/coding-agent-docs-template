@@ -14,7 +14,7 @@ Apply this process to the following changes.
 - A change to structure, technology stack, public contracts, or data schemas, or one that requires a migration
 - A change with at least two reasonable alternatives that requires a trade-off decision
 - A new feature or user behavior change whose requirements are ambiguous, or whose intent and requirements must be preserved across multiple sessions
-- A request in which the user explicitly invokes the `design` skill
+- A request in which the user explicitly invokes the `change-design` skill
 
 Do not repeat the full process for the following.
 
@@ -23,7 +23,7 @@ Do not repeat the full process for the following.
 - A clear change limited to documentation, tests, or comments
 - Implementation of an already approved product or extension SPEC or decision. Link its requirements and completion criteria and write only the necessary implementation plan. If the requirements, contracts, or completion criteria need to change, apply this process to that change.
 
-An explicit `design` invocation takes precedence over the exceptions. Use the minimum deliverables below for a small request. When the request is unclear, ask only the questions needed to make a decision, and do not ask the user to reapprove something already agreed in the conversation.
+An explicit `change-design` invocation takes precedence over the exceptions. Use the minimum deliverables below for a small request. When the request is unclear, ask only the questions needed to make a decision, and do not ask the user to reapprove something already agreed in the conversation.
 
 ## 2. Scale and Deliverables
 

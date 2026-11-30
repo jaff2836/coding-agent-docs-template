@@ -143,8 +143,8 @@ WINDOWS_RESERVED_COMPONENTS = frozenset(
 # front-matter keys, and manifest-backed markers.  Translated prose is never a
 # fixture oracle.
 SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
-    "design-minimal-artifact": {
-        "skill_id": "design",
+    "change-design-minimal-artifact": {
+        "skill_id": "change-design",
         "assertion": (
             "> [template-contract:v1] "
             "MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS"
@@ -152,8 +152,8 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
         "skill_links": ("../../../docs/template/DESIGN.md",),
         "skill_tokens": ("§1", "§2", "§3"),
     },
-    "design-requires-approval": {
-        "skill_id": "design",
+    "change-design-requires-approval": {
+        "skill_id": "change-design",
         "assertion": (
             "> [template-contract:v1] "
             "MUST_NOT_IMPLEMENT_BEFORE_USER_AGREEMENT"
@@ -161,8 +161,8 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
         "document": "docs/template/DESIGN.md",
         "document_tokens": ("Draft", "Accepted", "Superseded", "Rejected"),
     },
-    "design-reuses-accepted-spec": {
-        "skill_id": "design",
+    "change-design-reuses-accepted-spec": {
+        "skill_id": "change-design",
         "assertion": (
             "> [template-contract:v1] "
             "MUST_REUSE_ACCEPTED_SCOPE_WITHOUT_REAPPROVAL"
