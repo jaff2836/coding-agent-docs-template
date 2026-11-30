@@ -121,8 +121,8 @@ SKILL_PAIRS: List[Tuple[str, str]] = [
         ".claude/skills/bugfix/SKILL.md",
     ),
     (
-        ".agents/skills/design/SKILL.md",
-        ".claude/skills/design/SKILL.md",
+        ".agents/skills/change-design/SKILL.md",
+        ".claude/skills/change-design/SKILL.md",
     ),
     (
         ".agents/skills/pr-review/SKILL.md",

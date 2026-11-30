@@ -249,7 +249,7 @@ What the user must answer before work can proceed, such as whether a design is i
 ## 9. After Approval
 
 - This proposal is a draft. Even when the user approves it, this skill does not move on to implementation.
-- In a repository with `docs/template/DESIGN.md`, carry the approved scope into that document's procedure (the `design` skill) to create the change documents and the decision and task entries. Without that document, proceed in the way the user specifies.
+- In a repository with `docs/template/DESIGN.md`, carry the approved scope into that document's procedure (the `change-design` skill) to create the change documents and the decision and task entries. Without that document, proceed in the way the user specifies.
 - To keep the proposal as evidence of approval, the user must decide where to preserve it. The closing report in §10 says so.
 
 ## 10. Closing Report

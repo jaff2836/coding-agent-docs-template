@@ -1,20 +1,20 @@
 ---
-name: design
+name: change-design
 description: 구조·기술 스택·공개 계약·스키마·마이그레이션·대안 간 트레이드오프가 있는 변경, 또는 요구가 모호하거나 여러 세션에 걸쳐 의도를 보존할 기능 변경의 설계를 진행합니다. Intent 확인 → Spec·대안·설계 → 실행 계획 → 사용자 합의. 작은 변경에는 최소 문서를 쓰고, 승인된 설계의 구현에는 전체 절차를 반복하지 않습니다. 명시 호출 시에는 적용합니다.
 argument-hint: "[변경 요약]"
 ---
 
-# Design
+# Change Design
 
-<!-- template-skill-contract:design:v1 -->
+<!-- template-skill-contract:change-design:v1 -->
 
 아래 `[template-contract:v1]` assertion은 정본 행동 계약입니다. 현지화 prose는 이 계약을 거스르면 안 됩니다.
 
-<!-- template-skill-fixture:design-minimal-artifact -->
+<!-- template-skill-fixture:change-design-minimal-artifact -->
 > [template-contract:v1] MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS
-<!-- template-skill-fixture:design-requires-approval -->
+<!-- template-skill-fixture:change-design-requires-approval -->
 > [template-contract:v1] MUST_NOT_IMPLEMENT_BEFORE_USER_AGREEMENT
-<!-- template-skill-fixture:design-reuses-accepted-spec -->
+<!-- template-skill-fixture:change-design-reuses-accepted-spec -->
 > [template-contract:v1] MUST_REUSE_ACCEPTED_SCOPE_WITHOUT_REAPPROVAL
 
 1. [docs/template/DESIGN.md](../../../docs/template/DESIGN.md) §1 적용 조건을 확인합니다. 전체 절차 대상이 아니면 관련 상위 설계와 필요한 실행 계획만 확인하고 요청을 수행합니다. 이 문서가 저장소에 없으면 이 절차를 적용하지 않고 그 사실을 알립니다. 아래 단계의 §번호는 이 문서의 절을 가리킵니다.

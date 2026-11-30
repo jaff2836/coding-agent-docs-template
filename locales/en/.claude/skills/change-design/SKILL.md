@@ -1,20 +1,20 @@
 ---
-name: design
+name: change-design
 description: Design changes involving structure, the technology stack, public contracts, schemas, migrations, or trade-offs between alternatives, as well as feature changes whose requirements are ambiguous or whose intent must be preserved across sessions. Confirm Intent → define the Spec, alternatives, and design → create an execution plan → reach user agreement. Use minimal documentation for small changes, and do not repeat the full procedure when implementing an approved design. Apply when explicitly invoked.
 argument-hint: "[change summary]"
 ---
 
-# Design
+# Change Design
 
-<!-- template-skill-contract:design:v1 -->
+<!-- template-skill-contract:change-design:v1 -->
 
 The following `[template-contract:v1]` assertions are normative. Localized prose must not contradict them.
 
-<!-- template-skill-fixture:design-minimal-artifact -->
+<!-- template-skill-fixture:change-design-minimal-artifact -->
 > [template-contract:v1] MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS
-<!-- template-skill-fixture:design-requires-approval -->
+<!-- template-skill-fixture:change-design-requires-approval -->
 > [template-contract:v1] MUST_NOT_IMPLEMENT_BEFORE_USER_AGREEMENT
-<!-- template-skill-fixture:design-reuses-accepted-spec -->
+<!-- template-skill-fixture:change-design-reuses-accepted-spec -->
 > [template-contract:v1] MUST_REUSE_ACCEPTED_SCOPE_WITHOUT_REAPPROVAL
 
 1. Check the applicability criteria in [docs/template/DESIGN.md](../../../docs/template/DESIGN.md) §1. If the change does not require the full procedure, review only the relevant parent design and necessary execution plan, then carry out the request. If this document is missing from the repository, do not apply this procedure; say so. The § numbers in the steps below refer to sections of this document.

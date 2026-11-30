@@ -33,12 +33,10 @@
 
 ## In Progress
 
-- [ ] **T-082 skill 공통 절 통일과 Low 개선 두 건** — D-027·D-028·D-029. 2026-11-29~30 사용자 요청("외부-1, AGENTS-1, skill-2", "A로 하고 문구를 최대한 통일하자", "한 줄씩 남기는 안으로 확정")입니다. 기준은 GitLab `main` `ba460ce`이고 branch `claude/t082-skill-common-rules`에서 commit합니다.
-  - skill: `bugfix`·`refactor`·`project-analysis`의 겹치는 절 여덟 개를 같은 글로 맞추고 `<!-- template-skill-shared:<id> -->` marker를 달았습니다. `scripts/check_locales.py`의 `SKILL_SHARED_SECTIONS`가 등록을 소유하고, marker 누락·중복·미등록·heading에서 떨어짐·빈 본문·본문 차이를 거부합니다(red-green 확인). 세 skill은 여전히 파일 하나로 동작합니다. 공통 절에 서로의 규칙을 합치고 marker를 달아 ko 기준 `bugfix`는 15.6KB에서 17.4KB, `refactor`는 19.8KB에서 22.0KB, `project-analysis`는 18.4KB에서 19.6KB가 됐습니다.
-  - skill 문구: 용어를 "근거 상태"(en `Verified`)와 "산출물"로 통일했습니다. `bugfix`·`refactor`의 `description`에 쓰지 않는 경우를 넣고, 산출물 파일 이름을 §1에 적고, 지정한 ref 기준과 `git fetch` 예외를 분석 기준 절에 밝혔습니다. `review-round`·`design`은 링크 표기와 §번호 안내만, `pr-review`는 `description`만 고쳤습니다.
-  - `AGENTS.md`: en·ko·root의 skill 항목 네 개를 한 절의 한 줄씩으로 줄였습니다. `project-analysis`는 명시적인 전체 분석 요청에도 쓴다는 문장을 남겼습니다. ko payload는 17,739B에서 17,040B가 됐습니다.
-  - 리뷰어 관찰 기록: locale TEMPLATE_GUIDE 「리뷰어 조사 힌트」를 요점과 링크로 줄이고(ko 3.4KB → 1.2KB) 관찰 표와 Copilot 재요청 명령을 root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`로 옮겼습니다.
-  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 그리고 다음 release의 release note 항목입니다(skill은 `copy`라 업그레이드로 바뀌고, `AGENTS.md`는 `merge`라 직접 다시 병합). 실제 agent로 세 skill을 실행해 보는 행동 검증은 하지 않았습니다.
+- [ ] **T-083 `design` skill 이름을 `change-design`으로 변경** — D-030. 2026-11-30 사용자 요청("내 design 스킬의 이름이 claude의 design(Make a new Design artifact from a brief)와 겹치는 것 같은데, 다른 괜찮은 이름 있나?", "merge 이후 별도 작업으로 진행해 줘", "이거야. change-design대로 진행해 줘.")입니다. 이름은 제안한 `change-design`으로 사용자가 확정했습니다. 기준은 GitLab `main` `ea331e7`이고 branch `claude/t083-change-design-skill`에서 작업합니다.
+  - 바꾼 것: en·ko payload와 root의 `.agents`·`.claude` skill 폴더, front matter `name`, 제목, 계약 marker와 fixture id 세 개, `locales/manifest.json`, `scripts/check_locales.py`의 fixture registry, payload `check-docs.py`의 `SKILL_PAIRS`, root `check-docs.py`의 `SOURCE_COPY_SKILLS`, 테스트 세 파일입니다. 현재 계약을 설명하는 문서(DESIGN §1, DOCS_GUIDE 적용 체크리스트, locale TEMPLATE_GUIDE의 구조·skill 설명, root README·TEMPLATE_GUIDE, `refactor`의 승인 이후 절, PROJECT 현재 상태 표)의 이름도 바꿨습니다.
+  - 그대로 둔 것: 정본 문서 `docs/template/DESIGN.md`의 이름, 행동 계약 assertion, CHANGELOG·변경 폴더·결정 기록·locale TEMPLATE_GUIDE v4.0.0 항목의 옛 이름, installer 테스트의 가상 `v2.0.0` release입니다.
+  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release의 version 등급(`v4.0.0`은 경로 변경을 major로 봤습니다)과 release note 항목입니다. release note에는 새 `scripts/check-docs.py`와 `change-design` skill을 함께 바꾸고 옛 `.agents/skills/design/`·`.claude/skills/design/`은 직접 지우라고 적습니다. installer는 사라진 경로를 지우지 않습니다.
 
 ## Next
 
@@ -75,6 +73,7 @@ In Progress 다음에 시작할 작업이 없습니다. 새 작업은 사용자�
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-082 skill 공통 절 통일과 Low 개선 두 건** — D-027·D-028·D-029. `bugfix`·`refactor`·`project-analysis`의 겹치는 절 여덟 개를 같은 글로 맞추고 `scripts/check_locales.py`의 `SKILL_SHARED_SECTIONS`로 대조하게 했고, en·ko·root `AGENTS.md`의 skill 항목 네 개를 한 줄씩으로 줄였으며, 리뷰어 관찰 기록을 root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`로 옮겼습니다. 통합: GitLab MR !21(`main` `ea331e7`). 아직 공개하지 않았고 다음 release note에 skill 변경(`copy`), `AGENTS.md` 재병합(`merge`), `REVIEWER_NOTES` 링크를 넣습니다. 실제 agent로 세 skill을 실행하는 행동 검증은 하지 않았습니다. GitHub `main` 동기화는 대기 중입니다.
 - [x] **T-081 실사용 분석의 Medium 개선 세 건** — D-026. placeholder 검색이 일반형 `{{...}}` 줄을 찾지 않게 좁혔고, 모든 판의 이력을 root `CHANGELOG.md`·`CHANGELOG.ko.md`에 적어 locale TEMPLATE_GUIDE에는 현재 major만 남겼으며(ko 92.6KB → 51.2KB), 「프로젝트에 적용하기」에 먼저 할 단계와 미뤄도 되는 단계를 나눠 적었습니다. 통합: GitLab MR !20(`main` `ba460ce`). 아직 공개하지 않았고 다음 release의 release note에 넣습니다. GitHub `main` 동기화는 2026-11-29 사용자 지시로 대기 중입니다.
 - [x] **T-080 payload README의 번들 skill 절 제거** — D-025. en·ko payload `README.md`에서 `## Bundled Skills`·`## 번들 스킬` 절을 지웠고 root README의 같은 절은 두었습니다. 통합: GitLab MR !20(`main` `ba460ce`). 아직 공개하지 않았습니다. README는 `merge` 정책이라 이미 적용한 저장소에서는 이 절을 직접 지워야 한다는 안내를 다음 release note에 넣습니다.
 - [x] **T-079 root `design`·`review-round` skill을 ko payload와 동기화** — D-024. 2026-11-28 사용자 선택("Root skills first")입니다. root 두 skill의 `.agents`·`.claude` 사본에 ko payload의 `[template-contract:v1]` 행동 계약 블록을 넣어 ko와 byte 단위로 같게 했습니다. 무인자 `scripts/check-docs.py`는 이제 bundle의 skill 여섯 개 모두를 root·ko 네 사본으로 대조하고, `tests/test_check_docs.py`는 두 skill의 drift도 거부하는지 확인합니다. red-green 결과는 MR 본문에 있습니다. root·maintainer 변경이라 artifact와 release는 바뀌지 않습니다. 통합: 이 변경의 MR.

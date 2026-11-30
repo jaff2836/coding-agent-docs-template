@@ -905,12 +905,12 @@ class LocaleFixtureTests(unittest.TestCase):
         self.assert_error("docs/template/DOCS_GUIDE.md Python command inventory differs")
 
     def test_skill_pair_byte_drift_is_rejected(self) -> None:
-        path = self.path("locales/en/.claude/skills/design/SKILL.md")
+        path = self.path("locales/en/.claude/skills/change-design/SKILL.md")
         path.write_text(
             path.read_text(encoding="utf-8") + "\n<!-- drift -->\n",
             encoding="utf-8",
         )
-        self.assert_error("skill pair differs for design")
+        self.assert_error("skill pair differs for change-design")
 
     def skill_text(self, tag: str, skill_id: str) -> str:
         return self.path(
@@ -999,12 +999,12 @@ class LocaleFixtureTests(unittest.TestCase):
                 )
         self.write_skill_pair("en", "project-analysis", original)
 
-        design = self.skill_text("en", "design")
+        design = self.skill_text("en", "change-design")
         for name, added, expected in (
             (
                 "unlisted carrier",
                 "<!-- template-skill-shared:safety-rules -->",
-                "en:.agents/skills/design/SKILL.md shared section markers differ",
+                "en:.agents/skills/change-design/SKILL.md shared section markers differ",
             ),
             (
                 "unknown section",
@@ -1014,23 +1014,23 @@ class LocaleFixtureTests(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.write_skill_pair(
-                    "en", "design", design + "\n## Extra\n\n" + added + "\n\nText.\n"
+                    "en", "change-design", design + "\n## Extra\n\n" + added + "\n\nText.\n"
                 )
                 self.assert_error(expected)
 
     def test_skill_frontmatter_name_must_match_manifest_id(self) -> None:
         for relative in (
-            "locales/en/.agents/skills/design/SKILL.md",
-            "locales/en/.claude/skills/design/SKILL.md",
+            "locales/en/.agents/skills/change-design/SKILL.md",
+            "locales/en/.claude/skills/change-design/SKILL.md",
         ):
             path = self.path(relative)
             path.write_text(
                 path.read_text(encoding="utf-8").replace(
-                    "name: design", "name: wrong-design", 1
+                    "name: change-design", "name: wrong-design", 1
                 ),
                 encoding="utf-8",
             )
-        self.assert_error("front matter name must equal skill id design exactly once")
+        self.assert_error("front matter name must equal skill id change-design exactly once")
 
     def test_review_round_invocation_boolean_is_narrowly_validated(self) -> None:
         relatives = (
@@ -1164,12 +1164,12 @@ class LocaleFixtureTests(unittest.TestCase):
         manifest = self.load_manifest()
         manifest["contracts"]["skills"][0]["fixture_ids"] = ["wrong-skill-fixture"]
         self.write_manifest(manifest)
-        self.assert_error("does not belong to skill design")
+        self.assert_error("does not belong to skill change-design")
 
     def test_skill_fixture_registry_rejects_arbitrary_and_missing_consumers(self) -> None:
         manifest = self.load_manifest()
         fixtures = manifest["contracts"]["skills"][0]["fixture_ids"]
-        fixtures[0] = "design-made-up"
+        fixtures[0] = "change-design-made-up"
         self.write_manifest(manifest)
         self.assert_error("has no fixture implementation")
 
@@ -1179,12 +1179,12 @@ class LocaleFixtureTests(unittest.TestCase):
         self.assert_error("is not declared in the manifest")
 
     def test_skill_fixture_marker_and_observable_are_enforced(self) -> None:
-        skill = self.path("locales/en/.agents/skills/design/SKILL.md")
-        peer = self.path("locales/en/.claude/skills/design/SKILL.md")
+        skill = self.path("locales/en/.agents/skills/change-design/SKILL.md")
+        peer = self.path("locales/en/.claude/skills/change-design/SKILL.md")
         for path in (skill, peer):
             path.write_text(
                 path.read_text(encoding="utf-8").replace(
-                    "<!-- template-skill-fixture:design-minimal-artifact -->\n",
+                    "<!-- template-skill-fixture:change-design-minimal-artifact -->\n",
                     "",
                     1,
                 ),
@@ -1195,7 +1195,7 @@ class LocaleFixtureTests(unittest.TestCase):
         for path in (skill, peer):
             text = path.read_text(encoding="utf-8")
             path.write_text(
-                text.replace("<!-- template-skill-contract:design:v1 -->\n", "<!-- template-skill-contract:design:v1 -->\n<!-- template-skill-fixture:design-minimal-artifact -->\n", 1)
+                text.replace("<!-- template-skill-contract:change-design:v1 -->\n", "<!-- template-skill-contract:change-design:v1 -->\n<!-- template-skill-fixture:change-design-minimal-artifact -->\n", 1)
                 .replace("../../../docs/template/DESIGN.md", "../../../docs/00-PROJECT.md"),
                 encoding="utf-8",
             )
@@ -1203,8 +1203,8 @@ class LocaleFixtureTests(unittest.TestCase):
 
     def test_skill_fixture_tokens_and_links_reject_decoys(self) -> None:
         relatives = (
-            "locales/en/.agents/skills/design/SKILL.md",
-            "locales/en/.claude/skills/design/SKILL.md",
+            "locales/en/.agents/skills/change-design/SKILL.md",
+            "locales/en/.claude/skills/change-design/SKILL.md",
         )
         originals = {
             relative: self.path(relative).read_text(encoding="utf-8")
@@ -1266,17 +1266,17 @@ class LocaleFixtureTests(unittest.TestCase):
     def test_skill_fixture_assertions_are_exact_and_adjacent(self) -> None:
         cases = (
             (
-                "design",
+                "change-design",
                 "MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS",
                 "MAY_USE_ANY_DESIGN_ARTIFACTS",
             ),
             (
-                "design",
+                "change-design",
                 "MUST_NOT_IMPLEMENT_BEFORE_USER_AGREEMENT",
                 "MAY_IMPLEMENT_BEFORE_USER_AGREEMENT",
             ),
             (
-                "design",
+                "change-design",
                 "MUST_REUSE_ACCEPTED_SCOPE_WITHOUT_REAPPROVAL",
                 "MUST_REAPPROVE_ACCEPTED_SCOPE",
             ),
@@ -1368,14 +1368,14 @@ class LocaleFixtureTests(unittest.TestCase):
                         originals[relative], encoding="utf-8"
                     )
 
-        marker = "<!-- template-skill-fixture:design-minimal-artifact -->"
+        marker = "<!-- template-skill-fixture:change-design-minimal-artifact -->"
         assertion = (
             "> [template-contract:v1] "
             "MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS"
         )
         for relative in (
-            "locales/en/.agents/skills/design/SKILL.md",
-            "locales/en/.claude/skills/design/SKILL.md",
+            "locales/en/.agents/skills/change-design/SKILL.md",
+            "locales/en/.claude/skills/change-design/SKILL.md",
         ):
             path = self.path(relative)
             text = path.read_text(encoding="utf-8")
@@ -1390,14 +1390,14 @@ class LocaleFixtureTests(unittest.TestCase):
         self.assert_error("must be followed by its exact assertion")
 
     def test_skill_fixture_marker_and_assertion_cannot_use_fenced_decoys(self) -> None:
-        marker = "<!-- template-skill-fixture:design-minimal-artifact -->"
+        marker = "<!-- template-skill-fixture:change-design-minimal-artifact -->"
         assertion = (
             "> [template-contract:v1] "
             "MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS"
         )
         relatives = (
-            "locales/en/.agents/skills/design/SKILL.md",
-            "locales/en/.claude/skills/design/SKILL.md",
+            "locales/en/.agents/skills/change-design/SKILL.md",
+            "locales/en/.claude/skills/change-design/SKILL.md",
         )
         originals = {
             relative: self.path(relative).read_text(encoding="utf-8")

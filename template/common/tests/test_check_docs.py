@@ -44,7 +44,7 @@ def write_minimal_artifact(root: Path) -> None:
         "docs/template/DOCS_GUIDE.md",
         "# Documentation Guide\n\n- **Template version:** 1.0.0\n",
     )
-    write(root, ".agents/skills/design/SKILL.md", "# Design\n")
+    write(root, ".agents/skills/change-design/SKILL.md", "# Design\n")
     write(root, ".agents/skills/project-analysis/SKILL.md", "# Analysis\n")
     write(root, ".agents/skills/review-round/SKILL.md", "# Review\n")
     for name in ("bugfix", "pr-review", "refactor", "review-round"):
@@ -191,9 +191,9 @@ class CheckDocsTests(unittest.TestCase):
             parent = Path(directory)
             root = parent / "artifact"
             outside = parent / "SKILL.md"
-            write(root, ".agents/skills/design/SKILL.md", "# Design\n")
+            write(root, ".agents/skills/change-design/SKILL.md", "# Design\n")
             outside.write_text("# Design\n", encoding="utf-8")
-            copy = root / ".claude/skills/design/SKILL.md"
+            copy = root / ".claude/skills/change-design/SKILL.md"
             copy.parent.mkdir(parents=True)
             self.symlink_or_skip(copy, outside)
 
@@ -203,8 +203,8 @@ class CheckDocsTests(unittest.TestCase):
                 "SKILL_PAIRS",
                 [
                     (
-                        ".agents/skills/design/SKILL.md",
-                        ".claude/skills/design/SKILL.md",
+                        ".agents/skills/change-design/SKILL.md",
+                        ".claude/skills/change-design/SKILL.md",
                     )
                 ],
             ):

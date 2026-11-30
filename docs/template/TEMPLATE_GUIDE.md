@@ -56,7 +56,7 @@ python3 scripts/check-locales.py --require-stable
 root `CHANGELOG.md`에서 현재 version 이력을 확인하고, 이 파일과 번역본
 `CHANGELOG.ko.md`의 이력 안에 있는 절 번호 참조는 대조하지 않습니다. top-level `locales/`와
 `template/`은 재귀 문서 탐색에서 제외합니다. `docs/locales/` 같은 중첩 경로는
-제외하지 않습니다. 별도로 bundle의 skill 여섯 개(`design`, `review-round`,
+제외하지 않습니다. 별도로 bundle의 skill 여섯 개(`change-design`, `review-round`,
 `project-analysis`, `bugfix`, `refactor`, `pr-review`)마다 root와
 `locales/ko`의 `.agents`·`.claude` `SKILL.md` 네 사본이 byte-identical한지
 확인하며(D-024), 파일 누락·읽기 실패·저장소 밖 경로·사본 차이는 실패로
@@ -108,7 +108,7 @@ locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 
   locale `AGENTS.md`는 export되는 프로젝트 규칙입니다.
 - root [문서 운영 보충 안내](./DOCS_GUIDE.md)는 maintainer 상태·ID·release
   기록 방식을, locale `DOCS_GUIDE.md`는 적용 프로젝트 문서 체계를 소유합니다.
-- `design`과 `review-round` skill은 locale의 정본 절차를 가리키는 adapter이고,
+- `change-design`과 `review-round` skill은 locale의 정본 절차를 가리키는 adapter이고,
   `project-analysis`는 독립 로딩 가능한 분석 계약을 본문에 담습니다. `bugfix`,
   `refactor`, `pr-review`도 절차 전체를 본문에 담습니다.
 - `bugfix`·`refactor`·`project-analysis`가 함께 쓰는 규칙은 공통 문서로 빼지 않고
