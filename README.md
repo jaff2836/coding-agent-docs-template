@@ -95,7 +95,7 @@ The installer verifies the release manifest, checksums, and its own bytes before
 
 1. Replace the placeholders, project information, and commands in `README.md` and `AGENTS.md`.
 2. Record the product baseline in `docs/00-PROJECT.md` and current work in `docs/02-TODO.md`.
-3. Use the `change-design` process for changes to architecture or public contracts.
+3. Use the `design` process for changes to architecture or public contracts.
 4. Follow `docs/REVIEW.md` for PR reviews; invoke `review-round` only for an iterative fix-and-rereview cycle.
 
 Each tool reads the same contract through fixed paths in `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, `.cursor/`, and `.omp/`.
@@ -127,7 +127,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 - **Shared instructions:** `AGENTS.md`, `CLAUDE.md`, and tool-specific integration files
 - **Document system:** project baseline, design, TODO, review, and CI guidance
-- **Skills:** `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review`
+- **Skills:** `design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review`
 - **Multilingual delivery:** `template/common/`, `locales/en/`, `locales/ko/`, the manifest, and the schema
 - **Tools:** documentation and locale checks, export, release packaging and verification, and installation
 
@@ -135,7 +135,7 @@ Structure and adoption checklists: [English Template Guide](./locales/en/docs/te
 
 ## Bundled skills
 
-- **`change-design`:** turns structural or public-contract changes into the minimum necessary intent, specification, and execution plan before implementation.
+- **`design`:** turns structural or public-contract changes into the minimum necessary intent, specification, and execution plan before implementation.
 - **`project-analysis`:** performs an explicitly requested, evidence-based whole-project assessment, read-only by default, and reaches a GO, conditional, no-go, or insufficient-evidence decision.
 - **`review-round`:** runs an explicitly invoked review/fix cycle against the exact PR head and merges only after the configured gate passes and the user confirms.
 - **`bugfix`:** when explicitly invoked, finds bugs and quality improvements in the repository and records them in a single report file; it does not fix code.

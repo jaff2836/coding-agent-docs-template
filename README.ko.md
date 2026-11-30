@@ -95,7 +95,7 @@ installer는 쓰기 전에 release manifest, checksum과 자기 자신의 byte�
 
 1. `README.md`와 `AGENTS.md`의 placeholder, 프로젝트 정보와 명령을 실제 값으로 바꿉니다.
 2. 제품 기준은 `docs/00-PROJECT.md`, 진행 상태는 `docs/02-TODO.md`에 기록합니다.
-3. 구조·공개 계약을 바꾸는 작업은 `change-design` 절차를 사용합니다.
+3. 구조·공개 계약을 바꾸는 작업은 `design` 절차를 사용합니다.
 4. PR 리뷰는 `docs/REVIEW.md`를 따르고, 반복 수정·재리뷰가 필요할 때만 `review-round`를 명시적으로 호출합니다.
 
 각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, `.cursor/`, `.omp/`의 고정 경로를 통해 같은 계약을 읽습니다.
@@ -127,7 +127,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 - **공통 지침:** `AGENTS.md`, `CLAUDE.md`와 도구별 연결 파일
 - **문서 체계:** 프로젝트 기준, 설계, TODO, 리뷰 및 CI 가이드
-- **스킬:** `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`
+- **스킬:** `design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`
 - **다국어 배포:** `template/common/`, `locales/en/`, `locales/ko/`, manifest와 schema
 - **도구:** 문서·locale 검사, export, release package·검증, installer
 
@@ -135,7 +135,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 ## 번들 스킬
 
-- **`change-design`:** 구조나 공개 계약을 바꾸기 전에 필요한 최소 Intent·Spec·실행 계획과 사용자 합의를 정리합니다.
+- **`design`:** 구조나 공개 계약을 바꾸기 전에 필요한 최소 Intent·Spec·실행 계획과 사용자 합의를 정리합니다.
 - **`project-analysis`:** 명시적으로 요청된 프로젝트 전체를 기본 읽기 전용으로 근거 중심 분석하고 GO·조건부 GO·NO-GO·근거 부족 중 하나로 판단합니다.
 - **`review-round`:** 명시적으로 시작한 PR 리뷰·수정 라운드를 exact head 기준으로 진행하고, 설정한 gate 통과와 사용자 확인 후에만 merge합니다.
 - **`bugfix`:** 명시적으로 호출하면 저장소의 버그와 품질 개선 지점을 찾아 보고서 파일 하나로 남깁니다. 코드는 고치지 않습니다.

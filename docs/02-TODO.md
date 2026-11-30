@@ -34,9 +34,9 @@
 ## In Progress
 
 - [ ] **T-083 `design` skill 이름을 `change-design`으로 변경** — D-030. 2026-11-30 사용자 요청("내 design 스킬의 이름이 claude의 design(Make a new Design artifact from a brief)와 겹치는 것 같은데, 다른 괜찮은 이름 있나?", "merge 이후 별도 작업으로 진행해 줘", "이거야. change-design대로 진행해 줘.")입니다. 이름은 제안한 `change-design`으로 사용자가 확정했습니다. 기준은 GitLab `main` `ea331e7`이고 branch `claude/t083-change-design-skill`에서 작업합니다.
-  - 바꾼 것: en·ko payload와 root의 `.agents`·`.claude` skill 폴더, front matter `name`, 제목, 계약 marker와 fixture id 세 개, `locales/manifest.json`, `scripts/check_locales.py`의 fixture registry, payload `check-docs.py`의 `SKILL_PAIRS`, root `check-docs.py`의 `SOURCE_COPY_SKILLS`, 테스트 세 파일입니다. 현재 계약을 설명하는 문서(DESIGN §1, DOCS_GUIDE 적용 체크리스트, locale TEMPLATE_GUIDE의 구조·skill 설명, root README·TEMPLATE_GUIDE, `refactor`의 승인 이후 절, PROJECT 현재 상태 표)의 이름도 바꿨습니다.
-  - 그대로 둔 것: 정본 문서 `docs/template/DESIGN.md`의 이름, 행동 계약 assertion, CHANGELOG·변경 폴더·결정 기록·locale TEMPLATE_GUIDE v4.0.0 항목의 옛 이름, installer 테스트의 가상 `v2.0.0` release입니다.
-  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release의 version 등급(`v4.0.0`은 경로 변경을 major로 봤습니다)과 release note 항목입니다. release note에는 새 `scripts/check-docs.py`와 `change-design` skill을 함께 바꾸고 옛 `.agents/skills/design/`·`.claude/skills/design/`은 직접 지우라고 적습니다. installer는 사라진 경로를 지우지 않습니다.
+  - 바꾼 것: en·ko payload와 root의 `.agents`·`.claude` skill 폴더, front matter `name`, 제목, 계약 marker와 fixture id 세 개, `locales/manifest.json`, `scripts/check_locales.py`의 fixture registry, payload `check-docs.py`의 `SKILL_PAIRS`, root `check-docs.py`의 `SOURCE_COPY_SKILLS`, 테스트 세 파일입니다. 현재 계약을 설명하는 문서(DESIGN §1, DOCS_GUIDE 적용 체크리스트, locale TEMPLATE_GUIDE의 구조·skill 설명, root TEMPLATE_GUIDE, `refactor`의 승인 이후 절, PROJECT 현재 상태 표)의 이름도 바꿨습니다.
+  - 그대로 둔 것: 정본 문서 `docs/template/DESIGN.md`의 이름, 행동 계약 assertion, CHANGELOG·변경 폴더·결정 기록·locale TEMPLATE_GUIDE v4.0.0 항목의 옛 이름, installer 테스트의 가상 `v2.0.0` release입니다. root `README.md`·`README.ko.md`는 설치 명령이 공개된 `latest`를 받으므로 그 release의 이름 `design`을 그대로 둡니다(MR !22 리뷰 라운드 1, `4352870895/1`).
+  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release의 version 등급(`v4.0.0`은 경로 변경을 major로 봤습니다)과 release note 항목입니다. release note에는 새 `scripts/check-docs.py`와 `change-design` skill을 함께 바꾸고 옛 `.agents/skills/design/`·`.claude/skills/design/`은 직접 지우라고 적습니다. installer는 사라진 경로를 지우지 않습니다. 새 이름이 든 release를 공개한 뒤의 기록 작업에서 root `README.md`·`README.ko.md`의 `design` 세 곳(설치 후 사용하기, 번들 내용의 skill 목록과 설명)을 `change-design`으로 바꿉니다.
 
 ## Next
 
