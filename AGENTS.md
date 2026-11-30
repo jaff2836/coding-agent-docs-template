@@ -87,25 +87,14 @@
 - 예외적으로 이전 라운드의 세션 인계 목록이 현재 구현·문서 수정 요청과 관련되면 §9의 문서 반영 절차만 읽고 적용하세요. 이것은 라운드 재시작이나 commit·push·merge 위임이 아닙니다.
 - 이 절차는 commit과 merge를 수행하므로 아래 Change Rules의 위임 조항과 함께 적용합니다.
 
-### [`project-analysis`](./.agents/skills/project-analysis/SKILL.md) — 전체 프로젝트 분석 스킬
+### 요청받은 경우에만 쓰는 스킬
 
-- 프로젝트 전체 분석, 기술 실사, 아키텍처 평가 또는 도입 판단을 명시적으로 요청받은 경우에만 사용하세요.
-- 기본적으로 읽기 전용으로 근거를 수집하고 사실·추론·미확인을 구분해 도입 판단을 내립니다. 일반적인 구현, 버그 수정, 질문 답변 또는 PR 리뷰에는 적용하지 마세요.
+아래 스킬은 사용자가 이름으로 호출하거나 쓰라고 요청한 경우에만 해당 `SKILL.md`를 읽고 따르세요. `project-analysis`는 그 줄에 적힌 분석을 명시적으로 요청받은 경우에도 씁니다. 비슷해 보이는 일반 요청(구현, 버그 수정, 리팩터링, 리뷰)에는 적용하지 마세요.
 
-### [`bugfix`](./.agents/skills/bugfix/SKILL.md) — 버그·품질 분석 스킬
-
-- 사용자가 명시적으로 호출한 경우에만 사용하세요. 저장소의 버그와 품질 개선 지점을 찾아 보고서 파일 하나로 남기며, 코드와 프로젝트 문서는 고치지 않습니다.
-- 일반적인 버그 수정 요청에는 적용하지 마세요. 수정은 사용자가 보고서를 보고 따로 요청합니다.
-
-### [`refactor`](./.agents/skills/refactor/SKILL.md) — 리팩터링 제안 스킬
-
-- 사용자가 명시적으로 호출한 경우에만 사용하세요. 구조적 문제를 진단하고 설계 제안서 초안 파일 하나를 쓰며, 코드를 바꾸지 않습니다.
-- 승인된 제안은 [`docs/template/DESIGN.md`](./docs/template/DESIGN.md) 절차로 옮긴 뒤 구현합니다. 일반적인 리팩터링 요청이나 바꿀 내용이 이미 정해진 변경의 설계에는 적용하지 마세요.
-
-### [`pr-review`](./.agents/skills/pr-review/SKILL.md) — PR 리뷰 게시 스킬
-
-- 사용자가 명시적으로 호출한 경우에만 사용하세요. 지정한 PR을 정적으로 리뷰하고 그 PR에 리뷰를 게시합니다. 이 호출이 위임하는 쓰기는 그 게시 하나뿐입니다.
-- 게시 없이 리뷰만 요청받았다면 이 스킬을 쓰지 말고 [`docs/REVIEW.md`](./docs/REVIEW.md)만 적용하세요.
+- [`project-analysis`](./.agents/skills/project-analysis/SKILL.md): 프로젝트 전체 분석, 기술 실사, 아키텍처 평가, 도입 판단. 기본은 읽기 전용입니다.
+- [`bugfix`](./.agents/skills/bugfix/SKILL.md): 버그와 품질 개선 지점을 보고서 파일 하나로 남깁니다. 코드를 고치지 않습니다.
+- [`refactor`](./.agents/skills/refactor/SKILL.md): 구조 문제를 진단해 설계 제안서 초안 파일 하나를 씁니다. 코드를 바꾸지 않습니다.
+- [`pr-review`](./.agents/skills/pr-review/SKILL.md): 지정한 PR을 리뷰해 그 PR에 게시합니다. 위임되는 쓰기는 그 게시뿐입니다. 게시 없이 리뷰만 요청받았다면 쓰지 말고 [`docs/REVIEW.md`](./docs/REVIEW.md)만 적용하세요.
 
 ### [`docs/CI.md`](./docs/CI.md) — 품질 게이트
 

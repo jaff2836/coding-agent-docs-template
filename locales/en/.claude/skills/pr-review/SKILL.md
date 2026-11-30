@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Take a repository and a PR (or MR) number, review that change request statically, and publish the result as review comments on it. It changes neither code nor the PR's state. Run only when the user explicitly invokes it.
+description: Take a repository and a PR (or MR) number, review that change request statically, and publish the result as review comments on it. It changes neither code nor the PR's state. Do not use it for an ordinary PR or diff review request. Run only when the user explicitly invokes it.
 argument-hint: "<PR URL | repository number | number> [--no-publish] [slot=<label>] [extra instructions]"
 disable-model-invocation: true
 ---

@@ -51,6 +51,9 @@ SKILL_TEMPLATE_MARKER_RE = re.compile(
     r"fixture:[a-z][a-z0-9-]*) -->$",
     re.MULTILINE,
 )
+SKILL_SHARED_MARKER_RE = re.compile(
+    r"^<!-- template-skill-shared:[a-z][a-z0-9-]* -->$", re.MULTILINE
+)
 TEMPLATE_MARKER_RE = re.compile(r"^<!-- template-[^>\r\n]+ -->$", re.MULTILINE)
 INLINE_CODE_RE = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 LINK_TARGET_RE = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
@@ -314,6 +317,20 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
         ),
         "skill_tokens": ("alternative=keep-current-structure",),
     },
+}
+
+# Sections that self-contained skills repeat word for word. A skill has to work
+# when it is the only file loaded, so its rules are copied instead of linked.
+# The text under each marker must be identical in every skill listed for it.
+SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
+    "analysis-baseline": ("bugfix", "refactor"),
+    "baseline-checks": ("bugfix", "refactor"),
+    "closing-report": ("bugfix", "refactor"),
+    "context-sources": ("bugfix", "refactor"),
+    "evidence-status": ("bugfix", "project-analysis", "refactor"),
+    "output-file": ("bugfix", "refactor"),
+    "safety-rules": ("bugfix", "project-analysis", "refactor"),
+    "severity": ("bugfix", "refactor"),
 }
 
 # Skills whose front matter must block model-initiated invocation. A skill
@@ -1450,6 +1467,9 @@ def _check_markers(
         for contract in manifest["contracts"]["skills"]
         for fixture in contract["fixture_ids"]
     )
+    registered_markers.update(
+        _skill_shared_marker(section) for section in SKILL_SHARED_SECTIONS
+    )
     registered_assertions = {
         rule["assertion"] for rule in SKILL_FIXTURE_REGISTRY.values()
     }
@@ -1968,6 +1988,74 @@ def _check_skills(
                         )
 
 
+def _skill_shared_marker(section: str) -> str:
+    return "<!-- template-skill-shared:%s -->" % section
+
+
+def _check_skill_shared_sections(
+    manifest: Mapping[str, Any],
+    texts: Mapping[Tuple[str, str], str],
+    errors: List[str],
+) -> None:
+    skill_paths = {
+        contract["id"]: contract["paths"][0]
+        for contract in manifest["contracts"]["skills"]
+        if contract["paths"]
+    }
+    expected: DefaultDict[str, List[str]] = defaultdict(list)
+    for section, skill_ids in SKILL_SHARED_SECTIONS.items():
+        for skill_id in skill_ids:
+            expected[skill_id].append(_skill_shared_marker(section))
+
+    for tag in manifest["locales"]:
+        present: Dict[str, List[str]] = {}
+        for skill_id, relative in skill_paths.items():
+            text = texts.get((tag, relative))
+            if text is None:
+                continue
+            present[skill_id] = _visible_full_line_matches(
+                text, SKILL_SHARED_MARKER_RE
+            )
+            if sorted(set(present[skill_id])) != sorted(expected.get(skill_id, [])):
+                errors.append(
+                    "%s:%s shared section markers differ: expected %r, got %r"
+                    % (
+                        tag,
+                        relative,
+                        sorted(expected.get(skill_id, [])),
+                        sorted(present[skill_id]),
+                    )
+                )
+
+        for section, skill_ids in SKILL_SHARED_SECTIONS.items():
+            marker = _skill_shared_marker(section)
+            bodies: List[Tuple[str, str]] = []
+            for skill_id in skill_ids:
+                if marker not in present.get(skill_id, ()):
+                    continue
+                relative = skill_paths[skill_id]
+                try:
+                    _, marker_index, end_index, lines = _marked_section_line_bounds(
+                        texts[(tag, relative)], marker
+                    )
+                except ValueError as error:
+                    errors.append("%s:%s %s" % (tag, relative, error))
+                    continue
+                body = "\n".join(lines[marker_index + 1 : end_index]).strip()
+                if not body:
+                    errors.append(
+                        "%s:%s shared section %s is empty" % (tag, relative, section)
+                    )
+                    continue
+                bodies.append((skill_id, body))
+            for skill_id, body in bodies[1:]:
+                if body != bodies[0][1]:
+                    errors.append(
+                        "%s shared skill section %s differs: %s != %s"
+                        % (tag, section, bodies[0][0], skill_id)
+                    )
+
+
 def _check_skill_fixture_observables(
     manifest: Mapping[str, Any],
     texts: Mapping[Tuple[str, str], str],
@@ -2281,6 +2369,7 @@ def check_locales(root: Path = ROOT, require_stable: bool = False) -> List[str]:
     patterns = _check_placeholder_searches(texts, errors)
     _check_root_search_delegation(root, patterns, errors)
     _check_skills(manifest, texts, errors)
+    _check_skill_shared_sections(manifest, texts, errors)
     _check_skill_fixture_observables(manifest, texts, common_texts, errors)
     _check_invariant_contract(manifest, texts, errors)
     if require_stable:

@@ -194,26 +194,11 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 ### 리뷰어 조사 힌트
 
-§2.1 표는 저장소마다 다르므로 템플릿이 채워 주지 않습니다. 다만 GitHub에서 널리 쓰이는 공개 리뷰어는 제품 수준에서 동작이 정해져 있어, 조사 시작점으로 다음이 관찰되었습니다(2026-09 기준, 사용 중인 버전에서 직접 확인).
+[REVIEW_ROUND.md](../REVIEW_ROUND.md) §2.1 표는 저장소마다 다르므로 템플릿이 채워 주지 않습니다. 그 절이 설명하는 칸(게시 위치, head 식별 방법, 도착 주기, 문제가 없을 때, 재리뷰 요청 방법)을 리뷰어마다 직접 확인해 적으세요.
 
-| 리뷰어 | 관찰된 특성 | 재리뷰 요청 방법 (공식 문서 기준) |
-|---|---|---|
-| Codex (`chatgpt-codex-connector`) | PR review 본문의 `Reviewed commit:`으로 head 식별. 자동 리뷰는 PR이 리뷰 요청 상태로 열릴 때 1회이며 push마다 돌지 않습니다. 지적이 없어도 본문은 남깁니다. 인라인 finding에 `AGENTS.md` 줄 번호를 인용하므로 `AGENTS.md`의 Code Review Rules가 출력 형식에 영향을 줍니다 | PR 댓글 본문을 정확히 `@codex review`로. 접수 확인은 댓글에 붙는 👀 반응. **`review` 뒤에 다른 말을 붙이지 마세요** — `@codex`에 다른 문장이 이어지면 리뷰가 아니라 PR을 컨텍스트로 한 클라우드 태스크가 시작되어 branch에 push할 수 있습니다 |
-| Copilot (`copilot-pull-request-reviewer`) | **PR당 1회**, head 표시 없음. 저신뢰 코멘트는 review 본문의 접힌 `<details>` "Suppressed comments"에도 있습니다 | 아래 「Copilot 재요청 명령」을 §2.1에 옮겨 실행. push마다 자동은 repository ruleset의 "Review new pushes"만 |
-| 자체 호스팅 GitHub App 리뷰어 (예: webhook 기반 봇) | `pull_request`의 opened·reopened·ready_for_review·synchronize를 받아 push마다 돌고, PR 코멘트에 `<!-- <이름>:v1 head:<SHA> -->` 같은 마커 주석으로 head를 남기는 구성이 일반적입니다. head마다 새 코멘트인지 하나를 덮어쓰는지는 봇마다 다르므로 표의 `게시 위치`에 적으세요 | `push 자동` — 트리거 이벤트를 함께 적습니다. 문제가 없을 때도 결과를 남기는지 확인하세요. §4 타임아웃 처리가 달라집니다 |
-
-**Copilot 재요청 명령** (`<n>`은 PR 번호. `rereview = request`가 되려면 §2.1 표에 이 명령 또는 이 블록 참조가 있어야 합니다. bot id `BOT_kgDOCnlnWA`는 2026-09 기준이며 `gh api users/copilot-pull-request-reviewer%5Bbot%5D --jq .node_id`로 다시 확인하세요. 이 REST URL만 `[bot]`을 씁니다):
-
-```bash
-gh api graphql \
-  -f query='mutation($pr:ID!,$bot:ID!){ requestReviews(input:{pullRequestId:$pr, botIds:[$bot], union:true}) { pullRequest { reviewRequests(first:10) { nodes { requestedReviewer { ... on Bot { login } } } } } } }' \
-  -f pr="$(gh pr view <n> --json id --jq .id)" \
-  -f bot="BOT_kgDOCnlnWA"
-```
-
-접수 확인은 응답 `reviewRequests`의 GraphQL `Bot.login`이 `copilot-pull-request-reviewer`인지 봅니다(`[bot]` 없음). REST `requested_reviewers`는 200이어도 no-op일 수 있어 쓰지 마세요. 리뷰가 시작되면 요청 목록에서 빠지므로 뒤늦은 `gh pr view`는 비어 있을 수 있습니다.
-
-자체 호스팅 봇이나 GitHub Actions 기반 리뷰어는 저장소·버전마다 다르므로 마커 주석과 트리거 조건을 직접 확인해 적으세요. 앞의 두 공개 리뷰어는 기본 구성에서 push마다 돌지 않으므로, 이들만 등록된 저장소는 `rereview = request`가 아니면 2라운드부터 상시 리뷰어의 결과를 받을 수 없습니다.
+- GitHub의 공개 리뷰어인 Codex와 Copilot은 기본 구성에서 push마다 돌지 않습니다. 이들만 등록된 저장소는 `rereview = request`가 아니면 2라운드부터 상시 리뷰어의 결과를 받을 수 없습니다.
+- 재리뷰를 요청하는 댓글은 등록한 문구만 씁니다. 예를 들어 Codex는 `@codex` 뒤에 다른 문장이 이어지면 리뷰 대신 branch에 push할 수 있는 클라우드 태스크를 시작합니다(2026-09 관찰).
+- Codex·Copilot·자체 호스팅 봇에서 관찰한 동작과 Copilot 재요청 명령은 템플릿 저장소의 [리뷰어 관찰 기록](https://github.com/jaff2836/coding-agent-docs-template/blob/main/REVIEWER_NOTES.ko.md)에 있습니다. 제품 동작은 바뀌므로 그 기록은 release와 따로 고치며, 적힌 내용도 사용 중인 버전에서 직접 확인하세요.
 
 ## 3. 교체할 값
 
@@ -277,7 +262,7 @@ Claude Code는 `CLAUDE.md`와 그 import 대상에서 `@`로 시작하는 토큰
 
 - `.cursor/BUGBOT.md`는 Cursor Bugbot 전용 파일입니다. Bugbot은 `.cursor/rules/`도 링크된 문서도 읽지 않고 이 파일만 프로젝트 규칙으로 사용하므로, [REVIEW.md](../REVIEW.md)의 판정 기준을 의도적으로 복제해 두었습니다. 판정 기준만이 아니라 **§6 불변조건과 §9 Accepted Deferrals, 되돌리지 않을 확정 결정**도 복제해야 Bugbot이 canonical 정책과 같은 blocking 판정을 냅니다. 리뷰 정책을 바꿀 때는 두 파일을 함께 수정하세요.
 - `.omp/WATCHDOG.md`는 OMP advisor(주 에이전트를 감시하는 두 번째 모델) 전용 파일입니다. OMP는 이 파일을 advisor의 system prompt에만 붙이고 주 에이전트 컨텍스트에는 넣지 않으며, `AGENTS.md`와 달리 context file로 취급하지 않습니다. Bugbot과 다르게 `@path` import를 확장하므로 [REVIEW.md](../REVIEW.md)를 복제하지 않고 `@../docs/REVIEW.md`로 import합니다. 발견 위치는 `<dir>/WATCHDOG.md` 또는 `<dir>/.omp/WATCHDOG.md`이며, 루트를 어지르지 않기 위해 후자를 택했습니다. `.omp/` 디렉터리에 `AGENTS.md`를 두지는 마세요(위 지침 파일 절). 함께 두는 `WATCHDOG.yml`(advisor 명단·모델·도구)은 모델과 비용에 관한 프로젝트별 선택이라 템플릿에 포함하지 않습니다. (근거: OMP `docs/advisor-watchdog.md`. import 경로의 `..` 해석을 사용 중인 버전에서 확인하세요.)
-- 스킬(`design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`)은 같은 내용을 두 경로에 둡니다. `.agents/skills/`는 Codex, Cursor, OMP가 읽고 `.claude/skills/`는 Claude Code가 읽습니다. `design`과 `review-round`는 `docs/`의 정본 절차를 가리키는 어댑터이고, `project-analysis`, `bugfix`, `refactor`, `pr-review`는 독립적으로 로드할 수 있도록 절차 전체를 본문에 담습니다. Cursor는 두 경로를 모두 로드하므로 슬래시 명령이 중복 표시될 수 있습니다. 내용이 같아 동작 차이는 없으며, Claude Code를 쓰지 않는 저장소라면 `.claude/skills/` 복제본을 생략해도 됩니다.
+- 스킬(`design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`)은 같은 내용을 두 경로에 둡니다. `.agents/skills/`는 Codex, Cursor, OMP가 읽고 `.claude/skills/`는 Claude Code가 읽습니다. `design`과 `review-round`는 `docs/`의 정본 절차를 가리키는 어댑터이고, `project-analysis`, `bugfix`, `refactor`, `pr-review`는 독립적으로 로드할 수 있도록 절차 전체를 본문에 담습니다. `project-analysis`, `bugfix`, `refactor`가 함께 쓰는 규칙은 `<!-- template-skill-shared:... -->` 주석 아래에 같은 글로 들어 있으므로, 그 부분을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요. Cursor는 두 경로를 모두 로드하므로 슬래시 명령이 중복 표시될 수 있습니다. 내용이 같아 동작 차이는 없으며, Claude Code를 쓰지 않는 저장소라면 `.claude/skills/` 복제본을 생략해도 됩니다.
 - `review-round`, `bugfix`, `refactor`, `pr-review`는 명시 호출 전용입니다. Claude Code·Cursor·OMP는 `disable-model-invocation: true`를 사용하고 Codex는 아래 별도 설정을 사용합니다. `bugfix`와 `refactor`는 이름이 일반적인 수정 요청과 겹치는데 실제로는 분석과 제안만 하고, `pr-review`는 PR에 리뷰를 게시하기 때문입니다. `design`은 합의 전까지 읽기 전용이라 자동 호출을 차단하지 않습니다. `project-analysis`도 자동 호출을 차단하지 않지만 description과 본문이 요구하는 명시적인 전체 분석 요청이 있을 때만 적용합니다. 각 모델은 설명 문구에 맞는 요청에서 절차를 선택하며, `design`의 적용 조건은 [DESIGN.md](./DESIGN.md) §1이 가릅니다.
 - 자동 호출 차단 키는 Cursor·Claude Code 모두 `disable-model-invocation`이고 OMP는 이 표기를 그대로 인식합니다. Codex는 명시 호출 전용 스킬마다 둔 `agents/openai.yaml`(예: [.agents/skills/review-round/agents/openai.yaml](../../.agents/skills/review-round/agents/openai.yaml))의 `policy.allow_implicit_invocation: false`로 자동 호출을 차단하며 `$review-round` 같은 명시적 호출은 허용합니다([공식 문서](https://learn.chatgpt.com/docs/build-skills)). 이 설정은 Codex 전용이므로 `.claude/skills/`에 복제하지 않습니다. 두 `SKILL.md`의 내용은 동일하게 유지하며 본문에도 명시 호출 조건을 남깁니다. `argument-hint`는 Claude Code 전용 필드이며 다른 도구는 무시합니다.
 - Codex의 GitHub 리뷰는 인라인 finding에 `AGENTS.md` 줄 번호를 인용하고 finding 형식(`confidence`, `blocking`)도 그 절을 따릅니다. `AGENTS.md`의 Code Review Rules는 로컬 에이전트만이 아니라 GitHub 리뷰어의 출력 형식에도 영향을 주므로, 링크만 남기고 본문을 줄이지 마세요. Codex가 링크된 `docs/REVIEW.md`까지 읽는지는 확인되지 않았습니다.

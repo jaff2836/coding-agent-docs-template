@@ -12,7 +12,7 @@
 - **Template source:** https://github.com/jaff2836/coding-agent-docs-template
 - **Template revision:** release 검증 시 exact source commit으로 확정
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-11-28
+- **Last reviewed:** 2026-11-30
 - **Review cadence:** source·artifact 경계 또는 배포 계약 변경 시
 
 ## 1. Source와 artifact 구조
@@ -72,6 +72,11 @@ tag가 `locales/manifest.json`의 `complete` locale이고 상태 열이 `complet
 확인합니다. 표는 공개된 release를 설명하므로 공개 전 새 locale이 표에 없는
 것은 허용하고, 공개 뒤 추가는 §5의 절차가 맡습니다.
 
+`scripts/check-locales.py`는 `scripts/check_locales.py`의 `SKILL_SHARED_SECTIONS`에
+등록한 절이 locale마다 등록된 skill 사이에서 같은 글인지도 대조합니다(D-027).
+skill에 `<!-- template-skill-shared:<id> -->` marker를 더하거나 빼려면 이 등록을
+함께 고칩니다.
+
 CLI 인자를 하나라도 주면 canonical artifact checker에 위임합니다.
 `--root <export된 artifact 경로>`는 artifact의 `docs/template/TEMPLATE_GUIDE.md` 이력을
 검사하고 source 제외 범위나 root↔ko 의존성을 사용하지 않습니다.
@@ -106,6 +111,14 @@ locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 
 - `design`과 `review-round` skill은 locale의 정본 절차를 가리키는 adapter이고,
   `project-analysis`는 독립 로딩 가능한 분석 계약을 본문에 담습니다. `bugfix`,
   `refactor`, `pr-review`도 절차 전체를 본문에 담습니다.
+- `bugfix`·`refactor`·`project-analysis`가 함께 쓰는 규칙은 공통 문서로 빼지 않고
+  각 skill에 같은 글로 둡니다(D-027). skill 하나만 복사해도 동작해야 하기
+  때문입니다. 그 절을 고칠 때는 등록된 skill 모두에서 똑같이 고치고, 한 skill에만
+  맞는 문장은 marker가 없는 절에 씁니다.
+- 외부 리뷰어의 동작처럼 release와 무관하게 낡는 관찰 기록은 root
+  [REVIEWER_NOTES.md](../../REVIEWER_NOTES.md)와
+  [REVIEWER_NOTES.ko.md](../../REVIEWER_NOTES.ko.md)에 같은 내용으로 두고, locale
+  가이드에는 확인할 항목과 GitHub의 그 문서 링크만 둡니다(D-029).
 - 외부 방법론 도구를 함께 쓰면 같은 역할의 정본을 하나만 지정합니다.
   PROJECT는 결정·정본 인덱스, TODO는 전역 변경 단위, 외부 산출물은 합의한
   상세 설계 또는 실행 상태만 소유하도록 경계를 기록합니다.
