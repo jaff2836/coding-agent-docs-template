@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from typing import Any, Dict
 
 
@@ -153,7 +154,11 @@ class LocaleFixtureTests(unittest.TestCase):
             original + "\nTEMPLATE_GUIDE §4와 `docs/10-EXTENSION.md`는 이름으로만 가리킵니다.\n",
             encoding="utf-8", newline="\n",
         )
-        self.assertEqual(self.errors(), [])
+        # Any edit to DESIGN.md also trips the change-design fallback pin.
+        pin_error = "ko:docs/template/DESIGN.md changed since the change-design fallback"
+        self.assertEqual(
+            [error for error in self.errors() if not error.startswith(pin_error)], []
+        )
         design.write_text(original, encoding="utf-8", newline="\n")
         # A guide may cite itself, and its release history keeps the paths of its time.
         guide = self.path("locales/ko/docs/template/TEMPLATE_GUIDE.md")
@@ -911,6 +916,41 @@ class LocaleFixtureTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.assert_error("skill pair differs for change-design")
+
+    def test_fallback_source_change_requires_a_new_pin(self) -> None:
+        for skill_id, sources in CHECK_LOCALES.SKILL_FALLBACK_SOURCES.items():
+            for relative in sources:
+                for tag in ("en", "ko"):
+                    with self.subTest(skill=skill_id, source=relative, tag=tag):
+                        path = self.path("locales/%s/%s" % (tag, relative))
+                        original = path.read_text(encoding="utf-8")
+                        path.write_text(
+                            original + "\nNew rule.\n", encoding="utf-8", newline="\n"
+                        )
+                        self.assert_error(
+                            "%s:%s changed since the %s fallback was compared with it"
+                            % (tag, relative, skill_id)
+                        )
+                        path.write_text(original, encoding="utf-8", newline="\n")
+        self.assertEqual(self.errors(), [])
+
+    def test_fallback_source_pins_must_cover_exactly_the_locales(self) -> None:
+        sources = {
+            skill_id: {relative: dict(pins) for relative, pins in entries.items()}
+            for skill_id, entries in CHECK_LOCALES.SKILL_FALLBACK_SOURCES.items()
+        }
+        del sources["review-round"]["docs/REVIEW.md"]["ko"]
+        sources["change-design"]["docs/template/DESIGN.md"]["fr"] = "0" * 64
+        with mock.patch.object(CHECK_LOCALES, "SKILL_FALLBACK_SOURCES", sources):
+            errors = self.errors()
+        self.assert_error(
+            "ko:docs/REVIEW.md has no pinned sha256 for the review-round fallback",
+            errors,
+        )
+        self.assert_error(
+            "change-design fallback pin for docs/template/DESIGN.md names unknown locale fr",
+            errors,
+        )
 
     def skill_text(self, tag: str, skill_id: str) -> str:
         return self.path(
