@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import importlib.util
 import json
 import posixpath
@@ -331,6 +332,31 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
     "output-file": ("bugfix", "refactor"),
     "safety-rules": ("bugfix", "project-analysis", "refactor"),
     "severity": ("bugfix", "refactor"),
+}
+
+# Skills whose body carries a reduced copy of a canonical document for
+# repositories that do not have it. Each entry pins the sha256 of the locale
+# canonical the fallback section was last compared against. A changed canonical
+# fails the check until a maintainer compares the change with the fallback and
+# updates the pin. The pin does not show that the fallback is complete or
+# correct; that still needs review.
+SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
+    "change-design": {
+        "docs/template/DESIGN.md": {
+            "en": "ef78279b3251be66254adebd2a17f6562e058020594f2e876b8b5b2711a9dc6f",
+            "ko": "8a39003b0931eb8152f76070d41f6034f2a6f500bfb1c39f95d6931af55f3168",
+        },
+    },
+    "review-round": {
+        "docs/REVIEW_ROUND.md": {
+            "en": "ab65ab637d93b7bc31b145e00e7612fd4d4ab04a7541eedba58ab59fd8087f0e",
+            "ko": "f74b222ffdf3037074e9b9956600ce79e2bd351530c97a7c424432003526a2b9",
+        },
+        "docs/REVIEW.md": {
+            "en": "2652385052ffa4afacc4bc1ede4a7137ddf238fd347743e07beedaac823393d9",
+            "ko": "c0442f77589fca312fb881e0446e3a3dd0aec664c2825b154274f7b6a09b12de",
+        },
+    },
 }
 
 # Skills whose front matter must block model-initiated invocation. A skill
@@ -2056,6 +2082,52 @@ def _check_skill_shared_sections(
                     )
 
 
+def _check_skill_fallback_sources(
+    manifest: Mapping[str, Any],
+    texts: Mapping[Tuple[str, str], str],
+    errors: List[str],
+) -> None:
+    skill_ids = {contract["id"] for contract in manifest["contracts"]["skills"]}
+    for skill_id, sources in SKILL_FALLBACK_SOURCES.items():
+        if skill_id not in skill_ids:
+            errors.append("fallback source pins name unknown skill %s" % skill_id)
+            continue
+        for relative, pins in sources.items():
+            for tag in sorted(set(pins) - set(manifest["locales"])):
+                errors.append(
+                    "%s fallback pin for %s names unknown locale %s"
+                    % (skill_id, relative, tag)
+                )
+            for tag in manifest["locales"]:
+                text = texts.get((tag, relative))
+                if text is None:
+                    errors.append(
+                        "%s:%s fallback source of %s is missing" % (tag, relative, skill_id)
+                    )
+                    continue
+                actual = hashlib.sha256(text.encode("utf-8")).hexdigest()
+                pinned = pins.get(tag)
+                if pinned is None:
+                    errors.append(
+                        "%s:%s has no pinned sha256 for the %s fallback; compare "
+                        "the fallback section with this document, then pin %s"
+                        % (tag, relative, skill_id, actual)
+                    )
+                elif pinned != actual:
+                    source = posixpath.join(
+                        manifest["locales"][tag]["source_root"], relative
+                    )
+                    errors.append(
+                        "%s:%s changed since the %s fallback was compared with it "
+                        "(pinned %s, now %s); compare the change with the fallback "
+                        "section, fix the fallback if needed, then update the pin. "
+                        "Updating the pin alone is not a review. To see the change, "
+                        "find the pinning commit with `git log -S %s -- "
+                        "scripts/check_locales.py` and run `git diff <commit> -- %s`"
+                        % (tag, relative, skill_id, pinned, actual, pinned, source)
+                    )
+
+
 def _check_skill_fixture_observables(
     manifest: Mapping[str, Any],
     texts: Mapping[Tuple[str, str], str],
@@ -2370,6 +2442,7 @@ def check_locales(root: Path = ROOT, require_stable: bool = False) -> List[str]:
     _check_root_search_delegation(root, patterns, errors)
     _check_skills(manifest, texts, errors)
     _check_skill_shared_sections(manifest, texts, errors)
+    _check_skill_fallback_sources(manifest, texts, errors)
     _check_skill_fixture_observables(manifest, texts, common_texts, errors)
     _check_invariant_contract(manifest, texts, errors)
     if require_stable:

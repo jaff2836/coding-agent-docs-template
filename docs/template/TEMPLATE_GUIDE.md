@@ -109,8 +109,12 @@ locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 
 - root [문서 운영 보충 안내](./DOCS_GUIDE.md)는 maintainer 상태·ID·release
   기록 방식을, locale `DOCS_GUIDE.md`는 적용 프로젝트 문서 체계를 소유합니다.
 - `change-design`과 `review-round` skill은 locale의 정본 절차를 가리키는 adapter이고,
-  그 문서가 없을 때 쓰는 줄인 대체 절차를 본문에 둡니다(D-032). 대체 절차가 정본과
-  어긋나지 않도록 정본 절차를 고칠 때 함께 봅니다.
+  그 문서가 없을 때 쓰는 줄인 대체 절차를 본문에 둡니다(D-032).
+  `scripts/check_locales.py`의 `SKILL_FALLBACK_SOURCES`는 대체 절차를 마지막으로
+  대조한 locale 정본의 sha256을 고정하고, 정본이 바뀌면 검사가 실패합니다(D-033).
+  그때는 정본에서 바뀐 부분을 대체 절차와 대조해 필요하면 고친 뒤 hash를 갱신합니다.
+  hash는 정본이 바뀌었다는 것만 알려 주므로, 대체 절차가 정본과 맞는지는 리뷰로
+  확인합니다.
   `project-analysis`는 독립 로딩 가능한 분석 계약을 본문에 담습니다. `bugfix`,
   `refactor`, `pr-review`도 절차 전체를 본문에 담습니다.
 - `bugfix`·`refactor`·`project-analysis`가 함께 쓰는 규칙은 공통 문서로 빼지 않고
