@@ -43,13 +43,13 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - T-065 위임 입력 규칙(Origin PR #86), D-020의 T-067 검사기 판정 수정(GitLab MR !1)과 T-068 리뷰 라운드·적용 기록 문구(GitLab MR !2)는 source에 통합됐고 `v3.2.0`에서 공개했습니다. T-069 GitLab 이전 반영(MR !3·!4)은 root·maintainer 변경이라 통합으로 바로 적용됐습니다.
 - T-071·T-072 검사기 참조 정의 처리(GitLab MR !9·!10), D-021의 T-073 분석·리뷰 skill과 D-022의 T-074 리뷰 라운드·skill 보강(MR !11)은 source에 통합됐고 `v3.3.1`에서 공개했습니다(T-076). `v3.3.0`은 tag만 잘못 만들어져 건너뛰었습니다. D-023의 T-075 템플릿 소유 문서 분리(설계 MR !12, 구현 MR !15)는 source에 통합됐고 `v4.0.0`에서 공개했습니다(T-077).
 - D-024의 T-079 root `design`·`review-round` skill 동기화와 무인자 source 검사 확장(이 변경의 MR)은 root·maintainer 변경이라 통합으로 바로 적용됩니다. artifact와 release는 바뀌지 않습니다.
-- D-025의 T-080 payload README skill 절 제거와 D-026의 T-081 실사용 Medium 개선(GitLab MR !20)은 source에 통합됐고 아직 공개하지 않았습니다. 다음 release에서 공개합니다.
-- D-027~D-029의 T-082 skill 공통 절 통일, `AGENTS.md` skill 목록 축소, 리뷰어 관찰 기록 이전(GitLab MR !21)은 source에 통합됐고 아직 공개하지 않았습니다. 다음 release에서 공개합니다. root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`와 `scripts/check_locales.py`의 새 규칙은 통합으로 바로 적용됐습니다.
-- D-030의 T-083 `design` skill 이름 변경(`change-design`, GitLab MR !22)은 source에 통합됐고 아직 공개하지 않았습니다. 다음 release에서 공개합니다. root skill 사본과 검사기는 통합으로 바로 적용됐습니다.
-- D-031의 T-084 리뷰 대기 중 다른 작업의 조건(GitLab MR !23)은 source에 통합됐고 아직 공개하지 않았습니다. 다음 release에서 공개합니다. root `docs/REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
-- D-032의 T-085 `change-design`·`review-round`의 대체 절차(GitLab MR !24)는 source에 통합됐고 아직 공개하지 않았습니다. 다음 release에서 공개합니다. root skill 사본은 통합으로 바로 적용됐습니다.
-- D-033의 T-086 대체 절의 정본 hash 고정과 대체 절 보강은 이 변경의 MR로 통합하고 다음 release에서 공개합니다. 검사기, root skill 사본과 root `REVIEW_ROUND.md`는 통합으로 바로 적용됩니다.
-- D-034의 T-087 installer `--skills` 옵션은 설계를 GitLab MR !26(`main` `8083363`)으로 통합했고, 구현은 이 변경의 MR로 통합하고 다음 release에서 공개합니다. 검사기와 root `AGENTS.md`는 통합으로 바로 적용됩니다.
+- D-025의 T-080 payload README skill 절 제거와 D-026의 T-081 실사용 Medium 개선(GitLab MR !20)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다.
+- D-027~D-029의 T-082 skill 공통 절 통일, `AGENTS.md` skill 목록 축소, 리뷰어 관찰 기록 이전(GitLab MR !21)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`와 `scripts/check_locales.py`의 새 규칙은 통합으로 바로 적용됐습니다.
+- D-030의 T-083 `design` skill 이름 변경(`change-design`, GitLab MR !22)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. 경로와 호출 이름이 바뀌어 major입니다. root skill 사본과 검사기는 통합으로 바로 적용됐습니다.
+- D-031의 T-084 리뷰 대기 중 다른 작업의 조건(GitLab MR !23)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. root `docs/REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
+- D-032의 T-085 `change-design`·`review-round`의 대체 절차(GitLab MR !24)는 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. root skill 사본은 통합으로 바로 적용됐습니다.
+- D-033의 T-086 대체 절의 정본 hash 고정과 대체 절 보강(GitLab MR !25)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. 검사기, root skill 사본과 root `REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
+- D-034의 T-087 installer `--skills` 옵션(설계 GitLab MR !26, 구현 MR !27)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. 검사기와 root `AGENTS.md`는 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.
@@ -257,6 +257,6 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | 분석·리뷰 skill | [2026-11-25-bugfix-refactor-pr-review-skills](./changes/2026-11-25-bugfix-refactor-pr-review-skills/01-CHANGE.md) | Accepted — D-021이 D-005의 self-contained skill 계약과 D-002의 locale skill bundle을 확장 | 구현은 T-073; `v3.3.1`(T-076)에서 공개 |
 | 리뷰 라운드·skill 보강 | [2026-11-25-review-round-and-skill-hardening](./changes/2026-11-25-review-round-and-skill-hardening/01-CHANGE.md) | Accepted — D-022가 D-009 정본 문서의 리뷰 라운드 절차와 D-005의 skill 안전 규칙을 보강 | 구현은 T-074; `v3.3.1`(T-076)에서 공개 |
 | 템플릿 소유 문서 분리 | [2026-11-25-template-owned-docs-folder SPEC](./changes/2026-11-25-template-owned-docs-folder/02-SPEC.md) | Accepted — D-023이 D-002의 artifact inventory, D-006의 adoption policy 표, D-009의 문서 소유권을 확장 | 구현은 T-075(MR !15); `v4.0.0`(T-077)에서 공개 |
-| skill 설치 범위 선택 | [2026-12-07-skill-install-option](./changes/2026-12-07-skill-install-option/01-CHANGE.md) | Accepted — D-034가 D-006의 adoption plan과 D-030의 skill 누락 검출을 확장 | 구현은 T-087의 별도 MR |
+| skill 설치 범위 선택 | [2026-12-07-skill-install-option](./changes/2026-12-07-skill-install-option/01-CHANGE.md) | Accepted — D-034가 D-006의 adoption plan과 D-030의 skill 누락 검출을 확장 | 구현은 T-087(MR !27); `v5.0.0`(T-088)에서 공개 |
 
 선택형 문서를 사용하지 않으면 해당 행과 링크를 제거합니다. 개별 변경 SPEC은 §8의 결정에서 연결합니다. 문서 번호나 작성일만으로 다른 설계 전체를 대체하지 않습니다.

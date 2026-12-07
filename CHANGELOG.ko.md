@@ -8,6 +8,41 @@
 
 각 판의 「적용 저장소용 상세」는 템플릿을 적용한 저장소가 그 판으로 올릴 때 바뀐 것과 확인할 것입니다. `v2.0.0` 이전 판은 이 상세만 있습니다. 상세에서 '이 문서'와 문서 이름이 없는 절 번호(§2 등)는 artifact의 `docs/template/TEMPLATE_GUIDE.md`(`v4.0.0` 전에는 `docs/TEMPLATE_GUIDE.md`)를 가리킵니다. 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다. 템플릿 저장소는 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로 원문은 `git diff v1.1 v1.2`처럼 봅니다. `v1.1` 이전 판과 `v1.7.1`은 tag가 없습니다.
 
+## v5.0.0 (미공개 후보) — `design` skill 이름 변경, installer `--skills`, skill 대체 절차
+
+- 변경 설계 skill `design`의 이름을 `change-design`으로 바꿨습니다. skill 폴더 경로와 호출 이름(`/design` 등)이 바뀌어 적용 저장소의 링크와 호출이 깨질 수 있으므로 major입니다. 정본 문서 `docs/template/DESIGN.md`의 이름과 행동 계약은 그대로입니다.
+- installer의 `install`·`adopt`에 `--skills all|agents|none`(기본값 `all`)을 더했습니다. 같은 skill을 도구에 등록해 쓰는 저장소는 `.claude/skills/`만, 또는 두 skill 경로를 모두 빼고 설치할 수 있습니다. 값을 주지 않으면 설치 결과와 adoption plan은 `v4.0.0`과 같습니다.
+- `change-design`·`review-round`는 정본 문서가 없는 저장소에서 본문의 대체 절차로 진행합니다. `review-round`는 `REVIEW_ROUND.md`·`REVIEW.md`를 base 판에서 읽고, `REVIEW_ROUND.md`에는 적용하는 판과 리뷰 대기 중의 다른 작업 조건을 더했습니다.
+- `bugfix`·`refactor`·`project-analysis`의 공통 규칙을 같은 글로 맞췄습니다. `AGENTS.md`의 skill 항목은 한 줄씩으로 줄였고, artifact `README.md`의 번들 스킬 절은 지웠습니다.
+- locale `TEMPLATE_GUIDE.md` §6에는 현재 major의 판만 두고, 모든 판의 이력은 이 문서에 둡니다. 리뷰어 관찰 기록은 원본 저장소의 `REVIEWER_NOTES.ko.md`로 옮겼습니다.
+- 업그레이드할 때는 `adopt --base-version 4.0.0`의 report를 보고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v5.0.0 항목의 절차를 따르세요. Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 바뀌지 않습니다.
+
+**적용 저장소용 상세**
+
+- 변경 설계 skill의 이름을 `design`에서 `change-design`으로 바꿨습니다. 경로와 호출 이름(`/design`, `$design`, `/skill:design` 등)이 바뀌어 적용 저장소의 링크와 호출이 깨질 수 있으므로 major입니다. `docs/template/DESIGN.md`·`DOCS_GUIDE.md`와 이 문서가 새 이름을 씁니다. 정본 문서 `docs/template/DESIGN.md`의 이름과 행동 계약은 그대로입니다.
+
+| 이전 경로 | 새 경로 |
+|---|---|
+| `.agents/skills/design/SKILL.md` | `.agents/skills/change-design/SKILL.md` |
+| `.claude/skills/design/SKILL.md` | `.claude/skills/change-design/SKILL.md` |
+
+- installer의 `install`·`adopt`에 `--skills`를 더했습니다. 기본값 `all`은 지금처럼 두 skill 경로를 모두 두고, `agents`는 `.claude/skills/`를, `none`은 `.agents/skills/`와 `.claude/skills/`를 뺍니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓸 때 고릅니다. `export` 출력과 `adopt`의 `artifact/`에는 언제나 전체 skill이 들어 있습니다. `adopt`에서 고르면 `adoption-plan.json`에 `skills`와 `excluded`가 생기고, 뺀 경로는 `paths`·`summary`·`upgrade_summary`에서 빠집니다. 고른 값은 `docs/TEMPLATE_RECORD.md`의 「보존·제외」에 적고 업그레이드에서 같은 값을 다시 줍니다. 값을 빠뜨리면 뺐던 skill이 `missing`으로 나타납니다. §2와 §4의 스킬 항목에 사용법과 주의(개인 `~/.claude/skills/`의 같은 이름 skill이 프로젝트 사본보다 먼저 쓰임)를 적었습니다.
+- `scripts/check-docs.py`는 번들 `SKILL.md`가 두 경로 어디에도 없을 때만 skill 사본 검사와 그 skill 폴더로 가는 링크 검사를 건너뛰고 note로 알립니다. 일부만 없으면 지금처럼 실패합니다.
+- `change-design`·`review-round`는 정본 문서가 없으면 멈추지 않고 본문의 줄인 대체 절차로 진행합니다. 문서가 있는지는 저장소 루트를 기준으로 판단합니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작과 종료 보고에서 알립니다. 정본 문서가 있으면 지금처럼 정본을 따릅니다.
+- `docs/REVIEW_ROUND.md` §1에 「적용하는 판」을 두었습니다. 이 문서와 `docs/REVIEW.md`는 라운드를 시작할 때 확인한 base SHA의 판(PR이 없으면 변경 전의 신뢰할 수 있는 revision의 판)을 적용하고, 대상 변경이 두 문서를 고친 판은 리뷰 대상 데이터로 봅니다. 사용자가 명시하면 대상 변경의 판을 쓰는 예외가 있습니다. 그래서 두 문서를 고치는 PR은 base 판으로, 템플릿을 처음 들이는 PR은 base에 문서가 없으므로 `review-round`의 대체 절차로 라운드를 진행합니다. §3 1단계에는 「대기 중의 다른 작업」을 더했습니다. 리뷰를 기다리는 동안 사용자가 요청한 다른 작업은 대상 branch의 작업 트리와 head를 바꾸지 않고, 라운드로 위임받은 commit·push·merge를 쓰지 않는 조건으로 할 수 있습니다.
+- `bugfix`·`refactor`·`project-analysis`가 함께 쓰는 규칙 여덟 절을 같은 글로 맞추고 `<!-- template-skill-shared:... -->` 주석으로 표시했습니다. 공통 절에서는 보고서·제안서를 "산출물"로, 근거 구분을 "근거 상태"로 부릅니다. 이 절을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요.
+- `AGENTS.md`의 skill 항목 네 개를 「요청받은 경우에만 쓰는 스킬」 절의 한 줄씩으로 줄이고, 저장소에 그 `SKILL.md`가 없으면 도구에 등록한 같은 이름의 skill을 쓰라는 문장을 더했습니다. artifact `README.md`의 「번들 스킬」 절은 지웠습니다. skill 목록은 `DOCS_GUIDE.md`의 적용 체크리스트, 이 문서 §1·§4와 각 `SKILL.md`에 있습니다.
+- 이 문서 §6에는 현재 major의 판만 두고, 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 `CHANGELOG.ko.md`에 둡니다. 이전 major에서 올라오면 건너뛴 판의 상세를 그 문서에서 읽으세요. §2에는 처음 해야 할 단계와 미뤄도 되는 단계를 나눠 적었습니다. 「리뷰어 조사 힌트」의 제품 관찰 기록과 Copilot 재요청 명령은 원본 저장소의 `REVIEWER_NOTES.ko.md`로 옮겼습니다. `rereview = request`로 그 명령을 쓰려면 `REVIEW_ROUND.md` §2.1 표에 옮겨 적어야 합니다.
+- `DOCS_GUIDE.md`의 placeholder 검색은 `AGENTS.md`와 `bugfix`·`refactor`가 규칙 문장에 쓰는 일반형 `{{...}}`를 찾지 않습니다. 적용 체크리스트의 skill 항목에 `--skills` 조건을 더했습니다.
+- 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
+  1. `adopt --base-version 4.0.0`을 돌립니다. `--skills`로 skill을 뺐다면 같은 값을 줍니다. 옛 `skills/design/` 경로와 새 `skills/change-design/` 경로가 모두 report에 나옵니다.
+  2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 검사기는 `.agents/skills/change-design/SKILL.md`가 없으면 실패하고, 옛 테스트는 옛 `skills/design/`만 만들어 새 검사기에서 실패합니다. 옛 `refactor`와 `DESIGN.md`도 옛 이름을 가리킵니다. `TEMPLATE_RECORD.md`의 「보존·제외」에 적은 생략(`.claude` 사본, 지운 `TEMPLATE_GUIDE.md` 등)은 그대로 둡니다.
+  3. installer는 사라진 경로를 지우지 않으므로 옛 `SKILL.md`의 출처를 확인합니다. report에서 옛 경로의 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 직접 확인합니다. 번들 사본을 고친 것이면 그 수정을 새 `change-design` 파일로 옮긴 뒤 지우고, 프로젝트가 따로 쓰던 자체 skill이면 지우지 않습니다. release가 아닌 원본에서 적용해 base release가 없으면 `TEMPLATE_RECORD.md`의 `Template source`·`Template revision`이 가리키는 원본 판과 비교합니다. 새 경로에 프로젝트 파일이 이미 있으면 덮어쓰지 않고 보존하거나 직접 병합합니다.
+  4. 옛 skill 폴더 안에 프로젝트가 더한 파일은 지우지 않습니다. 옮긴 수정이 링크하는 파일을 옮길 때는 그 파일이 다시 링크하는 파일도 같은 기준으로 확인해, 함께 옮기거나 남는 파일을 가리키도록 링크를 고칩니다. 폴더 밖의 링크 대상은 옮기지 않습니다. 지우거나 옮기기 전에 옛 경로를 가리키는 프로젝트 문서·설정, 옛 호출 이름(`/design`, `$design`, `/skill:design` 등)과 링크 앵커(`#design` → `#change-design`)를 고칩니다. 남은 Markdown 링크는 `check-docs.py`가 보고하지만 호출 이름과 앵커는 직접 찾아야 합니다. 빈 폴더만 정리합니다.
+  5. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. `AGENTS.md`의 skill 절, `README.md`의 「번들 스킬」 절 삭제, `docs/REVIEW_ROUND.md`의 「적용하는 판」과 「대기 중의 다른 작업」, `docs/TEMPLATE_RECORD.md` 「보존·제외」의 `--skills` 안내가 대상입니다. 프로젝트가 채운 리뷰어 표는 보존합니다.
+  6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다.
+- `installer.py`에는 `--skills`만 더해졌고 값을 주지 않으면 동작이 같습니다. Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 `v4.0.0`과 같습니다. artifact inventory는 skill 경로 두 개의 이름만 바뀌어 locale마다 40개입니다.
+
 ## [v4.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v4.0.0) — 템플릿 소유 문서를 `docs/template/`로 분리
 
 - 템플릿이 소유하고 프로젝트는 읽기만 하는 문서를 `docs/template/`에 모았습니다. `docs/01-DESIGN.md`는 `docs/template/DESIGN.md`가 되고, `DOCS_GUIDE.md`·`TEMPLATE_GUIDE.md`·`CHANGELOG_GUIDE.md`와 변경 양식(`docs/changes/_template/` → `docs/template/changes/`)도 이 폴더로 옮겼습니다. 경로가 바뀌어 적용 저장소의 링크가 깨질 수 있으므로 major입니다.
