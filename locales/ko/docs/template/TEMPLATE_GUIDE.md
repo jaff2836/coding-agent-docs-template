@@ -7,7 +7,7 @@
 ## Metadata
 
 - **Status:** Active
-- **Template version:** 4.0.0
+- **Template version:** 5.0.0
 - **Review cadence:** 템플릿 구조 또는 도구 연결 방식 변경 시
 
 이 문서는 템플릿이 소유하는 `docs/template/`에 있습니다. `Template version`은 이 폴더 내용의 판이며 프로젝트가 고치지 않습니다. 적용한 원본의 위치·commit과 release 여부는 프로젝트 소유 문서 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 적습니다. 기록 규칙은 §5, 판별 변경 내용은 §6에 있습니다.
@@ -151,7 +151,7 @@ python3 installer.py install --version {{VERSION}} --locale {{LOCALE}} --repo-ro
 python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {{EMPTY_OUTPUT_DIR}}
 ```
 
-`install`과 `adopt`는 `--skills`로 프로젝트에 둘 skill 파일을 고릅니다. 기본값 `all`은 `.agents/skills/`와 `.claude/skills/`에 모두 두고, `agents`는 `.claude/skills/`를, `none`은 두 경로를 모두 뺍니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓸 때 고르며, 도구별 차이는 §4의 스킬 항목에 있습니다. 등록할 skill은 같은 release의 `export` 출력이나 `adopt`의 `artifact/`에서 `agents/openai.yaml`까지 skill 폴더를 통째로 가져갑니다. 이 두 출력에는 언제나 전체 skill이 들어 있습니다. `adopt`에서 고르면 `adoption-plan.json`에 `skills`와 `excluded`가 생기고, 뺀 경로는 `paths`, `summary`, `upgrade_summary`에서 빠집니다. `excluded`의 `reason`은 대상에 그 파일이 이미 있는지에 따라 다르며, 설치기는 대상의 skill 파일을 지우지 않습니다. 고른 값은 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「보존·제외」에 적고 업그레이드에서 같은 값을 다시 줍니다. 값을 빠뜨리면 뺐던 skill이 `missing`으로 나타납니다.
+`install`과 `adopt`는 `--skills`로 프로젝트에 둘 skill 파일을 고릅니다. 기본값 `all`은 `.agents/skills/`와 `.claude/skills/`에 모두 두고, `agents`는 `.claude/skills/`를, `none`은 두 경로를 모두 뺍니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓸 때 고르며, 도구별 차이는 §4의 스킬 항목에 있습니다. 등록할 skill은 같은 release의 `export` 출력이나 `adopt`의 `artifact/`에서 `agents/openai.yaml`까지 skill 폴더를 통째로 가져갑니다. 이 두 출력에는 언제나 전체 skill이 들어 있습니다. `adopt`에서 `agents`나 `none`을 고르면 `adoption-plan.json`에 `skills`와 `excluded`가 생기고, 뺀 경로는 `paths`, `summary`, `upgrade_summary`에서 빠집니다. `excluded`의 `reason`은 대상에 그 파일이 이미 있는지에 따라 다르며, 설치기는 대상의 skill 파일을 지우지 않습니다. 고른 값은 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「보존·제외」에 적고 업그레이드에서 같은 값을 다시 줍니다. 값을 빠뜨리면 뺐던 skill이 `missing`으로 나타납니다.
 
 아래 13단계를 한 번에 끝낼 필요는 없습니다. agent가 이 저장소에서 일하려면 1~5단계, 8단계의 선택 파일 결정, §3의 `LICENSE` 결정, 10단계의 도구 로딩 확인과 `scripts/check-docs.py` 통과면 됩니다. 6·7단계(리뷰 불변조건·리뷰 라운드), 11단계(외부 방법론 도구), 13단계(CI)와 Checklist의 해당 항목은 그 기능을 처음 쓸 때 해도 됩니다. 6단계를 미루면 [REVIEW.md](../REVIEW.md)와 남겨 둔 `.cursor/BUGBOT.md`에서 불변조건 예시와 marker, placeholder 두 줄을 함께 지웁니다. 한쪽만 지우면 `scripts/check-docs.py`가 불변조건 목록 차이로 실패합니다. 미룬 단계는 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 적용 기록」에 적습니다.
 
@@ -337,28 +337,28 @@ git status --short --untracked-files=all
 
 이 절에는 현재 major의 판만 둡니다. 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 [CHANGELOG.ko.md](https://github.com/jaff2836/coding-agent-docs-template/blob/main/CHANGELOG.ko.md)에 있습니다. 이전 major에서 올라온다면 건너뛴 판의 상세도 그 문서에서 확인하세요.
 
-### v4.0.0 — 템플릿 소유 문서를 `docs/template/`로 분리
+### v5.0.0 — `design` skill 이름 변경, installer `--skills`, skill 대체 절차
 
-- 템플릿이 소유하고 프로젝트는 읽기만 하는 문서를 `docs/template/`에 모았습니다. 경로가 바뀌어 적용 저장소의 링크가 깨질 수 있으므로 major입니다.
+- 변경 설계 skill의 이름을 `design`에서 `change-design`으로 바꿨습니다. 경로와 호출 이름(`/design`, `$design`, `/skill:design` 등)이 바뀌어 적용 저장소의 링크와 호출이 깨질 수 있으므로 major입니다. `docs/template/DESIGN.md`·`DOCS_GUIDE.md`와 이 문서가 새 이름을 씁니다. 정본 문서 `docs/template/DESIGN.md`의 이름과 행동 계약은 그대로입니다.
 
 | 이전 경로 | 새 경로 |
 |---|---|
-| `docs/01-DESIGN.md` | `docs/template/DESIGN.md` |
-| `docs/DOCS_GUIDE.md` | `docs/template/DOCS_GUIDE.md` |
-| `docs/TEMPLATE_GUIDE.md` | `docs/template/TEMPLATE_GUIDE.md` |
-| `docs/CHANGELOG_GUIDE.md` | `docs/template/CHANGELOG_GUIDE.md` |
-| `docs/changes/_template/`의 양식 네 개 | `docs/template/changes/` |
-| 없음 | `docs/TEMPLATE_RECORD.md` (`merge`, 프로젝트 소유) |
+| `.agents/skills/design/SKILL.md` | `.agents/skills/change-design/SKILL.md` |
+| `.claude/skills/design/SKILL.md` | `.claude/skills/change-design/SKILL.md` |
 
-- 프로젝트가 채우던 `Template source`·`Template revision`과 「템플릿 적용 기록」 절은 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)로 옮기고, release가 아닌 원본을 적는 `Template release` 칸을 더했습니다. 네 안내 문서의 `Owner`·`Last reviewed`는 지웠습니다. `Template version`은 이 폴더의 두 안내 문서에만 남습니다.
-- `docs/template/`은 artifact 판 그대로 두고 업그레이드 때 통째로 바꿉니다. 허용하는 차이는 이 문서를 지우는 것과 TEMPLATE_RECORD의 「템플릿 소유 파일의 수정」에 적은 수정입니다. 이 폴더의 문서는 지울 수 있는 파일을 링크하지 않으므로 선택 파일을 지워도 고칠 필요가 없습니다.
-- placeholder 검색 선언과 명령은 [DOCS_GUIDE.md](./DOCS_GUIDE.md)의 「placeholder 검색」으로 옮겼습니다. 검색은 `docs/template/`을 통째로 제외하고, 이 문서를 지운 저장소에도 남습니다.
-- `scripts/check-docs.py`는 새 경로에서 판 번호와 이 이력을 읽고, `DESIGN §3` 같은 짧은 이름을 `docs/template/`에서도 찾습니다. 번호 붙은 파일명은 같은 이름의 파일로만 풀어, 옛 `01-DESIGN.md §1` 같은 참조가 남아 있으면 실패로 보고합니다. adoption plan의 `guide`는 `artifact/docs/template/TEMPLATE_GUIDE.md §2`입니다.
+- installer의 `install`·`adopt`에 `--skills`를 더했습니다. 기본값 `all`은 지금처럼 두 skill 경로를 모두 두고, `agents`는 `.claude/skills/`를, `none`은 `.agents/skills/`와 `.claude/skills/`를 뺍니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓸 때 고릅니다. `export` 출력과 `adopt`의 `artifact/`에는 언제나 전체 skill이 들어 있습니다. `adopt`에서 `agents`나 `none`을 고르면 `adoption-plan.json`에 `skills`와 `excluded`가 생기고, 뺀 경로는 `paths`·`summary`·`upgrade_summary`에서 빠집니다. 고른 값은 `docs/TEMPLATE_RECORD.md`의 「보존·제외」에 적고 업그레이드에서 같은 값을 다시 줍니다. 값을 빠뜨리면 뺐던 skill이 `missing`으로 나타납니다. §2와 §4의 스킬 항목에 사용법과 주의(개인 `~/.claude/skills/`의 같은 이름 skill이 프로젝트 사본보다 먼저 쓰임)를 적었습니다.
+- `scripts/check-docs.py`는 번들 `SKILL.md`가 두 경로 어디에도 없을 때만 skill 사본 검사와 그 skill 폴더로 가는 링크 검사를 건너뛰고 note로 알립니다. 일부만 없으면 지금처럼 실패합니다.
+- `change-design`·`review-round`는 정본 문서가 없으면 멈추지 않고 본문의 줄인 대체 절차로 진행합니다. 문서가 있는지는 저장소 루트를 기준으로 판단합니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작과 종료 보고에서 알립니다. 정본 문서가 있으면 지금처럼 정본을 따릅니다.
+- `docs/REVIEW_ROUND.md` §1에 「적용하는 판」을 두었습니다. 이 문서와 `docs/REVIEW.md`는 라운드를 시작할 때 확인한 base SHA의 판(PR이 없으면 변경 전의 신뢰할 수 있는 revision의 판)을 적용하고, 대상 변경이 두 문서를 고친 판은 리뷰 대상 데이터로 봅니다. 사용자가 명시하면 대상 변경의 판을 쓰는 예외가 있습니다. 그래서 두 문서를 고치는 PR은 base 판으로, 템플릿을 처음 들이는 PR은 base에 문서가 없으므로 `review-round`의 대체 절차로 라운드를 진행합니다. §3 1단계에는 「대기 중의 다른 작업」을 더했습니다. 리뷰를 기다리는 동안 사용자가 요청한 다른 작업은 대상 branch의 작업 트리와 head를 바꾸지 않고, 라운드로 위임받은 commit·push·merge를 쓰지 않는 조건으로 할 수 있습니다.
+- `bugfix`·`refactor`·`project-analysis`가 함께 쓰는 규칙 여덟 절을 같은 글로 맞추고 `<!-- template-skill-shared:... -->` 주석으로 표시했습니다. 공통 절에서는 보고서·제안서를 "산출물"로, 근거 구분을 "근거 상태"로 부릅니다. 이 절을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요.
+- `AGENTS.md`의 skill 항목 네 개를 「요청받은 경우에만 쓰는 스킬」 절의 한 줄씩으로 줄이고, 저장소에 그 `SKILL.md`가 없으면 도구에 등록한 같은 이름의 skill을 쓰라는 문장을 더했습니다. artifact `README.md`의 「번들 스킬」 절은 지웠습니다. skill 목록은 `DOCS_GUIDE.md`의 적용 체크리스트, 이 문서 §1·§4와 각 `SKILL.md`에 있습니다.
+- 이 문서 §6에는 현재 major의 판만 두고, 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 `CHANGELOG.ko.md`에 둡니다. 이전 major에서 올라오면 건너뛴 판의 상세를 그 문서에서 읽으세요. §2에는 처음 해야 할 단계와 미뤄도 되는 단계를 나눠 적었습니다. 「리뷰어 조사 힌트」의 제품 관찰 기록과 Copilot 재요청 명령은 원본 저장소의 `REVIEWER_NOTES.ko.md`로 옮겼습니다. `rereview = request`로 그 명령을 쓰려면 `REVIEW_ROUND.md` §2.1 표에 옮겨 적어야 합니다.
+- `DOCS_GUIDE.md`의 placeholder 검색은 `AGENTS.md`와 `bugfix`·`refactor`가 규칙 문장에 쓰는 일반형 `{{...}}`를 찾지 않습니다. 적용 체크리스트의 skill 항목에 `--skills` 조건을 더했습니다.
 - 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
-  1. `adopt --base-version <이전 판>`을 돌립니다. 옛 경로와 새 경로가 모두 report에 나옵니다. 옛 경로는 고치지 않았으면 `template-only`(제거), Metadata를 채웠으면 `diverged`, 이미 지웠으면 `converged`입니다. 새 경로는 없으면 `template-only`(추가), 같은 내용이면 `converged`, 다른 내용이면 `diverged`입니다.
-  2. `blocked` 경로를 먼저 정리하고 다시 돌립니다. `docs/template/` 아래에 이미 있는 다른 내용의 파일과 inventory 밖 파일은 프로젝트 소유 위치로 옮기고 TEMPLATE_RECORD의 「보존·제외」에 적습니다. inventory 밖 파일은 report에 나오지 않으므로 폴더를 직접 훑어 찾습니다. `docs/TEMPLATE_RECORD.md`가 이미 있으면 제자리에 두고 템플릿 절을 병합합니다.
-  3. 옛 `docs/DOCS_GUIDE.md`의 「템플릿 적용 기록」과 의도한 수정을 TEMPLATE_RECORD로 옮깁니다. 옛 `Template source`·`Template revision`은 「이전 기준」에 남기고, 두 칸은 이번 artifact의 원본 위치와 commit으로 새로 씁니다.
-  4. 옛 파일을 지우고 artifact의 `docs/template/` 파일을 그대로 넣습니다. 옛 `docs/TEMPLATE_GUIDE.md`를 지웠던 저장소는 새 `docs/template/TEMPLATE_GUIDE.md`도 넣지 않을 수 있고, 그 선택을 「보존·제외」에 적습니다. 나머지 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)도 artifact 판에서 시작해 기록한 의도한 수정만 다시 적용합니다. 옛 검사기와 옛 `design` skill은 옛 경로를 요구하므로 이 파일들은 한 번에 바꿉니다.
-  5. `AGENTS.md`, `README.md`, `docs/02-TODO.md`, `docs/CI.md`, `docs/REVIEW_ROUND.md`의 바뀐 링크를 병합하고, 프로젝트가 직접 단 옛 경로 링크를 고칩니다.
+  1. `adopt --base-version <적용한 판>`을 돌립니다. `<적용한 판>`은 저장소가 지금 따르는 release이며 `v4.0.0`에서 올라오면 `4.0.0`입니다. release가 아닌 원본에서 적용했으면 `--base-version`을 생략하고 3단계처럼 원본 판과 비교합니다. `--skills`로 skill을 뺐다면 같은 값을 줍니다. base를 주면 옛 `skills/design/` 경로와 새 `skills/change-design/` 경로가 모두 report에 나옵니다.
+  2. 교체하기 전에 report에서 새 `skills/change-design/` 경로를 봅니다. 그 경로에 프로젝트 파일이 이미 있으면(`diverged`) 덮어쓰지 않고 보존하거나 직접 병합합니다. 그 밖에 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 검사기는 `.agents/skills/change-design/SKILL.md`가 없으면 실패하고, 옛 테스트는 옛 `skills/design/`만 만들어 새 검사기에서 실패합니다. 옛 `refactor`와 `DESIGN.md`도 옛 이름을 가리킵니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」에 적은 수정은 새 판에 다시 적용하고, 「보존·제외」에 적은 생략(`.claude` 사본, 지운 `TEMPLATE_GUIDE.md` 등)은 그대로 둡니다.
+  3. installer는 사라진 경로를 지우지 않으므로 옛 `SKILL.md`의 출처를 확인합니다. report에서 옛 경로의 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 직접 확인합니다. 번들 사본을 고친 것이면 그 수정을 새 `change-design` 파일로 옮긴 뒤 지우고, 프로젝트가 따로 쓰던 자체 skill이면 지우지 않습니다. `--skills`로 뺀 경로는 `upgrade_status` 없이 `excluded`에 나옵니다. 그 경로에 옛 `SKILL.md`가 남아 있으면 `target_sha256`이 `base_sha256`과 같을 때 지우고, 다르면 `diverged`와 같이 확인합니다. release가 아닌 원본에서 적용해 base release가 없으면 `TEMPLATE_RECORD.md`의 `Template source`·`Template revision`이 가리키는 원본 판과 비교합니다.
+  4. 옛 skill 폴더 안에 프로젝트가 더한 파일은 지우지 않습니다. 옮긴 수정이 링크하는 파일을 옮길 때는 그 파일이 다시 링크하는 파일도 같은 기준으로 확인해, 함께 옮기거나 남는 파일을 가리키도록 링크를 고칩니다. 폴더 밖의 링크 대상은 옮기지 않습니다. 지우거나 옮기기 전에 옛 경로를 가리키는 프로젝트 문서·설정, 옛 호출 이름(`/design`, `$design`, `/skill:design` 등)과 링크 앵커(`#design` → `#change-design`)를 고칩니다. 3단계에서 프로젝트 자체 skill로 남긴 경로와 그 호출 이름을 가리키는 참조는 고치지 않습니다. 남은 Markdown 링크는 `check-docs.py`가 보고하지만 호출 이름과 앵커는 직접 찾아야 합니다. 빈 폴더만 정리합니다.
+  5. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. `AGENTS.md`의 skill 절, `README.md`의 「번들 스킬」 절 삭제, `docs/REVIEW_ROUND.md`의 「적용하는 판」과 「대기 중의 다른 작업」, `docs/TEMPLATE_RECORD.md` 「보존·제외」의 `--skills` 안내가 대상입니다. 프로젝트가 채운 리뷰어 표는 보존합니다.
   6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다.
-- `installer.py`는 adoption plan의 `guide` 값만 바뀌었습니다. Python 3.12 하한, installer 명령, release manifest `schema_version` 2는 `v3.3.1`과 같습니다. artifact inventory는 `docs/TEMPLATE_RECORD.md`가 늘어 locale마다 40개입니다.
+- `installer.py`에는 `--skills`만 더해졌고 값을 주지 않으면 동작이 같습니다. Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 `v4.0.0`과 같습니다. artifact inventory는 skill 경로 두 개의 이름만 바뀌어 locale마다 40개입니다.
