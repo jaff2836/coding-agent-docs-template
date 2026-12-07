@@ -20,7 +20,7 @@ The following `[template-contract:v1]` assertions are normative. Localized prose
 If `docs/template/DESIGN.md` exists at the repository root, follow it through steps 1–4 below; otherwise follow the procedure in "Without DESIGN.md". Judge whether it exists from the repository root, not from the links in this file. State which path you are taking in your first report.
 
 1. Check the applicability criteria in [docs/template/DESIGN.md](../../../docs/template/DESIGN.md) §1. If the change does not require the full procedure, review only the relevant parent design and necessary execution plan, then carry out the request. The § numbers in steps 1–4 refer to sections of this document.
-2. If it does, select the minimum deliverable format in §2 and proceed with §3. Use [docs/00-PROJECT.md](../../../docs/00-PROJECT.md) and its linked product and extension designs for context, and [docs/REVIEW.md](../../../docs/REVIEW.md) §6 for invariants.
+2. If it does, select the minimum deliverable format in §2 and proceed with §3. Use [docs/00-PROJECT.md](../../../docs/00-PROJECT.md) and its linked product and long-term designs for context, and [docs/REVIEW.md](../../../docs/REVIEW.md) §6 for invariants.
 3. Do not implement before agreement. Proceed without renewed approval for a scope already approved in the existing conversation. Connect the intent, specification, and decision rationale to [docs/02-TODO.md](../../../docs/02-TODO.md) as described in §4.
 4. When a change-specific PLAN exists, record detailed task and validation status only there. Do not rewrite INTENT or SPEC while implementing an approved stage, and do not require all three files for every change.
 
@@ -46,6 +46,7 @@ Do not repeat the full procedure for a clear bug fix whose cause is not structur
 | A clear, small task | A work report, or its entry in the task list if there is one. No new design file |
 | A typical design change | One change document with Intent and Spec sections. The execution plan goes in the task list or the same file |
 | A change that spans sessions, components, or contracts | Separate Intent and Spec files, plus a Plan file when a detailed execution plan is needed |
+| A design in which multiple changes share contracts and phase-specific completion criteria | One long-term design document. Phase implementation goes in the task list or a change-specific Plan file |
 
 **Steps.**
 

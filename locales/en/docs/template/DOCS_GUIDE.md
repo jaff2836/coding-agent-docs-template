@@ -16,7 +16,7 @@ The root [README.md](../../README.md) contains project usage instructions for th
 | [DESIGN.md](./DESIGN.md) | Process for confirming intent, specifying, planning execution, and reaching user agreement | Design-scope change or explicit invocation |
 | [02-TODO.md](../02-TODO.md) | Project-wide changes, priorities, dependencies, and integration results | When selecting, starting, or handing off relevant work |
 | [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) | Applied template source, revision, release status, and adoption details | When adopting or upgrading the template |
-| `docs/10-EXTENSION.md` or an existing extension document (optional) | Extension contracts, phase dependencies, and completion criteria shared by multiple changes | Relevant work in a project with a long-term extension |
+| `docs/designs/<name>.md` or an existing design document (optional) | Contracts, phase dependencies, and completion criteria of a long-term design (extension or structural transition) shared by multiple changes. The template is [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md) | Relevant work in a project with a long-term design |
 | Change-specific `01-CHANGE.md` (combined) | Intent and Spec in one file | Reviewing or implementing a typical design change |
 | Change-specific `01-INTENT.md` | Request source, problem, expected outcome, scope, and constraints | Confirming intent or reviewing a specification |
 | Change-specific `02-SPEC.md` | Requirements, scenarios, design, alternatives, and compatibility | Implementation or change review |
@@ -30,15 +30,15 @@ The root [README.md](../../README.md) contains project usage instructions for th
 | [CI.md](../CI.md) | Runner-agnostic quality gate order and integration verification | Connecting CI or aligning it with local gates |
 | [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md) | Boundaries and maintenance rules for optional project release notes | Introducing or updating a project changelog |
 
-The [CHANGE](./changes/01-CHANGE.md), [INTENT](./changes/01-INTENT.md), [SPEC](./changes/02-SPEC.md), and [PLAN](./changes/03-PLAN.md) files in `docs/template/changes/` are one set of copyable templates. Keep all four files when applying the template to a project. Manage an actual change in a separate change-ID folder, and copy only the format appropriate to that change's scale. Do not count the templates themselves as approved designs or incomplete work.
+The [CHANGE](./changes/01-CHANGE.md), [INTENT](./changes/01-INTENT.md), [SPEC](./changes/02-SPEC.md), and [PLAN](./changes/03-PLAN.md) files in `docs/template/changes/` are one set of copyable templates. Keep all four files when applying the template to a project. Manage an actual change in a separate change-ID folder, and copy only the format appropriate to that change's scale. Do not count the templates themselves as approved designs or incomplete work. The same applies to the long-term design template [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md); copy it to `docs/designs/<name>.md` when you use it.
 
 ## Template-Owned Folder
 
-The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, and [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)) and the change templates are owned by the template (`copy`). All other documents are owned by the project.
+The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, and [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)), the change templates, and the long-term design template are owned by the template (`copy`). All other documents are owned by the project.
 
 - Keep this folder byte-identical to the artifact. An upgrade replaces the files in this folder with the new artifact version; do not put project files in this folder.
 - Two differences are allowed: deleting `TEMPLATE_GUIDE.md`, and the edits recorded under "Changes to template-owned files" in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md). On upgrade, start each edited file from the artifact version and reapply those edits.
-- Documents in this folder do not link to files that may be deleted (`LICENSE`, `docs/10-EXTENSION.md`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`, and `TEMPLATE_GUIDE.md`), and do not put a section number after such a path or file name. When deleting one of those files, clean up links only in project-owned documents.
+- Documents in this folder do not link to files that may be deleted (`LICENSE`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`, and `TEMPLATE_GUIDE.md`), and do not put a section number after such a path or file name. When deleting one of those files, clean up links only in project-owned documents.
 - Keep the values the project fills in (the template source, revision, release status, and adoption details) in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md). `Template version` in this folder is the version of the folder's contents, and the project does not change it.
 
 ## Numbers and File Count
@@ -50,7 +50,7 @@ The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md)
 - Do not number instruction entry points or fixed policy paths such as `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, or `docs/REVIEW.md`. First check whether code, tools, or tests depend on the path.
 - Use only a TODO item for small tasks. A typical design change may combine Intent and Spec sections in `01-CHANGE.md`. Follow [DESIGN.md](./DESIGN.md) §2 and §4 for split criteria and formats.
 - A phase implementing an approved parent design may link that section and create only the necessary PLAN. Do not rewrite intent and specification merely to satisfy a file format.
-- If there is no long-term extension, remove `10-EXTENSION.md` and incoming links from project-owned documents. If an existing extension document is retained, link it instead of creating a new file with the same content.
+- Keep long-term design documents in `docs/designs/<name>.md` without a number. Record the order and relationships between them in the design document index in PROJECT and in each document's `Parent`. If an existing design document serves the same role, link it instead of creating a new file with the same content.
 
 ### Identifier Scope
 
@@ -71,7 +71,7 @@ The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md)
 |---|---|---|
 | Product goals, current structure, and verified support scope | PROJECT or an existing product design designated by PROJECT | Link and summary |
 | Decision status and canonical location | PROJECT §8 | Decision ID and link |
-| Detailed decision rationale, contracts, and completion criteria | Product or extension design, or change SPEC, referenced by the decision | Reference without duplicating content |
+| Detailed decision rationale, contracts, and completion criteria | Product or long-term design, or change SPEC, referenced by the decision | Reference without duplicating content |
 | Original request and requirement changes | Change INTENT or the Intent section of a combined document | Source and link |
 | Change-level priority, prerequisites, and integration result | Global TODO | Related change-ID |
 | Detailed work and verification status | Change-specific PLAN when one exists; otherwise the global TODO item | Do not duplicate checkboxes or logs |
@@ -84,7 +84,7 @@ The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md)
 
 Do not put project designs, contracts, or completion criteria in process documents. Process documents define where information belongs and how to handle it.
 
-The product design is a living current baseline, while a change INTENT and SPEC preserve the requirements and agreement for a specific change. Identify the scope an extension design replaces by parent decision ID and section. Do not always prefer one document in its entirety. Even when integrating an existing design into PROJECT, preserve decision rationale and approved contracts.
+The product design is a living current baseline, while a change INTENT and SPEC preserve the requirements and agreement for a specific change. Identify the scope a long-term design replaces by parent decision ID and section. Do not always prefer one document in its entirety. Even when integrating an existing design into PROJECT, preserve decision rationale and approved contracts.
 
 ## Execution and Handoff
 
@@ -171,7 +171,7 @@ Run this check against the **adopted repository after filling in project values*
 - [ ] If manually adapting a language other than `en` or `ko`, did not claim official locale support and recorded the changed language policy and document scope.
 - [ ] Replaced `LICENSE` with the project's license, or removed it and left the README License section undecided if a license has not been chosen. Did not leave the template's MIT notice as the project's license.
 - [ ] Verified Run, Build, Test, Lint, and Typecheck, or recorded `N/A` or the reason they remain unverified.
-- [ ] Distinguished the current product baseline from approved targets in PROJECT, and either linked canonical existing product and extension designs or performed an agreed integration.
+- [ ] Distinguished the current product baseline from approved targets in PROJECT, and either linked canonical existing product and long-term designs or performed an agreed integration.
 - [ ] Removed unnecessary optional documents and sections, and their links in project-owned documents. Did not edit `docs/template/`. Did not leave decision or task examples as actual completions or approvals.
 - [ ] Separated ownership of change-level status and detailed execution status, without duplicating checklists in the global TODO and PLAN.
 - [ ] Defined the integration target and verification and completion evidence for local and parallel work.

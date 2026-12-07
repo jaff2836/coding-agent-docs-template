@@ -85,7 +85,7 @@ argument-hint: "[분석 범위 또는 판단 질문]"
 1. 현재 코드와 실제 설정
 2. 자동화된 테스트 및 CI 구성
 3. 스키마, API 명세, 마이그레이션 및 배포 구성
-4. [00-PROJECT.md](../../../docs/00-PROJECT.md), 연결된 제품·확장 설계, 승인된 INTENT·SPEC 및 ADR
+4. [00-PROJECT.md](../../../docs/00-PROJECT.md), 연결된 제품·장기 설계, 승인된 INTENT·SPEC 및 ADR
 5. README, 운영 문서, 예제 및 주석
 6. [02-TODO.md](../../../docs/02-TODO.md), 변경별 PLAN과 기타 계획성 체크리스트
 
@@ -113,7 +113,7 @@ argument-hint: "[분석 범위 또는 판단 질문]"
 - 현재 브랜치 또는 분석 대상 상태
 - 작업 트리의 기존 변경 여부
 - [AGENTS.md](../../../AGENTS.md) 및 하위 디렉터리 지침
-- [00-PROJECT.md](../../../docs/00-PROJECT.md), [02-TODO.md](../../../docs/02-TODO.md), 연결된 제품·확장 설계와 실제 변경별 INTENT·SPEC·PLAN, ADR
+- [00-PROJECT.md](../../../docs/00-PROJECT.md), [02-TODO.md](../../../docs/02-TODO.md), 연결된 제품·장기 설계와 실제 변경별 INTENT·SPEC·PLAN, ADR
 - README, 라이선스, 기여 가이드 및 보안 정책
 
 기존 사용자 변경은 분석 대상과 구분하며 수정하거나 되돌리지 않습니다. `docs/template/changes/`의 복사용 양식은 실제 설계나 진행 중인 작업으로 집계하지 않습니다.
@@ -266,7 +266,7 @@ argument-hint: "[분석 범위 또는 판단 질문]"
 
 ### 5.11 문서와 코드의 정합성 확인
 
-[00-PROJECT.md](../../../docs/00-PROJECT.md), 연결된 제품·확장 설계와 승인된 변경 명세, [02-TODO.md](../../../docs/02-TODO.md) 및 상세 실행 상태를 소유하는 변경별 PLAN이 있으면 다음을 비교합니다.
+[00-PROJECT.md](../../../docs/00-PROJECT.md), 연결된 제품·장기 설계와 승인된 변경 명세, [02-TODO.md](../../../docs/02-TODO.md) 및 상세 실행 상태를 소유하는 변경별 PLAN이 있으면 다음을 비교합니다.
 
 - 목표와 현재 구현
 - 결정된 아키텍처와 실제 의존성 구조

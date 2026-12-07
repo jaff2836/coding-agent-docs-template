@@ -55,10 +55,11 @@ For each item, use the document when it exists and confirm from the code when it
 | Check commands | Commands in `AGENTS.md` | Lint, Typecheck, Test, and Build commands defined in configuration files and scripts |
 | External contracts to keep | The Constraints section of `docs/00-PROJECT.md`, External Boundaries and Contracts and Core Design under its Current Architecture section, Compatibility Requirements under its Target Architecture section | External boundaries confirmed in the code (database, external APIs, queues and schedulers, file and object storage, authentication and authorization) and public contracts (API signatures, CLI options and I/O, data models and serialization schemas, error-handling rules, trust boundaries, backward compatibility) |
 | Invariants | The Project-specific Invariants section of `docs/REVIEW.md` | Core rules, confirmed in the code, whose violation causes data corruption, a security incident, or inconsistent state |
-| Planned work | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and `docs/10-EXTENSION.md` when present | Roadmap documents, `TODO`, `FIXME`, and `HACK` comments in the code |
+| Planned work | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and the phase-specific completion criteria of long-term design documents when present | Roadmap documents, `TODO`, `FIXME`, and `HACK` comments in the code |
 
 - Locate document sections by heading name. When the numbering has changed, use the section with the same name.
-- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms in `docs/template/changes/`, or placeholder examples such as `T-001` and `D-001` as plans or decisions.
+- Long-term design documents are the documents that the design document index section of `docs/00-PROJECT.md` links as long-term designs (extension or structural transition) and the documents under `docs/designs/`. When the older path `docs/10-EXTENSION.md` remains, read it as the same kind of document. When there are none, proceed without them.
+- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms under `docs/template/` (the change templates and the long-term design template), or placeholder examples such as `T-001` and `D-001` as plans or decisions.
 
 ### 3.2 Sources This Skill Adds
 
@@ -125,7 +126,7 @@ Search against the criteria below. When `docs/REVIEW.md` has a Required Checks s
 - For each candidate, re-open the file and confirm that the problem actually holds and that no other path already handles it. Do not estimate line numbers.
 - Give every item a severity (§6.1) and an evidence status (§6.2).
 - When it is unclear whether a behavior is intended, do not assert; put it in the questions that need a decision.
-- Do not drop an item that overlaps "already-known exceptions" (§3.2) or "planned work" (§3.1); cite the deferral ID or `T-nnn` with it.
+- Do not drop an item that overlaps "already-known exceptions" (§3.2) or "planned work" (§3.1); cite the deferral ID, the `T-nnn`, or the phase ID of the long-term design document with it.
 
 ## 6. Severity and Evidence Status
 

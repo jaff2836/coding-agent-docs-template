@@ -64,7 +64,6 @@ This document is in `docs/template/`, which the template owns. `Template version
 └── docs/
     ├── 00-PROJECT.md          # Product baseline, base design, decisions, and design index
     ├── 02-TODO.md             # Global changes, priorities, dependencies, and integration results
-    ├── 10-EXTENSION.md        # Optional extension design and phased completion criteria
     ├── REVIEW.md              # Shared PR review policy
     ├── REVIEW_ROUND.md        # Review-round process and delegated authority
     ├── CI.md                  # Runner-agnostic quality-gate workflow and integration checklist
@@ -72,6 +71,7 @@ This document is in `docs/template/`, which the template owns. `Template version
     └── template/              # Template-owned; replaced with the artifact version on upgrade
         ├── DESIGN.md          # Shared design process
         ├── DOCS_GUIDE.md      # Document index, operating rules, and adoption checklist
+        ├── LONG-TERM-DESIGN.md # Template for a long-term design (extension or structural transition); copy to docs/designs/<name>.md
         ├── TEMPLATE_GUIDE.md  # This document: first-time adoption instructions
         ├── CHANGELOG_GUIDE.md # Boundaries for optional project release notes
         └── changes/           # Copyable templates; actual work goes in docs/changes/<change-ID>/
@@ -113,7 +113,7 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 | `missing` | Not present in the target | Add the file from `artifact/` and fill in the project values. |
 | `identical` | Already matches the artifact | No action. |
 | `merge` | The target file differs | For policy `merge` (project-owned), keep the existing content and merge in the template sections. For `copy` (template-owned), start from the artifact version and reapply only intentional project edits. |
-| `decision` | The project decides whether to adopt it | Decide whether to add, keep, or remove `LICENSE` under the license rule in §3, `docs/10-EXTENSION.md` under step 5, and `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md` under step 8. |
+| `decision` | The project decides whether to adopt it | Decide whether to add, keep, or remove `LICENSE` under the license rule in §3, and `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md` under step 8. |
 | `blocked` | A symlink, Windows directory junction, non-regular entry, case-only name variant, or similar | Clean up the target path by hand, then run `adopt` again. |
 
 `adoption-plan.json` uses the `stability: experimental` format; its fields may change in a minor release. To cancel an adoption, delete the output directory.
@@ -160,7 +160,7 @@ You do not have to finish all 13 steps below at once. For agents to work in this
    Decide separately whether the project needs a root `CHANGELOG.md`. Preserve an existing format and follow [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md); the template does not create or overwrite that file.
 3. Adapt the project information and commands in [AGENTS.md](../../AGENTS.md) to the actual repository. Confirm that they agree with the README's execution instructions.
 4. Replace the placeholders and example items listed below. When deleting the example invariant in [REVIEW.md](../REVIEW.md) or turning it into a real rule, also delete the `template-example:project-invariant` marker immediately above it.
-5. In [00-PROJECT.md](../00-PROJECT.md), distinguish the current product baseline from approved goals and link the sources of truth for existing designs. In [02-TODO.md](../02-TODO.md), record the integration target and change-level work items for the first milestone. If a change has a PLAN, keep its detailed work and verification status only in that PLAN. If there is no long-term extension, remove `10-EXTENSION.md` and incoming links to it from project-owned documents. Documents in `docs/template/` do not link to this file, so leave them unchanged.
+5. In [00-PROJECT.md](../00-PROJECT.md), distinguish the current product baseline from approved goals and link the sources of truth for existing designs. In [02-TODO.md](../02-TODO.md), record the integration target and change-level work items for the first milestone. If a change has a PLAN, keep its detailed work and verification status only in that PLAN. If there is a long-term design in which multiple changes share contracts and phase-specific completion criteria, copy [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md) to `docs/designs/<name>.md`, fill it in, and link it from the design document index in PROJECT. If there is none, remove the long-term design row from the index.
 6. Record only project-specific invariants and actually approved exceptions in [REVIEW.md](../REVIEW.md).
 7. Check the default round count and pass threshold in [REVIEW_ROUND.md](../REVIEW_ROUND.md), and list every reviewer that runs in this repository in §2.1. The user may change the threshold; use the confirmed values in an actual round. Follow §6, §7, and §9 for handoff and documentation updates after a pass. Use the "Reviewer Research Hints" below as a starting point, but verify actual behavior directly.
 8. If you use Cursor Bugbot, fill the invariants and settled-decisions sections of `.cursor/BUGBOT.md` with the same content as [REVIEW.md](../REVIEW.md) and [00-PROJECT.md](../00-PROJECT.md). If you use an OMP advisor, verify that the import in `.omp/WATCHDOG.md` works. Delete these files when their respective tools are not used.
@@ -183,13 +183,13 @@ If merging an existing `REVIEW.md` changes section numbers, or if you remove opt
 | `docs/PLAN.md` | `docs/00-PROJECT.md` | Product context, current architecture, base design, decisions, and source-of-truth links |
 | `docs/DESIGN.md` | `docs/template/DESIGN.md` | Shared process; separate from actual design artifacts |
 | `docs/TODO.md` | `docs/02-TODO.md` | Global change list; convert details into a link when a PLAN exists |
-| Existing product or extension designs | Keep existing paths by default | Link them from the PROJECT index; do not rewrite or move without agreement |
+| Existing product or long-term designs | Keep existing paths by default | Link them from the PROJECT index; do not rewrite or move without agreement |
 | Existing change designs | Preserve existing approval records | Use the Intent, Spec, and optional Plan format for new changes |
 
 - Numbers, uppercase names, and hyphens help sorting and role identification. Numbers alone do not determine design priority or approval, and existing decision IDs are not renumbered.
-- Do not globally replace old or new filenames in either direction. This applies both when migrating to the numbered system and when keeping existing `PLAN.md`, `DESIGN.md`, and `TODO.md` and changing the template's numbered paths to point at them. A change-specific `03-PLAN.md`, tool-generated files, and historical `PLAN.md` records have different roles. Search links, imports, skills, checker code, and fixed policy paths and change only the actual targets. Do not change the §6 revision history or sentences that describe the template itself, such as the table above or conditional guidance like removing `10-EXTENSION.md`. If existing names were kept, record the template-owned files you changed in the Template Adoption Record in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md).
+- Do not globally replace old or new filenames in either direction. This applies both when migrating to the numbered system and when keeping existing `PLAN.md`, `DESIGN.md`, and `TODO.md` and changing the template's numbered paths to point at them. A change-specific `03-PLAN.md`, tool-generated files, and historical `PLAN.md` records have different roles. Search links, imports, skills, checker code, and fixed policy paths and change only the actual targets. Do not change the §6 revision history or sentences that describe the template itself, such as the table above or conditional guidance like copying the long-term design template. If existing names were kept, record the template-owned files you changed in the Template Adoption Record in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md).
 - Keep entry-point and contract paths such as `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, and `docs/REVIEW.md`. Renaming them requires a separate consumer-compatibility and tool-configuration review.
-- When integrating existing product designs, keep execution status in TODO or PLAN and completed history in the existing CHANGELOG. Preserve contracts, decision rationale, and approval evidence. In extension designs, state which parts of the parent document are preserved, extended, or replaced.
+- When integrating existing product designs, keep execution status in TODO or PLAN and completed history in the existing CHANGELOG. Preserve contracts, decision rationale, and approval evidence. In long-term designs, state which parts of the parent document are preserved, extended, or replaced.
 - Preserve any historical rule that freezes the body of past change files. For the new format, apply the approved-version preservation and update rules in DESIGN.md §4. Preserve previously approved content even in an uncommitted state.
 - Do not determine scope from the number of PRs alone. Split local Git work into reviewable change units and record either the integration target or the local completion target in the global TODO. A remote service or automatic commit is not required.
 - Confirm that active work does not point to the templates directory as its source of truth. Use only the templates needed for small work and implementations of parent designs.
@@ -227,6 +227,7 @@ The checker does not implement all of CommonMark; it interprets only the followi
 | `{{PROJECT_NAME}}` | Project name |
 | `{{PROJECT_DESCRIPTION}}` | Problem solved and core functionality |
 | `{{CHANGE_ID}}`, `{{CHANGE_TITLE}}` | Unique ID and title for an actual change directory. Keep them as copyable placeholders in `docs/template/changes/` |
+| `{{DESIGN_TITLE}}` | Title of a long-term design document. Keep it as a copyable placeholder in `docs/template/LONG-TERM-DESIGN.md` |
 | `{{RUN_COMMAND}}` | Development or execution command |
 | `{{BUILD_COMMAND}}` | Build command |
 | `{{TEST_COMMAND}}` | Test command |
@@ -328,6 +329,7 @@ When changing instructions, skills, the checker, or the version of a tool or mod
 - Read the revision history in §6 and select the changes to apply. If the recorded version does not appear in §6, read the versions in between in the source repository changelog that the start of §6 points to. Because the history is a summary, compare the recorded previous and new SHAs **in the source repository** with `git diff <previous source SHA> <new source SHA> -- <file>`. When both baselines exactly match tags, you may use `git diff v1.1 v1.2 -- <file>`. If the existing record contains only a version, resolve its tag SHA and supplement the record. Do not treat it as a confirmed copy baseline if you cannot determine whether unreleased changes were included at the time.
 - Compare the result with files in the adopted repository (`git diff --no-index <template file> <adopted file>`). Do not revert intentional project changes. For differences absent from the history, distinguish a template omission from an intentional project change.
 - Replace `docs/template/` with the new artifact version, and reapply only the edits recorded under "Changes to template-owned files" in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md). Update the source, revision, and release in the same document to the new copy baseline, and keep the previous values under "Previous baseline". Update the revision even when adopting another commit from the same version. If applying only part of a source revision to project-owned documents, record the included and excluded items and the reason in the Template Adoption Record in the same document, so the full SHA is not mistaken for fully adopted content. If `CHANGELOG.md` exists, summarize the new baseline and applied items there.
+- An artifact path removed in the new version appears in the `adopt --base-version` report as a path only the base has; the installer does not delete or move that file. The `docs/10-EXTENSION.md` of earlier versions became the long-term design template (`docs/template/LONG-TERM-DESIGN.md`). If you filled it in (upgrade status `diverged`), keep it and link it as a long-term design document from the design document index in PROJECT. If it is still the template (`template-only`), delete it and clean up incoming links in project-owned documents.
 
 ## 6. Template Revision History
 

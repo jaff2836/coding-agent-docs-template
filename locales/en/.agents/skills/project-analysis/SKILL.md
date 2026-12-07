@@ -85,7 +85,7 @@ When information conflicts, use the following priority order.
 1. Current code and actual configuration
 2. Automated tests and CI configuration
 3. Schemas, API specifications, migrations, and deployment configuration
-4. [00-PROJECT.md](../../../docs/00-PROJECT.md), linked product and extension designs, approved INTENT and SPEC documents, and ADRs
+4. [00-PROJECT.md](../../../docs/00-PROJECT.md), linked product and long-term designs, approved INTENT and SPEC documents, and ADRs
 5. README files, operations documentation, examples, and comments
 6. [02-TODO.md](../../../docs/02-TODO.md), change-specific PLANs, and other planning checklists
 
@@ -113,7 +113,7 @@ Check the following first.
 - The current branch or target state for the analysis
 - Existing changes in the worktree
 - [AGENTS.md](../../../AGENTS.md) and instructions in subdirectories
-- [00-PROJECT.md](../../../docs/00-PROJECT.md), [02-TODO.md](../../../docs/02-TODO.md), linked product and extension designs, actual change-specific INTENT, SPEC, and PLAN documents, and ADRs
+- [00-PROJECT.md](../../../docs/00-PROJECT.md), [02-TODO.md](../../../docs/02-TODO.md), linked product and long-term designs, actual change-specific INTENT, SPEC, and PLAN documents, and ADRs
 - README files, the license, contribution guides, and the security policy
 
 Keep existing user changes separate from the analysis target; do not modify or revert them. Do not count copy templates in `docs/template/changes/` as actual designs or active work.
@@ -266,7 +266,7 @@ State when actual operating procedures are undocumented or differ from the autom
 
 ### 5.11 Check Documentation-Code Alignment
 
-When [00-PROJECT.md](../../../docs/00-PROJECT.md), linked product and extension designs, approved change specifications, [02-TODO.md](../../../docs/02-TODO.md), or a change-specific PLAN that owns detailed execution state exists, compare the following.
+When [00-PROJECT.md](../../../docs/00-PROJECT.md), linked product and long-term designs, approved change specifications, [02-TODO.md](../../../docs/02-TODO.md), or a change-specific PLAN that owns detailed execution state exists, compare the following.
 
 - Goals and current implementation
 - The accepted architecture and actual dependency structure

@@ -31,7 +31,7 @@ Examine all of the following together.
 2. The changed diff and the actual code at the head
 3. Callers, implementers, and consumers of changed contracts
 4. Relevant tests and CI results
-5. Accepted decisions in [00-PROJECT.md](./00-PROJECT.md), linked product and extension designs, and the approved INTENT and SPEC for the change
+5. Accepted decisions in [00-PROJECT.md](./00-PROJECT.md), linked product and long-term designs, and the approved INTENT and SPEC for the change
 6. Relevant completion conditions and validation evidence in [02-TODO.md](./02-TODO.md) or the change-specific PLAN it designates
 
 Do not infer approval, implementation, or integration completion from a design document's filename or checkboxes alone. Keep the trust baseline for a changed policy as defined in §2. Do not create a finding solely because an implementation of an approved parent design has no INTENT or SPEC file.

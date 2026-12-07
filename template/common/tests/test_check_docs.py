@@ -36,6 +36,13 @@ def combined_form_source() -> Path:
     return change_form_source()
 
 
+def long_term_design_source() -> Path:
+    materialized = REPOSITORY_ROOT / "docs/template/LONG-TERM-DESIGN.md"
+    if materialized.is_file():
+        return materialized
+    return REPOSITORY_ROOT.parents[1] / "locales/en/docs/template/LONG-TERM-DESIGN.md"
+
+
 def write_minimal_artifact(root: Path) -> None:
     write(root, "AGENTS.md", "# Project\n")
     write(root, "CLAUDE.md", "@AGENTS.md\n")
@@ -1054,6 +1061,20 @@ Translated guidance
                 text = change_form_source(name).read_text(encoding="utf-8")
                 write(root, "docs/template/changes/" + name, text)
                 write(root, "docs/changes/example/" + name, text)
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, [])
+            self.assertEqual(errors, [])
+
+    def test_long_term_design_template_links_correctly_from_both_locations(self) -> None:
+        text = long_term_design_source().read_text(encoding="utf-8")
+        self.assertIn("](../00-PROJECT.md)", text)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("00-PROJECT.md", "02-TODO.md"):
+                write(root, "docs/" + name, "# Placeholder\n")
+            write(root, "docs/template/LONG-TERM-DESIGN.md", text)
+            write(root, "docs/designs/sample.md", text)
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_relative_links(errors, [])

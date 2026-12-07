@@ -57,9 +57,9 @@ Treat commands that still contain a `{{...}}` placeholder as unconfigured and do
 - Do not arbitrarily take on new work that materially expands the scope; propose it to the user.
 - Do not modify it when only performing a PR review, analysis, or answering a question.
 
-### Product and Extension Designs and Change Documents
+### Product and Long-Term Designs and Change Documents
 
-- Use the optional [`docs/10-EXTENSION.md`](./docs/10-EXTENSION.md) or an existing design linked from PROJECT for long-term extensions. State what it preserves, extends, or replaces in the base design.
+- For a long-term design (extension or structural transition) in which multiple changes share contracts and phase-specific completion criteria, copy [`docs/template/LONG-TERM-DESIGN.md`](./docs/template/LONG-TERM-DESIGN.md) to `docs/designs/<name>.md` or use an existing design linked from PROJECT. State what it preserves, extends, or replaces in the base design.
 - Store the intent, specification, and optional execution plan for a change in `docs/changes/<change-ID>/`. `docs/template/changes/` contains copyable templates and is not approved or active work. Do not require every file for every task.
 - `docs/template/` holds the template-owned process documents and templates. Do not write project content there; keep the template adoption record in [`docs/TEMPLATE_RECORD.md`](./docs/TEMPLATE_RECORD.md).
 - In a new session, compare the relevant change documents on the current branch with the integration target. Do not treat the global TODO as real-time status for another branch. Numbers control sorting; they do not indicate approval or priority.

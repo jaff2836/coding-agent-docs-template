@@ -55,10 +55,11 @@ disable-model-invocation: true
 | 검사 명령 | `AGENTS.md`의 Commands | 설정 파일과 스크립트에 정의된 Lint·Typecheck·Test·Build 명령 |
 | 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements | 코드에서 확인한 외부 경계(DB, 외부 API, 큐·스케줄러, 파일·객체 스토리지, 인증·권한)와 공개 계약(API 시그니처, CLI 옵션·입출력, 데이터 모델·직렬화 스키마, 오류 처리 규칙, 신뢰 경계, 하위 호환성) |
 | 불변조건 | `docs/REVIEW.md`의 Project-specific Invariants 절 | 깨지면 데이터 손상·보안 사고·상태 불일치를 일으키는 핵심 규칙을 코드에서 확인 |
-| 앞으로 하려는 것 | `docs/02-TODO.md`의 In Progress·Next·Blocked·Backlog, 있으면 `docs/10-EXTENSION.md` | 로드맵 문서, 코드의 `TODO`·`FIXME`·`HACK` 주석 |
+| 앞으로 하려는 것 | `docs/02-TODO.md`의 In Progress·Next·Blocked·Backlog, 있으면 장기 설계 문서의 단계별 완료 조건 | 로드맵 문서, 코드의 `TODO`·`FIXME`·`HACK` 주석 |
 
 - 문서의 절은 헤딩 이름으로 찾습니다. 번호가 달라졌어도 이름이 같은 절을 씁니다.
-- `docs/02-TODO.md`의 Completed·Cancelled 항목, `docs/template/changes/`의 복사용 양식, 자리 표시용 `T-001`·`D-001` 같은 예시는 계획이나 결정으로 세지 않습니다.
+- 장기 설계 문서는 `docs/00-PROJECT.md`의 설계 문서 인덱스 절이 장기 설계(확장·구조 전환)로 연결한 문서와 `docs/designs/` 아래의 문서입니다. 예전 경로인 `docs/10-EXTENSION.md`가 남아 있으면 같은 문서로 읽습니다. 하나도 없으면 없는 대로 진행합니다.
+- `docs/02-TODO.md`의 Completed·Cancelled 항목, `docs/template/` 아래의 복사용 양식(변경 양식과 장기 설계 양식), 자리 표시용 `T-001`·`D-001` 같은 예시는 계획이나 결정으로 세지 않습니다.
 
 ### 3.2 이 스킬이 더 쓰는 출처
 
@@ -125,7 +126,7 @@ disable-model-invocation: true
 - 후보마다 해당 파일을 다시 열어 문제가 실제로 성립하는지, 다른 경로에서 이미 처리되고 있지 않은지 확인합니다. 줄 번호를 추정하지 않습니다.
 - 모든 항목에 심각도(§6.1)와 근거 상태(§6.2)를 붙입니다.
 - 의도된 동작인지 애매하면 단정하지 않고 결정이 필요한 질문에 넣습니다.
-- "이미 알려진 예외"(§3.2)나 "앞으로 하려는 것"(§3.1)과 겹치는 항목은 버리지 않고, 해당 deferral ID나 `T-nnn`을 함께 적습니다.
+- "이미 알려진 예외"(§3.2)나 "앞으로 하려는 것"(§3.1)과 겹치는 항목은 버리지 않고, 해당 deferral ID나 `T-nnn`, 장기 설계 문서의 단계 ID를 함께 적습니다.
 
 ## 6. 심각도와 근거 상태
 

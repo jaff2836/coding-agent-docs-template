@@ -127,22 +127,33 @@ class LocaleFixtureTests(unittest.TestCase):
                 ),
                 encoding="utf-8", newline="\n",
             )
+        # The long-term design template sits directly in docs/template/ and keeps
+        # the fields that its copy fills in.
+        for tag in ("en", "ko"):
+            text = self.path("locales/%s/docs/template/LONG-TERM-DESIGN.md" % tag).read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("- **Owner:**", text)
+            self.assertIn("- **Last reviewed:**", text)
         self.assertEqual(self.errors(), [])
 
     def test_template_folder_rejects_links_and_sections_of_deletable_files(self) -> None:
         design = self.path("locales/ko/docs/template/DESIGN.md")
         original = design.read_text(encoding="utf-8")
+        guide = "links to deletable docs/template/TEMPLATE_GUIDE.md"
         cases = (
-            ("[확장](../10-EXTENSION.md)", "links to deletable docs/10-EXTENSION.md"),
             ("[Bugbot](../../.cursor/BUGBOT.md#x)", "links to deletable .cursor/BUGBOT.md"),
             ("[라이선스](../../LICENSE)", "links to deletable LICENSE"),
-            ("[가이드](./TEMPLATE_GUIDE.md)", "links to deletable docs/template/TEMPLATE_GUIDE.md"),
+            ("[가이드](./TEMPLATE_GUIDE.md)", guide),
             # The artifact checker also follows these forms, so the guard must too.
-            ("[확장][ext]\n\n[ext]: ../10-EXTENSION.md", "links to deletable docs/10-EXTENSION.md"),
+            ("[가이드][g]\n\n[g]: ./TEMPLATE_GUIDE.md", guide),
             ("[ext]: <../../.omp/WATCHDOG.md>", "links to deletable .omp/WATCHDOG.md"),
-            ("[확장](<../10-EXTENSION.md>)", "links to deletable docs/10-EXTENSION.md"),
-            ("[확장](../10%2DEXTENSION.md)", "links to deletable docs/10-EXTENSION.md"),
-            ("`docs/10-EXTENSION.md` §1", "cites a section of deletable docs/10-EXTENSION.md"),
+            ("[가이드](<./TEMPLATE_GUIDE.md>)", guide),
+            ("[가이드](./TEMPLATE%5FGUIDE.md)", guide),
+            (
+                "`docs/template/TEMPLATE_GUIDE.md` §1",
+                "cites a section of deletable docs/template/TEMPLATE_GUIDE.md",
+            ),
             ("`.omp/WATCHDOG.md` §2", "cites a section of deletable .omp/WATCHDOG.md"),
             ("TEMPLATE_GUIDE.md §4", "cites a section of deletable TEMPLATE_GUIDE.md"),
         )
@@ -151,7 +162,7 @@ class LocaleFixtureTests(unittest.TestCase):
                 design.write_text(original + "\n" + snippet + "\n", encoding="utf-8", newline="\n")
                 self.assert_error("ko:docs/template/DESIGN.md " + expected)
         design.write_text(
-            original + "\nTEMPLATE_GUIDE §4와 `docs/10-EXTENSION.md`는 이름으로만 가리킵니다.\n",
+            original + "\nTEMPLATE_GUIDE §4와 `.cursor/BUGBOT.md`는 이름으로만 가리킵니다.\n",
             encoding="utf-8", newline="\n",
         )
         # Any edit to DESIGN.md also trips the change-design fallback pin.
