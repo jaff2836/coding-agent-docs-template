@@ -33,14 +33,14 @@
 
 ## In Progress
 
-- [ ] **T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`** — D-035. 2026-12-07 사용자 요청("review-round 스킬에서, 리뷰 수정 필요 시, 먼저 대안을 여러 개 조사 후, 사용자의 설계가 변경되는 작업을 진행해야 하거나, 변경하는 게 좋은 경우 사용자의 응답을 대기하는 방향으로 했으면 좋겠네.")에 대안을 제시했고, 사용자가 멈춤 조건 ④ 3단계와 `design_gate` 1~5(사용자 명시 우선)를 고른 뒤 Draft를 "추천안대로 승인할게."로 승인했습니다. 설계는 [변경 문서](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md)(Accepted)입니다. 기준은 GitLab `main` `df0152b`이고 branch `claude/t089-review-round-fix-options`에서 작업합니다.
-  - 지금 단계: 설계 승인. 변경 문서와 PROJECT·TODO 등록은 이 변경의 설계 MR로 통합합니다.
-  - 다음 단계: 구현은 별도 MR에서 합니다. 순서는 ko 정본과 skill, en 정본과 skill, manifest·fixture registry·D-033 hash와 테스트(fixture red-green), root 사본입니다. 완료 조건은 변경 문서 §2.4입니다.
-  - 미룬 것: release note와 공개는 다음 release(minor 후보)에서 합니다.
+- [ ] **T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`** — D-035. 2026-12-07 사용자 요청("review-round 스킬에서, 리뷰 수정 필요 시, 먼저 대안을 여러 개 조사 후, 사용자의 설계가 변경되는 작업을 진행해야 하거나, 변경하는 게 좋은 경우 사용자의 응답을 대기하는 방향으로 했으면 좋겠네.")에 대안을 제시했고, 사용자가 멈춤 조건 ④ 3단계와 `design_gate` 1~5(사용자 명시 우선)를 고른 뒤 Draft를 "추천안대로 승인할게."로 승인했습니다. 설계는 [변경 문서](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md)(Accepted)입니다. 설계는 GitLab MR !29(`main` `de48df1`)로 통합했고, 구현은 그 `main`에서 branch `claude/t089-review-round-fix-options-impl`로 작업합니다.
+  - 바꾼 것: en·ko payload와 root `docs/REVIEW_ROUND.md`에 `design_gate`(기본값 `3`)와 값별 처리 표(§2), §3 3단계의 「수정 방식 검토」(분류 A~E, 멈춤, 알리고 진행, 사용자 지시와 라운드 시작 문구), §6 흐름도와 merge 확인 요청의 「설계 영향 수정」(`design_impact`), §7 「수정 검토」 표, §8·§10을 더했습니다. 두 locale과 root의 `review-round` skill에는 계약 assertion `MUST_WAIT_FOR_USER_BEFORE_DESIGN_CHANGING_FIX`와 대체 절차(기본값, 3단계, 통과와 종료, 기록)를 반영했습니다. `locales/manifest.json`과 `scripts/check_locales.py`에 fixture `review-round-design-change-wait`(`design_gate`)를 등록하고, `review-round-user-confirmed-merge`에 `design_impact` token을 더했으며, 대체 절과 대조한 뒤 en·ko `REVIEW_ROUND.md` hash를 갱신했습니다(D-033). 토큰 규칙의 회귀 테스트는 red-green으로 확인했습니다.
+  - 그대로 둔 것: `REVIEW.md`의 판정 기준, 임계값과 기본값, merge 확인 절차 자체, 다른 skill입니다.
+  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release note 항목입니다. release note에는 `design_gate`와 「설계 영향 수정」, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것을 적습니다.
 
 ## Next
 
-T-089는 설계 MR을 통합한 뒤 구현 MR을 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+T-089 구현 MR을 리뷰·필수 CI를 거쳐 통합합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 

@@ -223,7 +223,8 @@
         "fixture_ids": [
           "review-round-explicit-only",
           "review-round-exact-head-gate",
-          "review-round-user-confirmed-merge"
+          "review-round-user-confirmed-merge",
+          "review-round-design-change-wait"
         ]
       },
       {

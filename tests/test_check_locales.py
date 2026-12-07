@@ -1241,6 +1241,51 @@ class LocaleFixtureTests(unittest.TestCase):
             )
         self.assert_error("is missing canonical skill link")
 
+    def test_review_round_design_gate_tokens_are_enforced(self) -> None:
+        skills = (
+            "locales/ko/.agents/skills/review-round/SKILL.md",
+            "locales/ko/.claude/skills/review-round/SKILL.md",
+        )
+        document = "locales/ko/docs/REVIEW_ROUND.md"
+        originals = {
+            relative: self.path(relative).read_text(encoding="utf-8")
+            for relative in skills + (document,)
+        }
+        cases = (
+            ("design_gate", "review-round-design-change-wait"),
+            ("design_impact", "review-round-user-confirmed-merge"),
+        )
+        for token, fixture in cases:
+            decoy = token.replace("_", "-")
+            with self.subTest(skill_token=token):
+                try:
+                    for relative in skills:
+                        self.path(relative).write_text(
+                            originals[relative].replace(token, decoy), encoding="utf-8"
+                        )
+                    self.assert_error(
+                        "ko fixture %s is missing skill token(s): %s" % (fixture, token)
+                    )
+                finally:
+                    for relative in skills:
+                        self.path(relative).write_text(
+                            originals[relative], encoding="utf-8"
+                        )
+            with self.subTest(document_token=token):
+                try:
+                    self.path(document).write_text(
+                        originals[document].replace(token, decoy), encoding="utf-8"
+                    )
+                    self.assert_error(
+                        "ko fixture %s canonical document is missing token(s): %s"
+                        % (fixture, token)
+                    )
+                finally:
+                    self.path(document).write_text(
+                        originals[document], encoding="utf-8"
+                    )
+        self.assertEqual(self.errors(), [])
+
     def test_skill_fixture_tokens_and_links_reject_decoys(self) -> None:
         relatives = (
             "locales/en/.agents/skills/change-design/SKILL.md",
@@ -1349,6 +1394,11 @@ class LocaleFixtureTests(unittest.TestCase):
                 "review-round",
                 "MUST_REQUIRE_USER_CONFIRMATION_BEFORE_MERGE",
                 "MAY_MERGE_WITHOUT_USER_CONFIRMATION",
+            ),
+            (
+                "review-round",
+                "MUST_WAIT_FOR_USER_BEFORE_DESIGN_CHANGING_FIX",
+                "MAY_CHANGE_USER_DESIGN_WITHOUT_ASKING",
             ),
             (
                 "bugfix",
