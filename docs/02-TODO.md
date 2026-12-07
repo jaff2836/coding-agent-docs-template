@@ -33,11 +33,14 @@
 
 ## In Progress
 
-없음. 다음 작업은 Current Milestone과 Backlog 순서를 따릅니다.
+- [ ] **T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`** — D-035. 2026-12-07 사용자 요청("review-round 스킬에서, 리뷰 수정 필요 시, 먼저 대안을 여러 개 조사 후, 사용자의 설계가 변경되는 작업을 진행해야 하거나, 변경하는 게 좋은 경우 사용자의 응답을 대기하는 방향으로 했으면 좋겠네.")에 대안을 제시했고, 사용자가 멈춤 조건 ④ 3단계와 `design_gate` 1~5(사용자 명시 우선)를 고른 뒤 Draft를 "추천안대로 승인할게."로 승인했습니다. 설계는 [변경 문서](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md)(Accepted)입니다. 기준은 GitLab `main` `df0152b`이고 branch `claude/t089-review-round-fix-options`에서 작업합니다.
+  - 지금 단계: 설계 승인. 변경 문서와 PROJECT·TODO 등록은 이 변경의 설계 MR로 통합합니다.
+  - 다음 단계: 구현은 별도 MR에서 합니다. 순서는 ko 정본과 skill, en 정본과 skill, manifest·fixture registry·D-033 hash와 테스트(fixture red-green), root 사본입니다. 완료 조건은 변경 문서 §2.4입니다.
+  - 미룬 것: release note와 공개는 다음 release(minor 후보)에서 합니다.
 
 ## Next
 
-진행할 작업이 없습니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+T-089는 설계 MR을 통합한 뒤 구현 MR을 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
