@@ -160,7 +160,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
    프로젝트에 root `CHANGELOG.md`가 필요한지는 별도로 결정합니다. 기존 형식을 보존하고 [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)를 따르며, 템플릿은 그 파일을 만들거나 덮어쓰지 않습니다.
 3. [AGENTS.md](../../AGENTS.md)의 프로젝트 정보와 명령을 실제 저장소에 맞게 작성합니다. README의 실행 방법과 서로 일치하도록 확인하세요.
 4. 아래 placeholder와 예시 항목을 교체합니다. [REVIEW.md](../REVIEW.md)의 예시 불변조건을 삭제하거나 실제 규칙으로 바꿀 때는 바로 위 `template-example:project-invariant` marker도 함께 삭제합니다.
-5. [00-PROJECT.md](../00-PROJECT.md)에 현재 제품 기준과 승인된 목표를 구분하고 기존 설계의 정본을 연결합니다. [02-TODO.md](../02-TODO.md)에 통합 대상과 첫 마일스톤의 변경 단위 항목을 작성합니다. 변경별 PLAN이 있으면 상세 작업·검증 상태는 PLAN에만 둡니다. 여러 변경이 계약과 단계별 완료 조건을 공유하는 장기 설계가 있으면 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md)를 `docs/designs/<이름>.md`로 복사해 채우고 PROJECT의 설계 문서 인덱스에 연결합니다. 없으면 인덱스의 장기 설계 행을 지웁니다.
+5. [00-PROJECT.md](../00-PROJECT.md)에 현재 제품 기준과 승인된 목표를 구분하고 기존 설계의 정본을 연결합니다. [02-TODO.md](../02-TODO.md)에 통합 대상과 첫 마일스톤의 변경 단위 항목을 작성합니다. 변경별 PLAN이 있으면 상세 작업·검증 상태는 PLAN에만 둡니다. 여러 변경이 계약과 단계별 완료 조건을 공유하는 장기 설계가 있으면, 같은 역할의 기존 문서(채워 쓰던 `docs/10-EXTENSION.md` 포함)는 그대로 PROJECT의 설계 문서 인덱스에 연결합니다. 그런 문서가 없을 때만 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md)를 `docs/designs/<이름>.md`로 복사해 채우고 인덱스에 연결합니다. 장기 설계가 없으면 인덱스의 장기 설계 행을 지웁니다.
 6. [REVIEW.md](../REVIEW.md)에 프로젝트 고유 불변조건과 실제 승인된 예외만 기록합니다.
 7. [REVIEW_ROUND.md](../REVIEW_ROUND.md)의 기본 라운드 수와 통과 임계값을 확인하고, §2.1에 이 저장소에서 도는 리뷰어를 전부 기록합니다. 임계값은 사용자가 변경할 수 있으며 실제 라운드에서는 확정한 값을 적용합니다. 통과 후 인계와 다음 작업의 문서 반영은 §6·§7·§9를 따릅니다. 아래 「리뷰어 조사 힌트」를 참고하되 실제 동작은 직접 확인하세요.
 8. Cursor Bugbot을 쓴다면 `.cursor/BUGBOT.md`의 불변조건·확정 결정 절을 [REVIEW.md](../REVIEW.md), [00-PROJECT.md](../00-PROJECT.md)와 같은 내용으로 채웁니다. OMP advisor를 쓴다면 `.omp/WATCHDOG.md`의 import가 동작하는지 확인하고, 두 도구를 쓰지 않으면 해당 파일을 삭제합니다.

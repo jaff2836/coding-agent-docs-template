@@ -137,6 +137,30 @@ class LocaleFixtureTests(unittest.TestCase):
             self.assertIn("- **Last reviewed:**", text)
         self.assertEqual(self.errors(), [])
 
+    def test_long_term_design_template_rejects_record_fields_and_sections(self) -> None:
+        for tag in ("en", "ko"):
+            path = self.path("locales/%s/docs/template/LONG-TERM-DESIGN.md" % tag)
+            original = path.read_text(encoding="utf-8")
+            record = self.path("locales/%s/docs/TEMPLATE_RECORD.md" % tag).read_text(encoding="utf-8")
+            section = next(
+                line for line in record.splitlines()
+                if line.startswith("## ") and line != "## Metadata"
+            )
+            label = "%s:docs/template/LONG-TERM-DESIGN.md" % tag
+            for field in ("Template source", "Template revision", "Template release"):
+                with self.subTest(tag=tag, field=field):
+                    altered = original.replace(
+                        "- **Status:** Draft\n", "- **Status:** Draft\n- **%s:** x\n" % field, 1
+                    )
+                    self.assertNotEqual(altered, original)
+                    path.write_text(altered, encoding="utf-8", newline="\n")
+                    self.assert_error("%s holds project field %s" % (label, field))
+            with self.subTest(tag=tag, section=section):
+                path.write_text(original + "\n" + section + "\n\n- x\n", encoding="utf-8", newline="\n")
+                self.assert_error("%s holds the docs/TEMPLATE_RECORD.md section" % label)
+            path.write_text(original, encoding="utf-8", newline="\n")
+        self.assertEqual(self.errors(), [])
+
     def test_template_folder_rejects_links_and_sections_of_deletable_files(self) -> None:
         design = self.path("locales/ko/docs/template/DESIGN.md")
         original = design.read_text(encoding="utf-8")

@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import re
 import tempfile
 import time
 import unittest
@@ -1068,11 +1069,16 @@ Translated guidance
 
     def test_long_term_design_template_links_correctly_from_both_locations(self) -> None:
         text = long_term_design_source().read_text(encoding="utf-8")
-        self.assertIn("](../00-PROJECT.md)", text)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ("00-PROJECT.md", "02-TODO.md"):
-                write(root, "docs/" + name, "# Placeholder\n")
+            # Create whatever the template links to, as seen from docs/template/, so
+            # the test checks only that a copy in docs/designs/ resolves the same way.
+            for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)\s]*)?\)", text):
+                if "://" in target or target.startswith("/"):
+                    continue
+                destination = (root / "docs/template" / target).resolve()
+                if not destination.exists():
+                    write(root, destination.relative_to(root.resolve()).as_posix(), "# Placeholder\n")
             write(root, "docs/template/LONG-TERM-DESIGN.md", text)
             write(root, "docs/designs/sample.md", text)
             errors = []

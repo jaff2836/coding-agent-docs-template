@@ -122,7 +122,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 
 ## 7. Transition Plan
 
-현재 구조에서 목표 구조로 이동하는 순서와 안전 조건을 작성합니다. 단계 정의·완료 조건을 다루며, 상세 실행 체크박스는 TODO 또는 변경별 PLAN에서 관리합니다. 확장 문서가 같은 전환을 정의하면 그 절을 참조합니다.
+현재 구조에서 목표 구조로 이동하는 순서와 안전 조건을 작성합니다. 단계 정의·완료 조건을 다루며, 상세 실행 체크박스는 TODO 또는 변경별 PLAN에서 관리합니다. 장기 설계 문서가 같은 전환을 정의하면 그 절을 참조합니다.
 
 | Phase | Change | Preconditions | Compatibility/Rollback | Completion Evidence |
 |---|---|---|---|---|

@@ -104,9 +104,11 @@ DELETABLE_PATHS = frozenset((
     ".omp/WATCHDOG.md",
     "docs/template/TEMPLATE_GUIDE.md",
 ))
-# Copy templates directly under docs/template/. Like the change templates in its
-# subfolders, they keep the fields that the copied document fills in.
+# Copy templates directly under docs/template/. Their copies are project documents,
+# so they may carry the document's own Owner and Last reviewed fields; fields and
+# sections that belong in TEMPLATE_RECORD stay forbidden.
 TEMPLATE_COPY_PATHS = frozenset(("docs/template/LONG-TERM-DESIGN.md",))
+TEMPLATE_COPY_FIELDS = frozenset(("Owner", "Last reviewed"))
 DELETABLE_FILENAMES = frozenset(
     PurePosixPath(path).name for path in DELETABLE_PATHS if path.endswith(".md")
 )
@@ -1867,15 +1869,17 @@ def _check_template_folder(
             if text is None:
                 continue
             label = "%s:%s" % (tag, relative)
-            # Copy templates (in subfolders such as docs/template/changes/, or listed
-            # in TEMPLATE_COPY_PATHS) keep the fields that their copies fill in.
-            if (
-                "/" not in relative[len(TEMPLATE_FOLDER):]
-                and relative not in TEMPLATE_COPY_PATHS
-            ):
+            # Copy templates under docs/template/changes/ keep the fields that a
+            # copied change folder fills in.
+            if "/" not in relative[len(TEMPLATE_FOLDER):]:
+                labels = (
+                    forbidden_labels - TEMPLATE_COPY_FIELDS
+                    if relative in TEMPLATE_COPY_PATHS
+                    else forbidden_labels
+                )
                 for line in _observable_markdown_text(text).splitlines():
                     field = LABELED_BULLET_RE.match(line)
-                    if field is not None and field.group(1).strip() in forbidden_labels:
+                    if field is not None and field.group(1).strip() in labels:
                         errors.append(
                             "%s holds project field %s; keep it in %s"
                             % (label, field.group(1).strip(), TEMPLATE_RECORD_PATH)
