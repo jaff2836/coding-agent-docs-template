@@ -115,7 +115,9 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 
 합의되었지만 아직 완전히 구현되지 않은 목표 구조를 기록합니다. **제안만 있고 합의되지 않은 항목은 여기 두지 않습니다.** 미합의 항목은 §11 Open Questions 또는 §12 Rejected or Deferred Ideas에 두고, 결정이 내려진 뒤에만 이 절로 옮깁니다. 이 절만 읽는 사람은 여기 있는 것을 이미 결정된 것으로 읽습니다.
 
-현재 해당하는 목표 구조는 없습니다. 마지막으로 남았던 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 지금까지 합의한 구조는 모두 구현되어 §5에 있고, 결정과 상세 설계는 §8과 §13이 연결합니다.
+- **선택형 파일의 양식화와 장기 설계 공용 양식(D-037, 구현 전):** artifact의 `decide` 정책 파일 네 개(`LICENSE`, `docs/10-EXTENSION.md`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)를 기본 설치에서 빼고 `docs/template/`의 `copy` 양식(`LONG-TERM-DESIGN.md`, `LICENSE`, `tools/BUGBOT.md`, `tools/WATCHDOG.md`)으로 둡니다. 확장과 구조 전환의 장기 설계 문서는 `docs/designs/<이름>.md`에 두고 §13에 연결합니다. 지금 artifact는 네 파일을 `decide` 정책(`locales/manifest.json`의 `artifact.adoption_policy`)으로 설치합니다. 단계와 완료 조건은 [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) §2.6, 실행은 T-092·T-093이며, `LICENSE` 이동(R-016)은 사용자가 MIT 조건을 확인한 뒤 진행합니다.
+
+그 밖에 합의한 구조는 모두 구현되어 §5에 있습니다. 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
 
 ## 7. Transition Plan
 
@@ -134,6 +136,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | 기존 저장소 adoption | adoption policy, release manifest schema 2, `adopt`, 기존 저장소 우선 문서와 `v2.1.0` 게시 | D-006, T-005 checker 강화 | `install`·`export` CLI 유지; 결함 시 `adopt`·policy를 제거한 patch release | PR #14~#18, `v2.1.0` tag `36a123f` immutable release와 [adoption PLAN](./changes/2026-09-18-existing-repository-adoption/03-PLAN.md) W-004 원격 E2E |
 | base-aware adoption 분류 | exact base 검증, 3-way 분류, format 2 report와 `v2.2.0` 지원 검증 | D-008, T-011 뒤 구현·review 후속 통합 | base 없는 format 1 유지; 과거 installer 비실행; 자동 merge·삭제 없음; `--base-version` 생략으로 rollback | Origin PR #24~#26, `v2.2.0` tag `70a5a7a`, [base-aware adoption PLAN](./changes/2026-09-20-adopt-upgrade-classification/03-PLAN.md) W-001~W-005 |
 | 문서 소유권과 changelog 안내 | locale guide 정본화, root maintainer addendum, skill Metadata 제거, 선택형 changelog 안내 | D-009 승인, T-010 구현·검증 | 기존 프로젝트 changelog 보존; 새 안내 경로 제거와 checker 기본값 복원으로 rollback | Origin PR #28 merge `5066d82`, `v2.3.0` immutable release와 [문서 소유권 변경](./changes/2026-09-22-documentation-ownership/01-CHANGE.md) R-001~R-006 |
+| 선택형 파일 양식화(D-037) | B-1 장기 설계 공용 양식(T-092), B-2 `LICENSE`와 도구 파일 양식(T-093) | D-037, T-091 통합 뒤; R-016은 `LICENSE` 위치 확인 뒤 | 기존 적용 저장소의 파일은 installer가 지우거나 옮기지 않음; 구현 MR을 되돌려 rollback | 구현 전 — [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) §2.6 「단계별 완료 조건」 |
 
 ## 8. Decisions
 
