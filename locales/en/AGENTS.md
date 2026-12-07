@@ -77,6 +77,7 @@ Treat commands that still contain a `{{...}}` placeholder as unconfigured and do
 - Do not apply it to a normal PR or diff review. In that case, apply only [`docs/REVIEW.md`](./docs/REVIEW.md).
 - As an exception, if the handoff list from a previous round is relevant to the current implementation or documentation request, read and apply only the documentation update process in §9. This does not restart the round or delegate commit, push, or merge authority.
 - This process performs commits and merges, so apply it together with the delegation provisions in Change Rules below.
+- When a fix for a finding in a round changes the design or a public contract, follow the `design_gate` handling in §2 and §3 of that document instead of the agreement before implementation in the change design process. Actions for which Change Rules require user consent, such as adding a new production dependency, still need that consent inside a round.
 
 ### Skills to Use Only on Request
 
