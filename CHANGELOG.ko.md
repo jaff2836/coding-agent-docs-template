@@ -8,7 +8,7 @@
 
 각 판의 「적용 저장소용 상세」는 템플릿을 적용한 저장소가 그 판으로 올릴 때 바뀐 것과 확인할 것입니다. `v2.0.0` 이전 판은 이 상세만 있습니다. 상세에서 '이 문서'와 문서 이름이 없는 절 번호(§2 등)는 artifact의 `docs/template/TEMPLATE_GUIDE.md`(`v4.0.0` 전에는 `docs/TEMPLATE_GUIDE.md`)를 가리킵니다. 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다. 템플릿 저장소는 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로 원문은 `git diff v1.1 v1.2`처럼 봅니다. `v1.1` 이전 판과 `v1.7.1`은 tag가 없습니다.
 
-## v5.0.0 (미공개 후보) — `design` skill 이름 변경, installer `--skills`, skill 대체 절차
+## [v5.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v5.0.0) — `design` skill 이름 변경, installer `--skills`, skill 대체 절차
 
 - 변경 설계 skill `design`의 이름을 `change-design`으로 바꿨습니다. skill 폴더 경로와 호출 이름(`/design` 등)이 바뀌어 적용 저장소의 링크와 호출이 깨질 수 있으므로 major입니다. 정본 문서 `docs/template/DESIGN.md`의 이름과 행동 계약은 그대로입니다.
 - installer의 `install`·`adopt`에 `--skills all|agents|none`(기본값 `all`)을 더했습니다. 같은 skill을 도구에 등록해 쓰는 저장소는 `.claude/skills/`만, 또는 두 skill 경로를 모두 빼고 설치할 수 있습니다. 값을 주지 않으면 설치 결과와 adoption plan은 `v4.0.0`과 같습니다.
@@ -16,6 +16,7 @@
 - `bugfix`·`refactor`·`project-analysis`의 공통 규칙을 같은 글로 맞췄습니다. `AGENTS.md`의 skill 항목은 한 줄씩으로 줄였고, artifact `README.md`의 번들 스킬 절은 지웠습니다.
 - locale `TEMPLATE_GUIDE.md` §6에는 현재 major의 판만 두고, 모든 판의 이력은 이 문서에 둡니다. 리뷰어 관찰 기록은 원본 저장소의 `REVIEWER_NOTES.ko.md`로 옮겼습니다.
 - 업그레이드할 때는 `adopt --base-version <적용한 판>`(`v4.0.0`에서 올라오면 `4.0.0`)의 report를 보고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v5.0.0 항목의 절차를 따르세요. Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 바뀌지 않습니다.
+- 공개 전 candidate verifier가 draft byte를 loopback release root로 제공해 `v4.0.0` base-aware upgrade까지 installer E2E를 실행했습니다. 검증된 draft asset 5개를 그대로 immutable Latest로 공개했습니다. Linux·native Windows(Buildkite)의 published 검증에서 latest·exact의 두 locale 경로, `v4.0.0` base-aware upgrade와 비어 있지 않은 install 대상의 거부·tree 불변을 확인했습니다.
 
 **적용 저장소용 상세**
 
