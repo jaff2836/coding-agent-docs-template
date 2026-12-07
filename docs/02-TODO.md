@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-01 (KST)
+- **Last reviewed:** 2026-12-07 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [TEMPLATE_GUIDE §5](./template/TEMPLATE_GUIDE.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -33,6 +33,10 @@
 
 ## In Progress
 
+- [ ] **T-087 installer의 skill 설치 범위 선택(`--skills`)** — D-034. 2026-12-07 사용자 요청("AI 앱 자체에도 스킬을 등록할 수 있더라고. 그래서 프로젝트 범위에 스킬을 설치하는 기능을 옵션으로 두려고 하는데 플래그를 어떻게 하는 게 좋을까?")에 `--skills all|agents|none`을 제안했고, 사용자가 "세 값 모두 설계"로 설계 범위를 정한 뒤 Draft의 확인 항목 다섯 개를 "추천안대로 승인"했습니다. 설계는 [변경 문서](./changes/2026-12-07-skill-install-option/01-CHANGE.md)(Accepted)입니다. 기준은 GitLab `main` `24da538`이고 branch `claude/t087-skill-install-option`에서 작업합니다.
+  - 지금 단계: 설계 승인. 설계 문서는 branch에 commit했고 push와 MR은 아직입니다.
+  - 다음 단계: 이 branch의 설계 MR(변경 문서, PROJECT, TODO)을 통합하고, 구현은 별도 MR에서 합니다. 구현 순서는 installer와 테스트, artifact 검사기와 테스트(red-green), en·ko payload와 root `AGENTS.md` 안내, 걸러낸 artifact의 `check-docs.py` 통과 검사입니다. 완료 조건은 변경 문서 §2.6입니다.
+  - 미룬 것: root README와 release note는 이 옵션이 든 release를 공개할 때 바꿉니다.
 - [ ] **T-086 대체 절의 정본 hash 고정과 대체 절 보강** — D-033. 2026-12-01 사용자 결정("1. push, 2. a.", "merge하고 리뷰 새로 온 건 T-086과 같이 진행해 줘.", "1. 추천안대로. 2. 넣어 줘.", "승인, commit, MR까지.")입니다. 기준은 GitLab `main` `4ec332a`이고 branch `claude/t086-fallback-source-hash`에서 작업합니다.
   - 바꾼 것: `scripts/check_locales.py`에 `SKILL_FALLBACK_SOURCES`와 그 검사, 테스트 두 개를 더하고, `DESIGN.md`를 고치는 기존 테스트 하나가 hash 오류를 제외하게 했습니다. MR !24 prview 지적 5건과, ko 정본과 대체 절을 대조해 찾은 안전 규칙을 en·ko payload와 root의 두 skill에 옮겼습니다. `review-round` 첫머리는 두 문서를 base 판에서 읽게 했고, 같은 규칙을 en·ko payload와 root `REVIEW_ROUND.md` §1 「적용하는 판」에 적은 뒤 두 locale의 hash를 갱신했습니다. 사용자가 명시하면 대상 변경의 판을 쓰는 예외를 정본과 skill에 두었습니다. root TEMPLATE_GUIDE의 adapter 설명을 고쳤습니다.
   - 그대로 둔 것: `REVIEW_ROUND.md` §1 밖의 정본 문서, 행동 계약 assertion·fixture·manifest입니다. 대조에서 refinement로 분류한 누락(같은 head 재요청 한도, 생성 파일 재생성, 변경 내부 ID의 참조 형식 등)은 옮기지 않았습니다.
