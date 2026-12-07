@@ -181,7 +181,7 @@ grep -rnE "$template_placeholder_pattern" \
 - [ ] REVIEW_ROUND의 사용자 지정 임계값, 동일 head 통과, 세션 인계와 다음 작업의 문서 반영 규칙을 유지했다.
 - [ ] 외부 리뷰어 사용 시 등록 표에 게시 계정·게시 위치·head 식별·도착 주기·무finding 동작·재요청 방법·같은 head 재실행 방법을 실제 확인해 기록했다. 로컬 self 리뷰에는 등록이 필요 없다.
 - [ ] 사용하는 도구에서 지침과 스킬이 로드되는지 확인했다. Markdown 링크를 자동 로딩으로 간주하지 않는다.
-- [ ] `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`의 두 경로 스킬 본문이 각각 동일하고, Codex의 [review-round 명시 호출 설정](../../.agents/skills/review-round/agents/openai.yaml)과 `bugfix`·`refactor`·`pr-review`의 같은 설정을 함께 복사했다. `policy.allow_implicit_invocation`은 boolean `false`다.
+- [ ] `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`의 두 경로 스킬 본문이 각각 동일하고, Codex의 [review-round 명시 호출 설정](../../.agents/skills/review-round/agents/openai.yaml)과 `bugfix`·`refactor`·`pr-review`의 같은 설정을 함께 복사했다. `policy.allow_implicit_invocation`은 boolean `false`다. `--skills agents`로 설치했다면 `.claude/skills/` 사본이 없고, `--skills none`이면 두 경로가 모두 없는 대신 같은 release의 skill을 도구에 등록했다.
 - [ ] OMP 사용 시 `.omp/WATCHDOG.md`의 import를 사용 버전에서 확인했다.
 - [ ] 상대 파일 링크·필요한 앵커·import 경로를 확인했다. `scripts/check-docs.py`가 실패 없이 통과했다. 깨진 링크·다른 스킬 사본·누락되거나 `false`가 아닌 Codex 명시 호출 정책·잘못된 import·불변조건 목록 불일치·절 번호 참조 불일치·버전 불일치는 실패로 끝난다.
 - [ ] 전역 `D-`/`T-`와 변경 내부 ID를 구분했다. 완료·취소 변경 폴더를 삭제하지 않으며 현재 기준은 PROJECT에 둔다.

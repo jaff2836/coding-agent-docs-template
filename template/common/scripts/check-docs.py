@@ -261,10 +261,37 @@ def optional_file_present(path: Path, label: str, errors: List[str]) -> bool:
     return True
 
 
+def bundled_skills_omitted() -> bool:
+    """Return whether no bundled SKILL.md entry exists in either tool folder.
+
+    Installing with ``--skills none`` leaves the whole bundle out. Omitting only
+    some skills stays an error, so a missing or renamed skill is still caught.
+    """
+    return not any(
+        path_entry_exists(ROOT / path) for pair in SKILL_PAIRS for path in pair
+    )
+
+
+def omitted_skill_link(dest: Path) -> bool:
+    """Return whether a missing link target lies in a bundled skill folder."""
+
+    target = dest.resolve()
+    for pair in SKILL_PAIRS:
+        for path in pair:
+            try:
+                target.relative_to((ROOT / path).parent.resolve())
+            except ValueError:
+                continue
+            return True
+    return False
+
+
 def check_relative_links(errors: List[str], notes: List[str]) -> None:
     broken = []
     scanned = 0
     links = 0
+    skipped = 0
+    skills_omitted = bundled_skills_omitted()
     for md in md_files(errors):
         scanned += 1
         text = md.read_text(encoding="utf-8")
@@ -280,7 +307,14 @@ def check_relative_links(errors: List[str], notes: List[str]) -> None:
             if not is_inside_root(dest):
                 broken.append("%s: %s (target escapes artifact root)" % (rel(md), target))
             elif not dest.exists():
-                broken.append("%s: %s" % (rel(md), target))
+                if skills_omitted and omitted_skill_link(dest):
+                    skipped += 1
+                else:
+                    broken.append("%s: %s" % (rel(md), target))
+    if skipped:
+        notes.append(
+            "Links into omitted bundled skills: %d (allowed)" % skipped
+        )
     if broken:
         errors.append("Broken relative links:")
         errors.extend("  %s" % item for item in broken)
@@ -292,6 +326,11 @@ def check_relative_links(errors: List[str], notes: List[str]) -> None:
 
 
 def check_skill_copies(errors: List[str], notes: List[str]) -> None:
+    if bundled_skills_omitted():
+        notes.append(
+            "Bundled skills omitted (allowed): %d skills" % len(SKILL_PAIRS)
+        )
+        return
     for left, right in SKILL_PAIRS:
         a = ROOT / left
         b = ROOT / right

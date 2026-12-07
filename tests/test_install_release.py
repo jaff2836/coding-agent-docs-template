@@ -830,6 +830,244 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(_tree_snapshot(target), before)
 
+    # -- project-scope skill selection (--skills) -----------------------------
+
+    SKILL_MEMBERS = {
+        **DEFAULT_MEMBERS,
+        ".agents/skills/design/agents/openai.yaml": (
+            b"policy:\n  allow_implicit_invocation: false\n"
+        ),
+        ".claude/skills/design/SKILL.md": b"---\nname: design\n---\nbody\n",
+    }
+    PLAN_KEYS = {"format", "format_version", "stability", "release", "guide", "summary", "paths"}
+
+    def test_install_skills_option_leaves_out_project_skill_files(self) -> None:
+        base = self.publish(members=self.SKILL_MEMBERS)
+        everything = sorted(self.SKILL_MEMBERS)
+        cases = (
+            ("default", [], everything, None),
+            ("all", ["--skills", "all"], everything, None),
+            (
+                "agents",
+                ["--skills", "agents"],
+                [name for name in everything if not name.startswith(".claude/")],
+                "Skipped skill files: 1 (--skills agents)",
+            ),
+            (
+                "none",
+                ["--skills", "none"],
+                ["AGENTS.md", "README.md", "docs/REVIEW.md"],
+                "Skipped skill files: 3 (--skills none)",
+            ),
+        )
+        for label, option, expected, skipped_line in cases:
+            with self.subTest(skills=label):
+                target = self.temp_root() / ("install-" + label)
+                completed = self.run_cli(
+                    "install", "--release-url", base, "--version", "2.0.0",
+                    "--locale", "ko", "--repo-root", str(target), *option,
+                )
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                written = sorted(
+                    path.relative_to(target).as_posix()
+                    for path in target.rglob("*")
+                    if path.is_file()
+                )
+                self.assertEqual(written, expected)
+                self.assertIn(
+                    "Installed ko locale with %d files" % len(expected), completed.stdout
+                )
+                if skipped_line is None:
+                    self.assertNotIn("Skipped", completed.stdout)
+                else:
+                    self.assertIn(skipped_line, completed.stdout)
+        self.assertFalse((self.temp_root() / "install-agents/.claude").exists())
+        self.assertFalse((self.temp_root() / "install-none/.agents").exists())
+        self.assertFalse((self.temp_root() / "install-none/.claude").exists())
+
+    def test_skills_option_is_validated_before_any_request(self) -> None:
+        target = self.temp_root() / "never-created"
+        unreachable = "http://127.0.0.1:9/releases"
+        rejected = self.run_cli(
+            "install", "--release-url", unreachable, "--locale", "ko",
+            "--repo-root", str(target), "--skills", "claude",
+        )
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("invalid choice: 'claude'", rejected.stderr)
+        self.assertFalse(target.exists())
+
+        for command, arguments in (
+            ("export", ["--locale", "ko", "--output", str(self.temp_root() / "out")]),
+            ("list-locales", []),
+        ):
+            with self.subTest(command=command):
+                completed = self.run_cli(
+                    command, "--release-url", unreachable, *arguments, "--skills", "none"
+                )
+                self.assertEqual(completed.returncode, 2)
+                self.assertIn("unrecognized arguments: --skills none", completed.stderr)
+
+        with mock.patch.object(INSTALLER, "_fetch") as fetch:
+            for call in (
+                lambda: INSTALLER.install(unreachable, "2.0.0", "ko", target, skills="claude"),
+                lambda: INSTALLER.adopt(
+                    unreachable, "2.0.0", "ko", self.temp_root(), target, skills="claude"
+                ),
+            ):
+                with self.assertRaises(INSTALLER.InstallerError) as context:
+                    call()
+                self.assertIn("--skills must be one of all, agents, none", str(context.exception))
+        fetch.assert_not_called()
+        self.assertFalse(target.exists())
+
+    def test_adopt_skills_option_reports_left_out_paths_separately(self) -> None:
+        base = self.publish(members=self.SKILL_MEMBERS)
+        target = self.temp_root() / "existing-skills"
+        (target / ".claude/skills/design").mkdir(parents=True)
+        (target / ".claude/skills/design/SKILL.md").write_bytes(b"project copy\n")
+        (target / "AGENTS.md").write_bytes(b"# agent contract\n")
+        before = _tree_snapshot(target)
+
+        default_output = self.temp_root() / "adopt-default"
+        completed = self.run_cli(
+            "adopt", "--release-url", base, "--version", "2.0.0", "--locale", "ko",
+            "--repo-root", str(target), "--output", str(default_output),
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertNotIn("Skipped by --skills", completed.stdout)
+        plan = json.loads((default_output / "adoption-plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(plan), self.PLAN_KEYS)
+        self.assertEqual(len(plan["paths"]), len(self.SKILL_MEMBERS))
+
+        for skills, excluded_paths in (
+            ("agents", [".claude/skills/design/SKILL.md"]),
+            (
+                "none",
+                [
+                    ".agents/skills/design/SKILL.md",
+                    ".agents/skills/design/agents/openai.yaml",
+                    ".claude/skills/design/SKILL.md",
+                ],
+            ),
+        ):
+            with self.subTest(skills=skills):
+                output = self.temp_root() / ("adopt-" + skills)
+                completed = self.run_cli(
+                    "adopt", "--release-url", base, "--version", "2.0.0", "--locale", "ko",
+                    "--repo-root", str(target), "--output", str(output), "--skills", skills,
+                )
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                self.assertEqual(_tree_snapshot(target), before)
+                for name, data in self.SKILL_MEMBERS.items():
+                    self.assertEqual((output / "artifact" / name).read_bytes(), data)
+
+                plan = json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
+                self.assertEqual(set(plan), self.PLAN_KEYS | {"skills", "excluded"})
+                self.assertEqual(plan["format_version"], 1)
+                self.assertEqual(plan["skills"], skills)
+                self.assertEqual([entry["path"] for entry in plan["excluded"]], excluded_paths)
+                kept = sorted(set(self.SKILL_MEMBERS) - set(excluded_paths))
+                self.assertEqual([entry["path"] for entry in plan["paths"]], kept)
+                self.assertEqual(sum(plan["summary"].values()), len(kept))
+
+                excluded = {entry["path"]: entry for entry in plan["excluded"]}
+                present = excluded[".claude/skills/design/SKILL.md"]
+                self.assertEqual(
+                    set(present),
+                    {"path", "target", "target_sha256", "artifact_sha256", "reason"},
+                )
+                self.assertEqual(present["target"], "file")
+                self.assertEqual(present["target_sha256"], _sha256(b"project copy\n"))
+                self.assertEqual(
+                    present["artifact_sha256"],
+                    _sha256(self.SKILL_MEMBERS[".claude/skills/design/SKILL.md"]),
+                )
+                self.assertIn("the target has this file", present["reason"])
+                for name, entry in excluded.items():
+                    if name != ".claude/skills/design/SKILL.md":
+                        self.assertEqual(entry["target"], "absent")
+                        self.assertIsNone(entry["target_sha256"])
+                        self.assertIn("registered in your tools", entry["reason"])
+                self.assertIn(
+                    "Skipped by --skills %s: %d paths (1 present in the target)\n"
+                    "  .claude/skills/design/SKILL.md\n" % (skills, len(excluded_paths)),
+                    completed.stdout,
+                )
+
+    def test_adopt_base_version_applies_skills_to_the_inventory_union(self) -> None:
+        base_members = {
+            "AGENTS.md": b"# agent contract\n",
+            ".agents/skills/design/SKILL.md": b"old\n",
+            ".claude/skills/design/SKILL.md": b"old\n",
+        }
+        current_members = {
+            "AGENTS.md": b"# agent contract\n",
+            ".agents/skills/change-design/SKILL.md": b"new\n",
+            ".claude/skills/change-design/SKILL.md": b"new\n",
+        }
+        payloads = build_release_payloads(
+            version="2.0.0", members=base_members, source_commit="b" * 40,
+            publish_latest=False,
+        )
+        payloads.update(
+            build_release_payloads(
+                version="2.1.0", members=current_members, source_commit="c" * 40
+            )
+        )
+        server = FakeReleaseServer(payloads)
+        self.addCleanup(server.close)
+        target = self.temp_root() / "upgrade-skills"
+        (target / ".claude/skills/design").mkdir(parents=True)
+        (target / ".claude/skills/design/SKILL.md").write_bytes(b"old\n")
+        (target / "AGENTS.md").write_bytes(b"# agent contract\n")
+        before = _tree_snapshot(target)
+
+        output = self.temp_root() / "upgrade-skills-output"
+        completed = self.run_cli(
+            "adopt", "--release-url", server.base_url, "--version", "2.1.0",
+            "--base-version", "2.0.0", "--locale", "ko", "--repo-root", str(target),
+            "--output", str(output), "--skills", "agents",
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(_tree_snapshot(target), before)
+        plan = json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(plan["format_version"], 2)
+        self.assertEqual(plan["skills"], "agents")
+        self.assertEqual(
+            [entry["path"] for entry in plan["paths"]],
+            [
+                ".agents/skills/change-design/SKILL.md",
+                ".agents/skills/design/SKILL.md",
+                "AGENTS.md",
+            ],
+        )
+        self.assertEqual(sum(plan["upgrade_summary"].values()), len(plan["paths"]))
+        excluded = {entry["path"]: entry for entry in plan["excluded"]}
+        self.assertEqual(
+            sorted(excluded),
+            [".claude/skills/change-design/SKILL.md", ".claude/skills/design/SKILL.md"],
+        )
+        removed = excluded[".claude/skills/design/SKILL.md"]
+        self.assertEqual(removed["base_sha256"], _sha256(b"old\n"))
+        self.assertIsNone(removed["artifact_sha256"])
+        self.assertEqual(removed["target"], "file")
+        added = excluded[".claude/skills/change-design/SKILL.md"]
+        self.assertIsNone(added["base_sha256"])
+        self.assertEqual(added["artifact_sha256"], _sha256(b"new\n"))
+        self.assertEqual(added["target"], "absent")
+
+        default_output = self.temp_root() / "upgrade-default-output"
+        completed = self.run_cli(
+            "adopt", "--release-url", server.base_url, "--version", "2.1.0",
+            "--base-version", "2.0.0", "--locale", "ko", "--repo-root", str(target),
+            "--output", str(default_output),
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        plan = json.loads((default_output / "adoption-plan.json").read_text(encoding="utf-8"))
+        self.assertNotIn("skills", plan)
+        self.assertNotIn("excluded", plan)
+        self.assertEqual(len(plan["paths"]), 5)
+
     def test_adopt_requires_an_existing_repository_and_a_separate_output(self) -> None:
         base = self.publish_adoption_release()
         target = self.existing_repository()
@@ -1726,19 +1964,23 @@ class InstallerTests(unittest.TestCase):
         target = str(self.temp_root() / "target")
         output = str(self.temp_root() / "output")
         commands = (
-            ("install", ["--locale", "en", "--repo-root", target]),
+            ("_install", ["--locale", "en", "--repo-root", target]),
             ("export_artifact", ["--locale", "en", "--output", output]),
             ("adopt", ["--locale", "en", "--repo-root", target, "--output", output]),
             ("list_locales", []),
         )
         fork = "https://github.com/owner/repo/releases"
         for function, arguments in commands:
-            command = "export" if function == "export_artifact" else function.replace("_", "-")
+            command = {"_install": "install", "export_artifact": "export"}.get(
+                function, function.replace("_", "-")
+            )
             for extra, expected in (([], INSTALLER.DEFAULT_RELEASE_URL), (["--release-url", fork], fork)):
                 with self.subTest(command=command, release_url=expected), mock.patch.object(
                     INSTALLER, function
                 ) as called, mock.patch.object(INSTALLER, "_print_adoption_summary"), \
                         mock.patch.object(INSTALLER.sys, "stdout", new_callable=io.StringIO):
+                    if function == "_install":
+                        called.return_value = ((), 0)
                     try:
                         result = INSTALLER.main([command, *extra, *arguments])
                     except SystemExit as exc:

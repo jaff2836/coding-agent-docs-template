@@ -70,6 +70,24 @@ ADOPTION_REASONS = {
     ("decision", "absent"): "Adopt this file only if the project explicitly decides to use it.",
     ("decision", "file"): "The project must decide whether to keep its file, adopt the artifact version, or remove it.",
 }
+# Project-scope skill folders that --skills leaves out. Prefixes, not skill
+# names, so a skill added to the bundle follows the same choice.
+SKILL_SELECTIONS = ("all", "agents", "none")
+SKILL_EXCLUDED_PREFIXES = {
+    "all": (),
+    "agents": (".claude/skills/",),
+    "none": (".agents/skills/", ".claude/skills/"),
+}
+SKILL_EXCLUSION_REASONS = {
+    "absent": "Skipped by --skills; use the skill registered in your tools instead.",
+    "file": (
+        "Skipped by --skills, but the target has this file; keep it, or move "
+        "project edits and remove it by hand if a tool-registered skill replaces it."
+    ),
+}
+SKILL_EXCLUSION_OTHER_REASON = (
+    "Skipped by --skills; the target entry is %s and is left as is."
+)
 SEMVER_RE = re.compile(
     r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
@@ -1024,6 +1042,18 @@ def _verified_members(
     return _read_verified_archive(archive, locale, record)
 
 
+def _validated_skills(value: str) -> str:
+    if value not in SKILL_SELECTIONS:
+        raise InstallerError(
+            "--skills must be one of %s, not %r" % (", ".join(SKILL_SELECTIONS), value)
+        )
+    return value
+
+
+def _skill_excluded(path: str, skills: str) -> bool:
+    return path.startswith(SKILL_EXCLUDED_PREFIXES[skills])
+
+
 def install(
     release_url: str,
     version: str,
@@ -1031,9 +1061,35 @@ def install(
     repo_root: Path,
     *,
     installer_bytes: Optional[bytes] = None,
+    skills: str = "all",
 ) -> Sequence[str]:
-    """Verify a release and install one complete locale into a target tree."""
+    """Verify a release and install one complete locale into a target tree.
 
+    ``skills`` leaves out project-scope skill files; see SKILL_EXCLUDED_PREFIXES.
+    """
+
+    return _install(
+        release_url,
+        version,
+        locale,
+        repo_root,
+        installer_bytes=installer_bytes,
+        skills=skills,
+    )[0]
+
+
+def _install(
+    release_url: str,
+    version: str,
+    locale: str,
+    repo_root: Path,
+    *,
+    installer_bytes: Optional[bytes] = None,
+    skills: str = "all",
+) -> tuple[tuple[str, ...], int]:
+    """Install and return the written paths and the number of skipped skill files."""
+
+    skills = _validated_skills(skills)
     release_url = _validated_release_url(release_url)
     version = _validated_version_selection(version)
     manifest = _verified_manifest(release_url, version, _running_installer_bytes(installer_bytes))
@@ -1041,8 +1097,11 @@ def install(
     members = _verified_members(release_url, manifest, locale)
     target = _resolve_target_root(repo_root)
     _require_empty_install_target(target)
-    written = _write_members(target, members)
-    return written
+    selected = {
+        name: data for name, data in members.items() if not _skill_excluded(name, skills)
+    }
+    written = _write_members(target, selected)
+    return written, len(members) - len(selected)
 
 
 def export_artifact(
@@ -1110,14 +1169,17 @@ def adopt(
     *,
     installer_bytes: Optional[bytes] = None,
     base_version: Optional[str] = None,
+    skills: str = "all",
 ) -> Mapping[str, Any]:
     """Verify a release and stage it with a read-only plan for an existing repository.
 
     The target repository is only listed, stat-ed and read. The verified artifact
     and the plan are published together into an empty output directory that must
-    be outside the repository.
+    be outside the repository. ``skills`` moves the skill paths it leaves out
+    from the plan's ``paths`` to its ``excluded`` list; ``artifact/`` stays whole.
     """
 
+    skills = _validated_skills(skills)
     release_url = _validated_release_url(release_url)
     version = _validated_version_selection(version)
     if base_version is not None:
@@ -1129,7 +1191,7 @@ def adopt(
     record = _selected_locale_record(manifest, locale)
     members = _verified_members(release_url, manifest, locale)
     if base_version is None:
-        plan = adoption_plan(root, manifest, locale, record, members)
+        plan = adoption_plan(root, manifest, locale, record, members, skills=skills)
     else:
         _require_older_base_version(base_version, manifest["version"])
         base_manifest, base_record, base_members = _verified_base_release(
@@ -1144,6 +1206,7 @@ def adopt(
             base_manifest,
             base_record,
             base_members,
+            skills=skills,
         )
     files = {
         "%s/%s" % (ADOPTION_ARTIFACT_DIR, name): data for name, data in members.items()
@@ -1182,11 +1245,14 @@ def adoption_plan(
     locale: str,
     record: Mapping[str, Any],
     members: Mapping[str, bytes],
+    *,
+    skills: str = "all",
 ) -> dict[str, Any]:
     """Classify every artifact path against the target without modifying it."""
 
     listings: dict[Path, Optional[tuple[str, ...]]] = {}
     entries = []
+    excluded = []
     for member in sorted(record["members"], key=lambda item: item["path"]):
         name = member["path"]
         policy = member["policy"]
@@ -1194,6 +1260,11 @@ def adoption_plan(
             root, _validated_member_path(name), listings
         )
         artifact_sha256 = _sha256(members[name])
+        if _skill_excluded(name, skills):
+            excluded.append(
+                _excluded_entry(name, state, target_sha256, artifact_sha256)
+            )
+            continue
         status = _adoption_status(policy, state, target_sha256, artifact_sha256)
         entries.append(
             {
@@ -1209,7 +1280,7 @@ def adoption_plan(
     summary = {status: 0 for status in ADOPTION_STATUSES}
     for entry in entries:
         summary[entry["status"]] += 1
-    return {
+    return _with_skill_selection({
         "format": ADOPTION_FORMAT,
         "format_version": ADOPTION_FORMAT_VERSION,
         "stability": "experimental",
@@ -1222,7 +1293,7 @@ def adoption_plan(
         "guide": ADOPTION_GUIDE,
         "summary": summary,
         "paths": entries,
-    }
+    }, skills, excluded)
 
 
 def upgrade_adoption_plan(
@@ -1234,6 +1305,8 @@ def upgrade_adoption_plan(
     base_manifest: Mapping[str, Any],
     base_record: Mapping[str, Any],
     base_members: Mapping[str, bytes],
+    *,
+    skills: str = "all",
 ) -> dict[str, Any]:
     """Classify the base/current inventory union without modifying the target."""
 
@@ -1241,12 +1314,18 @@ def upgrade_adoption_plan(
     base_records = {member["path"]: member for member in base_record["members"]}
     listings: dict[Path, Optional[tuple[str, ...]]] = {}
     entries = []
+    excluded = []
     for name in sorted(set(base_records) | set(current_records)):
         state, target_sha256 = _adoption_target(
             root, _validated_member_path(name), listings
         )
         base_sha256 = _sha256(base_members[name]) if name in base_members else None
         artifact_sha256 = _sha256(members[name]) if name in members else None
+        if _skill_excluded(name, skills):
+            entry = _excluded_entry(name, state, target_sha256, artifact_sha256)
+            entry["base_sha256"] = base_sha256
+            excluded.append(entry)
+            continue
         upgrade_status = _upgrade_status(
             state, base_sha256, artifact_sha256, target_sha256
         )
@@ -1285,7 +1364,7 @@ def upgrade_adoption_plan(
         if entry["status"] is not None:
             summary[entry["status"]] += 1
         upgrade_summary[entry["upgrade_status"]] += 1
-    return {
+    return _with_skill_selection({
         "format": ADOPTION_FORMAT,
         "format_version": ADOPTION_UPGRADE_FORMAT_VERSION,
         "stability": "experimental",
@@ -1305,7 +1384,34 @@ def upgrade_adoption_plan(
         "summary": summary,
         "upgrade_summary": upgrade_summary,
         "paths": entries,
+    }, skills, excluded)
+
+
+def _excluded_entry(
+    name: str,
+    state: str,
+    target_sha256: Optional[str],
+    artifact_sha256: Optional[str],
+) -> dict[str, Any]:
+    reason = SKILL_EXCLUSION_REASONS.get(state, SKILL_EXCLUSION_OTHER_REASON % state)
+    return {
+        "path": name,
+        "target": state,
+        "target_sha256": target_sha256,
+        "artifact_sha256": artifact_sha256,
+        "reason": reason,
     }
+
+
+def _with_skill_selection(
+    plan: dict[str, Any], skills: str, excluded: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Add the selection only when one was made, so the default plan is unchanged."""
+
+    if skills != "all":
+        plan["skills"] = skills
+        plan["excluded"] = excluded
+    return plan
 
 
 def _adoption_target(
@@ -1458,6 +1564,16 @@ def _print_adoption_summary(plan: Mapping[str, Any], output: Path) -> None:
                 print("upgrade %s:" % status)
                 for path in paths:
                     print("  %s" % path)
+    if "skills" in plan:
+        present = [
+            entry["path"] for entry in plan["excluded"] if entry["target"] != "absent"
+        ]
+        print(
+            "Skipped by --skills %s: %d paths (%d present in the target)"
+            % (plan["skills"], len(plan["excluded"]), len(present))
+        )
+        for path in present:
+            print("  %s" % path)
     print(
         "Wrote %s and %s/ in %s. The target repository was not modified; "
         "follow %s to merge."
@@ -1525,6 +1641,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     install_parser.add_argument("--locale", required=True, help="complete locale tag from the release manifest")
     install_parser.add_argument("--version", default=LATEST_VERSION, help="release version, or 'latest'")
+    _add_skills_argument(install_parser)
 
     export_parser = subparsers.add_parser("export", help="materialize one verified locale artifact into an empty directory")
     _add_remote_arguments(export_parser)
@@ -1545,6 +1662,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--base-version",
         help="older exact SemVer previously applied to the target; adopt only",
     )
+    _add_skills_argument(adopt_parser)
 
     list_parser = subparsers.add_parser("list-locales", help="list verified locales of a release")
     _add_remote_arguments(list_parser)
@@ -1554,8 +1672,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         _require_supported_python()
         if args.command == "install":
-            written = install(args.release_url, args.version, args.locale, args.repo_root)
+            written, skipped = _install(
+                args.release_url, args.version, args.locale, args.repo_root, skills=args.skills
+            )
             print("Installed %s locale with %d files into %s" % (args.locale, len(written), args.repo_root))
+            if args.skills != "all":
+                print("Skipped skill files: %d (--skills %s)" % (skipped, args.skills))
         elif args.command == "export":
             written = export_artifact(args.release_url, args.version, args.locale, args.output)
             print("Exported %s locale with %d files to %s" % (args.locale, len(written), args.output))
@@ -1567,6 +1689,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 args.repo_root,
                 args.output,
                 base_version=args.base_version,
+                skills=args.skills,
             )
             _print_adoption_summary(plan, args.output)
         else:
@@ -1580,6 +1703,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("Install failed: %s" % exc, file=sys.stderr)
         return 1
     return 0
+
+
+def _add_skills_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--skills",
+        choices=SKILL_SELECTIONS,
+        default="all",
+        help=(
+            "project-scope skill files: all (default), agents (.agents/skills only), "
+            "or none"
+        ),
+    )
 
 
 def _add_remote_arguments(parser: argparse.ArgumentParser) -> None:
