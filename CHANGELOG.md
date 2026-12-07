@@ -8,7 +8,7 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 
 Each version's "Details for adopting repositories" lists what changed and what to verify when a repository that adopted the template moves to that version. Versions before `v2.0.0` have only these details. In the details, "this document", "this guide", and section numbers without a document name (such as §2) refer to the artifact's `docs/template/TEMPLATE_GUIDE.md` (`docs/TEMPLATE_GUIDE.md` before `v4.0.0`). Old filenames and section numbers describe the structure at that time and are not steps to follow at current paths. The template repository preserves versions with Git tags (`v1.1`, `v1.2`, and so on), so inspect the source with a command such as `git diff v1.1 v1.2`. `v1.7.1` and the versions before `v1.1` have no tag.
 
-## v5.0.0 (unpublished candidate) — `design` skill renamed, installer `--skills`, skill fallback procedures
+## [v5.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v5.0.0) — `design` skill renamed, installer `--skills`, skill fallback procedures
 
 - The change-design skill `design` is renamed to `change-design`. The skill folder paths and the invocation name (such as `/design`) change, and links and invocations in adopting repositories can break, so this is a major release. The canonical document `docs/template/DESIGN.md` keeps its name and behavior contract.
 - The installer's `install` and `adopt` take `--skills all|agents|none` (default `all`). A repository that registers the same skills in its tools can install without `.claude/skills/` alone, or without both skill paths. Without the option, the installed result and the adoption plan are the same as in `v4.0.0`.
@@ -16,6 +16,7 @@ Each version's "Details for adopting repositories" lists what changed and what t
 - The rules that `bugfix`, `refactor`, and `project-analysis` share now use the same text. `AGENTS.md` lists each skill in one line, and the artifact `README.md` no longer has the bundled skills section.
 - The locale `TEMPLATE_GUIDE.md` §6 keeps only the versions of the current major; this file holds the history of every version. Reviewer observations move to `REVIEWER_NOTES.md` in the source repository.
 - To upgrade, read the report from `adopt --base-version <applied version>` (`4.0.0` from `v4.0.0`) and follow the steps in the v5.0.0 entry of the artifact's `docs/template/TEMPLATE_GUIDE.md` §6. The Python 3.12 requirement, the existing installer commands, and release manifest `schema_version` 2 are unchanged.
+- Before publication, the candidate verifier served the draft bytes from a loopback release root and ran the installer E2E through a `v4.0.0` base-aware upgrade. The five verified draft assets were published unchanged as the immutable Latest release. The published verification on Linux and native Windows (Buildkite) confirmed the latest and exact paths for both locales, the `v4.0.0` base-aware upgrade, and the rejection of a non-empty install target with its tree unchanged.
 
 **Details for adopting repositories**
 

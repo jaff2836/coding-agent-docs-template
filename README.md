@@ -95,7 +95,7 @@ The installer verifies the release manifest, checksums, and its own bytes before
 
 1. Replace the placeholders, project information, and commands in `README.md` and `AGENTS.md`.
 2. Record the product baseline in `docs/00-PROJECT.md` and current work in `docs/02-TODO.md`.
-3. Use the `design` process for changes to architecture or public contracts.
+3. Use the `change-design` process for changes to architecture or public contracts.
 4. Follow `docs/REVIEW.md` for PR reviews; invoke `review-round` only for an iterative fix-and-rereview cycle.
 
 Each tool reads the same contract through fixed paths in `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, `.cursor/`, and `.omp/`.
@@ -127,7 +127,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 - **Shared instructions:** `AGENTS.md`, `CLAUDE.md`, and tool-specific integration files
 - **Document system:** project baseline, design, TODO, review, and CI guidance
-- **Skills:** `design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review`
+- **Skills:** `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review`
 - **Multilingual delivery:** `template/common/`, `locales/en/`, `locales/ko/`, the manifest, and the schema
 - **Tools:** documentation and locale checks, export, release packaging and verification, and installation
 
@@ -135,14 +135,14 @@ Structure and adoption checklists: [English Template Guide](./locales/en/docs/te
 
 ## Bundled skills
 
-- **`design`:** turns structural or public-contract changes into the minimum necessary intent, specification, and execution plan before implementation.
+- **`change-design`:** turns structural or public-contract changes into the minimum necessary intent, specification, and execution plan before implementation.
 - **`project-analysis`:** performs an explicitly requested, evidence-based whole-project assessment, read-only by default, and reaches a GO, conditional, no-go, or insufficient-evidence decision.
 - **`review-round`:** runs an explicitly invoked review/fix cycle against the exact PR head and merges only after the configured gate passes and the user confirms.
 - **`bugfix`:** when explicitly invoked, finds bugs and quality improvements in the repository and records them in a single report file; it does not fix code.
 - **`refactor`:** when explicitly invoked, diagnoses structural problems and writes a single refactoring design-proposal draft file; it does not change code.
 - **`pr-review`:** when explicitly invoked, reviews the named PR statically and publishes the review on that PR.
 
-Codex, Cursor, and OMP load the `.agents/skills/` copies; Claude Code loads the byte-identical `.claude/skills/` copies.
+Codex, Cursor, and OMP load the `.agents/skills/` copies; Claude Code loads the byte-identical `.claude/skills/` copies. If you register the same skills in your tools (an app, a plugin, or a personal skill folder), pass `--skills agents` to `install` to leave out `.claude/skills/`, or `--skills none` to leave out both paths; the default `all` keeps both. With `adopt`, the same value moves those paths to `excluded` in `adoption-plan.json`, but `artifact/` still contains every skill and the installer does not delete skill files already in the project, so leave those paths out when you merge. Record the value in `docs/TEMPLATE_RECORD.md` and pass it again when you upgrade.
 
 ## Release notes
 
