@@ -15,7 +15,7 @@
 - `change-design`·`review-round`는 정본 문서가 없는 저장소에서 본문의 대체 절차로 진행합니다. `review-round`는 `REVIEW_ROUND.md`·`REVIEW.md`를 base 판에서 읽고, `REVIEW_ROUND.md`에는 적용하는 판과 리뷰 대기 중의 다른 작업 조건을 더했습니다.
 - `bugfix`·`refactor`·`project-analysis`의 공통 규칙을 같은 글로 맞췄습니다. `AGENTS.md`의 skill 항목은 한 줄씩으로 줄였고, artifact `README.md`의 번들 스킬 절은 지웠습니다.
 - locale `TEMPLATE_GUIDE.md` §6에는 현재 major의 판만 두고, 모든 판의 이력은 이 문서에 둡니다. 리뷰어 관찰 기록은 원본 저장소의 `REVIEWER_NOTES.ko.md`로 옮겼습니다.
-- 업그레이드할 때는 `adopt --base-version 4.0.0`의 report를 보고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v5.0.0 항목의 절차를 따르세요. Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 바뀌지 않습니다.
+- 업그레이드할 때는 `adopt --base-version <적용한 판>`(`v4.0.0`에서 올라오면 `4.0.0`)의 report를 보고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v5.0.0 항목의 절차를 따르세요. Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 바뀌지 않습니다.
 
 **적용 저장소용 상세**
 
@@ -35,9 +35,9 @@
 - 이 문서 §6에는 현재 major의 판만 두고, 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 `CHANGELOG.ko.md`에 둡니다. 이전 major에서 올라오면 건너뛴 판의 상세를 그 문서에서 읽으세요. §2에는 처음 해야 할 단계와 미뤄도 되는 단계를 나눠 적었습니다. 「리뷰어 조사 힌트」의 제품 관찰 기록과 Copilot 재요청 명령은 원본 저장소의 `REVIEWER_NOTES.ko.md`로 옮겼습니다. `rereview = request`로 그 명령을 쓰려면 `REVIEW_ROUND.md` §2.1 표에 옮겨 적어야 합니다.
 - `DOCS_GUIDE.md`의 placeholder 검색은 `AGENTS.md`와 `bugfix`·`refactor`가 규칙 문장에 쓰는 일반형 `{{...}}`를 찾지 않습니다. 적용 체크리스트의 skill 항목에 `--skills` 조건을 더했습니다.
 - 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
-  1. `adopt --base-version 4.0.0`을 돌립니다. `--skills`로 skill을 뺐다면 같은 값을 줍니다. 옛 `skills/design/` 경로와 새 `skills/change-design/` 경로가 모두 report에 나옵니다.
-  2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 검사기는 `.agents/skills/change-design/SKILL.md`가 없으면 실패하고, 옛 테스트는 옛 `skills/design/`만 만들어 새 검사기에서 실패합니다. 옛 `refactor`와 `DESIGN.md`도 옛 이름을 가리킵니다. `TEMPLATE_RECORD.md`의 「보존·제외」에 적은 생략(`.claude` 사본, 지운 `TEMPLATE_GUIDE.md` 등)은 그대로 둡니다.
-  3. installer는 사라진 경로를 지우지 않으므로 옛 `SKILL.md`의 출처를 확인합니다. report에서 옛 경로의 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 직접 확인합니다. 번들 사본을 고친 것이면 그 수정을 새 `change-design` 파일로 옮긴 뒤 지우고, 프로젝트가 따로 쓰던 자체 skill이면 지우지 않습니다. release가 아닌 원본에서 적용해 base release가 없으면 `TEMPLATE_RECORD.md`의 `Template source`·`Template revision`이 가리키는 원본 판과 비교합니다. 새 경로에 프로젝트 파일이 이미 있으면 덮어쓰지 않고 보존하거나 직접 병합합니다.
+  1. `adopt --base-version <적용한 판>`을 돌립니다. `<적용한 판>`은 저장소가 지금 따르는 release이며 `v4.0.0`에서 올라오면 `4.0.0`입니다. release가 아닌 원본에서 적용했으면 `--base-version`을 생략하고 3단계처럼 원본 판과 비교합니다. `--skills`로 skill을 뺐다면 같은 값을 줍니다. base를 주면 옛 `skills/design/` 경로와 새 `skills/change-design/` 경로가 모두 report에 나옵니다.
+  2. 교체하기 전에 report에서 새 `skills/change-design/` 경로를 봅니다. 그 경로에 프로젝트 파일이 이미 있으면(`diverged`) 덮어쓰지 않고 보존하거나 직접 병합합니다. 그 밖에 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 검사기는 `.agents/skills/change-design/SKILL.md`가 없으면 실패하고, 옛 테스트는 옛 `skills/design/`만 만들어 새 검사기에서 실패합니다. 옛 `refactor`와 `DESIGN.md`도 옛 이름을 가리킵니다. `TEMPLATE_RECORD.md`의 「보존·제외」에 적은 생략(`.claude` 사본, 지운 `TEMPLATE_GUIDE.md` 등)은 그대로 둡니다.
+  3. installer는 사라진 경로를 지우지 않으므로 옛 `SKILL.md`의 출처를 확인합니다. report에서 옛 경로의 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 직접 확인합니다. 번들 사본을 고친 것이면 그 수정을 새 `change-design` 파일로 옮긴 뒤 지우고, 프로젝트가 따로 쓰던 자체 skill이면 지우지 않습니다. `--skills`로 뺀 경로는 `upgrade_status` 없이 `excluded`에 나옵니다. 그 경로에 옛 `SKILL.md`가 남아 있으면 `target_sha256`이 `base_sha256`과 같을 때 지우고, 다르면 `diverged`와 같이 확인합니다. release가 아닌 원본에서 적용해 base release가 없으면 `TEMPLATE_RECORD.md`의 `Template source`·`Template revision`이 가리키는 원본 판과 비교합니다.
   4. 옛 skill 폴더 안에 프로젝트가 더한 파일은 지우지 않습니다. 옮긴 수정이 링크하는 파일을 옮길 때는 그 파일이 다시 링크하는 파일도 같은 기준으로 확인해, 함께 옮기거나 남는 파일을 가리키도록 링크를 고칩니다. 폴더 밖의 링크 대상은 옮기지 않습니다. 지우거나 옮기기 전에 옛 경로를 가리키는 프로젝트 문서·설정, 옛 호출 이름(`/design`, `$design`, `/skill:design` 등)과 링크 앵커(`#design` → `#change-design`)를 고칩니다. 남은 Markdown 링크는 `check-docs.py`가 보고하지만 호출 이름과 앵커는 직접 찾아야 합니다. 빈 폴더만 정리합니다.
   5. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. `AGENTS.md`의 skill 절, `README.md`의 「번들 스킬」 절 삭제, `docs/REVIEW_ROUND.md`의 「적용하는 판」과 「대기 중의 다른 작업」, `docs/TEMPLATE_RECORD.md` 「보존·제외」의 `--skills` 안내가 대상입니다. 프로젝트가 채운 리뷰어 표는 보존합니다.
   6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다.
