@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-07 (KST)
+- **Last reviewed:** 2026-12-08 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [TEMPLATE_GUIDE §5](./template/TEMPLATE_GUIDE.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -33,14 +33,17 @@
 
 ## In Progress
 
-- [ ] **T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`** — D-035. 2026-12-07 사용자 요청("review-round 스킬에서, 리뷰 수정 필요 시, 먼저 대안을 여러 개 조사 후, 사용자의 설계가 변경되는 작업을 진행해야 하거나, 변경하는 게 좋은 경우 사용자의 응답을 대기하는 방향으로 했으면 좋겠네.")에 대안을 제시했고, 사용자가 멈춤 조건 ④ 3단계와 `design_gate` 1~5(사용자 명시 우선)를 고른 뒤 Draft를 "추천안대로 승인할게."로 승인했습니다. 설계는 [변경 문서](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md)(Accepted)입니다. 설계는 GitLab MR !29(`main` `de48df1`)로 통합했고, 구현은 그 `main`에서 branch `claude/t089-review-round-fix-options-impl`로 작업합니다.
-  - 바꾼 것: en·ko payload와 root `docs/REVIEW_ROUND.md`에 `design_gate`(기본값 `3`)와 값별 처리 표(§2), §3 3단계의 「수정 방식 검토」(분류 A~E, 멈춤, 알리고 진행, 사용자 지시와 라운드 시작 문구), §6 흐름도와 merge 확인 요청의 「설계 영향 수정」(`design_impact`), §7 「수정 검토」 표, §8·§10을 더했습니다. 두 locale과 root의 `review-round` skill에는 계약 assertion `MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX`와 대체 절차(기본값, 3단계, 통과와 종료, 기록)를 반영했습니다. `locales/manifest.json`과 `scripts/check_locales.py`에 fixture `review-round-design-change-wait`(`design_gate`)를 등록하고, `review-round-user-confirmed-merge`에 `design_impact` token을 더했으며, 대체 절과 대조한 뒤 en·ko `REVIEW_ROUND.md` hash를 갱신했습니다(D-033). 토큰 규칙의 회귀 테스트는 red-green으로 확인했습니다.
-  - 그대로 둔 것: `REVIEW.md`의 판정 기준, 임계값과 기본값, merge 확인 절차 자체, 다른 skill입니다.
-  - 남은 일: GitLab MR의 리뷰·필수 CI·통합, 다음 release note 항목입니다. release note에는 `design_gate`와 「설계 영향 수정」, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것을 적습니다.
+- [ ] **T-091 `design_gate` 보강** — D-036, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) A(R-001~R-011). 2026-12-08 사용자가 Draft와 patch를 올려 "이 변경사항을 원하거든."이라고 했고, MR !31 최종판과 겹치는 8곳의 합치는 추천안과 진행 순서에 "좋은 것 같아. 진행해 줘."로 승인했습니다. 설계·기록은 이 변경의 MR로 통합하고, 구현은 그 MR의 branch에서 이어지는 branch `claude/t091-design-gate-followup-impl`로 작업합니다.
+  - 범위: en·ko payload와 root `docs/REVIEW_ROUND.md`의 §2, §3 3단계, §7, §8, 두 locale과 root `review-round` skill의 어댑터 3번과 대체 절차, en·ko payload `AGENTS.md`의 리뷰 라운드 항목, `scripts/check_locales.py`의 D-033 hash입니다.
+  - 기준: patch의 리뷰 라운드 두 파일은 `b5edd55` 기준이라 `main`(`1069ff6`)에서 4곳이 충돌합니다. 변경 문서 §2.3 「MR !31 최종판과 합치는 규칙」대로 합칩니다.
+  - 완료 조건: R-001~R-011의 검증 방법, `check-docs.py`, `check-locales.py --require-stable`, 전체 테스트가 통과하고, GitLab MR의 리뷰와 필수 CI를 거쳐 통합합니다.
+  - release note: T-089 항목과 함께 적습니다. R-010으로 옛 `REVIEW_ROUND.md`에 `design_gate`가 없는 적용 저장소에도 skill의 대체 정의가 적용됩니다.
 
 ## Next
 
-T-089 구현 MR을 리뷰·필수 CI를 거쳐 통합합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+T-091 구현 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 T-092, T-093 순서로 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+
+다음 release note에 적을 것: T-089의 `design_gate`(기본값 `3`)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `5`와 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091·T-092·T-093이 함께 공개되면 그 변경도 더합니다.
 
 ## Blocked
 
@@ -59,6 +62,8 @@ T-089 구현 MR을 리뷰·필수 CI를 거쳐 통합합니다. 새 작업은 �
 | 순서 | PR 단위 | 작업 | 선행조건·통합 경계 |
 | --- | --- | --- | --- |
 | 52 | payload MR | **T-090 skill 생략 검사 문장 정정** — MR !28 리뷰 라운드의 인계 항목입니다(head `cb9987e`, base `c5f0825`, 기본 임계값). prview 지적 `4412212876/1`(인라인 `4412213065`, P3, `blocking=true`, 유효·직접 확인): en·ko locale `TEMPLATE_GUIDE.md`의 검사 설명(「교체할 값」 절)과 변경 이력의 v5.0.0 항목, 두 CHANGELOG의 "번들 `SKILL.md`가 일부만 없으면 실패"가 `.claude` 사본만 없는 구성(`--skills agents`)도 실패한다고 읽힙니다. 실제 검사기는 `.claude` 사본이 없으면 note만 남기고 통과합니다(`template/common/scripts/check-docs.py`의 `check_skill_copies`). 완료 조건: 실패하는 경우(`.agents` 원본이 없거나 일부 skill이 두 경로 모두에 없음)와 허용되는 경우(`.claude` 사본만 없음, 번들 전체 없음)를 나눠 적고, locale §6과 CHANGELOG 「적용 저장소용 상세」를 같은 글로 둡니다. | 다음 payload release 전. 공개된 `v5.0.0` 항목의 CHANGELOG 상세를 고칠지 다음 판의 정정으로 둘지 함께 정합니다 |
+| 53 | payload MR | **T-092 장기 설계 공용 양식(B-1)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-012~R-015, R-021~R-023, 그리고 R-019·R-020의 `docs/10-EXTENSION.md` 부분(완료 조건은 변경 문서 §2.6 「단계별 완료 조건」). `docs/template/LONG-TERM-DESIGN.md` 등록과 `docs/10-EXTENSION.md` 제거, `docs/designs/`, PROJECT·`DESIGN.md`·안내 문서, skill 네 개(`refactor`·`bugfix`·`change-design`·`project-analysis`), manifest·검사·테스트를 맞춥니다. ko의 `refactor`·`bugfix` 수정과 양식 초안은 사용자가 전달한 patch에 있습니다(저장소에는 넣지 않음). | T-091 통합 뒤(두 묶음이 `AGENTS.md`를 함께 고침). 기본 설치 결과가 바뀌어 major 후보 |
+| 54 | payload MR | **T-093 `LICENSE`와 도구 파일 양식(B-2)** — D-037, R-016~R-018, 그리고 R-019·R-020의 나머지 세 경로. `LICENSE`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`를 `docs/template/`의 양식으로 옮기고 TEMPLATE_GUIDE §3·8단계, section marker 계약, root 대조, 업그레이드 안내를 맞춥니다. | T-092 뒤. R-016은 `docs/template/LICENSE` 위치가 MIT 조건에 맞는지 사용자가 확인한 뒤(변경 문서 §1.5의 8번)이고, 맞지 않다고 보면 R-016만 빼고 변경 문서 §2.6의 `LICENSE` 보류 조건을 따릅니다 |
 
 ## Cancelled
 
@@ -74,6 +79,7 @@ T-089 구현 MR을 리뷰·필수 CI를 거쳐 통합합니다. 새 작업은 �
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`** — D-035, [변경 문서](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md). en·ko payload와 root의 `docs/REVIEW_ROUND.md`·`review-round` skill에 「수정 방식 검토」, `design_gate`(1~5, 기본값 `3`)와 값별 처리, 「설계 영향 수정」(`design_impact`), 계약 assertion `MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX`와 fixture `review-round-design-change-wait`를 더했습니다. 구현 MR의 리뷰에서 대기 중 base 변경, 기록이 없는 A 수정, 되돌림 시점, 거절, 값 `5`와 라운드 전체 진행 지시의 기간을 정했습니다. 통합: 설계 GitLab MR !29(`main` `de48df1`), 구현 MR !31(`main` `1069ff6`, GitHub `main` non-force fast-forward). 공개는 다음 release입니다.
 - [x] **T-088 `v5.0.0` release** — 준비는 MR !28(리뷰 라운드 5회, merge `df0152b`)로 통합됐고, 2026-12-07(KST 16:55) 사용자가 exact source `df0152b`를 immutable Latest로 공개했습니다. candidate(`--base-version 4.0.0`)와 Buildkite Linux Build #256·Windows Build #275의 published 검증(`--base-version 4.0.0`)이 모두 통과했습니다. root README의 skill 이름을 `change-design`으로 바꾸고 `--skills` 안내를 더했습니다. 리뷰 라운드 인계 F-007은 Backlog T-090으로 등록했습니다. 통합: 이 변경의 MR.
 - [x] **T-087 installer의 skill 설치 범위 선택(`--skills`)** — D-034, [변경 문서](./changes/2026-12-07-skill-install-option/01-CHANGE.md). `install`·`adopt`에 `--skills all|agents|none`을 더했습니다. `adopt`는 값을 골랐을 때만 plan에 `skills`·`excluded`를 더하고, artifact `check-docs.py`는 번들 `SKILL.md`가 모두 없을 때만 skill 검사를 건너뜁니다. 옵션을 주지 않으면 설치 결과와 plan은 그대로입니다. 통합: 설계 GitLab MR !26(`main` `8083363`), 구현 MR !27(`main` `c5f0825`). 공개는 T-088입니다.
 - [x] **T-086 대체 절의 정본 hash 고정과 대체 절 보강** — D-033. `scripts/check_locales.py`의 `SKILL_FALLBACK_SOURCES`가 대체 절이 대조한 locale 정본의 sha256을 고정합니다. ko 정본과 대조해 찾은 안전 규칙을 en·ko payload와 root의 두 skill에 옮겼고, 두 문서를 base 판에서 읽는 규칙을 `REVIEW_ROUND.md` §1 「적용하는 판」(en·ko·root)에 적었습니다. 통합: GitLab MR !25(`main` `24da538`). 공개는 T-088입니다.
