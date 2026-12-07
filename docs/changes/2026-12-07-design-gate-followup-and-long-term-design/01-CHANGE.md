@@ -135,9 +135,9 @@
 | R-015 | `DESIGN.md`가 장기 설계를 산출물로 다룬다. 여러 변경이 계약과 단계별 완료 조건을 공유하면 장기 설계 문서를 쓰고, 승인된 단계의 구현은 그 문서를 참조한다 | `docs/template/DESIGN.md` §2 표와 §6 | 장기 설계 행이 있고, 확장 전용 서술이 장기 설계로 바뀌어 있다 | 문서 대조, D-033 hash 갱신 |
 | R-016 | 템플릿의 라이선스 고지는 `docs/template/LICENSE`에 둔다. 기본 설치는 루트 `LICENSE`를 쓰지 않는다 | `install` 직후 | 루트에 `LICENSE`가 없고 `docs/template/LICENSE`가 있다 | `tests/test_install_release.py` |
 | R-017 | `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 두고, 도구를 쓸 때 도구 경로로 복사한다 | `install` 직후, 그리고 양식을 도구 경로로 복사한 artifact | 설치 직후에는 `.cursor/`와 `.omp/`가 없다. 복사한 artifact는 `check-docs.py`를 통과한다 | 같은 테스트, artifact 검사 새 사례 |
-| R-018 | artifact에 `decide` 정책 경로가 없다. installer와 release 검증의 `decide`·`decision` 처리는 그대로 둔다 | 새 manifest | `adoption_policy`의 값이 `copy`와 `merge`뿐이고 과거 release의 plan 검증이 통과한다 | `check-locales.py`, `tests/test_verify_release.py` |
+| R-018 | B-2까지 마친 artifact에 `decide` 정책 경로가 없다. installer와 release 검증의 `decide`·`decision` 처리는 그대로 둔다 | 새 manifest | `adoption_policy`의 값이 `copy`와 `merge`뿐이고 과거 release의 plan 검증이 통과한다 | `check-locales.py`, `tests/test_verify_release.py` |
 | R-019 | 업그레이드 보고가 없어진 네 경로를 알린다. 프로젝트가 채운 파일은 남기고 양식 그대로인 파일만 지우라고 안내한다 | `adopt --base-version <이전 판>`, 대상에 채운 `docs/10-EXTENSION.md`와 손대지 않은 `LICENSE` | 두 경로가 base-aware 분류에 나오고, 안내 문서가 두 경우의 처리를 구분한다 | `tests/test_install_release.py` 새 사례, TEMPLATE_GUIDE 대조 |
-| R-020 | 안내 문서가 "지우기"가 아니라 "복사"를 설명한다 | TEMPLATE_GUIDE 구조도·status 표·5·8단계·§3, DOCS_GUIDE 문서 지도와 「템플릿 소유 폴더」, `AGENTS.md`, `README.md` | 지울 수 있는 파일 목록에 `TEMPLATE_GUIDE.md`만 남고, 선택형 파일은 양식 위치와 복사 대상으로 적혀 있다 | 문서 대조, `check-locales.py --require-stable` |
+| R-020 | 안내 문서가 옮긴 선택형 파일을 "지우기"가 아니라 "복사"로 설명한다 | TEMPLATE_GUIDE 구조도·status 표·5·8단계·§3, DOCS_GUIDE 문서 지도와 「템플릿 소유 폴더」, `AGENTS.md`, `README.md` | B-2까지 마치면 지울 수 있는 파일 목록에 `TEMPLATE_GUIDE.md`만 남고, 선택형 파일은 양식 위치와 복사 대상으로 적혀 있다 | 문서 대조, `check-locales.py --require-stable` |
 | R-021 | `refactor`가 장기 설계 문서와 양식이 있는 저장소와 없는 저장소를 한 본문에서 처리한다 | (a) 범위가 겹치는 장기 설계 문서가 있음 (b) 없고 단계가 여러 변경으로 나뉨 (c) 없고 한 변경으로 끝남. (b)는 양식이 있을 때와 없을 때 | 제안서 9장이 (a) 기존 문서의 유지·확장·대체 절 (b) `docs/designs/<이름>.md` 후보와 장 대응, 양식이 없으면 설계 문서 위치나 질문 (c) 변경 문서와 PROJECT 절 갱신안을 적는다. 어느 경우에도 제안서 파일 하나만 쓴다 | skill 본문 대조, 기존 fixture |
 | R-022 | 새로 번호를 붙이는 파일은 없다. 양식은 번호 없이, 복사본은 프로젝트가 정한 이름으로 둔다 | 새 경로 전체 | `docs/template/`과 `docs/designs/`에 번호 접두어가 없다 | 문서 대조 |
 | R-023 | en·ko payload와 root 사본이 같은 구조를 유지한다 | 구현 diff | 구조 대조, 공유 절, root↔ko 대조가 통과한다 | `check-locales.py --require-stable`, `check-docs.py`, `python3 -m unittest discover -s tests` |
@@ -289,7 +289,7 @@
 - **대체 절차의 길이(A):** skill 본문이 2,500자쯤 길어졌습니다. 절차를 skill 쪽으로 나누는 별도 변경에서 길이를 다시 다룹니다.
 - **이미 적용한 저장소(B):** 네 경로의 파일은 그대로 남습니다. 채운 `docs/10-EXTENSION.md`는 skill이 구 경로로 계속 읽습니다. 프로젝트 소유 문서의 링크도 깨지지 않습니다.
 - **템플릿 폴더의 링크 검사(B):** 양식이 `docs/template/`에 들어오면 그 폴더의 검사 규칙(지울 수 있는 경로 금지, placeholder)이 양식에도 적용됩니다. 도구 파일 양식의 링크와 import가 규칙에 걸리는지 구현 때 확인합니다.
-- **`LICENSE` 위치(B):** §1.5의 8번이 확인되지 않으면 R-016만 빼고 진행할 수 있게 작업을 나눕니다.
+- **`LICENSE` 위치(B):** §1.5의 8번이 확인되지 않으면 R-016만 빼고 진행할 수 있게 작업을 나눕니다. 이때의 완료 조건은 §2.6 「단계별 완료 조건」의 `LICENSE` 보류를 따릅니다.
 - **용어 변경(B):** "장기 확장 설계"를 가리키던 문서가 많습니다. 빠진 곳은 리뷰와 `grep`으로 확인합니다.
 - **rollback:** A와 B의 구현 MR을 각각 되돌립니다. release 전이면 적용 저장소 영향은 없습니다.
 
@@ -298,12 +298,16 @@
 - 완료 조건은 이 브랜치의 구현·검증입니다. R-001~R-023의 검증 방법이 모두 통과하고, 새 검사 규칙은 red-green으로 확인합니다. 통합과 release는 별도입니다.
 - 실행 순서입니다. 이 문서와 결정·작업 등재를 설계·기록 MR로 먼저 통합합니다. A와 B는 따로 통합할 수 있고, 두 묶음이 `AGENTS.md`를 함께 고치므로 A를 먼저 통합합니다.
   1. **A (T-091):** patch의 ko 세 파일을 `main`(`1069ff6`)에 §2.3 「MR !31 최종판과 합치는 규칙」대로 반영합니다. en 정본·skill·`AGENTS.md`, `.claude`와 root 사본, `docs/REVIEW_ROUND.md`의 hash 고정값을 맞춥니다 (R-001~R-011).
-  2. **B-1 장기 설계 (T-092):** 양식 등록과 `docs/10-EXTENSION.md` 제거, `docs/designs/`, PROJECT·`DESIGN.md`·안내 문서, skill 네 개(`refactor`·`bugfix`·`change-design`·`project-analysis`), manifest·검사·테스트 (R-012~R-015, R-020~R-023).
-  3. **B-2 `LICENSE`와 도구 파일 (T-093):** 양식 이동, TEMPLATE_GUIDE §3·8단계, marker 계약, root 대조 (R-016~R-019).
-  4. root 사본과 hash 갱신, 전체 검사.
+  2. **B-1 장기 설계 (T-092):** 양식 등록과 `docs/10-EXTENSION.md` 제거, `docs/designs/`, PROJECT·`DESIGN.md`·안내 문서, skill 네 개(`refactor`·`bugfix`·`change-design`·`project-analysis`), manifest·검사·테스트 (R-012~R-015, R-021~R-023, 그리고 R-019·R-020의 `docs/10-EXTENSION.md` 부분).
+  3. **B-2 `LICENSE`와 도구 파일 (T-093):** 양식 이동, TEMPLATE_GUIDE §3·8단계, marker 계약, root 대조 (R-016~R-018, 그리고 R-019·R-020의 나머지 세 경로).
+  4. 각 단계에서 root 사본과 hash를 갱신하고 전체 검사를 돌립니다.
+- **단계별 완료 조건:** 각 MR은 그 단계까지의 실제 설치 결과와 같은 안내를 둡니다.
+  - B-1을 마친 뒤: `docs/10-EXTENSION.md`만 `decide`에서 빠지고 장기 설계 양식(`copy`)으로 바뀝니다. `LICENSE`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`는 아직 `decide`이며, 지울 수 있는 파일 목록에는 이 셋과 `TEMPLATE_GUIDE.md`가 남습니다. 업그레이드 안내(R-019)는 `docs/10-EXTENSION.md`만 다룹니다.
+  - B-2를 마친 뒤: R-018·R-019·R-020의 표 그대로입니다.
+  - `LICENSE` 보류(R-016을 뺌): `LICENSE`는 루트에 `decide`로 남습니다. R-018은 「`decide` 정책 경로는 `LICENSE`만 남는다」로 읽고, R-019·R-020은 `LICENSE`를 빼고 적용하며, 지울 수 있는 파일 목록에는 `LICENSE`와 `TEMPLATE_GUIDE.md`가 남습니다.
 - 남은 미해결 사항은 §1.5의 8번(R-016의 선행조건), 13번, 14번입니다.
 
 ## 3. 변경 기록
 
 - 2026-12-08: Draft 작성. A(`design_gate` 보강)와 B(선택형 파일과 장기 설계)를 한 문서로 합쳤습니다. A의 반영 지시와 B의 방향 세 가지는 사용자가 정했고 나머지는 합의 전입니다.
-- 2026-12-08: 승인(Approval)에 따라 Status를 Accepted로 바꾸고 D-036·D-037, T-091~T-093으로 등재했습니다. D-035 구현(MR !31, `main` `1069ff6`)이 이 Draft 뒤에 통합돼, R-008, §2.3의 값 `5` 항목·「사용자 지시」 항목·「전달한 patch」, §2.4, §2.6을 그 최종판에 맞추고 「MR !31 최종판과 합치는 규칙」을 더했습니다. 문서 검사가 경로를 해석하도록 `DESIGN.md` §2를 `docs/template/DESIGN.md` §2로 적었습니다.
+- 2026-12-08: 승인(Approval)에 따라 Status를 Accepted로 바꾸고 D-036·D-037, T-091~T-093으로 등재했습니다. D-035 구현(MR !31, `main` `1069ff6`)이 이 Draft 뒤에 통합돼, R-008, §2.3의 값 `5` 항목·「사용자 지시」 항목·「전달한 patch」, §2.4, §2.6을 그 최종판에 맞추고 「MR !31 최종판과 합치는 규칙」을 더했습니다. 문서 검사가 절 번호 참조를 해석하도록 `docs/template/DESIGN.md`의 경로를 전체로 적었습니다. MR !32의 prview 지적(인라인 `4418658535`)에 따라 §2.6에 B-1·B-2의 단계별 완료 조건과 `LICENSE` 보류 때의 조건을 더하고, R-018·R-020의 표에 단계를 밝혔습니다.
