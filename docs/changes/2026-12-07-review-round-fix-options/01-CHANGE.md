@@ -184,3 +184,7 @@
    - manifest·registry·hash, 테스트
    - root 사본
 3. 검증(§2.4)과 리뷰, 필수 CI를 거쳐 통합합니다. 공개는 다음 release에서 합니다.
+
+## 4. 변경 기록
+
+- 2026-12-08: 구현을 GitLab MR !31로 통합했습니다(`main` `1069ff6`). 같은 날 [`design_gate` 보강 변경 문서](../2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md)(D-036)가 R2·R3·R4를 확장하고 R6의 진행 지시를 세 가지로 좁혔습니다.
