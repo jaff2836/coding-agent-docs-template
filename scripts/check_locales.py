@@ -360,8 +360,8 @@ SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     },
     "review-round": {
         "docs/REVIEW_ROUND.md": {
-            "en": "f4b73340304b0898afe75ad46da440ce7cacd8a276b1580077e5232ed92a474d",
-            "ko": "f3441cae061441534e55b13bcd024908177c6c21f8491e39bdca140b8d1362b2",
+            "en": "1f5203843e93580b7cc1cdd6b57ba8df2227fe6eb2279f70f9324d990d68ca00",
+            "ko": "b195d476869e15d5962351d90a92c339caa3768dc41a6c0d2d81920be13a0f04",
         },
         "docs/REVIEW.md": {
             "en": "2652385052ffa4afacc4bc1ede4a7137ddf238fd347743e07beedaac823393d9",
