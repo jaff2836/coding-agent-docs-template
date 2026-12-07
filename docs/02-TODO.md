@@ -41,9 +41,14 @@
   - [ ] 공개·published: 사용자가 draft를 immutable Latest로 공개하고, Buildkite `coding-agent-docs-template-linux-ci`·`coding-agent-docs-template-windows-ci` 수동 build(`RELEASE_VERIFY_VERSION=5.0.0`, `RELEASE_VERIFY_BASE_VERSION=4.0.0`)로 published 검증을 다음 판 공개 전에 마칩니다(CI.md §6).
   - [ ] 공개 기록: 기록 MR에서 검증 결과를 남기고, root `CHANGELOG` v5.0.0 제목의 미공개 후보 표시를 release 링크로 바꾸며, PROJECT의 공개 기준·상태와 "T-088 `v5.0.0`으로 공개합니다" 표시를 고칩니다. root `README.md`·`README.ko.md`의 `design` 세 곳을 `change-design`으로 바꾸고(T-083) `--skills` 안내를 더합니다(T-087).
 
+- [ ] **T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`** — D-035. 2026-12-07 사용자 요청("review-round 스킬에서, 리뷰 수정 필요 시, 먼저 대안을 여러 개 조사 후, 사용자의 설계가 변경되는 작업을 진행해야 하거나, 변경하는 게 좋은 경우 사용자의 응답을 대기하는 방향으로 했으면 좋겠네.")에 대안을 제시했고, 사용자가 멈춤 조건 ④ 3단계와 `design_gate` 1~5(사용자 명시 우선)를 고른 뒤 Draft를 "추천안대로 승인할게."로 승인했습니다. 설계는 [변경 문서](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md)(Accepted)입니다. 기준은 GitLab `main` `df0152b`이고 branch `claude/t089-review-round-fix-options`에서 작업합니다.
+  - 지금 단계: 설계 승인. 변경 문서와 PROJECT·TODO 등록은 이 변경의 설계 MR로 통합합니다.
+  - 다음 단계: 구현은 별도 MR에서 합니다. 순서는 ko 정본과 skill, en 정본과 skill, manifest·fixture registry·D-033 hash와 테스트(fixture red-green), root 사본입니다. 완료 조건은 변경 문서 §2.4입니다.
+  - 미룬 것: release note와 공개는 다음 release(minor 후보)에서 합니다.
+
 ## Next
 
-T-088 `v5.0.0` release를 준비 MR 통합 뒤 검증·공개합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+T-088 `v5.0.0`을 공개·검증하고 기록 MR을 통합합니다. T-089는 설계 MR을 통합한 뒤 구현 MR을 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
