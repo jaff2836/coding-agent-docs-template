@@ -1261,7 +1261,8 @@ class LocaleFixtureTests(unittest.TestCase):
                 try:
                     for relative in skills:
                         self.path(relative).write_text(
-                            originals[relative].replace(token, decoy), encoding="utf-8"
+                            originals[relative].replace(token, decoy), encoding="utf-8",
+                            newline="\n",
                         )
                     self.assert_error(
                         "ko fixture %s is missing skill token(s): %s" % (fixture, token)
@@ -1269,12 +1270,14 @@ class LocaleFixtureTests(unittest.TestCase):
                 finally:
                     for relative in skills:
                         self.path(relative).write_text(
-                            originals[relative], encoding="utf-8"
+                            originals[relative], encoding="utf-8",
+                            newline="\n",
                         )
             with self.subTest(document_token=token):
                 try:
                     self.path(document).write_text(
-                        originals[document].replace(token, decoy), encoding="utf-8"
+                        originals[document].replace(token, decoy), encoding="utf-8",
+                        newline="\n",
                     )
                     self.assert_error(
                         "ko fixture %s canonical document is missing token(s): %s"
@@ -1282,7 +1285,8 @@ class LocaleFixtureTests(unittest.TestCase):
                     )
                 finally:
                     self.path(document).write_text(
-                        originals[document], encoding="utf-8"
+                        originals[document], encoding="utf-8",
+                        newline="\n",
                     )
         self.assertEqual(self.errors(), [])
 
@@ -1397,8 +1401,8 @@ class LocaleFixtureTests(unittest.TestCase):
             ),
             (
                 "review-round",
-                "MUST_WAIT_FOR_USER_BEFORE_DESIGN_CHANGING_FIX",
-                "MAY_CHANGE_USER_DESIGN_WITHOUT_ASKING",
+                "MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX",
+                "MAY_SKIP_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX",
             ),
             (
                 "bugfix",

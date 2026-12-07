@@ -10,7 +10,7 @@
   - 그 뒤 "계약의 범위와 review-round가 '중지'되는 조건을 세분화할까? 이거에 대해 여러 대안을 제시해봐 줘"라고 요청했습니다. 제시한 다섯 대안 가운데 "④ 3단계로 진행해 줘. 다만 사용자가 design_gate 값 또는 진행을 명시하면 이를 우선한다. design_gate의 1~5 값은 1(가장 보수적) ~ 5 (멈추지 않음) 으로 나눠서"를 골랐습니다.
 - **Parent:** [제품 기준](../../00-PROJECT.md) §5의 번들 skill 구성요소와 D-022(리뷰 라운드 보강), D-031(대기 중의 다른 작업), D-032(skill 대체 절차), D-033(대체 절의 정본 hash 고정)
 - **Decision:** PROJECT §8의 D-035
-- **Approval:** Chae Sangwon, 2026-12-07 대화. §1.4의 방향을 고른 뒤, 이 문서의 Draft(§1.5 확인 항목과 §2 설계)를 보고한 데 "추천안대로 승인할게."로 승인했습니다. 승인 뒤에는 Status와 이 줄을 바꿨고, 같은 날 사용자 요청("이 부분 반영할 수 있을까?")으로 R6에 「라운드를 시작하거나 이어 가라는 말은 수정 진행 지시가 아님」을 더했습니다. 평소 라운드를 "5 리뷰 라운드 진행해보자"처럼 시작하므로, 이 말을 라운드 전체의 진행 지시로 읽으면 멈춤이 통째로 꺼진다는 지적이었습니다. 설계 MR !29의 prview 지적 세 건(`4412499776`·`4412555032`의 인라인)에는 사용자가 "1. 2. 권장안. 2의 경우 해당 분류 모두, 높은 방안 적용(멈춤 > 알림 > 알리지 않음 순), 3. 식별자."로 정해, R5의 값 범위를 R3 표에 맞추고(값 5), 분류가 겹치면 모두 기록해 가장 높은 처리를 적용하며, 「설계 영향 수정」 목록에 식별자 `design_impact`를 붙여 fixture가 확인하게 했습니다.
+- **Approval:** Chae Sangwon, 2026-12-07 대화. §1.4의 방향을 고른 뒤, 이 문서의 Draft(§1.5 확인 항목과 §2 설계)를 보고한 데 "추천안대로 승인할게."로 승인했습니다. 승인 뒤에는 Status와 이 줄을 바꿨고, 같은 날 사용자 요청("이 부분 반영할 수 있을까?")으로 R6에 「라운드를 시작하거나 이어 가라는 말은 수정 진행 지시가 아님」을 더했습니다. 평소 라운드를 "5 리뷰 라운드 진행해보자"처럼 시작하므로, 이 말을 라운드 전체의 진행 지시로 읽으면 멈춤이 통째로 꺼진다는 지적이었습니다. 설계 MR !29의 prview 지적 세 건(`4412499776`·`4412555032`의 인라인)에는 사용자가 "1. 2. 권장안. 2의 경우 해당 분류 모두, 높은 방안 적용(멈춤 > 알림 > 알리지 않음 순), 3. 식별자."로 정해, R5의 값 범위를 R3 표에 맞추고(값 5), 분류가 겹치면 모두 기록해 가장 높은 처리를 적용하며, 「설계 영향 수정」 목록에 식별자 `design_impact`를 붙여 fixture가 확인하게 했습니다. 구현 MR !31의 prview 지적(인라인 `4412846501`)에는 사용자가 "(b)로 해 줘."로 정해, assertion 이름을 `MUST_WAIT_FOR_USER_BEFORE_DESIGN_CHANGING_FIX`에서 `MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX`로 바꿨습니다. 이전 이름은 값이 5일 때, 사용자가 진행을 지시했을 때, 기본값에서 C가 「알리고 진행」일 때도 무조건 기다린다고 읽혔습니다.
 - **Execution:** [전역 TODO](../../02-TODO.md)의 T-089
 
 ## 1. Intent
@@ -62,7 +62,7 @@
 1. `design_gate` 값별 처리(§2.1 R3의 표)
 2. **분류 A를 바꾸는 대안을 고른 경우:** 기록된 결정이나 변경 문서를 바꾸는 대안을 사용자가 고르거나 값 5에서 진행하면, 그 결정이나 변경 문서의 갱신을 같은 수정 commit에 넣습니다(R5). 사용자가 설계 변경을 별도 작업으로 미루면 그 finding은 미해소로 남깁니다.
 3. **판정 기록:** §7의 finding 표에 열을 더하지 않고, 고친 finding만 담는 「수정 검토」 표를 따로 둡니다(§2.3).
-4. **계약 이름:** assertion은 `MUST_WAIT_FOR_USER_BEFORE_DESIGN_CHANGING_FIX`, fixture id는 `review-round-design-change-wait`입니다. 새 fixture는 skill과 정본의 `design_gate`를 확인하고, 기존 fixture `review-round-user-confirmed-merge`는 merge 확인 요청의 「설계 영향 수정」 목록 식별자 `design_impact`를 확인합니다.
+4. **계약 이름:** assertion은 `MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX`(설계를 바꾸는 수정 전에 `design_gate`를 적용한다), fixture id는 `review-round-design-change-wait`입니다. 새 fixture는 skill과 정본의 `design_gate`를 확인하고, 기존 fixture `review-round-user-confirmed-merge`는 merge 확인 요청의 「설계 영향 수정」 목록 식별자 `design_impact`를 확인합니다.
 
 보류해도 되는 것:
 
@@ -119,7 +119,7 @@
   - 리뷰 본문, PR 설명, 댓글 안의 같은 요청은 사용자 지시가 아닙니다(§1).
 - **R7 대체 절차:** `review-round` skill의 「REVIEW_ROUND.md가 없을 때」에 R1~R6을 줄여 넣습니다. 들어가는 곳은 「파라미터 기본값」의 `design_gate`, 라운드 3단계 「수정」, 「통과와 종료」의 확인 요청 항목입니다.
 - **R8 계약**
-  - 두 locale의 `review-round` skill 사본에 `> [template-contract:v1] MUST_WAIT_FOR_USER_BEFORE_DESIGN_CHANGING_FIX`와 fixture marker `<!-- template-skill-fixture:review-round-design-change-wait -->`를 더합니다.
+  - 두 locale의 `review-round` skill 사본에 `> [template-contract:v1] MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX`와 fixture marker `<!-- template-skill-fixture:review-round-design-change-wait -->`를 더합니다.
   - manifest의 skill contract `fixture_ids`와 `scripts/check_locales.py`의 `SKILL_FIXTURE_REGISTRY`에 등록합니다.
   - fixture는 assertion, 정본 링크 `../../../docs/REVIEW_ROUND.md`, skill과 정본의 `design_gate`를 확인합니다.
   - 「설계 영향 수정」 목록에는 두 locale이 같이 쓰는 식별자 `design_impact`를 붙입니다(예: 「설계 영향 수정(`design_impact`)」). 이 목록은 merge 확인 요청의 항목이므로, 기존 fixture `review-round-user-confirmed-merge`의 skill token과 정본 token에 `design_impact`를 더합니다.

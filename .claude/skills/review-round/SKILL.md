@@ -18,7 +18,7 @@ disable-model-invocation: true
 <!-- template-skill-fixture:review-round-user-confirmed-merge -->
 > [template-contract:v1] MUST_REQUIRE_USER_CONFIRMATION_BEFORE_MERGE
 <!-- template-skill-fixture:review-round-design-change-wait -->
-> [template-contract:v1] MUST_WAIT_FOR_USER_BEFORE_DESIGN_CHANGING_FIX
+> [template-contract:v1] MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX
 
 **사용자가 이 스킬을 명시적으로 호출한 경우에만 실행하세요.** 이 절차는 commit과 merge를 수행합니다. 일반적인 PR·diff 리뷰 요청에는 적용하지 않고 `docs/REVIEW.md`만 적용합니다.
 
@@ -71,7 +71,7 @@ disable-model-invocation: true
    | `4` | 멈춤 | 알리고 진행 | 알리고 진행 | 그냥 진행 | 그냥 진행 |
    | `5` | 알리고 진행 | 알리고 진행 | 알리고 진행 | 그냥 진행 | 그냥 진행 |
 
-   여러 분류에 걸치거나 애매하면 모두 적고 가장 높은 처리(멈춤 > 알리고 진행 > 그냥 진행)를 씁니다. 설계를 유지하는 대안이 있어도 설계를 바꾸는 대안이 낫다고 판단하면 그 대안의 처리를 따릅니다. 「멈춤」이 하나라도 있으면 그 라운드의 어떤 수정도 commit·push하지 않고 finding, 대안별 분류, 권장안과 이유를 보고해 응답을 기다립니다. 대기는 라운드 수를 쓰지 않습니다. 「알리고 진행」인 수정은 고친 뒤 라운드 보고와 merge 확인 요청에 「설계 영향 수정」(`design_impact`) 목록으로 보여 줍니다. 진행한 대안이 A에 해당하면 그 결정이나 설계 문서의 갱신을 같은 commit에 넣습니다. 사용자가 값이나 특정 수정의 진행을 명시하면 그것을 따르고, 그 범위가 라운드 전체면 그 라운드를 값 5처럼 처리합니다. 라운드를 시작하거나 이어 가라는 말은 수정 진행 지시가 아닙니다.
+   여러 분류에 걸치거나 애매하면 모두 적고 가장 높은 처리(멈춤 > 알리고 진행 > 그냥 진행)를 씁니다. 설계를 유지하는 대안이 있어도 설계를 바꾸는 대안이 낫다고 판단하면 그 대안의 처리를 따릅니다. 「멈춤」이 하나라도 있으면 그 라운드의 어떤 수정도 commit·push하지 않고 finding, 대안별 분류, 권장안과 이유를 보고해 응답을 기다립니다. 대기는 라운드 수를 쓰지 않습니다. 「알리고 진행」인 수정은 고친 뒤 라운드 보고와 merge 확인 요청에 「설계 영향 수정」(`design_impact`) 목록으로 보여 줍니다. 진행한 대안이 A에 해당하면 그 결정이나 설계 문서의 갱신을 같은 commit에 넣습니다. 사용자가 값이나 특정 수정의 진행을 명시하면 그것을 따르고 그 수정은 「알리고 진행」으로 보고하며, 그 범위가 라운드 전체면 그 라운드를 값 5처럼 처리합니다. 라운드를 시작하거나 이어 가라는 말은 수정 진행 지시가 아닙니다.
 4. **commit:** 저장소에 있는 테스트·린트·타입 검사·빌드를 실행하고, 실패하면 commit하지 않고 보고합니다. 실행할 검사가 없으면 그 사실을 기록하고 진행합니다. commit에는 이번에 고친 파일만 넣습니다. 과금되거나 외부 서비스를 호출하는 검증은 돌리지 않습니다. commit 메시지에 라운드 번호와 처리한 finding을 적습니다. 외부 리뷰어를 쓰면 commit한 뒤 대상 branch에 non-force push하고, 이 push가 다음 라운드에서 리뷰받을 head가 됩니다. `reviewers = self`에서는 PR이 있을 때만 push합니다. push한 뒤, 이번에 고친 finding의 인라인 스레드는 현재 head에서 해결을 확인하고 해소 표시합니다. 처리하지 않은 finding의 스레드는 정리 목적으로 닫지 않습니다.
 
 **통과와 종료.**

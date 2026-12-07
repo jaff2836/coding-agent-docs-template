@@ -318,7 +318,7 @@ In `Class`, list every applicable and candidate class; `Handling` is the highest
 Stop and await direction even if rounds remain when:
 
 - Every round produces a new P0 or P1 in the same module that prevents a pass under the confirmed threshold — this signals a design problem rather than an isolated defect
-- A fix conflicts with an accepted decision in [00-PROJECT.md](./00-PROJECT.md) — handle it as class A in step 3 of §3. With `design_gate` `1` to `4`, wait for direction before committing
+- A fix conflicts with an accepted decision in [00-PROJECT.md](./00-PROJECT.md) and its `design_gate` handling in step 3 of §3 is "stop" — wait for direction before committing. When value `5` or the user's direction to proceed makes it "proceed and report", this condition does not apply
 - A fix requires broad refactoring beyond the requested scope
 - Required validation commands cannot be run, so the fix cannot be shown to be safe
 - A standing reviewer times out in every round — this signals a review-pipeline failure rather than an isolated defect
