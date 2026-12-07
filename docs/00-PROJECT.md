@@ -7,7 +7,7 @@
 ## Metadata
 
 - **Project:** coding-agent-docs-template
-- **Status:** Active — immutable Latest `v4.0.0` 공개와 Linux·Windows published 검증 완료
+- **Status:** Active — immutable Latest `v5.0.0` 공개와 Linux·Windows published 검증 완료
 - **Owner:** Chae Sangwon
 - **Last reviewed:** 2026-12-07
 - **Review cadence:** 아키텍처·범위 변경 시 또는 마일스톤 종료 시
@@ -25,7 +25,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 
 ### Current State
 
-- 공개 release 기준은 [immutable GitHub Release `v4.0.0`](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v4.0.0)(2026-11-27 KST 공개, Latest)이며 annotated tag의 exact source는 `77c62d51630bd0e3b67a153afe0743a2faf455f3`입니다. 공개·published 검증 시 GitLab·GitHub `main`도 같은 commit이었습니다. 공개 전 candidate가 draft byte를 loopback release root로 제공해 같은 installer 경로와 `v3.3.1` base-aware upgrade를 먼저 실행했습니다(T-058). published 검증은 Windows 로컬 checkout에서 tag source의 verifier로, Buildkite `coding-agent-docs-template-windows-ci` Build #230과 `coding-agent-docs-template-linux-ci` Build #212로 `published --base-version 3.3.1`을 통과했습니다(T-077). 직전 `v3.3.1`은 Linux published 검증을 하지 못했습니다(T-076). `v3.3.0` tag는 판 번호를 올리기 전 commit에 잘못 만들어져 release가 없고 그대로 남아 있습니다(T-076). 이전 release는 그대로 유지되며 exact version에 맞는 자기 installer로만 설치할 수 있습니다.
+- 공개 release 기준은 [immutable GitHub Release `v5.0.0`](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v5.0.0)(2026-12-07 KST 공개, Latest)이며 annotated tag의 exact source는 `df0152bfc465c11011a59d3836eb7cfca0f0fc27`입니다. 공개·published 검증 시 GitLab·GitHub `main`도 같은 commit이었습니다. 공개 전 candidate가 draft byte를 loopback release root로 제공해 같은 installer 경로와 `v4.0.0` base-aware upgrade를 먼저 실행했습니다(T-058). published 검증은 Buildkite `coding-agent-docs-template-linux-ci` Build #256과 `coding-agent-docs-template-windows-ci` Build #275로 `published --base-version 4.0.0`을 통과했습니다(T-088). `v3.3.1`은 Linux published 검증을 하지 못했습니다(T-076). `v3.3.0` tag는 판 번호를 올리기 전 commit에 잘못 만들어져 release가 없고 그대로 남아 있습니다(T-076). 이전 release는 그대로 유지되며 exact version에 맞는 자기 installer로만 설치할 수 있습니다.
 - W-001의 root 유지관리 영역과 `template/common/`·`locales/ko/` payload source 분리는 Origin PR #3 merge commit `2a735eb182662afa69ee2c6d67f4f03d09e56d38`에 통합됐습니다.
 - W-002의 `locales/en`·locale별 skill S2 계약과 W-003 locale/artifact 검사는 각각 Origin PR #4·#5에 통합됐습니다. `en`·`ko` source는 모두 `complete`입니다.
 - W-004 exporter·packager는 Origin PR #6 merge commit `f60ae97`, W-005 비파괴 installer는 PR #7 merge commit `9d4637d`, W-006 적용 문서는 PR #8 merge commit `60638ed`에 통합됐습니다.
@@ -43,13 +43,13 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - T-065 위임 입력 규칙(Origin PR #86), D-020의 T-067 검사기 판정 수정(GitLab MR !1)과 T-068 리뷰 라운드·적용 기록 문구(GitLab MR !2)는 source에 통합됐고 `v3.2.0`에서 공개했습니다. T-069 GitLab 이전 반영(MR !3·!4)은 root·maintainer 변경이라 통합으로 바로 적용됐습니다.
 - T-071·T-072 검사기 참조 정의 처리(GitLab MR !9·!10), D-021의 T-073 분석·리뷰 skill과 D-022의 T-074 리뷰 라운드·skill 보강(MR !11)은 source에 통합됐고 `v3.3.1`에서 공개했습니다(T-076). `v3.3.0`은 tag만 잘못 만들어져 건너뛰었습니다. D-023의 T-075 템플릿 소유 문서 분리(설계 MR !12, 구현 MR !15)는 source에 통합됐고 `v4.0.0`에서 공개했습니다(T-077).
 - D-024의 T-079 root `design`·`review-round` skill 동기화와 무인자 source 검사 확장(이 변경의 MR)은 root·maintainer 변경이라 통합으로 바로 적용됩니다. artifact와 release는 바뀌지 않습니다.
-- D-025의 T-080 payload README skill 절 제거와 D-026의 T-081 실사용 Medium 개선(GitLab MR !20)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다.
-- D-027~D-029의 T-082 skill 공통 절 통일, `AGENTS.md` skill 목록 축소, 리뷰어 관찰 기록 이전(GitLab MR !21)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`와 `scripts/check_locales.py`의 새 규칙은 통합으로 바로 적용됐습니다.
-- D-030의 T-083 `design` skill 이름 변경(`change-design`, GitLab MR !22)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. 경로와 호출 이름이 바뀌어 major입니다. root skill 사본과 검사기는 통합으로 바로 적용됐습니다.
-- D-031의 T-084 리뷰 대기 중 다른 작업의 조건(GitLab MR !23)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. root `docs/REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
-- D-032의 T-085 `change-design`·`review-round`의 대체 절차(GitLab MR !24)는 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. root skill 사본은 통합으로 바로 적용됐습니다.
-- D-033의 T-086 대체 절의 정본 hash 고정과 대체 절 보강(GitLab MR !25)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. 검사기, root skill 사본과 root `REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
-- D-034의 T-087 installer `--skills` 옵션(설계 GitLab MR !26, 구현 MR !27)은 source에 통합됐고 T-088 `v5.0.0`으로 공개합니다. 검사기와 root `AGENTS.md`는 통합으로 바로 적용됐습니다.
+- D-025의 T-080 payload README skill 절 제거와 D-026의 T-081 실사용 Medium 개선(GitLab MR !20)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088).
+- D-027~D-029의 T-082 skill 공통 절 통일, `AGENTS.md` skill 목록 축소, 리뷰어 관찰 기록 이전(GitLab MR !21)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). root `REVIEWER_NOTES.md`·`REVIEWER_NOTES.ko.md`와 `scripts/check_locales.py`의 새 규칙은 통합으로 바로 적용됐습니다.
+- D-030의 T-083 `design` skill 이름 변경(`change-design`, GitLab MR !22)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 경로와 호출 이름이 바뀌어 major입니다. root skill 사본과 검사기는 통합으로 바로 적용됐습니다.
+- D-031의 T-084 리뷰 대기 중 다른 작업의 조건(GitLab MR !23)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). root `docs/REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
+- D-032의 T-085 `change-design`·`review-round`의 대체 절차(GitLab MR !24)는 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). root skill 사본은 통합으로 바로 적용됐습니다.
+- D-033의 T-086 대체 절의 정본 hash 고정과 대체 절 보강(GitLab MR !25)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기, root skill 사본과 root `REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
+- D-034의 T-087 installer `--skills` 옵션(설계 GitLab MR !26, 구현 MR !27)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기와 root `AGENTS.md`는 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.
@@ -95,7 +95,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 
 ### Data Flow
 
-exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉터리에 합성하고 artifact checker를 통과한 뒤 원자적으로 게시합니다. packager는 `complete` locale을 고정 ZIP metadata로 묶고 source commit·version·repository·member hash를 release manifest에 결합합니다. packager는 `locales/manifest.json`의 adoption policy도 각 member에 materialize합니다(`schema_version` 2). installer는 GitHub의 `latest` release에서 version을 선택한 뒤 같은 repository의 exact `v<SemVer>` release asset을 검증하고, `install` 대상이 새 경로 또는 읽을 수 있는 빈 디렉터리인지 확인한 뒤 경로 충돌·부분 실패를 거부하거나 rollback합니다. 기존 저장소에는 `adopt`가 같은 검증 후 artifact 경로만 list·lstat·read로 분류하고, 대상 밖의 빈 output에 `artifact/`와 실험적 `adoption-plan.json`을 원자적으로 게시합니다. 선택형 base-aware 경로는 더 낮은 exact SemVer의 schema 1·2 release를 과거 코드 실행 없이 별도 검증하고 `base ∪ current` 경로를 target과 비교한 format 2 report를 만듭니다. release 검증 도구는 사람이 만든 draft와 공개된 immutable release를 package byte·ref·공개 installer 경로와 대조할 뿐 tag나 release를 변경하지 않습니다. source root 자체는 배포하지 않습니다. `v2.0.0`·`v2.1.0`·`v2.1.1`·`v2.2.0`·`v2.3.0`·`v2.3.1`·`v2.3.2`·`v2.3.3`·`v2.4.0`·`v2.5.0`·`v3.0.0`·`v3.0.1`·`v3.1.0`·`v3.2.0`·`v4.0.0`은 실제 immutable GitHub Release에서 각 계약에 맞는 원격 E2E를 검증했습니다. `v3.3.1`은 native Windows의 published E2E만 검증했고, Linux 검증은 Latest가 바뀐 뒤라 할 수 없었습니다(T-076).
+exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉터리에 합성하고 artifact checker를 통과한 뒤 원자적으로 게시합니다. packager는 `complete` locale을 고정 ZIP metadata로 묶고 source commit·version·repository·member hash를 release manifest에 결합합니다. packager는 `locales/manifest.json`의 adoption policy도 각 member에 materialize합니다(`schema_version` 2). installer는 GitHub의 `latest` release에서 version을 선택한 뒤 같은 repository의 exact `v<SemVer>` release asset을 검증하고, `install` 대상이 새 경로 또는 읽을 수 있는 빈 디렉터리인지 확인한 뒤 경로 충돌·부분 실패를 거부하거나 rollback합니다. 기존 저장소에는 `adopt`가 같은 검증 후 artifact 경로만 list·lstat·read로 분류하고, 대상 밖의 빈 output에 `artifact/`와 실험적 `adoption-plan.json`을 원자적으로 게시합니다. 선택형 base-aware 경로는 더 낮은 exact SemVer의 schema 1·2 release를 과거 코드 실행 없이 별도 검증하고 `base ∪ current` 경로를 target과 비교한 format 2 report를 만듭니다. release 검증 도구는 사람이 만든 draft와 공개된 immutable release를 package byte·ref·공개 installer 경로와 대조할 뿐 tag나 release를 변경하지 않습니다. source root 자체는 배포하지 않습니다. `v2.0.0`·`v2.1.0`·`v2.1.1`·`v2.2.0`·`v2.3.0`·`v2.3.1`·`v2.3.2`·`v2.3.3`·`v2.4.0`·`v2.5.0`·`v3.0.0`·`v3.0.1`·`v3.1.0`·`v3.2.0`·`v4.0.0`·`v5.0.0`은 실제 immutable GitHub Release에서 각 계약에 맞는 원격 E2E를 검증했습니다. `v3.3.1`은 native Windows의 published E2E만 검증했고, Linux 검증은 Latest가 바뀐 뒤라 할 수 없었습니다(T-076).
 
 ### External Boundaries
 

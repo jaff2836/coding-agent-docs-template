@@ -95,7 +95,7 @@ installer는 쓰기 전에 release manifest, checksum과 자기 자신의 byte�
 
 1. `README.md`와 `AGENTS.md`의 placeholder, 프로젝트 정보와 명령을 실제 값으로 바꿉니다.
 2. 제품 기준은 `docs/00-PROJECT.md`, 진행 상태는 `docs/02-TODO.md`에 기록합니다.
-3. 구조·공개 계약을 바꾸는 작업은 `design` 절차를 사용합니다.
+3. 구조·공개 계약을 바꾸는 작업은 `change-design` 절차를 사용합니다.
 4. PR 리뷰는 `docs/REVIEW.md`를 따르고, 반복 수정·재리뷰가 필요할 때만 `review-round`를 명시적으로 호출합니다.
 
 각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, `.cursor/`, `.omp/`의 고정 경로를 통해 같은 계약을 읽습니다.
@@ -127,7 +127,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 - **공통 지침:** `AGENTS.md`, `CLAUDE.md`와 도구별 연결 파일
 - **문서 체계:** 프로젝트 기준, 설계, TODO, 리뷰 및 CI 가이드
-- **스킬:** `design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`
+- **스킬:** `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`
 - **다국어 배포:** `template/common/`, `locales/en/`, `locales/ko/`, manifest와 schema
 - **도구:** 문서·locale 검사, export, release package·검증, installer
 
@@ -135,14 +135,14 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 ## 번들 스킬
 
-- **`design`:** 구조나 공개 계약을 바꾸기 전에 필요한 최소 Intent·Spec·실행 계획과 사용자 합의를 정리합니다.
+- **`change-design`:** 구조나 공개 계약을 바꾸기 전에 필요한 최소 Intent·Spec·실행 계획과 사용자 합의를 정리합니다.
 - **`project-analysis`:** 명시적으로 요청된 프로젝트 전체를 기본 읽기 전용으로 근거 중심 분석하고 GO·조건부 GO·NO-GO·근거 부족 중 하나로 판단합니다.
 - **`review-round`:** 명시적으로 시작한 PR 리뷰·수정 라운드를 exact head 기준으로 진행하고, 설정한 gate 통과와 사용자 확인 후에만 merge합니다.
 - **`bugfix`:** 명시적으로 호출하면 저장소의 버그와 품질 개선 지점을 찾아 보고서 파일 하나로 남깁니다. 코드는 고치지 않습니다.
 - **`refactor`:** 명시적으로 호출하면 구조적 문제를 진단하고 리팩터링 설계 제안서 초안 파일 하나를 씁니다. 코드는 바꾸지 않습니다.
 - **`pr-review`:** 명시적으로 호출하면 지정한 PR을 정적으로 리뷰하고 그 PR에 리뷰를 게시합니다.
 
-Codex·Cursor·OMP는 `.agents/skills/`, Claude Code는 byte-identical한 `.claude/skills/` 복제본을 읽습니다.
+Codex·Cursor·OMP는 `.agents/skills/`, Claude Code는 byte-identical한 `.claude/skills/` 복제본을 읽습니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓰면 `install`·`adopt`에 `--skills agents`를 줘 `.claude/skills/`를 빼거나 `--skills none`으로 두 경로를 모두 뺍니다. 기본값 `all`은 둘 다 둡니다. 고른 값은 `docs/TEMPLATE_RECORD.md`에 적고 업그레이드에서 다시 줍니다.
 
 ## 릴리스 노트
 

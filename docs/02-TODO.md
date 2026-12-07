@@ -14,8 +14,8 @@
 
 ## Current Milestone
 
-- **Name:** `v5.0.0` — 미공개 payload 변경 공개 (T-080~T-087, T-088)
-- **Status:** In Progress — `v4.0.0` 뒤 GitLab `main`에 통합된 T-080~T-087을 T-088 `v5.0.0`으로 공개합니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
+- **Name:** 없음
+- **Status:** `v5.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-080~T-087, T-088)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
 
 ## 운영 규칙
 
@@ -33,17 +33,11 @@
 
 ## In Progress
 
-- [ ] **T-088 `v5.0.0` release**
-  - 범위: `v4.0.0` 뒤 GitLab `main`에 통합된 미공개 payload 변경 T-080~T-087을 D-007 단계로 공개합니다. T-079는 root·maintainer 변경이라 release와 무관합니다. 2026-12-07 사용자 요청("이제 배포하자")입니다.
-  - version 판단: 2026-12-07 사용자 결정(제안한 "v5.0.0 (Recommended)" 선택)으로 `v5.0.0`(major)입니다. T-083이 skill 폴더 경로(`.agents`·`.claude`의 `skills/design/` → `skills/change-design/`)와 호출 이름을 바꿔 적용 저장소의 링크와 호출이 깨질 수 있습니다(`v4.0.0`과 같은 기준). Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 그대로이고 `installer.py`는 `--skills`만 더해졌습니다.
-  - [x] 준비: root·en·ko `docs/template/`의 `DOCS_GUIDE`·`TEMPLATE_GUIDE` Template version을 5.0.0으로 올렸습니다. root `CHANGELOG` 영·한에 `unpublished candidate`·`미공개 후보`를 표시한 v5.0.0 항목(공개 시 표시를 release 링크로 교체)을 더했고, en·ko `TEMPLATE_GUIDE` §6은 D-026에 따라 v4.0.0 항목을 지우고 같은 글의 v5.0.0 항목만 두었습니다. release note에는 T-083 「남은 일」의 요점과 T-080·T-082·T-084·T-086·T-087이 남긴 `merge` 정책 파일 재병합 안내를 넣었습니다. `v4.0.0` 대비 artifact는 locale마다 40개로 같고, 이름과 내용이 바뀐 skill 경로 2개와 내용이 바뀐 파일 19개(skill 10개, `AGENTS.md`, `README.md`, `docs/REVIEW_ROUND.md`, `docs/TEMPLATE_RECORD.md`, `docs/template/`의 `DESIGN.md`·`DOCS_GUIDE.md`·`TEMPLATE_GUIDE.md`, 공통 `scripts/check-docs.py`·`tests/test_check_docs.py`)입니다. 통합: 이 변경의 MR.
-  - [ ] tag·draft candidate: 준비 MR의 GitLab merge commit을 GitHub `main`에 fast-forward합니다. agent가 그 exact source의 clean clone에서 package를 먼저 만들고, 사용자가 annotated `v5.0.0` tag와 GitHub draft(asset 5개, 영·한 release notes)를 만듭니다. tag 명령은 GitHub `main`이 준비 MR의 merge commit인지와 두 guide의 판 번호를 확인합니다(T-076의 tag 사고). 그 뒤 agent가 `verify-release.py candidate --base-version 4.0.0`을 실행합니다.
-  - [ ] 공개·published: 사용자가 draft를 immutable Latest로 공개하고, Buildkite `coding-agent-docs-template-linux-ci`·`coding-agent-docs-template-windows-ci` 수동 build(`RELEASE_VERIFY_VERSION=5.0.0`, `RELEASE_VERIFY_BASE_VERSION=4.0.0`)로 published 검증을 다음 판 공개 전에 마칩니다(CI.md §6).
-  - [ ] 공개 기록: 기록 MR에서 검증 결과를 남기고, root `CHANGELOG` v5.0.0 제목의 미공개 후보 표시를 release 링크로 바꾸며, PROJECT의 공개 기준·상태와 "T-088 `v5.0.0`으로 공개합니다" 표시를 고칩니다. root `README.md`·`README.ko.md`의 `design` 세 곳을 `change-design`으로 바꾸고(T-083) `--skills` 안내를 더합니다(T-087).
+없음. 다음 작업은 Current Milestone과 Backlog 순서를 따릅니다.
 
 ## Next
 
-T-088 `v5.0.0` release를 준비 MR 통합 뒤 검증·공개합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+진행할 작업이 없습니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -61,6 +55,7 @@ T-088 `v5.0.0` release를 준비 MR 통합 뒤 검증·공개합니다. 새 작�
 
 | 순서 | PR 단위 | 작업 | 선행조건·통합 경계 |
 | --- | --- | --- | --- |
+| 52 | payload MR | **T-090 skill 생략 검사 문장 정정** — MR !28 리뷰 라운드의 인계 항목입니다(head `cb9987e`, base `c5f0825`, 기본 임계값). prview 지적 `4412212876/1`(인라인 `4412213065`, P3, `blocking=true`, 유효·직접 확인): en·ko locale `TEMPLATE_GUIDE.md`의 검사 설명(「교체할 값」 절)과 변경 이력의 v5.0.0 항목, 두 CHANGELOG의 "번들 `SKILL.md`가 일부만 없으면 실패"가 `.claude` 사본만 없는 구성(`--skills agents`)도 실패한다고 읽힙니다. 실제 검사기는 `.claude` 사본이 없으면 note만 남기고 통과합니다(`template/common/scripts/check-docs.py`의 `check_skill_copies`). 완료 조건: 실패하는 경우(`.agents` 원본이 없거나 일부 skill이 두 경로 모두에 없음)와 허용되는 경우(`.claude` 사본만 없음, 번들 전체 없음)를 나눠 적고, locale §6과 CHANGELOG 「적용 저장소용 상세」를 같은 글로 둡니다. | 다음 payload release 전. 공개된 `v5.0.0` 항목의 CHANGELOG 상세를 고칠지 다음 판의 정정으로 둘지 함께 정합니다 |
 
 ## Cancelled
 
@@ -76,6 +71,7 @@ T-088 `v5.0.0` release를 준비 MR 통합 뒤 검증·공개합니다. 새 작�
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-088 `v5.0.0` release** — 준비는 MR !28(리뷰 라운드 5회, merge `df0152b`)로 통합됐고, 2026-12-07(KST 16:55) 사용자가 exact source `df0152b`를 immutable Latest로 공개했습니다. candidate(`--base-version 4.0.0`)와 Buildkite Linux Build #256·Windows Build #275의 published 검증(`--base-version 4.0.0`)이 모두 통과했습니다. root README의 skill 이름을 `change-design`으로 바꾸고 `--skills` 안내를 더했습니다. 리뷰 라운드 인계 F-007은 Backlog T-090으로 등록했습니다. 통합: 이 변경의 MR.
 - [x] **T-087 installer의 skill 설치 범위 선택(`--skills`)** — D-034, [변경 문서](./changes/2026-12-07-skill-install-option/01-CHANGE.md). `install`·`adopt`에 `--skills all|agents|none`을 더했습니다. `adopt`는 값을 골랐을 때만 plan에 `skills`·`excluded`를 더하고, artifact `check-docs.py`는 번들 `SKILL.md`가 모두 없을 때만 skill 검사를 건너뜁니다. 옵션을 주지 않으면 설치 결과와 plan은 그대로입니다. 통합: 설계 GitLab MR !26(`main` `8083363`), 구현 MR !27(`main` `c5f0825`). 공개는 T-088입니다.
 - [x] **T-086 대체 절의 정본 hash 고정과 대체 절 보강** — D-033. `scripts/check_locales.py`의 `SKILL_FALLBACK_SOURCES`가 대체 절이 대조한 locale 정본의 sha256을 고정합니다. ko 정본과 대조해 찾은 안전 규칙을 en·ko payload와 root의 두 skill에 옮겼고, 두 문서를 base 판에서 읽는 규칙을 `REVIEW_ROUND.md` §1 「적용하는 판」(en·ko·root)에 적었습니다. 통합: GitLab MR !25(`main` `24da538`). 공개는 T-088입니다.
 - [x] **T-083 `design` skill 이름을 `change-design`으로 변경** — D-030. en·ko payload와 root의 skill 폴더, front matter `name`, 계약 marker·fixture id, manifest, 검사기·테스트와 현재 계약을 설명하는 문서의 이름을 바꿨습니다. 정본 `docs/template/DESIGN.md`의 이름과 행동 계약은 그대로입니다. 통합: GitLab MR !22(`main` `12dc969`). 업그레이드 요점은 T-088 준비에서 root `CHANGELOG`와 locale TEMPLATE_GUIDE §6에 옮겼고, root README의 `design` 세 곳은 공개 뒤 기록에서 바꿉니다. 공개는 T-088입니다.
