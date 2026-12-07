@@ -142,7 +142,7 @@ Structure and adoption checklists: [English Template Guide](./locales/en/docs/te
 - **`refactor`:** when explicitly invoked, diagnoses structural problems and writes a single refactoring design-proposal draft file; it does not change code.
 - **`pr-review`:** when explicitly invoked, reviews the named PR statically and publishes the review on that PR.
 
-Codex, Cursor, and OMP load the `.agents/skills/` copies; Claude Code loads the byte-identical `.claude/skills/` copies. If you register the same skills in your tools (an app, a plugin, or a personal skill folder), pass `--skills agents` to `install` or `adopt` to leave out `.claude/skills/`, or `--skills none` to leave out both paths; the default `all` keeps both. Record the value in `docs/TEMPLATE_RECORD.md` and pass it again when you upgrade.
+Codex, Cursor, and OMP load the `.agents/skills/` copies; Claude Code loads the byte-identical `.claude/skills/` copies. If you register the same skills in your tools (an app, a plugin, or a personal skill folder), pass `--skills agents` to `install` to leave out `.claude/skills/`, or `--skills none` to leave out both paths; the default `all` keeps both. With `adopt`, the same value moves those paths to `excluded` in `adoption-plan.json`, but `artifact/` still contains every skill and the installer does not delete skill files already in the project, so leave those paths out when you merge. Record the value in `docs/TEMPLATE_RECORD.md` and pass it again when you upgrade.
 
 ## Release notes
 

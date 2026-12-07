@@ -142,7 +142,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 - **`refactor`:** 명시적으로 호출하면 구조적 문제를 진단하고 리팩터링 설계 제안서 초안 파일 하나를 씁니다. 코드는 바꾸지 않습니다.
 - **`pr-review`:** 명시적으로 호출하면 지정한 PR을 정적으로 리뷰하고 그 PR에 리뷰를 게시합니다.
 
-Codex·Cursor·OMP는 `.agents/skills/`, Claude Code는 byte-identical한 `.claude/skills/` 복제본을 읽습니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓰면 `install`·`adopt`에 `--skills agents`를 줘 `.claude/skills/`를 빼거나 `--skills none`으로 두 경로를 모두 뺍니다. 기본값 `all`은 둘 다 둡니다. 고른 값은 `docs/TEMPLATE_RECORD.md`에 적고 업그레이드에서 다시 줍니다.
+Codex·Cursor·OMP는 `.agents/skills/`, Claude Code는 byte-identical한 `.claude/skills/` 복제본을 읽습니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓰면 `install`에 `--skills agents`를 줘 `.claude/skills/`를 빼거나 `--skills none`으로 두 경로를 모두 뺍니다. 기본값 `all`은 둘 다 둡니다. `adopt`에 같은 값을 주면 그 경로가 `adoption-plan.json`의 `excluded`로 옮겨집니다. 다만 `artifact/`에는 언제나 전체 skill이 들어 있고 설치기는 프로젝트에 이미 있는 skill 파일을 지우지 않으므로, 병합할 때 그 경로를 빼고 옮깁니다. 고른 값은 `docs/TEMPLATE_RECORD.md`에 적고 업그레이드에서 다시 줍니다.
 
 ## 릴리스 노트
 
