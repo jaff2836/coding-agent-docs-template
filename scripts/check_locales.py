@@ -227,9 +227,20 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
             "> [template-contract:v1] "
             "MUST_REQUIRE_USER_CONFIRMATION_BEFORE_MERGE"
         ),
-        "skill_tokens": ("on_pass",),
+        "skill_tokens": ("on_pass", "design_impact"),
         "document": "docs/REVIEW_ROUND.md",
-        "document_tokens": ("on_pass", "head", "base", "merge"),
+        "document_tokens": ("on_pass", "head", "base", "merge", "design_impact"),
+    },
+    "review-round-design-change-wait": {
+        "skill_id": "review-round",
+        "assertion": (
+            "> [template-contract:v1] "
+            "MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX"
+        ),
+        "skill_tokens": ("design_gate",),
+        "skill_links": ("../../../docs/REVIEW_ROUND.md",),
+        "document": "docs/REVIEW_ROUND.md",
+        "document_tokens": ("design_gate",),
     },
     "bugfix-explicit-only": {
         "skill_id": "bugfix",
@@ -349,8 +360,8 @@ SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     },
     "review-round": {
         "docs/REVIEW_ROUND.md": {
-            "en": "bdba394b583a9b8b819b6bbec7558eafc4cff1af6aabd2b23b59be4ab0a45bca",
-            "ko": "e6fe356b9668e1313a539b30d401d59d3e815aa82d0d049a7aeabc6cf3f70c3d",
+            "en": "f4b73340304b0898afe75ad46da440ce7cacd8a276b1580077e5232ed92a474d",
+            "ko": "f3441cae061441534e55b13bcd024908177c6c21f8491e39bdca140b8d1362b2",
         },
         "docs/REVIEW.md": {
             "en": "2652385052ffa4afacc4bc1ede4a7137ddf238fd347743e07beedaac823393d9",
