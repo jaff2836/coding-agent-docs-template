@@ -1894,6 +1894,87 @@ Translated guidance
             self.assertIn("All checks passed", stdout.getvalue())
             self.assertEqual(CHECK_DOCS.ROOT, previous_root)
 
+    def test_whole_skill_bundle_may_be_omitted_with_its_links(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(
+                root,
+                "AGENTS.md",
+                "# Project\n\n"
+                "[analysis](./.agents/skills/project-analysis/SKILL.md)\n",
+            )
+            write(root, "CLAUDE.md", "@AGENTS.md\n")
+            write(
+                root,
+                "docs/template/DOCS_GUIDE.md",
+                "# Documentation Guide\n\n- **Template version:** 1.0.0\n\n"
+                "[policy](../../.agents/skills/review-round/agents/openai.yaml)\n",
+            )
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = CHECK_DOCS.run_checks(root)
+            self.assertEqual(result, 0, stderr.getvalue())
+            self.assertIn("Bundled skills omitted (allowed): 6 skills", stdout.getvalue())
+            self.assertIn(
+                "Links into omitted bundled skills: 2 (allowed)", stdout.getvalue()
+            )
+
+            write(root, "docs/OTHER.md", "[missing](./missing.md)\n")
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = CHECK_DOCS.run_checks(root)
+            self.assertEqual(result, 1)
+            self.assertIn("docs/OTHER.md: ./missing.md", stderr.getvalue())
+
+    def test_partial_skill_omission_is_still_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(
+                root,
+                "AGENTS.md",
+                "# Project\n\n[design](./.agents/skills/change-design/SKILL.md)\n",
+            )
+            (root / ".agents/skills/change-design/SKILL.md").unlink()
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = CHECK_DOCS.run_checks(root)
+            self.assertEqual(result, 1)
+            self.assertIn(
+                "Skill files are missing: .agents/skills/change-design/SKILL.md",
+                stderr.getvalue(),
+            )
+            self.assertIn(
+                "AGENTS.md: ./.agents/skills/change-design/SKILL.md", stderr.getvalue()
+            )
+            self.assertNotIn("Bundled skills omitted", stdout.getvalue())
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "AGENTS.md", "# Project\n")
+            write(root, "CLAUDE.md", "@AGENTS.md\n")
+            write(
+                root,
+                "docs/template/DOCS_GUIDE.md",
+                "# Documentation Guide\n\n- **Template version:** 1.0.0\n",
+            )
+            write(root, ".claude/skills/bugfix/SKILL.md", "# Skill\n")
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = CHECK_DOCS.run_checks(root)
+            self.assertEqual(result, 1)
+            self.assertIn(
+                "Skill source is missing: .agents/skills/bugfix/SKILL.md",
+                stderr.getvalue(),
+            )
+
     def test_internal_source_exclusions_are_top_level_only(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

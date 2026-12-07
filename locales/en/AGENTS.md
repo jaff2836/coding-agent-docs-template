@@ -80,7 +80,7 @@ Treat commands that still contain a `{{...}}` placeholder as unconfigured and do
 
 ### Skills to Use Only on Request
 
-Read and follow a skill below only when the user invokes it by name or asks you to use it. Use `project-analysis` also when the user explicitly requests the analysis named on its line. Do not apply a skill to an ordinary request that merely looks similar (implementation, a bug fix, refactoring, a review).
+Read and follow a skill below only when the user invokes it by name or asks you to use it. Use `project-analysis` also when the user explicitly requests the analysis named on its line. Do not apply a skill to an ordinary request that merely looks similar (implementation, a bug fix, refactoring, a review). If the repository has no such `SKILL.md`, use the skill with the same name registered in your tool; if there is none, tell the user.
 
 - [`project-analysis`](./.agents/skills/project-analysis/SKILL.md): whole-project analysis, technical due diligence, an architecture assessment, or an adoption decision. Read-only by default.
 - [`bugfix`](./.agents/skills/bugfix/SKILL.md): records bugs and quality improvements in a single report file. It does not fix code.

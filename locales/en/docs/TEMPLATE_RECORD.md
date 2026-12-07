@@ -24,6 +24,6 @@ Fill this in at the first adoption and at each upgrade to a new release. Write `
 - **Previous baseline:** For an upgrade, the previous version and its source and revision. Pass this version to `adopt --base-version`
 - **Starting revision:** The commit of this project where the merge started
 - **Path adaptations:** Template documents kept under existing names or moved elsewhere, and how they map
-- **Kept or excluded:** Paths where the project version was kept instead of the template version, or that were not applied, and why. Record here if you deleted `docs/template/TEMPLATE_GUIDE.md`
+- **Kept or excluded:** Paths where the project version was kept instead of the template version, or that were not applied, and why. Record here if you deleted `docs/template/TEMPLATE_GUIDE.md`. If you passed installer `--skills` a value other than `all`, record that value too
 - **Changes to template-owned files:** If any `copy`-policy file (including `docs/template/`, the check script, and its tests) was changed, what changed and why. At the next upgrade, start from the artifact version and reapply these changes
 - **Unverified:** Tool loading, commands, or CI items that could not be confirmed

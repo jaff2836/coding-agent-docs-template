@@ -16,6 +16,7 @@ from unittest.mock import patch
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 import export_template as EXPORT_TEMPLATE  # noqa: E402
+import installer as INSTALLER  # noqa: E402
 
 
 def _ignore_generated(_directory: str, names: list[str]) -> list[str]:
@@ -128,6 +129,29 @@ class ExportTemplateTests(unittest.TestCase):
                     self.assertIn(relative, members)
                 for relative in old:
                     self.assertNotIn(relative, members)
+
+    def test_artifact_without_installer_skipped_skills_passes_check_docs(self) -> None:
+        for locale in ("en", "ko"):
+            for skills in ("agents", "none"):
+                with self.subTest(locale=locale, skills=skills):
+                    output = self.temp_root / ("%s-%s" % (locale, skills))
+                    members = EXPORT_TEMPLATE.export_locale(REPOSITORY_ROOT, locale, output)
+                    skipped = [
+                        name for name in members if INSTALLER._skill_excluded(name, skills)
+                    ]
+                    self.assertEqual(len(skipped), 6 if skills == "agents" else 16)
+                    for name in skipped:
+                        (output / name).unlink()
+                    completed = subprocess.run(
+                        [sys.executable, "scripts/check-docs.py"],
+                        cwd=output, capture_output=True, text=True, encoding="utf-8",
+                        check=False,
+                    )
+                    self.assertEqual(
+                        completed.returncode, 0, completed.stdout + completed.stderr
+                    )
+                    if skills == "none":
+                        self.assertIn("Bundled skills omitted (allowed)", completed.stdout)
 
     def test_deleting_optional_files_needs_no_change_under_docs_template(self) -> None:
         deletable = (
