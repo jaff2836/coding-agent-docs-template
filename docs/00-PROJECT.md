@@ -7,7 +7,7 @@
 ## Metadata
 
 - **Project:** coding-agent-docs-template
-- **Status:** Active — immutable Latest `v5.0.0` 공개와 Linux·Windows published 검증 완료
+- **Status:** Active — immutable Latest `v6.0.0` 공개와 Linux·Windows published 검증 완료
 - **Owner:** Chae Sangwon
 - **Last reviewed:** 2026-12-08
 - **Review cadence:** 아키텍처·범위 변경 시 또는 마일스톤 종료 시
@@ -25,7 +25,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 
 ### Current State
 
-- 공개 release 기준은 [immutable GitHub Release `v5.0.0`](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v5.0.0)(2026-12-07 KST 공개, Latest)이며 annotated tag의 exact source는 `df0152bfc465c11011a59d3836eb7cfca0f0fc27`입니다. 공개·published 검증 시 GitLab·GitHub `main`도 같은 commit이었습니다. 공개 전 candidate가 draft byte를 loopback release root로 제공해 같은 installer 경로와 `v4.0.0` base-aware upgrade를 먼저 실행했습니다(T-058). published 검증은 Buildkite `coding-agent-docs-template-linux-ci` Build #256과 `coding-agent-docs-template-windows-ci` Build #275로 `published --base-version 4.0.0`을 통과했습니다(T-088). `v3.3.1`은 Linux published 검증을 하지 못했습니다(T-076). `v3.3.0` tag는 판 번호를 올리기 전 commit에 잘못 만들어져 release가 없고 그대로 남아 있습니다(T-076). 이전 release는 그대로 유지되며 exact version에 맞는 자기 installer로만 설치할 수 있습니다.
+- 공개 release 기준은 [immutable GitHub Release `v6.0.0`](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v6.0.0)(2026-12-08 KST 공개, Latest)이며 annotated tag의 exact source는 `9aca2c4e5b21425459758d4358b380308233f94c`입니다. 공개·published 검증 시 GitLab·GitHub `main`도 같은 commit이었습니다. 공개 전 candidate가 draft byte를 loopback release root로 제공해 같은 installer 경로와 `v5.0.0` base-aware upgrade를 먼저 실행했습니다(T-058). published 검증은 로컬 clean clone과 Buildkite `coding-agent-docs-template-linux-ci` Build #301, `coding-agent-docs-template-windows-ci` Build #320으로 `published --base-version 5.0.0`을 통과했습니다(T-095). `v3.3.1`은 Linux published 검증을 하지 못했습니다(T-076). `v3.3.0` tag는 판 번호를 올리기 전 commit에 잘못 만들어져 release가 없고 그대로 남아 있습니다(T-076). 이전 release는 그대로 유지되며 exact version에 맞는 자기 installer로만 설치할 수 있습니다.
 - W-001의 root 유지관리 영역과 `template/common/`·`locales/ko/` payload source 분리는 Origin PR #3 merge commit `2a735eb182662afa69ee2c6d67f4f03d09e56d38`에 통합됐습니다.
 - W-002의 `locales/en`·locale별 skill S2 계약과 W-003 locale/artifact 검사는 각각 Origin PR #4·#5에 통합됐습니다. `en`·`ko` source는 모두 `complete`입니다.
 - W-004 exporter·packager는 Origin PR #6 merge commit `f60ae97`, W-005 비파괴 installer는 PR #7 merge commit `9d4637d`, W-006 적용 문서는 PR #8 merge commit `60638ed`에 통합됐습니다.
@@ -50,10 +50,10 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - D-032의 T-085 `change-design`·`review-round`의 대체 절차(GitLab MR !24)는 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). root skill 사본은 통합으로 바로 적용됐습니다.
 - D-033의 T-086 대체 절의 정본 hash 고정과 대체 절 보강(GitLab MR !25)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기, root skill 사본과 root `REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
 - D-034의 T-087 installer `--skills` 옵션(설계 GitLab MR !26, 구현 MR !27)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기와 root `AGENTS.md`는 통합으로 바로 적용됐습니다.
-- D-035의 T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`(설계 GitLab MR !29, 구현 MR !31)는 source에 통합됐고(`main` `1069ff6`) T-095 `v6.0.0`으로 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
-- D-036의 T-091 `design_gate` 보강(설계 GitLab MR !32, 구현 MR !33)은 source에 통합됐고(`main` `404c1b0`) T-095 `v6.0.0`으로 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
-- D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 T-095 `v6.0.0`으로 공개합니다. 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
-- D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) T-095 `v6.0.0`으로 공개합니다. root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
+- D-035의 T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`(설계 GitLab MR !29, 구현 MR !31)는 source에 통합됐고(`main` `1069ff6`) `v6.0.0`에서 공개했습니다(T-095). 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
+- D-036의 T-091 `design_gate` 보강(설계 GitLab MR !32, 구현 MR !33)은 source에 통합됐고(`main` `404c1b0`) `v6.0.0`에서 공개했습니다(T-095). 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
+- D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 `v6.0.0`에서 공개했습니다(T-095). 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
+- D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) `v6.0.0`에서 공개했습니다(T-095). root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.
@@ -118,7 +118,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 
 합의되었지만 아직 완전히 구현되지 않은 목표 구조를 기록합니다. **제안만 있고 합의되지 않은 항목은 여기 두지 않습니다.** 미합의 항목은 §11 Open Questions 또는 §12 Rejected or Deferred Ideas에 두고, 결정이 내려진 뒤에만 이 절로 옮깁니다. 이 절만 읽는 사람은 여기 있는 것을 이미 결정된 것으로 읽습니다.
 
-합의한 구조는 모두 구현되어 §5에 있습니다. 선택형 파일 양식화(D-037)는 source에 통합됐고 T-095 `v6.0.0`으로 공개합니다. 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
+합의한 구조는 모두 구현되어 §5에 있습니다. 선택형 파일 양식화(D-037)는 `v6.0.0`에서 공개했습니다(T-095). 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
 
 ## 7. Transition Plan
 

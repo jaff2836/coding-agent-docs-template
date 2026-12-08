@@ -14,8 +14,8 @@
 
 ## Current Milestone
 
-- **Name:** `v6.0.0` — 미공개 payload 변경 공개 (T-089, T-091~T-094, T-095)
-- **Status:** In Progress — `v5.0.0` 뒤 GitLab `main`에 통합된 T-089, T-091~T-094를 T-095 `v6.0.0`으로 공개합니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다.
+- **Name:** 없음
+- **Status:** `v6.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-089, T-091~T-094, T-095)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
 
 ## 운영 규칙
 
@@ -33,14 +33,11 @@
 
 ## In Progress
 
-- [ ] **T-095 `v6.0.0` release** — 2026-12-08 사용자가 "배포 준비하자."로 시작했습니다. `main`(`f728c56`)에서 branch `claude/v6.0.0-release-prep`으로 준비합니다.
-  - 바꾼 것: root `CHANGELOG.md`·`CHANGELOG.ko.md`에 `v6.0.0` 미공개 후보 항목, en·ko locale `TEMPLATE_GUIDE.md`의 변경 이력 절을 `v6.0.0` 항목만으로 바꿈(새 major), en·ko와 root 안내 문서의 `Template version` 6.0.0, T-090(skill 사본 검사 설명 정정)을 함께 고침.
-  - 업그레이드 안내는 실제 `v5.0.0` 설치본에 현재 artifact를 적힌 순서대로 반영해 확인했습니다(도구를 지운 경우와 남긴 경우 모두 `check-docs.py`가 `LICENSE` 경고만 내고 통과, 배포 테스트 통과).
-  - 남은 일: 준비 MR의 리뷰·필수 CI·통합, clean clone에서 package와 candidate 검증(`--base-version 5.0.0`), 사용자의 tag·draft·공개, Linux·Windows published 검증과 공개 기록입니다. tag와 공개는 사용자가 합니다.
+없음. 다음 작업은 사용자와 정한 뒤 시작합니다.
 
 ## Next
 
-T-095 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증, 사용자의 공개, published 검증과 공개 기록 순서로 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+진행할 작업이 없습니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -73,6 +70,7 @@ T-095 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증, �
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-095 `v6.0.0` release** — 준비는 MR !39(merge `9aca2c4`)로 통합됐고, 판 번호 `v6.0.0`(major)은 사용자가 "전부 승인."으로 정했습니다. 2026-12-08(KST 15:44) 사용자가 exact source `9aca2c4`에 annotated tag를 만들고 draft를 immutable Latest로 공개했습니다. candidate(`--base-version 5.0.0`)와 로컬 clean clone, Buildkite Linux Build #301·Windows Build #320의 published 검증(`--base-version 5.0.0`)이 모두 통과했습니다. 준비에서 T-090(skill 사본 검사 설명)도 고쳤습니다. 공개 기록에서 root README의 「3. 템플릿 적용」에 installer 옵션 표를 더하고, 도구 파일이 기본 설치에 없다는 것을 반영했습니다. 통합: 이 변경의 MR.
 - [x] **T-093 `LICENSE` 검사와 도구 파일 양식(B-2)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-016~R-020, R-024. 배포 `check-docs.py`가 루트 `LICENSE`가 템플릿 고지 그대로면 경고하고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패하게 했고(GitLab MR !36, `main` `a105f47`), en·ko `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`를 `docs/template/tools/`의 `copy` 양식으로 옮겨 `decide` 정책 경로를 `LICENSE`만 남겼습니다(MR !37, `main` `d887d0d`). T-092 MR의 인계 두 건도 고쳤고, MIT 고지 보존과 도구 파일의 업그레이드 안내는 사용자가 고른 (a)를 따랐습니다. GitHub `main`은 두 MR 모두 non-force fast-forward했습니다. 공개는 다음 release입니다.
 - [x] **T-094 `design_gate` 값 방향 뒤집기** — D-038, [변경 문서](./changes/2026-12-08-design-gate-value-direction/01-CHANGE.md) R-001~R-005. en·ko payload와 root의 `docs/REVIEW_ROUND.md`·`review-round` skill에서 값별 처리 표를 뒤집어(새 값 n = 이전 값 6−n, 기본값 `3` 그대로) 값이 클수록 더 자주 멈추게 하고, 값 `5`의 규칙을 값 `1`로 옮겼습니다. 같은 MR에 T-092 완료 기록과 2026-12-08 `LICENSE` 결정의 기록(D-037 변경 문서의 R-016 변경과 R-024)을 넣었습니다. prview 지적 7건 가운데 6건을 고쳤고, 템플릿 MIT 고지가 사라질 수 있다는 1건은 사용자가 (a) 그대로 둠을 골랐습니다. 통합: GitLab MR !35(`main` `e5160c3`, GitHub `main` non-force fast-forward). 공개는 다음 release입니다.
 - [x] **T-092 장기 설계 공용 양식(B-1)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-012~R-015, R-021~R-023, 그리고 R-019·R-020의 `docs/10-EXTENSION.md` 부분. en·ko `docs/10-EXTENSION.md`를 `docs/template/LONG-TERM-DESIGN.md`(`copy`)로 옮기고 분석·설계 skill, `DESIGN.md`, `DOCS_GUIDE.md`, `TEMPLATE_GUIDE.md`, PROJECT·`AGENTS.md`·`README.md` 양식, manifest, 검사기와 root 사본을 맞췄습니다. prview 리뷰 다섯 번의 지적 가운데 16건을 고쳤고(`refactor`의 기각·대체된 장기 설계 처리는 사용자가 고른 (a)), 마지막 2건(인라인 `4421462063`, `4421462116`)은 T-093으로 넘겼습니다. 통합: GitLab MR !34(`main` `dccff71`, GitHub `main` non-force fast-forward). 공개는 다음 release입니다.

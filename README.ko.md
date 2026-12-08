@@ -69,6 +69,16 @@ python3 installer.py list-locales --version latest
 python3 installer.py adopt --version latest --locale ko --repo-root /path/to/existing-project --output /path/to/empty-directory
 ```
 
+| 옵션 | 값 | 설명 |
+| --- | --- | --- |
+| `--version` | `latest` 또는 `6.0.0` 같은 정확한 SemVer | 적용할 release |
+| `--locale` | `en`, `ko` | artifact의 locale. release의 locale은 `list-locales`로 확인 |
+| `--repo-root` | 기존 프로젝트 경로 | 비교할 프로젝트. 고치지 않음 |
+| `--output` | 빈 디렉터리 경로 | `artifact/`와 `adoption-plan.json`을 쓸 곳. 프로젝트 밖이어야 함 |
+| `--base-version` | `5.0.0` 같은 정확한 SemVer | 선택. 프로젝트에 적용했던 이전 release. report에 업그레이드 분류를 더함 |
+| `--skills` | `all`(기본값), `agents`, `none` | 선택. `agents`는 `.claude/skills/`를, `none`은 두 skill 경로를 plan에서 뺌. `artifact/`에는 언제나 skill 전체가 들어감 |
+| `--release-url` | GitHub Releases root | 선택. 기본값 `https://github.com/jaff2836/coding-agent-docs-template/releases` |
+
 `adopt`는 프로젝트에 아무것도 쓰지 않습니다. 프로젝트 밖의 output 디렉터리에 검증된 파일을 담은 `artifact/`와, 각 경로를 `missing`, `identical`, `merge`, `decision`, `blocked`로 분류한 `adoption-plan.json`을 만듭니다. 병합은 `artifact/docs/template/TEMPLATE_GUIDE.md`의 절차를 따릅니다. 이전 exact release에서 적용한 프로젝트를 올릴 때는 `--base-version <older-exact-semver>`를 더하면, report가 경로를 `unchanged`, `template-only`, `project-only`, `converged`, `diverged`, `blocked`로 분류합니다. plan 형식은 실험적입니다.
 
 #### 선택 B: 새 프로젝트 (`install`)
@@ -76,6 +86,14 @@ python3 installer.py adopt --version latest --locale ko --repo-root /path/to/exi
 ```sh
 python3 installer.py install --version latest --locale ko --repo-root /path/to/new-project
 ```
+
+| 옵션 | 값 | 설명 |
+| --- | --- | --- |
+| `--version` | `latest` 또는 `6.0.0` 같은 정확한 SemVer | 설치할 release |
+| `--locale` | `en`, `ko` | 설치할 locale. release의 locale은 `list-locales`로 확인 |
+| `--repo-root` | 새 경로 또는 빈 디렉터리 | 파일을 쓸 곳 |
+| `--skills` | `all`(기본값), `agents`, `none` | 선택. `agents`는 `.claude/skills/`를, `none`은 두 skill 경로를 모두 설치하지 않음 |
+| `--release-url` | GitHub Releases root | 선택. 기본값 `https://github.com/jaff2836/coding-agent-docs-template/releases` |
 
 설치 대상은 존재하지 않는 경로이거나 빈 디렉터리여야 합니다. 대상이 아직 없다면 바로 위 부모가 이미 존재하는 디렉터리이고 symlink나 junction이 아니어야 합니다. `git init`은 설치한 뒤에 실행합니다. `.git`이 있는 디렉터리는 비어 있지 않으므로 선택 A를 사용합니다.
 
@@ -86,6 +104,13 @@ python3 installer.py install --version latest --locale ko --repo-root /path/to/n
 ```sh
 python3 installer.py export --version latest --locale ko --output /path/to/empty-directory
 ```
+
+| 옵션 | 값 | 설명 |
+| --- | --- | --- |
+| `--version` | `latest` 또는 `6.0.0` 같은 정확한 SemVer | 내보낼 release |
+| `--locale` | `en`, `ko` | 내보낼 locale. release의 locale은 `list-locales`로 확인 |
+| `--output` | 빈 디렉터리 경로 | 파일을 쓸 곳 |
+| `--release-url` | GitHub Releases root | 선택. 기본값 `https://github.com/jaff2836/coding-agent-docs-template/releases` |
 
 `export`는 계획 없이 검증된 파일만 빈 디렉터리에 씁니다.
 
@@ -98,7 +123,7 @@ installer는 쓰기 전에 release manifest, checksum과 자기 자신의 byte�
 3. 구조·공개 계약을 바꾸는 작업은 `change-design` 절차를 사용합니다.
 4. PR 리뷰는 `docs/REVIEW.md`를 따르고, 반복 수정·재리뷰가 필요할 때만 `review-round`를 명시적으로 호출합니다.
 
-각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, `.cursor/`, `.omp/`의 고정 경로를 통해 같은 계약을 읽습니다.
+각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`의 고정 경로를 통해 같은 계약을 읽습니다. Cursor Bugbot과 OMP advisor는 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`를 읽으며, 그 도구를 쓸 때 `docs/template/tools/`의 양식을 복사해 만듭니다.
 
 ## 템플릿 검사하기
 
