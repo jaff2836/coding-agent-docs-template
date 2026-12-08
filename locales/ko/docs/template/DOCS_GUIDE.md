@@ -169,7 +169,7 @@ grep -rnE "$template_placeholder_pattern" \
 - [ ] `docs/template/`을 artifact 판 그대로 두었다. 허용하는 차이는 `TEMPLATE_GUIDE.md` 삭제와 TEMPLATE_RECORD에 적은 수정뿐이다. 실제 변경 폴더에는 필요한 양식만 복사한다.
 - [ ] [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 Template source·revision·release를 확인해 적고 「템플릿 적용 기록」을 채웠다. 미확정은 미확정으로 표시했다.
 - [ ] `en`·`ko` 외 언어를 수동 적용했다면 공식 지원 locale로 표시하지 않고, 바꾼 언어 정책과 문서 범위를 기록했다.
-- [ ] `LICENSE`를 프로젝트 라이선스로 교체했거나, 아직 정하지 않았다면 삭제하고 README License 절에 미정으로 남겼다. 템플릿 자체의 MIT 고지를 프로젝트 라이선스로 두지 않았다.
+- [ ] `LICENSE`를 프로젝트 라이선스로 교체했거나, 아직 정하지 않았다면 삭제하고 README License 절에 미정으로 남겼다. 템플릿 자체의 MIT 고지를 프로젝트 라이선스로 두지 않았다(그대로 두면 `scripts/check-docs.py`가 경고한다).
 - [ ] Run·Build·Test·Lint·Typecheck를 검증하거나 N/A·미검증 이유를 기록했다.
 - [ ] PROJECT에 현재 제품 기준과 승인된 목표를 구분하고, 기존 제품·장기 설계의 정본을 연결하거나 합의된 통합을 수행했다.
 - [ ] 불필요한 선택형 문서·절과 프로젝트 소유 문서의 링크를 제거했다. `docs/template/`은 고치지 않는다. 결정·작업 예시를 실제 완료·승인으로 남기지 않았다.

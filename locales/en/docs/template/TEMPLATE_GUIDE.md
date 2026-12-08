@@ -19,7 +19,7 @@ This document is in `docs/template/`, which the template owns. `Template version
 ├── README.md                  # Project README template in the selected locale
 ├── AGENTS.md                  # Shared project instructions for AI development tools
 ├── CLAUDE.md                  # Reference to @AGENTS.md
-├── LICENSE                    # MIT license for the template itself; replace with project license
+├── LICENSE                    # MIT license for the template itself; replace with project license or delete
 ├── .gitignore
 ├── scripts/
 │   └── check-docs.py          # Dependency-free docs checks: links, skill policy, imports, version
@@ -241,7 +241,7 @@ The checker does not implement all of CommonMark; it interprets only the followi
 - Keep unresolved items in [00-PROJECT.md](../00-PROJECT.md) unresolved; do not turn proposals into agreed decisions. Delete the example decision row (`D-001`) or replace it with a real decision. Sections §1–§5, §8, and §11 are required; the others may be deleted when not applicable. Clean up incoming section references at the same time. Do not leave empty sections containing placeholders.
 - Delete the example invariant in [REVIEW.md](../REVIEW.md) together with the `template-example:project-invariant` marker immediately above it. Do not automatically adopt commented-out exceptions as project policy.
 - Write `Last reviewed` using the **UTC date** on which the content was actually reviewed. Copying the template alone does not establish completed verification. A local-time date can appear later than a PR timestamp shown by GitHub and prompt reviewer findings.
-- Do not invent an undecided license, security-reporting channel, or operational information. The bundled `LICENSE` is the MIT license for the template itself. Replace it once the project license is decided; if it is undecided, delete the file and mark the README License section as undecided.
+- Do not invent an undecided license, security-reporting channel, or operational information. The bundled `LICENSE` is the MIT license for the template itself. Replace it once the project license is decided; if it is undecided, delete the file and mark the README License section as undecided. If you leave it unchanged, `scripts/check-docs.py` prints a warning, and it fails when the repository root or `docs/` itself also has another license file (such as `LICENSE.md` or `COPYING`).
 
 ### Caution with `@` Tokens
 

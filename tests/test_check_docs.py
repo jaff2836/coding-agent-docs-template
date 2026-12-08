@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import os
@@ -137,6 +138,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         run_checks.assert_called_once_with(
             REPOSITORY_ROOT,
             excluded_top_level=("locales", "template"),
+            allow_template_license=True,
         )
 
     def test_explicit_arguments_use_artifact_cli_without_exclusions(self) -> None:
@@ -484,6 +486,97 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             for path in paths:
                 self.assertEqual(attributes[path, "text"], "auto")
                 self.assertEqual(attributes[path, "eol"], "lf")
+
+
+class TemplateLicenseCheckTests(unittest.TestCase):
+    """The artifact checker's handling of a root LICENSE left as the template's."""
+
+    CHECK_DOCS = COMMON_TESTS.CHECK_DOCS
+    TEMPLATE_LICENSE = (REPOSITORY_ROOT / "template/common/LICENSE").read_bytes()
+
+    def check(self, root: Path, *, allow: bool = False) -> tuple[list[str], list[str]]:
+        errors: list[str] = []
+        notes: list[str] = []
+        with (
+            patch.object(self.CHECK_DOCS, "ROOT", root.resolve()),
+            patch.object(self.CHECK_DOCS, "ALLOW_TEMPLATE_LICENSE", allow),
+        ):
+            self.CHECK_DOCS.check_license(errors, notes)
+        return errors, notes
+
+    def write(self, root: Path, path: str, data: bytes) -> None:
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+    def test_pinned_hash_matches_the_shipped_license(self) -> None:
+        for data in (
+            self.TEMPLATE_LICENSE,
+            self.TEMPLATE_LICENSE.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"),
+        ):
+            text = self.CHECK_DOCS.normalize_license_text(data)
+            self.assertIsNotNone(text)
+            self.assertEqual(
+                hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                self.CHECK_DOCS.TEMPLATE_LICENSE_SHA256,
+            )
+
+    def test_template_license_alone_only_warns(self) -> None:
+        crlf = self.TEMPLATE_LICENSE.replace(b"\n", b"  \r\n")
+        for data in (self.TEMPLATE_LICENSE, crlf):
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                self.write(root, "LICENSE", data)
+                # License files below docs/ or in other folders are not the
+                # repository's license.
+                self.write(root, "docs/assets/fonts/LICENSE.txt", b"OFL\n")
+                self.write(root, "vendor/lib/COPYING", b"GPL\n")
+                errors, notes = self.check(root)
+                self.assertEqual(errors, [])
+                self.assertEqual(len(notes), 1)
+                self.assertIn("Warning: LICENSE is still the template's", notes[0])
+
+    def test_template_license_with_another_license_file_fails(self) -> None:
+        for other in (
+            "LICENSE.md", "license.txt", "COPYING", "LICENSE-APACHE",
+            "UNLICENSE", "docs/LICENSE", "docs/Copyright.md",
+        ):
+            with self.subTest(other=other), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                self.write(root, "LICENSE", self.TEMPLATE_LICENSE)
+                self.write(root, other, b"Apache License\n")
+                errors, notes = self.check(root)
+                self.assertEqual(len(errors), 1)
+                self.assertIn("other license files: %s." % other, errors[0])
+                self.assertEqual(notes, [])
+
+    def test_license_names_that_only_start_alike_are_not_license_files(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write(root, "LICENSE", self.TEMPLATE_LICENSE)
+            self.write(root, "licensing-faq.md", b"FAQ\n")
+            self.write(root, "docs/copyrights", b"\n")
+            errors, _ = self.check(root)
+            self.assertEqual(errors, [])
+
+    def test_project_license_or_no_license_is_not_reported(self) -> None:
+        own = self.TEMPLATE_LICENSE.replace(b"Chae Sangwon", b"Example Project")
+        self.assertNotEqual(own, self.TEMPLATE_LICENSE)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertEqual(self.check(root), ([], []))
+            self.write(root, "LICENSE", own)
+            self.write(root, "LICENSE.md", b"Apache License\n")
+            self.assertEqual(self.check(root), ([], []))
+
+    def test_source_repository_hides_only_the_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write(root, "LICENSE", self.TEMPLATE_LICENSE)
+            self.assertEqual(self.check(root, allow=True), ([], []))
+            self.write(root, "COPYING", b"GPL\n")
+            errors, _ = self.check(root, allow=True)
+            self.assertEqual(len(errors), 1)
 
 
 if __name__ == "__main__":
