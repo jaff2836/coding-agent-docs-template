@@ -1,6 +1,6 @@
 # Bugbot Review Rules
 
-Bugbot reads only this file for the project's review rules. The decision criteria from [`docs/REVIEW.md`](../docs/REVIEW.md) are therefore duplicated below. If the two documents conflict, `docs/REVIEW.md` is canonical. Update both files together when changing the policy.
+Bugbot reads only this file for the project's review rules. The decision criteria from `docs/REVIEW.md` are therefore duplicated below. If the two documents conflict, `docs/REVIEW.md` is canonical. Update both files together when changing the policy.
 
 ## Language
 

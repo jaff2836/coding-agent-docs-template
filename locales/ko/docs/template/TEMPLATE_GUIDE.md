@@ -57,10 +57,6 @@
 │       │   └── SKILL.md       # 리팩터링 제안서 초안: Claude Code
 │       └── review-round/
 │           └── SKILL.md       # 리뷰 라운드 진입점: Claude Code
-├── .cursor/
-│   └── BUGBOT.md              # 선택 사항: 리뷰 판정 기준 복제본
-├── .omp/
-│   └── WATCHDOG.md            # 선택 사항: OMP advisor 전용 리뷰 우선순위. REVIEW.md를 import
 └── docs/
     ├── 00-PROJECT.md          # 제품 기준·기본 설계·결정·설계 인덱스
     ├── 02-TODO.md             # 전역 변경 목록·우선순위·의존성·통합 결과
@@ -74,11 +70,14 @@
         ├── LONG-TERM-DESIGN.md # 장기 설계(확장·구조 전환) 복사용 양식. docs/designs/<이름>.md로 복사
         ├── TEMPLATE_GUIDE.md  # 이 문서: 최초 적용 방법
         ├── CHANGELOG_GUIDE.md # 선택형 프로젝트 릴리스 노트의 경계
-        └── changes/           # 복사용 양식. 실제 작업은 docs/changes/<변경-ID>/
-            ├── 01-CHANGE.md   # 합본형: Intent·Spec을 한 파일에
-            ├── 01-INTENT.md   # 요청·문제·기대 결과
-            ├── 02-SPEC.md     # 요구사항·시나리오·설계
-            └── 03-PLAN.md     # 선택형 상세 작업·검증 기록
+        ├── changes/           # 복사용 양식. 실제 작업은 docs/changes/<변경-ID>/
+        │   ├── 01-CHANGE.md   # 합본형: Intent·Spec을 한 파일에
+        │   ├── 01-INTENT.md   # 요청·문제·기대 결과
+        │   ├── 02-SPEC.md     # 요구사항·시나리오·설계
+        │   └── 03-PLAN.md     # 선택형 상세 작업·검증 기록
+        └── tools/             # 선택 도구 파일의 복사용 양식. 도구를 쓸 때 도구 경로로 복사
+            ├── BUGBOT.md      # Cursor Bugbot: .cursor/BUGBOT.md로 복사. 리뷰 판정 기준 복제본
+            └── WATCHDOG.md    # OMP advisor: .omp/WATCHDOG.md로 복사. REVIEW.md를 import
 ```
 
 ## 2. 프로젝트에 적용하기
@@ -113,7 +112,7 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 | `missing` | 대상에 없음 | `artifact/`의 파일을 추가하고 프로젝트 값을 채웁니다. `docs/template/`의 복사용 양식(변경 양식과 장기 설계 양식)은 그대로 추가하고, 값은 양식을 복사한 문서에서 채웁니다. |
 | `identical` | 이미 artifact와 같음 | 조치하지 않습니다. |
 | `merge` | 대상 파일이 다름 | policy가 `merge`(프로젝트 소유)면 기존 내용을 보존하고 템플릿 절을 병합합니다. `copy`(템플릿 소유)면 artifact 판에서 시작해 의도한 프로젝트 수정만 다시 적용합니다. |
-| `decision` | 채택 여부를 프로젝트가 결정 | `LICENSE`는 §3의 라이선스 규칙, `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`는 8단계에 따라 추가·유지·삭제를 정합니다. |
+| `decision` | 채택 여부를 프로젝트가 결정 | `LICENSE`는 §3의 라이선스 규칙에 따라 추가·유지·삭제를 정합니다. |
 | `blocked` | symlink, Windows directory junction, 일반 파일이 아닌 항목, 대소문자만 다른 이름 등 | 사람이 대상 경로를 먼저 정리한 뒤 `adopt`를 다시 실행합니다. |
 
 `adoption-plan.json`은 `stability: experimental` 형식이며 minor release에서 필드가 바뀔 수 있습니다. 적용을 취소하려면 output 디렉터리를 삭제합니다.
@@ -153,9 +152,9 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 `install`과 `adopt`는 `--skills`로 프로젝트에 둘 skill 파일을 고릅니다. 기본값 `all`은 `.agents/skills/`와 `.claude/skills/`에 모두 두고, `agents`는 `.claude/skills/`를, `none`은 두 경로를 모두 뺍니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓸 때 고르며, 도구별 차이는 §4의 스킬 항목에 있습니다. 등록할 skill은 같은 release의 `export` 출력이나 `adopt`의 `artifact/`에서 `agents/openai.yaml`까지 skill 폴더를 통째로 가져갑니다. 이 두 출력에는 언제나 전체 skill이 들어 있습니다. `adopt`에서 `agents`나 `none`을 고르면 `adoption-plan.json`에 `skills`와 `excluded`가 생기고, 뺀 경로는 `paths`, `summary`, `upgrade_summary`에서 빠집니다. `excluded`의 `reason`은 대상에 그 파일이 이미 있는지에 따라 다르며, 설치기는 대상의 skill 파일을 지우지 않습니다. 고른 값은 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「보존·제외」에 적고 업그레이드에서 같은 값을 다시 줍니다. 값을 빠뜨리면 뺐던 skill이 `missing`으로 나타납니다.
 
-아래 13단계를 한 번에 끝낼 필요는 없습니다. agent가 이 저장소에서 일하려면 1~5단계, 8단계의 선택 파일 결정, §3의 `LICENSE` 결정, 10단계의 도구 로딩 확인과 `scripts/check-docs.py` 통과면 됩니다. 6·7단계(리뷰 불변조건·리뷰 라운드), 11단계(외부 방법론 도구), 13단계(CI)와 Checklist의 해당 항목은 그 기능을 처음 쓸 때 해도 됩니다. 6단계를 미루면 [REVIEW.md](../REVIEW.md)와 남겨 둔 `.cursor/BUGBOT.md`에서 불변조건 예시와 marker, placeholder 두 줄을 함께 지웁니다. 한쪽만 지우면 `scripts/check-docs.py`가 불변조건 목록 차이로 실패합니다. 미룬 단계는 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 적용 기록」에 적습니다.
+아래 13단계를 한 번에 끝낼 필요는 없습니다. agent가 이 저장소에서 일하려면 1~5단계, 8단계의 선택 파일 결정, §3의 `LICENSE` 결정, 10단계의 도구 로딩 확인과 `scripts/check-docs.py` 통과면 됩니다. 6·7단계(리뷰 불변조건·리뷰 라운드), 11단계(외부 방법론 도구), 13단계(CI)와 Checklist의 해당 항목은 그 기능을 처음 쓸 때 해도 됩니다. 6단계를 미루면 [REVIEW.md](../REVIEW.md)와, 복사해 둔 `.cursor/BUGBOT.md`가 있으면 그 파일에서도 불변조건 예시와 marker, placeholder 두 줄을 함께 지웁니다. 한쪽만 지우면 `scripts/check-docs.py`가 불변조건 목록 차이로 실패합니다. 미룬 단계는 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 적용 기록」에 적습니다.
 
-1. `install`한 새 프로젝트 또는 `adopt` report에 따라 병합한 저장소에서 §5에 따라 원본 위치·commit과 release 구분을 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 기록합니다. 숨김 항목인 `.agents/`, `.claude/`, `.cursor/`, `.omp/`와 `.gitignore`, `docs/template/changes/`의 네 양식도 artifact inventory에 포함되었는지 확인하세요. source 저장소 root를 직접 복사하지 마세요.
+1. `install`한 새 프로젝트 또는 `adopt` report에 따라 병합한 저장소에서 §5에 따라 원본 위치·commit과 release 구분을 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 기록합니다. 숨김 항목인 `.agents/`, `.claude/`와 `.gitignore`, `docs/template/changes/`의 네 양식과 `docs/template/tools/`의 두 양식도 artifact inventory에 포함되었는지 확인하세요. source 저장소 root를 직접 복사하지 마세요.
 2. 루트 [README.md](../../README.md)는 이미 선택한 locale의 적용 프로젝트 양식입니다. 프로젝트 이름, 설명, 요구사항, 설치·실행·검증 방법, 보안 안내 및 라이선스를 작성합니다.
    프로젝트에 root `CHANGELOG.md`가 필요한지는 별도로 결정합니다. 기존 형식을 보존하고 [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)를 따르며, 템플릿은 그 파일을 만들거나 덮어쓰지 않습니다.
 3. [AGENTS.md](../../AGENTS.md)의 프로젝트 정보와 명령을 실제 저장소에 맞게 작성합니다. README의 실행 방법과 서로 일치하도록 확인하세요.
@@ -163,7 +162,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 5. [00-PROJECT.md](../00-PROJECT.md)에 현재 제품 기준과 승인된 목표를 구분하고 기존 설계의 정본을 연결합니다. [02-TODO.md](../02-TODO.md)에 통합 대상과 첫 마일스톤의 변경 단위 항목을 작성합니다. 변경별 PLAN이 있으면 상세 작업·검증 상태는 PLAN에만 둡니다. 여러 변경이 계약과 단계별 완료 조건을 공유하는 장기 설계가 있으면, 같은 역할의 기존 문서(채워 쓰던 `docs/10-EXTENSION.md` 포함)는 그대로 PROJECT의 설계 문서 인덱스에 연결합니다. 그런 문서가 없을 때만 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md)를 `docs/designs/<이름>.md`로 복사해 채우고 인덱스에 연결합니다. 장기 설계가 없으면 인덱스의 장기 설계 행을 지웁니다.
 6. [REVIEW.md](../REVIEW.md)에 프로젝트 고유 불변조건과 실제 승인된 예외만 기록합니다.
 7. [REVIEW_ROUND.md](../REVIEW_ROUND.md)의 기본 라운드 수와 통과 임계값을 확인하고, §2.1에 이 저장소에서 도는 리뷰어를 전부 기록합니다. 임계값은 사용자가 변경할 수 있으며 실제 라운드에서는 확정한 값을 적용합니다. 통과 후 인계와 다음 작업의 문서 반영은 §6·§7·§9를 따릅니다. 아래 「리뷰어 조사 힌트」를 참고하되 실제 동작은 직접 확인하세요.
-8. Cursor Bugbot을 쓴다면 `.cursor/BUGBOT.md`의 불변조건·확정 결정 절을 [REVIEW.md](../REVIEW.md), [00-PROJECT.md](../00-PROJECT.md)와 같은 내용으로 채웁니다. OMP advisor를 쓴다면 `.omp/WATCHDOG.md`의 import가 동작하는지 확인하고, 두 도구를 쓰지 않으면 해당 파일을 삭제합니다.
+8. Cursor Bugbot을 쓴다면 [tools/BUGBOT.md](./tools/BUGBOT.md)를 `.cursor/BUGBOT.md`로 복사하고, 불변조건·확정 결정 절을 [REVIEW.md](../REVIEW.md), [00-PROJECT.md](../00-PROJECT.md)와 같은 내용으로 채웁니다. OMP advisor를 쓴다면 [tools/WATCHDOG.md](./tools/WATCHDOG.md)를 `.omp/WATCHDOG.md`로 복사하고 import가 동작하는지 확인합니다. 쓰지 않는 도구의 양식은 복사하지 않습니다.
 9. [DESIGN.md](./DESIGN.md)는 템플릿 소유의 공통 절차이므로 고치지 않고, 제품 설계 내용은 PROJECT와 변경 문서에 적습니다. §1·§2에 따라 필요한 산출물만 만들고 `docs/template/changes/`의 양식을 실제 작업으로 취급하지 않습니다. 승인된 단계 구현에 INTENT·SPEC을 재작성하지 않습니다.
 10. 사용하는 개발 도구에서 공통 지침과 관련 문서를 의도대로 읽는지 확인합니다.
 11. 외부 방법론·행동 규칙 도구를 함께 쓴다면 아래 §4 「외부 방법론·행동 규칙 도구」의 공존 규칙을 먼저 적용합니다.
@@ -174,7 +173,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 공식 locale은 `en`과 `ko`입니다. 다른 언어가 필요하면 영어 artifact를 출발점으로 사용하고 [AGENTS.md](../../AGENTS.md)의 Communication 정책과 프로젝트 소유 문서를 원하는 언어로 수정할 수 있습니다. 이 수동 변경을 공식 locale 지원이나 locale parity 검증으로 표시하지 마세요.
 
-기존 `REVIEW.md`와 병합해 절 번호가 바뀌거나 [00-PROJECT.md](../00-PROJECT.md)의 조건부 절을 삭제하면, 절 번호로 참조하는 [REVIEW_ROUND.md](../REVIEW_ROUND.md), [DESIGN.md](./DESIGN.md), `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`의 참조도 실제 헤딩에 맞게 고치세요. 그래서 `docs/template/`의 문서를 고쳤다면 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 남겨 다음 업그레이드에서 다시 적용합니다. 도입 전부터 큰 설계 문서가 있는 저장소는 [DESIGN.md](./DESIGN.md) §6을 먼저 읽으세요. 기존 문서는 기본적으로 유지하고 사용자가 통합을 요청한 경우에만 근거와 참조를 보존해 병합합니다.
+기존 `REVIEW.md`와 병합해 절 번호가 바뀌거나 [00-PROJECT.md](../00-PROJECT.md)의 조건부 절을 삭제하면, 절 번호로 참조하는 [REVIEW_ROUND.md](../REVIEW_ROUND.md), [DESIGN.md](./DESIGN.md), 복사해 둔 `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`의 참조도 실제 헤딩에 맞게 고치세요. 그래서 `docs/template/`의 문서를 고쳤다면 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 남겨 다음 업그레이드에서 다시 적용합니다. 도입 전부터 큰 설계 문서가 있는 저장소는 [DESIGN.md](./DESIGN.md) §6을 먼저 읽으세요. 기존 문서는 기본적으로 유지하고 사용자가 통합을 요청한 경우에만 근거와 참조를 보존해 병합합니다.
 
 ### 번호 체계로 이관하기
 
@@ -206,7 +205,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 교체 대상은 `{{...}}` 형식만이 아닙니다. 안내 문구형 placeholder도 함께 남아 있으므로 [DOCS_GUIDE.md](./DOCS_GUIDE.md)의 「placeholder 검색」에 있는 선언과 명령으로 한 번에 찾으세요. 그 절은 이 문서를 지운 저장소에도 남습니다. 결과가 0건이어도 이 패턴에 없는 README 안내 문구, 담당자·마일스톤·태스크 예시, 명령의 실행 가능성과 완료 주장의 근거까지 검증된 것은 아닙니다. [DOCS_GUIDE.md](./DOCS_GUIDE.md)의 Template Adoption Checklist와 함께 확인합니다.
 
-적용을 마쳤거나 문서를 옮긴 뒤에는 `scripts/check-docs.py`를 실행하세요. 상대 링크, `.agents`/`.claude` 스킬 사본과 Codex 명시 호출 정책값, `CLAUDE.md`와 `.omp/WATCHDOG.md`의 `@` import, [REVIEW.md](../REVIEW.md) §6과 `.cursor/BUGBOT.md`의 불변조건 목록, 문서를 지목한 절 번호 참조, 안내 문서의 `Template version`을 한 번에 확인하고, 실패하면 종료 코드가 0이 아닙니다. 번들 skill의 `SKILL.md`가 두 경로 어디에도 없으면(`--skills none`) skill 사본 검사와 그 skill 폴더로 가는 링크 검사를 건너뛰고 note로 알립니다. 일부만 없으면 실패합니다. 표준 라이브러리만 사용합니다.
+적용을 마쳤거나 문서를 옮긴 뒤에는 `scripts/check-docs.py`를 실행하세요. 상대 링크, `.agents`/`.claude` 스킬 사본과 Codex 명시 호출 정책값, `CLAUDE.md`와, 있으면 `.omp/WATCHDOG.md`의 `@` import, [REVIEW.md](../REVIEW.md) §6과, 있으면 `.cursor/BUGBOT.md`의 불변조건 목록, 문서를 지목한 절 번호 참조, 안내 문서의 `Template version`을 한 번에 확인하고, 실패하면 종료 코드가 0이 아닙니다. 번들 skill의 `SKILL.md`가 두 경로 어디에도 없으면(`--skills none`) skill 사본 검사와 그 skill 폴더로 가는 링크 검사를 건너뛰고 note로 알립니다. 일부만 없으면 실패합니다. 표준 라이브러리만 사용합니다.
 
 ```bash
 python scripts/check-docs.py
@@ -233,7 +232,7 @@ python -m unittest discover -s tests -p 'test_check_docs.py' -v
 | `{{TEST_COMMAND}}` | 테스트 명령 |
 | `{{LINT_COMMAND}}` | 린트 명령 |
 | `{{TYPECHECK_COMMAND}}` | 타입 검사 명령 |
-| `{{PROJECT_INVARIANT_1}}`, `{{PROJECT_INVARIANT_2}}` | 반드시 지켜야 할 프로젝트 고유 규칙. [REVIEW.md](../REVIEW.md) §6과 `.cursor/BUGBOT.md` 두 곳에 같은 내용으로 |
+| `{{PROJECT_INVARIANT_1}}`, `{{PROJECT_INVARIANT_2}}` | 반드시 지켜야 할 프로젝트 고유 규칙. [REVIEW.md](../REVIEW.md) §6에, Bugbot을 쓰면 `.cursor/BUGBOT.md`에도 같은 내용으로 |
 
 - 사용하지 않는 명령은 `N/A`로 표시하고 [AGENTS.md](../../AGENTS.md)에 이유를 남깁니다. 존재하지 않는 명령을 실행 가능한 예시처럼 남기지 마세요.
 - `프로젝트에 맞게 작성`, `YYYY-MM-DD`, 담당자·마일스톤·태스크 예시도 실제 정보로 바꿉니다.
@@ -263,8 +262,8 @@ Claude Code는 `CLAUDE.md`와 그 import 대상에서 `@`로 시작하는 토큰
 
 ### 리뷰 관련 파일
 
-- `.cursor/BUGBOT.md`는 Cursor Bugbot 전용 파일입니다. Bugbot은 `.cursor/rules/`도 링크된 문서도 읽지 않고 이 파일만 프로젝트 규칙으로 사용하므로, [REVIEW.md](../REVIEW.md)의 판정 기준을 의도적으로 복제해 두었습니다. 판정 기준만이 아니라 **§6 불변조건과 §9 Accepted Deferrals, 되돌리지 않을 확정 결정**도 복제해야 Bugbot이 canonical 정책과 같은 blocking 판정을 냅니다. 리뷰 정책을 바꿀 때는 두 파일을 함께 수정하세요.
-- `.omp/WATCHDOG.md`는 OMP advisor(주 에이전트를 감시하는 두 번째 모델) 전용 파일입니다. OMP는 이 파일을 advisor의 system prompt에만 붙이고 주 에이전트 컨텍스트에는 넣지 않으며, `AGENTS.md`와 달리 context file로 취급하지 않습니다. Bugbot과 다르게 `@path` import를 확장하므로 [REVIEW.md](../REVIEW.md)를 복제하지 않고 `@../docs/REVIEW.md`로 import합니다. 발견 위치는 `<dir>/WATCHDOG.md` 또는 `<dir>/.omp/WATCHDOG.md`이며, 루트를 어지르지 않기 위해 후자를 택했습니다. `.omp/` 디렉터리에 `AGENTS.md`를 두지는 마세요(위 지침 파일 절). 함께 두는 `WATCHDOG.yml`(advisor 명단·모델·도구)은 모델과 비용에 관한 프로젝트별 선택이라 템플릿에 포함하지 않습니다. (근거: OMP `docs/advisor-watchdog.md`. import 경로의 `..` 해석을 사용 중인 버전에서 확인하세요.)
+- `.cursor/BUGBOT.md`는 Cursor Bugbot 전용 파일이며, 양식 `docs/template/tools/BUGBOT.md`를 복사해 만듭니다. Bugbot은 `.cursor/rules/`도 링크된 문서도 읽지 않고 이 파일만 프로젝트 규칙으로 사용하므로, [REVIEW.md](../REVIEW.md)의 판정 기준을 의도적으로 복제해 두었습니다. 판정 기준만이 아니라 **§6 불변조건과 §9 Accepted Deferrals, 되돌리지 않을 확정 결정**도 복제해야 Bugbot이 canonical 정책과 같은 blocking 판정을 냅니다. 리뷰 정책을 바꿀 때는 두 파일을 함께 수정하세요.
+- `.omp/WATCHDOG.md`는 OMP advisor(주 에이전트를 감시하는 두 번째 모델) 전용 파일이며, 양식 `docs/template/tools/WATCHDOG.md`를 복사해 만듭니다. OMP는 이 파일을 advisor의 system prompt에만 붙이고 주 에이전트 컨텍스트에는 넣지 않으며, `AGENTS.md`와 달리 context file로 취급하지 않습니다. Bugbot과 다르게 `@path` import를 확장하므로 [REVIEW.md](../REVIEW.md)를 복제하지 않고 `@../docs/REVIEW.md`로 import합니다. 발견 위치는 `<dir>/WATCHDOG.md` 또는 `<dir>/.omp/WATCHDOG.md`이며, 루트를 어지르지 않기 위해 후자를 택했습니다. `.omp/` 디렉터리에 `AGENTS.md`를 두지는 마세요(위 지침 파일 절). 함께 두는 `WATCHDOG.yml`(advisor 명단·모델·도구)은 모델과 비용에 관한 프로젝트별 선택이라 템플릿에 포함하지 않습니다. (근거: OMP `docs/advisor-watchdog.md`. import 경로의 `..` 해석을 사용 중인 버전에서 확인하세요.)
 - 스킬(`change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`)은 같은 내용을 두 경로에 둡니다. `.agents/skills/`는 Codex, Cursor, OMP가 읽고 `.claude/skills/`는 Claude Code가 읽습니다. `change-design`과 `review-round`는 `docs/`의 정본 절차를 가리키는 어댑터이고, 그 문서가 없는 저장소를 위해 줄인 대체 절차를 본문에 둡니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작 전에 사용자에게 알립니다. `project-analysis`, `bugfix`, `refactor`, `pr-review`는 독립적으로 로드할 수 있도록 절차 전체를 본문에 담습니다. `project-analysis`, `bugfix`, `refactor`가 함께 쓰는 규칙은 `<!-- template-skill-shared:... -->` 주석 아래에 같은 글로 들어 있으므로, 그 부분을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요. Cursor는 두 경로를 모두 로드하므로 슬래시 명령이 중복 표시될 수 있습니다. 내용이 같아 동작 차이는 없습니다. Claude Code를 쓰지 않거나 Claude 쪽 skill을 도구에 등록해 쓰면 §2의 `--skills agents`로 `.claude/skills/`를 빼고, 모든 도구에 등록해 쓰면 `--skills none`으로 두 경로를 모두 뺍니다. 그러면 도구에 등록하지 않은 팀원과 CI agent는 그 skill을 쓰지 못하고, 등록한 skill은 저장소의 `docs/`와 따로 업그레이드되므로 같은 release로 맞춥니다. `--skills all`이어도 Claude Code는 개인 `~/.claude/skills/`에 있는 같은 이름의 skill을 프로젝트 사본보다 먼저 씁니다.
 - `review-round`, `bugfix`, `refactor`, `pr-review`는 명시 호출 전용입니다. Claude Code·Cursor·OMP는 `disable-model-invocation: true`를 사용하고 Codex는 아래 별도 설정을 사용합니다. `bugfix`와 `refactor`는 이름이 일반적인 수정 요청과 겹치는데 실제로는 분석과 제안만 하고, `pr-review`는 PR에 리뷰를 게시하기 때문입니다. `change-design`은 합의 전까지 읽기 전용이라 자동 호출을 차단하지 않습니다. `project-analysis`도 자동 호출을 차단하지 않지만 description과 본문이 요구하는 명시적인 전체 분석 요청이 있을 때만 적용합니다. 각 모델은 설명 문구에 맞는 요청에서 절차를 선택하며, `change-design`의 적용 조건은 [DESIGN.md](./DESIGN.md) §1이 가릅니다.
 - 자동 호출 차단 키는 Cursor·Claude Code 모두 `disable-model-invocation`이고 OMP는 이 표기를 그대로 인식합니다. Codex는 명시 호출 전용 스킬마다 둔 `agents/openai.yaml`(예: [.agents/skills/review-round/agents/openai.yaml](../../.agents/skills/review-round/agents/openai.yaml))의 `policy.allow_implicit_invocation: false`로 자동 호출을 차단하며 `$review-round` 같은 명시적 호출은 허용합니다([공식 문서](https://learn.chatgpt.com/docs/build-skills)). 이 설정은 Codex 전용이므로 `.claude/skills/`에 복제하지 않습니다. 두 `SKILL.md`의 내용은 동일하게 유지하며 본문에도 명시 호출 조건을 남깁니다. `argument-hint`는 Claude Code 전용 필드이며 다른 도구는 무시합니다.
@@ -291,7 +290,7 @@ Claude Code는 `CLAUDE.md`와 그 import 대상에서 `@`로 시작하는 토큰
 - 모든 저장소 내부 Markdown 링크는 해당 파일을 기준으로 한 상대 경로를 사용합니다. 파일을 옮기거나 이름을 바꾸면 참조하는 링크도 함께 수정하세요.
 - `docs/template/`은 템플릿이 소유합니다. 업그레이드는 이 폴더의 파일을 새 artifact 판으로 바꾸는 것이고, 프로젝트 파일은 이 폴더에 두지 않습니다. 허용하는 차이는 이 문서를 지우는 것과 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정 두 가지입니다.
 - 적용 후 이 문서가 필요 없으면 지울 수 있습니다. `docs/template/`의 다른 문서는 이 문서를 링크하지 않으므로 고치지 않고, 프로젝트 소유 문서(적용 프로젝트 [README.md](../../README.md) 등)에 있는 이 문서 링크만 제거하세요. 지운 사실은 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「보존·제외」에 적습니다.
-- Cursor Bugbot을 사용하지 않아 `.cursor/BUGBOT.md`를, 또는 OMP를 사용하지 않아 `.omp/WATCHDOG.md`를 제거한다면 프로젝트 소유 문서에서 그 파일로 가는 링크만 정리하세요. `docs/template/`의 문서는 그 파일을 링크하지 않습니다.
+- 복사해 둔 `.cursor/BUGBOT.md`나 `.omp/WATCHDOG.md`를 그 도구를 더 쓰지 않아 지운다면 프로젝트 소유 문서에서 그 파일로 가는 링크만 정리하세요. `docs/template/`의 문서는 그 파일을 링크하지 않습니다.
 
 ### Git으로 복사 기준 기록하기
 
@@ -329,7 +328,7 @@ git status --short --untracked-files=all
 - §6의 변경 이력을 읽고 반영할 변경을 고릅니다. 기록된 판이 §6에 없다면 §6 첫머리가 가리키는 원본 저장소의 changelog에서 그 사이 판을 읽습니다. 이력은 요약이므로 **원본 저장소에서** 기록된 이전 SHA와 새 SHA를 `git diff <이전 원본 SHA> <새 원본 SHA> -- <파일>`로 비교합니다. 두 기준이 정확히 tag와 일치하면 `git diff v1.1 v1.2 -- <파일>`처럼 비교해도 됩니다. 기존 기록이 판 번호뿐이라면 해당 tag의 SHA를 확인해 보완하되, 당시 미릴리스 변경을 포함했는지 알 수 없으면 확정된 복사 기준으로 단정하지 않습니다.
 - 그 결과를 적용 저장소의 파일과 대조합니다(`git diff --no-index <템플릿 파일> <적용 파일>`). 프로젝트가 의도적으로 바꾼 부분까지 되돌리지 마세요. 이력에 없는 차이는 템플릿 쪽 누락인지 프로젝트의 의도적 변경인지 구분합니다.
 - `docs/template/`은 새 artifact 판으로 바꾸고, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정만 다시 적용합니다. 같은 문서의 source·revision·release는 새 복사 기준으로 고치고 이전 값은 「이전 기준」에 남깁니다. 같은 판 안의 다른 commit을 반영해도 revision은 갱신합니다. 프로젝트 소유 문서에 일부만 반영했다면 적용·제외한 항목과 이유를 같은 문서의 「템플릿 적용 기록」에 남겨 해당 SHA 전체를 적용한 것으로 오해하지 않게 합니다. `CHANGELOG.md`가 있으면 새 기준과 반영 항목을 요약합니다.
-- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 줄바꿈 같은 차이만으로도 나오므로 내용을 확인합니다. 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다.
+- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 줄바꿈 같은 차이만으로도 나오므로 내용을 확인합니다. 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다. 예전 판의 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 바뀌었습니다. 그 도구를 쓰고 있으면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 아직 채우지 않은 것이므로 8단계대로 채웁니다.
 
 ## 6. 템플릿 변경 이력
 

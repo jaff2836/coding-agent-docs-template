@@ -1294,18 +1294,24 @@ class InstallerTests(unittest.TestCase):
             ],
         )
 
-    def test_adopt_base_version_reports_the_removed_extension_document(self) -> None:
-        # D-037: docs/10-EXTENSION.md left the artifact for the long-term design
-        # template. The upgrade plan reports it and leaves the file in place.
-        template = b"# extension template\n"
-        base_members = {"docs/00-PROJECT.md": b"project\n", "docs/10-EXTENSION.md": template}
+    def test_adopt_base_version_reports_files_that_became_templates(self) -> None:
+        # D-037: docs/10-EXTENSION.md, .cursor/BUGBOT.md, and .omp/WATCHDOG.md left
+        # the artifact for templates under docs/template/. The upgrade plan reports
+        # each of them and leaves the file in place.
+        old = {
+            "docs/10-EXTENSION.md": b"# extension template\n",
+            ".cursor/BUGBOT.md": b"# bugbot template\n",
+            ".omp/WATCHDOG.md": b"# watchdog template\n@../docs/REVIEW.md\n",
+        }
         current_members = {
             "docs/00-PROJECT.md": b"project\n",
             "docs/template/LONG-TERM-DESIGN.md": b"# long-term design\n",
+            "docs/template/tools/BUGBOT.md": b"# bugbot template\n",
+            "docs/template/tools/WATCHDOG.md": b"# watchdog template\n@../docs/REVIEW.md\n",
         }
         payloads = build_release_payloads(
             version="2.0.0",
-            members=base_members,
+            members={"docs/00-PROJECT.md": b"project\n", **old},
             schema_version=1,
             installer_bytes=b"this is historical data, not Python\n",
             source_commit="b" * 40,
@@ -1318,23 +1324,28 @@ class InstallerTests(unittest.TestCase):
                 policies={
                     "docs/00-PROJECT.md": "merge",
                     "docs/template/LONG-TERM-DESIGN.md": "copy",
+                    "docs/template/tools/BUGBOT.md": "copy",
+                    "docs/template/tools/WATCHDOG.md": "copy",
                 },
                 source_commit="c" * 40,
             )
         )
         server = FakeReleaseServer(payloads)
         self.addCleanup(server.close)
-        for label, content, expected in (
-            ("filled", b"# our extension plan\n", "diverged"),
-            ("unfilled", template, "template-only"),
-        ):
-            with self.subTest(target=label):
-                target = self.temp_root() / ("extension-" + label)
+        for index, (path, content, expected) in enumerate((
+            ("docs/10-EXTENSION.md", b"# our extension plan\n", "diverged"),
+            ("docs/10-EXTENSION.md", old["docs/10-EXTENSION.md"], "template-only"),
+            (".cursor/BUGBOT.md", b"# our bugbot rules\n", "diverged"),
+            (".omp/WATCHDOG.md", old[".omp/WATCHDOG.md"], "template-only"),
+        )):
+            with self.subTest(path=path, expected=expected):
+                target = self.temp_root() / ("moved-%d" % index)
                 (target / "docs").mkdir(parents=True)
                 (target / "docs/00-PROJECT.md").write_bytes(b"project\n")
-                (target / "docs/10-EXTENSION.md").write_bytes(content)
+                (target / path).parent.mkdir(parents=True, exist_ok=True)
+                (target / path).write_bytes(content)
                 before = _tree_snapshot(target)
-                output = self.temp_root() / ("extension-output-" + label)
+                output = self.temp_root() / ("moved-output-%d" % index)
                 completed = self.run_cli(
                     "adopt",
                     "--release-url",
@@ -1353,7 +1364,7 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(completed.returncode, 0, completed.stderr)
                 self.assertEqual(_tree_snapshot(target), before)
                 plan = json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
-                entry = {item["path"]: item for item in plan["paths"]}["docs/10-EXTENSION.md"]
+                entry = {item["path"]: item for item in plan["paths"]}[path]
                 self.assertEqual(entry["upgrade_status"], expected)
                 self.assertIsNone(entry["policy"])
                 self.assertIsNone(entry["status"])

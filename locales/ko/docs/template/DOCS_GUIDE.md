@@ -29,16 +29,17 @@
 | [`pr-review`](../../.agents/skills/pr-review/SKILL.md) | 지정한 PR의 정적 리뷰와 리뷰 게시 | 사용자의 명시 호출 |
 | [CI.md](../CI.md) | 러너 불문의 품질 게이트 순서·연결 확인 | CI를 붙이거나 로컬 게이트와 맞출 때 |
 | [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md) | 선택형 프로젝트 릴리스 노트의 경계와 관리 규칙 | 프로젝트 changelog를 도입하거나 갱신할 때 |
+| [tools/BUGBOT.md](./tools/BUGBOT.md)·[tools/WATCHDOG.md](./tools/WATCHDOG.md) (선택) | Cursor Bugbot용 `.cursor/BUGBOT.md`와 OMP advisor용 `.omp/WATCHDOG.md`의 복사용 양식 | 그 도구를 붙일 때 |
 
 `docs/template/changes/`의 [CHANGE](./changes/01-CHANGE.md)·[INTENT](./changes/01-INTENT.md)·[SPEC](./changes/02-SPEC.md)·[PLAN](./changes/03-PLAN.md)은 하나의 복사용 양식 묶음입니다. 템플릿을 프로젝트에 적용할 때는 네 파일을 모두 유지합니다. 실제 변경은 별도 변경-ID 폴더에서 관리하며, 그때는 변경 규모에 맞는 형식만 복사합니다. 양식 자체를 승인된 설계나 미완료 작업으로 집계하지 않습니다. 장기 설계 양식 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md)도 같으며, 쓸 때 `docs/designs/<이름>.md`로 복사합니다.
 
 ## 템플릿 소유 폴더
 
-`docs/template/`의 안내 문서(이 문서, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md))와 변경 양식, 장기 설계 양식은 템플릿이 소유합니다(`copy`). 그 밖의 문서는 프로젝트가 소유합니다.
+`docs/template/`의 안내 문서(이 문서, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md))와 변경 양식, 장기 설계 양식, 도구 파일 양식(`tools/`)은 템플릿이 소유합니다(`copy`). 그 밖의 문서는 프로젝트가 소유합니다.
 
 - 이 폴더는 artifact와 byte 단위로 같게 둡니다. 업그레이드는 이 폴더의 파일을 새 artifact 판으로 바꾸는 것이며, 프로젝트 파일을 이 폴더에 두지 않습니다.
 - 허용하는 차이는 두 가지입니다. `TEMPLATE_GUIDE.md`를 지우는 것과, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정입니다. 수정한 파일은 업그레이드 때 artifact 판에서 시작해 그 수정을 다시 적용합니다.
-- 이 폴더의 문서는 지울 수 있는 파일(`LICENSE`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`, `TEMPLATE_GUIDE.md`)을 링크하지 않고, 그 경로나 파일명 뒤에 절 번호를 붙이지도 않습니다. 그 파일을 지울 때는 프로젝트 소유 문서의 링크만 정리합니다.
+- 이 폴더의 문서는 지울 수 있는 파일(`LICENSE`, `TEMPLATE_GUIDE.md`)과 양식을 복사해야 생기는 도구 파일(`.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)을 링크하지 않고, 그 경로나 파일명 뒤에 절 번호를 붙이지도 않습니다. 그 파일을 지울 때는 프로젝트 소유 문서의 링크만 정리합니다.
 - 프로젝트가 채우는 값(템플릿 원본·revision·release 구분과 적용 내역)은 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 둡니다. 이 폴더의 `Template version`은 폴더 내용의 판이며 프로젝트가 고치지 않습니다.
 
 ## 번호와 파일 수

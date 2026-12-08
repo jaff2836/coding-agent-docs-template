@@ -130,6 +130,49 @@ class ExportTemplateTests(unittest.TestCase):
                 for relative in old:
                     self.assertNotIn(relative, members)
 
+    def test_tool_files_are_templates_that_work_once_copied(self) -> None:
+        # D-037 R-017: a fresh artifact has no .cursor/ or .omp/; a project that
+        # copies the templates to the tool paths still passes the checker.
+        copies = (
+            ("docs/template/tools/BUGBOT.md", ".cursor/BUGBOT.md"),
+            ("docs/template/tools/WATCHDOG.md", ".omp/WATCHDOG.md"),
+        )
+        for locale in ("en", "ko"):
+            with self.subTest(locale=locale):
+                output = self.temp_root / locale
+                members = EXPORT_TEMPLATE.export_locale(REPOSITORY_ROOT, locale, output)
+                for template, tool in copies:
+                    self.assertIn(template, members)
+                    self.assertNotIn(tool, members)
+                fresh = subprocess.run(
+                    [sys.executable, "scripts/check-docs.py"],
+                    cwd=output, capture_output=True, text=True, encoding="utf-8", check=False,
+                )
+                self.assertEqual(fresh.returncode, 0, fresh.stdout + fresh.stderr)
+                self.assertIn("BUGBOT.md omitted (allowed)", fresh.stdout)
+                self.assertIn("WATCHDOG.md omitted (allowed)", fresh.stdout)
+                for template, tool in copies:
+                    (output / tool).parent.mkdir()
+                    (output / tool).write_bytes((output / template).read_bytes())
+                copied = subprocess.run(
+                    [sys.executable, "scripts/check-docs.py"],
+                    cwd=output, capture_output=True, text=True, encoding="utf-8", check=False,
+                )
+                self.assertEqual(copied.returncode, 0, copied.stdout + copied.stderr)
+                self.assertIn("WATCHDOG.md import: @../docs/REVIEW.md", copied.stdout)
+                self.assertIn("Invariant lists match", copied.stdout)
+
+    def test_license_is_the_only_decide_path(self) -> None:
+        # D-037 R-018: the tool files became copy templates; LICENSE stays decide.
+        manifest = json.loads(
+            (REPOSITORY_ROOT / "locales/manifest.json").read_text(encoding="utf-8")
+        )
+        policies = manifest["artifact"]["adoption_policy"]
+        self.assertEqual(
+            sorted(path for path, policy in policies.items() if policy == "decide"),
+            ["LICENSE"],
+        )
+
     def test_long_term_design_template_replaces_the_extension_document(self) -> None:
         for locale in ("en", "ko"):
             with self.subTest(locale=locale):
@@ -177,8 +220,7 @@ class ExportTemplateTests(unittest.TestCase):
 
     def test_deleting_optional_files_needs_no_change_under_docs_template(self) -> None:
         deletable = (
-            "LICENSE", ".cursor/BUGBOT.md", ".omp/WATCHDOG.md",
-            "docs/template/TEMPLATE_GUIDE.md",
+            "LICENSE", "docs/template/TEMPLATE_GUIDE.md",
         )
         for locale in ("en", "ko"):
             with self.subTest(locale=locale):

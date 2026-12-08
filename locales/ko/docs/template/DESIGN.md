@@ -43,7 +43,7 @@
 
 두 형식 모두 [00-PROJECT.md](../00-PROJECT.md) §8에 결정과 정본 위치를 연결하고, [02-TODO.md](../02-TODO.md)에 변경 단위 항목을 둡니다. 설계 상세를 두 곳에 복제하지 않습니다. PLAN을 만들면 그 변경의 상세 작업·검증 상태는 PLAN에서만 관리하고 전역 TODO에는 링크와 통합 수준 정보만 남깁니다.
 
-결정이 리뷰 판정에 영향을 주면 [REVIEW.md](../REVIEW.md) §6 Project-specific Invariants 또는 §9 Accepted Deferrals와 `.cursor/BUGBOT.md`의 해당 복제본을 함께 갱신합니다. 기존 commit 권한 규칙은 그대로 적용됩니다.
+결정이 리뷰 판정에 영향을 주면 [REVIEW.md](../REVIEW.md) §6 Project-specific Invariants 또는 §9 Accepted Deferrals를 갱신하고, `.cursor/BUGBOT.md`가 있으면 그 복제본도 함께 갱신합니다. 기존 commit 권한 규칙은 그대로 적용됩니다.
 
 ## 3. 단계
 

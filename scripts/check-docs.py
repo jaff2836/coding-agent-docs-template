@@ -42,6 +42,8 @@ ROOT_COPY_OWNED_SECTIONS = {
         ("## 확정된 설계 결정과 승인된 deferral", "section"),
     ),
 }
+# Root copies whose Korean payload source has a different path.
+ROOT_COPY_SOURCES = {".cursor/BUGBOT.md": "docs/template/tools/BUGBOT.md"}
 README_LOCALE_TABLES = ("README.md", "README.ko.md")
 TABLE_SEPARATOR_RE = re.compile(r"^\|(\s*:?-+:?\s*\|)+\s*$")
 
@@ -173,7 +175,7 @@ def shared_lines(
 def check_root_copies() -> list[str]:
     errors: list[str] = []
     for relative_path, owned in ROOT_COPY_OWNED_SECTIONS.items():
-        source_path = "locales/ko/" + relative_path
+        source_path = "locales/ko/" + ROOT_COPY_SOURCES.get(relative_path, relative_path)
         compared = []
         for path in (relative_path, source_path):
             try:
