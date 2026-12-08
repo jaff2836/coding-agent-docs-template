@@ -47,7 +47,7 @@ Treat commands that still contain a `{{...}}` placeholder as unconfigured and do
 
 - Read and apply it before implementation for changes involving structure, the technology stack, public contracts, data schemas, migrations, or trade-offs, or for feature changes whose requirements are ambiguous or whose intent must persist across sessions.
 - Do not apply it to a bug fix whose cause is not structural, a change contained within one module that does not alter an external contract, or implementation of an already `Accepted` design. Do not expand a small user request into this process.
-- Deliverables are a change-specific INTENT and SPEC (or a combined document) proportionate to the work, a PLAN when needed, the PROJECT §8 decision index, and a global TODO item. For implementation of an approved phase, refer to the parent design and supplement only the execution plan. Do not change code before reaching agreement with the user; scope already approved in an earlier conversation may proceed without renewed approval.
+- Deliverables are a change-specific INTENT and SPEC (or a combined document) proportionate to the work or, for a design that multiple changes share, one long-term design document, a PLAN when needed, the PROJECT §8 decision index, and a global TODO item. For implementation of an approved phase, refer to the parent design and supplement only the execution plan. Do not change code before reaching agreement with the user; scope already approved in an earlier conversation may proceed without renewed approval.
 
 ### [`docs/02-TODO.md`](./docs/02-TODO.md) — Execution Status
 

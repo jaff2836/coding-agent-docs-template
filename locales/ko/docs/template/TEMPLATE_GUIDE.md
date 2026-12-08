@@ -329,7 +329,7 @@ git status --short --untracked-files=all
 - §6의 변경 이력을 읽고 반영할 변경을 고릅니다. 기록된 판이 §6에 없다면 §6 첫머리가 가리키는 원본 저장소의 changelog에서 그 사이 판을 읽습니다. 이력은 요약이므로 **원본 저장소에서** 기록된 이전 SHA와 새 SHA를 `git diff <이전 원본 SHA> <새 원본 SHA> -- <파일>`로 비교합니다. 두 기준이 정확히 tag와 일치하면 `git diff v1.1 v1.2 -- <파일>`처럼 비교해도 됩니다. 기존 기록이 판 번호뿐이라면 해당 tag의 SHA를 확인해 보완하되, 당시 미릴리스 변경을 포함했는지 알 수 없으면 확정된 복사 기준으로 단정하지 않습니다.
 - 그 결과를 적용 저장소의 파일과 대조합니다(`git diff --no-index <템플릿 파일> <적용 파일>`). 프로젝트가 의도적으로 바꾼 부분까지 되돌리지 마세요. 이력에 없는 차이는 템플릿 쪽 누락인지 프로젝트의 의도적 변경인지 구분합니다.
 - `docs/template/`은 새 artifact 판으로 바꾸고, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정만 다시 적용합니다. 같은 문서의 source·revision·release는 새 복사 기준으로 고치고 이전 값은 「이전 기준」에 남깁니다. 같은 판 안의 다른 commit을 반영해도 revision은 갱신합니다. 프로젝트 소유 문서에 일부만 반영했다면 적용·제외한 항목과 이유를 같은 문서의 「템플릿 적용 기록」에 남겨 해당 SHA 전체를 적용한 것으로 오해하지 않게 합니다. `CHANGELOG.md`가 있으면 새 기준과 반영 항목을 요약합니다.
-- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. 내용을 채웠다면(upgrade status `diverged`) 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결합니다. 양식 그대로라면(`template-only`) 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다.
+- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 줄바꿈 같은 차이만으로도 나오므로 내용을 확인합니다. 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다.
 
 ## 6. 템플릿 변경 이력
 

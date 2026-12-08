@@ -126,7 +126,7 @@ Search against the criteria below. When `docs/REVIEW.md` has a Required Checks s
 - For each candidate, re-open the file and confirm that the problem actually holds and that no other path already handles it. Do not estimate line numbers.
 - Give every item a severity (§6.1) and an evidence status (§6.2).
 - When it is unclear whether a behavior is intended, do not assert; put it in the questions that need a decision.
-- Do not drop an item that overlaps "already-known exceptions" (§3.2) or "planned work" (§3.1); cite the deferral ID, the `T-nnn`, or the phase ID of the long-term design document with it.
+- Do not drop an item that overlaps "already-known exceptions" (§3.2) or "planned work" (§3.1); cite the deferral ID, the `T-nnn`, or the path and phase ID of the long-term design document with it.
 
 ## 6. Severity and Evidence Status
 
@@ -197,7 +197,7 @@ List bugs (behavior changes) and quality improvements (behavior-preserving) sepa
 - Problem and evidence: trigger or execution sequence, the code quotation that proves it, user and system impact
 - Minimal safe fix direction (one or two lines)
 - Risk and verification: the test that confirms it, or the red-green regression test to add first
-- Related plans and exceptions: overlapping `T-nnn`, deferral ID, `TODO`/`FIXME` location (omit when none)
+- Related plans and exceptions: overlapping `T-nnn`, deferral ID, long-term design document path and phase ID, `TODO`/`FIXME` location (omit when none)
 
 ## 3. Recommended First Work
 The 3–5 items to handle first, and why
