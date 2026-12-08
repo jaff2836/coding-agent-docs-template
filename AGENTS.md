@@ -86,6 +86,7 @@
 - 일반적인 PR·diff 리뷰 요청에는 적용하지 않습니다. 이때는 [`docs/REVIEW.md`](./docs/REVIEW.md)만 적용합니다.
 - 예외적으로 이전 라운드의 세션 인계 목록이 현재 구현·문서 수정 요청과 관련되면 §9의 문서 반영 절차만 읽고 적용하세요. 이것은 라운드 재시작이나 commit·push·merge 위임이 아닙니다.
 - 이 절차는 commit과 merge를 수행하므로 아래 Change Rules의 위임 조항과 함께 적용합니다.
+- 라운드 안에서 finding을 고치는 수정이 설계나 공개 계약을 바꾸면 변경 설계 절차의 구현 전 합의 대신 그 문서 §2·§3의 `design_gate` 처리를 따릅니다. 새 production dependency처럼 Change Rules가 사용자 동의를 요구하는 행동은 라운드 안에서도 동의를 받으세요.
 
 ### 요청받은 경우에만 쓰는 스킬
 

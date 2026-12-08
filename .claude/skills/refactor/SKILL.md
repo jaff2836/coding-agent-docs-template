@@ -59,7 +59,7 @@ disable-model-invocation: true
 | 앞으로 하려는 것 | `docs/02-TODO.md`의 In Progress·Next·Blocked·Backlog, 있으면 장기 설계 문서의 단계별 완료 조건 | 로드맵 문서, 코드의 `TODO`·`FIXME`·`HACK` 주석 |
 
 - 문서의 절은 헤딩 이름으로 찾습니다. 번호가 달라졌어도 이름이 같은 절을 씁니다.
-- 장기 설계 문서는 `docs/00-PROJECT.md`의 설계 문서 인덱스 절이 장기 설계(확장·구조 전환)로 연결한 문서와 `docs/designs/` 아래의 문서입니다. 예전 경로인 `docs/10-EXTENSION.md`가 남아 있으면 같은 문서로 읽습니다. 하나도 없으면 없는 대로 진행합니다.
+- 장기 설계 문서는 `docs/00-PROJECT.md`의 설계 문서 인덱스 절이 장기 설계(확장·구조 전환)로 연결한 문서와 `docs/designs/` 아래의 문서입니다. 예전 경로인 `docs/10-EXTENSION.md`가 남아 있으면 같은 문서로 읽습니다. Status가 `Rejected`나 `Superseded`인 문서는 장기 설계 문서로 세지 않습니다. 그 단계는 앞으로 하려는 것이 아니며, 그 문서는 기각·대체된 방향의 이력으로만 읽습니다. 하나도 없으면 없는 대로 진행합니다.
 - `docs/02-TODO.md`의 Completed·Cancelled 항목, `docs/template/` 아래의 복사용 양식(변경 양식과 장기 설계 양식), 자리 표시용 `T-001`·`D-001` 같은 예시는 계획이나 결정으로 세지 않습니다.
 
 ### 3.2 이 스킬이 더 쓰는 출처
@@ -71,7 +71,7 @@ disable-model-invocation: true
 | 하지 않기로 한 것 | `docs/00-PROJECT.md`의 Non-goals 절 | `README.md`와 설계 문서에 명시된 비목표 |
 | 이미 합의된 구조와 결정 | `docs/00-PROJECT.md`의 Target Architecture 절, Transition Plan 절, Decisions 절에서 `Accepted`인 결정, 설계 문서 인덱스 절, 있으면 Status가 `Accepted`인 장기 설계 문서(§3.1) | `README.md`, 기존 설계 문서·ADR, 코드 주석에서 확인되는 구조 결정 |
 | 아직 합의되지 않은 것 | `docs/00-PROJECT.md`의 Open Questions 절, Decisions 절에서 `Proposed`인 결정, Status가 `Accepted`가 아닌 장기 설계 문서 | 없음 |
-| 기각·보류된 방향 | `docs/00-PROJECT.md`의 Rejected or Deferred Ideas 절 | 문서·주석에서 확인되는 기각·보류 이력 |
+| 기각·보류된 방향 | `docs/00-PROJECT.md`의 Rejected or Deferred Ideas 절, Status가 `Rejected`·`Superseded`라 장기 설계 문서로 세지 않는 문서(§3.1) | 문서·주석에서 확인되는 기각·보류 이력 |
 | 진행 중인 변경 | `docs/changes/` 아래에서 완료·취소되지 않은 변경 폴더 | 없음 |
 | 품질 게이트 | `docs/CI.md` | 프로젝트에 이미 설정된 린트·타입 검사·테스트·빌드 기준 |
 | 승인된 설계를 둘 곳 | 설계 절차 `docs/template/DESIGN.md`, 장기 설계 양식 `docs/template/LONG-TERM-DESIGN.md`, 변경 양식 `docs/template/changes/` | 저장소가 설계 문서를 두는 곳. 그런 곳도 없으면 없음 |

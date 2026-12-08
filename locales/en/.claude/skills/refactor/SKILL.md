@@ -59,7 +59,7 @@ For each item, use the document when it exists and confirm from the code when it
 | Planned work | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and the phase-specific completion criteria of long-term design documents when present | Roadmap documents, `TODO`, `FIXME`, and `HACK` comments in the code |
 
 - Locate document sections by heading name. When the numbering has changed, use the section with the same name.
-- Long-term design documents are the documents that the design document index section of `docs/00-PROJECT.md` links as long-term designs (extension or structural transition) and the documents under `docs/designs/`. When the older path `docs/10-EXTENSION.md` remains, read it as the same kind of document. When there are none, proceed without them.
+- Long-term design documents are the documents that the design document index section of `docs/00-PROJECT.md` links as long-term designs (extension or structural transition) and the documents under `docs/designs/`. When the older path `docs/10-EXTENSION.md` remains, read it as the same kind of document. Do not count a document whose Status is `Rejected` or `Superseded` as a long-term design document: its phases are not planned work, and read it only as history of a rejected or replaced direction. When there are none, proceed without them.
 - Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms under `docs/template/` (the change templates and the long-term design template), or placeholder examples such as `T-001` and `D-001` as plans or decisions.
 
 ### 3.2 Sources This Skill Adds
@@ -71,7 +71,7 @@ Handle them the same way as §3.1.
 | What is out of scope | The Non-goals section of `docs/00-PROJECT.md` | Non-goals stated in `README.md` and design documents |
 | Agreed structure and decisions | The Target Architecture section, the Transition Plan section, `Accepted` decisions in the Decisions section, and the design document index section of `docs/00-PROJECT.md`, and long-term design documents (§3.1) whose Status is `Accepted` when present | Structural decisions confirmed in `README.md`, existing design documents and ADRs, and code comments |
 | Not yet agreed | The Open Questions section and `Proposed` decisions in the Decisions section of `docs/00-PROJECT.md`, and long-term design documents whose Status is not `Accepted` | None |
-| Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md` | Rejection and deferral history confirmed in documents and comments |
+| Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md`, and documents not counted as long-term design documents because their Status is `Rejected` or `Superseded` (§3.1) | Rejection and deferral history confirmed in documents and comments |
 | Changes in progress | Change folders under `docs/changes/` that are neither completed nor cancelled | None |
 | Quality gates | `docs/CI.md` | The lint, type check, test, and build standards the project already has |
 | Where an approved design goes | The design procedure `docs/template/DESIGN.md`, the long-term design template `docs/template/LONG-TERM-DESIGN.md`, and the change templates in `docs/template/changes/` | Where the repository keeps design documents; none if there is no such place |
