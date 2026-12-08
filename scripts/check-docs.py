@@ -270,9 +270,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for error in errors:
             print("ERROR: %s" % error, file=sys.stderr)
         return 1
+    # The root LICENSE of the template's source repository is the template's
+    # own license, so the artifact warning about it does not apply here.
     return CHECK_DOCS.run_checks(
         REPOSITORY_ROOT,
         excluded_top_level=("locales", "template"),
+        allow_template_license=True,
     )
 
 

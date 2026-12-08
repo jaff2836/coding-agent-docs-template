@@ -19,7 +19,7 @@
 ├── README.md                  # 선택한 locale의 적용 프로젝트 README 양식
 ├── AGENTS.md                  # AI 개발 도구의 공통 프로젝트 지침
 ├── CLAUDE.md                  # @AGENTS.md 참조
-├── LICENSE                    # 템플릿 자체의 MIT 라이선스. 프로젝트 라이선스로 교체
+├── LICENSE                    # 템플릿 자체의 MIT 라이선스. 프로젝트 라이선스로 교체하거나 삭제
 ├── .gitignore
 ├── scripts/
 │   └── check-docs.py          # 의존성 없는 문서 검사: 링크·스킬 정책·import·버전
@@ -241,7 +241,7 @@ python -m unittest discover -s tests -p 'test_check_docs.py' -v
 - [00-PROJECT.md](../00-PROJECT.md)의 미정 사항은 미정으로 유지하고, 제안을 이미 합의된 결정으로 바꾸지 마세요. 예시 결정 행(`D-001`)도 삭제하거나 실제 결정으로 교체하세요. 필수 절은 §1~§5·§8·§11이며 나머지는 해당 사항이 없으면 삭제할 수 있습니다. 들어오는 절 참조를 함께 정리하세요. 빈 절을 placeholder 채로 남기지 마세요.
 - [REVIEW.md](../REVIEW.md)의 예시 불변조건과 바로 위 `template-example:project-invariant` marker를 함께 삭제하고, 주석 처리된 예외는 프로젝트 정책으로 자동 채택하지 않습니다.
 - `Last reviewed`는 실제 내용을 검토한 날짜를 **UTC 기준**으로 작성합니다. 템플릿을 복사한 것만으로 검증 완료를 표시하지 마세요. 로컬 시간대로 적으면 GitHub이 표시하는 PR 시각보다 미래 날짜가 되어 리뷰어가 지적합니다.
-- 아직 정하지 않은 라이선스, 보안 신고 채널 및 운영 정보를 임의로 만들어 넣지 마세요. 템플릿에 포함된 `LICENSE`는 템플릿 자체의 MIT 라이선스입니다. 프로젝트 라이선스가 정해지면 교체하고, 정해지지 않았다면 삭제하고 README License 절에 미정으로 남기세요.
+- 아직 정하지 않은 라이선스, 보안 신고 채널 및 운영 정보를 임의로 만들어 넣지 마세요. 템플릿에 포함된 `LICENSE`는 템플릿 자체의 MIT 라이선스입니다. 프로젝트 라이선스가 정해지면 교체하고, 정해지지 않았다면 삭제하고 README License 절에 미정으로 남기세요. 그대로 두면 `scripts/check-docs.py`가 경고하고, 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일(`LICENSE.md`, `COPYING` 등)이 함께 있으면 실패합니다.
 
 ### `@` 토큰 주의
 

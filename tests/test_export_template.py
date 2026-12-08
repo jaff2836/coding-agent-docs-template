@@ -172,6 +172,8 @@ class ExportTemplateTests(unittest.TestCase):
                     )
                     if skills == "none":
                         self.assertIn("Bundled skills omitted (allowed)", completed.stdout)
+                    # A fresh artifact still has the template's own LICENSE.
+                    self.assertIn("Warning: LICENSE is still the template's", completed.stdout)
 
     def test_deleting_optional_files_needs_no_change_under_docs_template(self) -> None:
         deletable = (
@@ -204,6 +206,7 @@ class ExportTemplateTests(unittest.TestCase):
                     cwd=output, capture_output=True, text=True, encoding="utf-8", check=False,
                 )
                 self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+                self.assertNotIn("Warning: LICENSE", completed.stdout)
                 after = {
                     path.relative_to(output).as_posix(): path.read_bytes()
                     for path in template.rglob("*") if path.is_file()

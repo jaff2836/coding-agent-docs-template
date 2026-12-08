@@ -38,11 +38,16 @@
   - 그대로 둔 것: 파라미터 이름, 분류와 처리, 기본값 `3`의 동작, 계약 assertion과 fixture. D-035·D-036 변경 문서는 본문을 두고 변경 기록에만 한 줄을 더했습니다.
   - 완료 조건: 변경 문서 §2.6.
 
+- [ ] **T-093 `LICENSE` 검사와 도구 파일 양식(B-2)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-016~R-018, R-024, 그리고 R-019·R-020의 도구 파일 두 경로. 2026-12-08 사용자가 "이후 구현 진행하자."로 시작했고, 변경 문서 §2.6대로 MR 두 개로 나눕니다.
+  - MR 1(`LICENSE` 검사, branch `claude/t093-license-check`): 배포 `check-docs.py`의 `check_license`(R-016 경고, R-024 실패)와 관리용 wrapper에서만 경고를 끄는 내부 옵션, TEMPLATE_GUIDE §3·구조도와 DOCS_GUIDE 확인 목록, T-092 MR의 인계 두 건(`docs/template/DESIGN.md` §4와 `change-design` 대체 절차의 장기 설계 `Status`, 장기 설계만 쓸 때의 기록 위치)과 D-033 hash.
+  - MR 2(도구 파일): `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`의 양식 이동과 남은 R-017·R-018, R-019·R-020.
+  - 완료 조건: 변경 문서 §2.6 「단계별 완료 조건」.
+
 ## Next
 
 T-094 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 T-093을 진행합니다. T-093의 `LICENSE`는 2026-12-08 사용자 결정대로 루트에 두고, 배포 검사기가 템플릿 고지 그대로면 경고하고 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 있으면 실패하게 합니다(변경 문서 §1.5의 8번, R-016·R-024). T-093은 `LICENSE` 검사 MR과 도구 파일 양식 MR로 나눠 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
-다음 release note에 적을 것: T-089의 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤. 공개 전에 T-094가 방향을 정함)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `1`과 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091의 `design_gate` 보강(구판 정본에도 대체 정의 적용, 진행 지시 세 가지, 거절 범위), T-092·T-093의 선택형 파일 양식화(기본 설치 결과가 바뀌어 major 후보, 기존 `docs/10-EXTENSION.md` 처리)도 더합니다. T-092에서 payload `AGENTS.md`의 설계 절 제목과 산출물 문구, `README.md`, PROJECT 양식의 설계 인덱스가 바뀌었으므로 이 `merge` 정책 파일들은 직접 병합이 필요하다고 적습니다.
+다음 release note에 적을 것: T-089의 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤. 공개 전에 T-094가 방향을 정함)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `1`과 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091의 `design_gate` 보강(구판 정본에도 대체 정의 적용, 진행 지시 세 가지, 거절 범위), T-092·T-093의 선택형 파일 양식화(기본 설치 결과가 바뀌어 major 후보, 기존 `docs/10-EXTENSION.md` 처리)도 더합니다. T-092에서 payload `AGENTS.md`의 설계 절 제목과 산출물 문구, `README.md`, PROJECT 양식의 설계 인덱스가 바뀌었으므로 이 `merge` 정책 파일들은 직접 병합이 필요하다고 적습니다. T-093의 `LICENSE` 검사로, 템플릿 고지를 그대로 둔 저장소는 업그레이드 뒤 `check-docs.py`에서 경고를 받고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패한다는 것도 적습니다.
 
 ## Blocked
 
@@ -61,7 +66,6 @@ T-094 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 T-093을 진행합니다. 
 | 순서 | PR 단위 | 작업 | 선행조건·통합 경계 |
 | --- | --- | --- | --- |
 | 52 | payload MR | **T-090 skill 생략 검사 문장 정정** — MR !28 리뷰 라운드의 인계 항목입니다(head `cb9987e`, base `c5f0825`, 기본 임계값). prview 지적 `4412212876/1`(인라인 `4412213065`, P3, `blocking=true`, 유효·직접 확인): en·ko locale `TEMPLATE_GUIDE.md`의 검사 설명(「교체할 값」 절)과 변경 이력의 v5.0.0 항목, 두 CHANGELOG의 "번들 `SKILL.md`가 일부만 없으면 실패"가 `.claude` 사본만 없는 구성(`--skills agents`)도 실패한다고 읽힙니다. 실제 검사기는 `.claude` 사본이 없으면 note만 남기고 통과합니다(`template/common/scripts/check-docs.py`의 `check_skill_copies`). 완료 조건: 실패하는 경우(`.agents` 원본이 없거나 일부 skill이 두 경로 모두에 없음)와 허용되는 경우(`.claude` 사본만 없음, 번들 전체 없음)를 나눠 적고, locale §6과 CHANGELOG 「적용 저장소용 상세」를 같은 글로 둡니다. | 다음 payload release 전. 공개된 `v5.0.0` 항목의 CHANGELOG 상세를 고칠지 다음 판의 정정으로 둘지 함께 정합니다 |
-| 54 | payload MR | **T-093 `LICENSE` 검사와 도구 파일 양식(B-2)** — D-037, R-016~R-018, R-024, 그리고 R-019·R-020의 도구 파일 두 경로. `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`를 `docs/template/tools/`의 양식으로 옮깁니다. 루트 `LICENSE`는 옮기지 않고, 배포 검사기가 템플릿 고지 그대로면 경고하고 그때 루트나 `docs/`에 다른 라이선스 파일이 있으면 실패하게 합니다. TEMPLATE_GUIDE §3·8단계, section marker 계약, root 대조, 업그레이드 안내를 맞추며, `LICENSE` 검사와 도구 파일을 MR 두 개로 나눕니다(변경 문서 §2.6). | T-094 뒤. 2026-12-08 사용자가 R-016 대신 루트 `LICENSE`를 유지하고 검사기로 경고·실패를 정하기로 했습니다(Next). T-092 MR(!34)의 인계 2건(인라인 `4421462063`: 장기 설계를 취소·대체할 때 그 문서의 `Status` 갱신, `4421462116`: 결정 기록·작업 목록이 없는 저장소에서 장기 설계만 쓸 때의 기록 위치)도 함께 고칩니다 |
 
 ## Cancelled
 

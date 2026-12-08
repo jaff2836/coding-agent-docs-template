@@ -3,14 +3,17 @@
 
 Checks relative links, skill copies and the Codex explicit-invocation policy,
 known @imports, invariant lists in REVIEW and BUGBOT, section-number references
-that identify a document, and the Template version in the guide documents. Any
-failure produces exit code 1. Pass ``--root`` to check an arbitrary materialized
+that identify a document, the Template version in the guide documents, and a
+root LICENSE that is still the template's own license notice: that prints a
+warning, and fails when the root or ``docs/`` also has another license file.
+Any failure produces exit code 1. Pass ``--root`` to check an arbitrary materialized
 artifact; otherwise the artifact root is inferred from this script's location.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import os
 import re
@@ -164,6 +167,18 @@ SKILL_CONFIGS: List[Tuple[str, str]] = [
 
 INVARIANT_SOURCE = "docs/REVIEW.md"
 INVARIANT_COPY = ".cursor/BUGBOT.md"
+
+# sha256 of the template's own LICENSE after normalize_license_text(). The
+# maintainer tests keep it equal to the LICENSE the template ships.
+TEMPLATE_LICENSE_SHA256 = "00b5eeda66ce7b20e25c7fde079f5b3743f4a930bd9a351a8a455e12fb8c624c"
+LICENSE_PATH = "LICENSE"
+# Folders, relative to the root, searched for other license files. Deeper
+# folders often hold licenses of packages or vendored code, not the project's.
+LICENSE_SCAN_FOLDERS = ("", "docs")
+LICENSE_NAME_RE = re.compile(
+    r"^(?:licen[cs]e|unlicense|copying|copyright)(?:[-._].*)?$", re.IGNORECASE
+)
+ALLOW_TEMPLATE_LICENSE = False
 
 
 def md_files(errors: Optional[List[str]] = None) -> List[Path]:
@@ -1507,6 +1522,70 @@ def history_cuts(errors: List[str]) -> dict:
     return cuts
 
 
+def normalize_license_text(data: bytes) -> Optional[str]:
+    """Return license text with line endings and trailing spaces normalized."""
+
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return "\n".join(line.rstrip() for line in text.splitlines()).strip("\n") + "\n"
+
+
+def is_template_license(path: Path) -> bool:
+    try:
+        text = normalize_license_text(path.read_bytes())
+    except OSError:
+        return False
+    return (
+        text is not None
+        and hashlib.sha256(text.encode("utf-8")).hexdigest() == TEMPLATE_LICENSE_SHA256
+    )
+
+
+def is_same_file(first: Path, second: Path) -> bool:
+    try:
+        return first.samefile(second)
+    except OSError:
+        return False
+
+
+def other_license_files(license_path: Path) -> List[str]:
+    found = []
+    for folder in LICENSE_SCAN_FOLDERS:
+        directory = ROOT / folder if folder else ROOT
+        if not (is_inside_root(directory) and directory.is_dir()):
+            continue
+        for entry in sorted(directory.iterdir()):
+            if (
+                LICENSE_NAME_RE.match(entry.name)
+                and is_file_inside_root(entry)
+                and not is_same_file(entry, license_path)
+            ):
+                found.append(rel(entry))
+    return found
+
+
+def check_license(errors: List[str], notes: List[str]) -> None:
+    """Report a root LICENSE that is still the template's own license notice."""
+
+    license_path = ROOT / LICENSE_PATH
+    if not (is_file_inside_root(license_path) and is_template_license(license_path)):
+        return
+    others = other_license_files(license_path)
+    if others:
+        errors.append(
+            "LICENSE is still the template's own license notice, and the repository "
+            "also has other license files: %s. Replace LICENSE with the project "
+            "license, or delete it if the project does not use it." % ", ".join(others)
+        )
+    elif not ALLOW_TEMPLATE_LICENSE:
+        notes.append(
+            "Warning: LICENSE is still the template's own license notice. Replace it "
+            "with the project license, or delete it if the project does not use it."
+        )
+
+
 def check_section_refs(errors: List[str], notes: List[str]) -> None:
     """Validate section refs that name a document, such as `REVIEW.md §6`.
 
@@ -1759,6 +1838,7 @@ def _run_checks() -> int:
     check_invariants(errors, notes)
     check_section_refs(errors, notes)
     check_versions(errors, notes)
+    check_license(errors, notes)
     for line in notes:
         sys.stdout.write(line + "\n")
     if errors:
@@ -1774,13 +1854,16 @@ def run_checks(
     root: Path = DEFAULT_ROOT,
     *,
     excluded_top_level: Sequence[str] = (),
+    allow_template_license: bool = False,
 ) -> int:
     """Run checks at ``root`` with optional source-repository exclusions.
 
     ``excluded_top_level`` is an internal integration hook for a maintainer
     wrapper. It excludes only matching first path components from recursive
     Markdown discovery; fixed contract paths such as ``docs/REVIEW.md`` remain
-    checked. The public CLI intentionally does not expose this option.
+    checked. ``allow_template_license`` drops only the warning for a root
+    LICENSE that is the template's own notice, for the template's source
+    repository. The public CLI intentionally does not expose these options.
     """
     exclusions = frozenset(excluded_top_level)
     for name in exclusions:
@@ -1790,16 +1873,19 @@ def run_checks(
                 % name
             )
 
-    global ROOT, EXCLUDED_TOP_LEVEL_NAMES
+    global ROOT, EXCLUDED_TOP_LEVEL_NAMES, ALLOW_TEMPLATE_LICENSE
     previous_root = ROOT
     previous_exclusions = EXCLUDED_TOP_LEVEL_NAMES
+    previous_allow_license = ALLOW_TEMPLATE_LICENSE
     ROOT = root.expanduser().resolve()
     EXCLUDED_TOP_LEVEL_NAMES = exclusions
+    ALLOW_TEMPLATE_LICENSE = allow_template_license
     try:
         return _run_checks()
     finally:
         ROOT = previous_root
         EXCLUDED_TOP_LEVEL_NAMES = previous_exclusions
+        ALLOW_TEMPLATE_LICENSE = previous_allow_license
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

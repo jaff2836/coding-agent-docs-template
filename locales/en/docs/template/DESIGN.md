@@ -119,6 +119,7 @@ The split format uses the [INTENT template](./changes/01-INTENT.md), [SPEC templ
 - Completion of change-specific checkboxes means implementation and verification on that branch. It does not mean integration, release, or support verification is complete.
 - Keep folders for completed and cancelled changes. Do not delete them when implementation finishes. PROJECT is the current product baseline; do not read a completed SPEC as the current contract.
 - Move an implemented contract into PROJECT's current architecture and contracts only after it has reached the specified integration target and changed the supported scope. For cancellation, mark the Intent or Spec `Rejected` and the global TODO item Cancelled. For deferral, use TODO Blocked and record the resume condition.
+- When a long-term design itself is cancelled or replaced by another design, also change that document's Status to `Rejected` or `Superseded`, and name the replacing document when there is one. Do not stop at removing its link from the design document index in PROJECT.
 - After a review round passes, do not change tracked documentation, including the PLAN, in a way that changes the head. Carry judgments and handoff records into the next relevant task according to [REVIEW_ROUND.md](../REVIEW_ROUND.md) §7 and §9.
 
 ## 5. Do Not

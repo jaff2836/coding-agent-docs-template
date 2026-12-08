@@ -169,7 +169,7 @@ Run this check against the **adopted repository after filling in project values*
 - [ ] Kept `docs/template/` identical to the artifact version. The only allowed differences are deleting `TEMPLATE_GUIDE.md` and the edits recorded in TEMPLATE_RECORD. Copied only the necessary templates into each actual change folder.
 - [ ] Verified Template source, revision, and release and recorded them in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md), and filled in the Template Adoption Record. Marked anything undetermined as undetermined.
 - [ ] If manually adapting a language other than `en` or `ko`, did not claim official locale support and recorded the changed language policy and document scope.
-- [ ] Replaced `LICENSE` with the project's license, or removed it and left the README License section undecided if a license has not been chosen. Did not leave the template's MIT notice as the project's license.
+- [ ] Replaced `LICENSE` with the project's license, or removed it and left the README License section undecided if a license has not been chosen. Did not leave the template's MIT notice as the project's license (`scripts/check-docs.py` warns if it is left unchanged).
 - [ ] Verified Run, Build, Test, Lint, and Typecheck, or recorded `N/A` or the reason they remain unverified.
 - [ ] Distinguished the current product baseline from approved targets in PROJECT, and either linked canonical existing product and long-term designs or performed an agreed integration.
 - [ ] Removed unnecessary optional documents and sections, and their links in project-owned documents. Did not edit `docs/template/`. Did not leave decision or task examples as actual completions or approvals.
