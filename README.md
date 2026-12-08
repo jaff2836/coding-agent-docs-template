@@ -63,21 +63,21 @@ python3 installer.py list-locales --version latest
 
 Choose one option and set `--locale` to a supported locale.
 
-| Option | Commands | Meaning |
-| --- | --- | --- |
-| `--version` | all | Release version: `latest` or an exact SemVer such as `6.0.0` |
-| `--locale` | `install`, `adopt`, `export` | A complete locale of that release, such as `en` or `ko` (see `list-locales`) |
-| `--repo-root` | `install`, `adopt` | `install`: a new path or an empty directory. `adopt`: the existing project, which is never modified |
-| `--output` | `adopt`, `export` | An empty output directory; for `adopt`, outside the project |
-| `--base-version` | `adopt` | The older exact SemVer the project was adopted from; adds the upgrade classification to the report |
-| `--skills` | `install`, `adopt` | Project-scope skill files: `all` (default), `agents` (leaves out `.claude/skills/`), or `none` (leaves out both skill paths) |
-| `--release-url` | all | GitHub Releases root; defaults to `https://github.com/jaff2836/coding-agent-docs-template/releases` |
-
 #### Option A: Existing project (`adopt`)
 
 ```sh
 python3 installer.py adopt --version latest --locale en --repo-root /path/to/existing-project --output /path/to/empty-directory
 ```
+
+| Option | Value | Description |
+| --- | --- | --- |
+| `--version` | `latest` or an exact SemVer such as `6.0.0` | Release to adopt |
+| `--locale` | `en`, `ko` | Locale of the artifact; `list-locales` shows the locales of a release |
+| `--repo-root` | Path to the existing project | Project to compare against; never modified |
+| `--output` | Path to an empty directory | Where `artifact/` and `adoption-plan.json` go; must be outside the project |
+| `--base-version` | An exact SemVer such as `5.0.0` | Optional. The release the project was adopted from; adds the upgrade classification to the report |
+| `--skills` | `all` (default), `agents`, `none` | Optional. `agents` leaves `.claude/skills/` out of the plan, and `none` leaves out both skill paths; `artifact/` always has every skill |
+| `--release-url` | GitHub Releases root | Optional. Defaults to `https://github.com/jaff2836/coding-agent-docs-template/releases` |
 
 `adopt` does not write to the project. In an output directory outside the project, it creates `artifact/` with the verified files and `adoption-plan.json`, which classifies each path as `missing`, `identical`, `merge`, `decision`, or `blocked`. Merge the files by following `artifact/docs/template/TEMPLATE_GUIDE.md`. To upgrade a project adopted from an exact earlier release, add `--base-version <older-exact-semver>`; the report then classifies paths as `unchanged`, `template-only`, `project-only`, `converged`, `diverged`, or `blocked`. The plan format is experimental.
 
@@ -86,6 +86,14 @@ python3 installer.py adopt --version latest --locale en --repo-root /path/to/exi
 ```sh
 python3 installer.py install --version latest --locale en --repo-root /path/to/new-project
 ```
+
+| Option | Value | Description |
+| --- | --- | --- |
+| `--version` | `latest` or an exact SemVer such as `6.0.0` | Release to install |
+| `--locale` | `en`, `ko` | Locale to install; `list-locales` shows the locales of a release |
+| `--repo-root` | A new path or an empty directory | Where the files are written |
+| `--skills` | `all` (default), `agents`, `none` | Optional. `agents` does not install `.claude/skills/`, and `none` installs neither skill path |
+| `--release-url` | GitHub Releases root | Optional. Defaults to `https://github.com/jaff2836/coding-agent-docs-template/releases` |
 
 The target must be a new path or an empty directory. If it does not exist yet, its parent must be an existing directory that is not a symlink or junction. Run `git init` after installing; a directory that already contains `.git` is not empty, so use Option A for it.
 
@@ -96,6 +104,13 @@ Only the installing user should be able to modify the target and its parent dire
 ```sh
 python3 installer.py export --version latest --locale en --output /path/to/empty-directory
 ```
+
+| Option | Value | Description |
+| --- | --- | --- |
+| `--version` | `latest` or an exact SemVer such as `6.0.0` | Release to export |
+| `--locale` | `en`, `ko` | Locale to export; `list-locales` shows the locales of a release |
+| `--output` | Path to an empty directory | Where the files are written |
+| `--release-url` | GitHub Releases root | Optional. Defaults to `https://github.com/jaff2836/coding-agent-docs-template/releases` |
 
 `export` writes the verified files to an empty directory without a plan.
 
