@@ -39,11 +39,16 @@
   - 그대로 둔 것: `LICENSE`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`의 `decide` 정책과 안내(T-093), installer의 업그레이드 분류(이미 base에만 있는 경로를 보고함), 버전과 CHANGELOG.
   - 완료 조건: 변경 문서 §2.6 「단계별 완료 조건」의 B-1, `check-docs.py`, `check-locales.py --require-stable`, 전체 테스트, GitLab MR 리뷰와 필수 CI, 통합.
 
+- [ ] **T-094 `design_gate` 값 방향 뒤집기** — D-038, [변경 문서](./changes/2026-12-08-design-gate-value-direction/01-CHANGE.md) R-001~R-005. 2026-12-08 사용자가 "숫자 뒤집자."로 정했고, T-092 MR(!34) 통합 뒤 `main`에서 branch `claude/t094-design-gate-direction`으로 작업합니다.
+  - 바꾼 것: en·ko payload와 root의 `docs/REVIEW_ROUND.md` 값별 처리 표와 방향 설명, 값 `5`에 붙어 있던 규칙을 값 `1`로, 진행 중 값 변경의 "낮췄다면"을 "높였다면"으로 바꾸고, `review-round` skill 대체 절차의 같은 곳과 D-033 hash 고정값을 맞췄습니다.
+  - 그대로 둔 것: 파라미터 이름, 분류와 처리, 기본값 `3`의 동작, 계약 assertion과 fixture. D-035·D-036 변경 문서는 본문을 두고 변경 기록에만 한 줄을 더했습니다.
+  - 완료 조건: 변경 문서 §2.6.
+
 ## Next
 
 T-092 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 T-093을 진행합니다. T-093의 `LICENSE` 부분은 사용자가 위치를 확인한 뒤 합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
-다음 release note에 적을 것: T-089의 `design_gate`(기본값 `3`)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `5`와 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091의 `design_gate` 보강(구판 정본에도 대체 정의 적용, 진행 지시 세 가지, 거절 범위), T-092·T-093의 선택형 파일 양식화(기본 설치 결과가 바뀌어 major 후보, 기존 `docs/10-EXTENSION.md` 처리)도 더합니다.
+다음 release note에 적을 것: T-089의 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤. 공개 전에 T-094가 방향을 정함)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `1`과 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091의 `design_gate` 보강(구판 정본에도 대체 정의 적용, 진행 지시 세 가지, 거절 범위), T-092·T-093의 선택형 파일 양식화(기본 설치 결과가 바뀌어 major 후보, 기존 `docs/10-EXTENSION.md` 처리)도 더합니다.
 
 ## Blocked
 

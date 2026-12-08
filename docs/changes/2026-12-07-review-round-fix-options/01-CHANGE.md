@@ -188,3 +188,4 @@
 ## 4. 변경 기록
 
 - 2026-12-08: 구현을 GitLab MR !31로 통합했습니다(`main` `1069ff6`). 같은 날 [`design_gate` 보강 변경 문서](../2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md)(D-036)가 R2·R3·R4를 확장하고 R6의 진행 지시를 세 가지로 좁혔습니다.
+- 2026-12-08: D-038(T-094)이 `design_gate`의 값 방향을 뒤집어 값이 클수록 더 자주 멈춥니다. 이 문서의 값 `5`는 지금의 값 `1`이고, 지금의 값별 처리는 [D-038 변경 문서](../2026-12-08-design-gate-value-direction/01-CHANGE.md)를 따릅니다.
