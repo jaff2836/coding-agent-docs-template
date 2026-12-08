@@ -34,7 +34,7 @@
 ## In Progress
 
 - [ ] **T-093 `LICENSE` 검사와 도구 파일 양식(B-2)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-016~R-018, R-024, 그리고 R-019·R-020의 도구 파일 두 경로. 2026-12-08 사용자가 "이후 구현 진행하자."로 시작했고, 변경 문서 §2.6대로 MR 두 개로 나눕니다.
-  - MR 1(`LICENSE` 검사, branch `claude/t093-license-check`): 배포 `check-docs.py`의 `check_license`(R-016 경고, R-024 실패)와 관리용 wrapper에서만 경고를 끄는 내부 옵션, TEMPLATE_GUIDE §3·구조도와 DOCS_GUIDE 확인 목록, T-092 MR의 인계 두 건(`docs/template/DESIGN.md` §4와 `change-design` 대체 절차의 장기 설계 `Status`, 장기 설계만 쓸 때의 기록 위치)과 D-033 hash.
+  - MR 1(`LICENSE` 검사, GitLab MR !36, `main` `a105f47`로 통합): 배포 `check-docs.py`의 `check_license`(R-016 경고, R-024 실패)와 관리용 wrapper에서만 경고를 끄는 내부 옵션, TEMPLATE_GUIDE §3·구조도와 DOCS_GUIDE 확인 목록, T-092 MR의 인계 두 건(`docs/template/DESIGN.md` §4와 `change-design` 대체 절차의 장기 설계 `Status`, 장기 설계만 쓸 때의 기록 위치)과 D-033 hash.
   - MR 2(도구 파일, branch `claude/t093-tool-templates`): en·ko `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`를 `docs/template/tools/`의 `copy` 양식으로 옮기고(BUGBOT의 상대 링크는 코드 경로로), manifest의 경로·정책과 `project-invariants` 계약, `DELETABLE_PATHS`, root `.cursor/BUGBOT.md`의 대조 대상(D-019), TEMPLATE_GUIDE 구조도·status 표·8단계·업그레이드 안내, DOCS_GUIDE 문서 지도·「템플릿 소유 폴더」, `DESIGN.md`의 BUGBOT 갱신 조건과 D-033 hash를 맞춥니다(R-017~R-020).
   - 완료 조건: 변경 문서 §2.6 「단계별 완료 조건」.
 
