@@ -110,7 +110,7 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 
 | status | 의미 | 처리 |
 |---|---|---|
-| `missing` | 대상에 없음 | `artifact/`의 파일을 추가하고 프로젝트 값을 채웁니다. |
+| `missing` | 대상에 없음 | `artifact/`의 파일을 추가하고 프로젝트 값을 채웁니다. `docs/template/`의 복사용 양식(변경 양식과 장기 설계 양식)은 그대로 추가하고, 값은 양식을 복사한 문서에서 채웁니다. |
 | `identical` | 이미 artifact와 같음 | 조치하지 않습니다. |
 | `merge` | 대상 파일이 다름 | policy가 `merge`(프로젝트 소유)면 기존 내용을 보존하고 템플릿 절을 병합합니다. `copy`(템플릿 소유)면 artifact 판에서 시작해 의도한 프로젝트 수정만 다시 적용합니다. |
 | `decision` | 채택 여부를 프로젝트가 결정 | `LICENSE`는 §3의 라이선스 규칙, `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`는 8단계에 따라 추가·유지·삭제를 정합니다. |

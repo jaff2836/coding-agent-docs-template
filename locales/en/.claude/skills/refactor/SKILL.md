@@ -251,7 +251,7 @@ Propose, without creating files, what must be updated together before implementa
 - Effect on the invariants
 - Where the approved design goes and why: whether an overlapping long-term design document and the long-term design template exist, whether the migration stages split into separate changes, and the location chosen from that
 - Where each chapter of this proposal moves
-- In a repository with `docs/template/DESIGN.md`: a candidate change ID (`<UTC date>-<slug>`) and form (combined `01-CHANGE.md` or separate INTENT, SPEC, and PLAN), and drafts of the `docs/00-PROJECT.md` sections and `docs/02-TODO.md` items that need updating
+- In a repository with `docs/template/DESIGN.md`: drafts of the `docs/00-PROJECT.md` sections and `docs/02-TODO.md` items that need updating. When the approved design goes into a change document, also a candidate change ID (`<UTC date>-<slug>`) and form (combined `01-CHANGE.md` or separate INTENT, SPEC, and PLAN)
 
 ## 10. Questions That Need a Decision
 What the user must answer before work can proceed, such as whether a design is intended or whether to introduce a new dependency
@@ -282,7 +282,7 @@ What the user must answer before work can proceed, such as whether a design is i
 | The stage 0 safety net and the checks in each stage's completion criteria | Verification Criteria |
 
 - Write chapter 2 current structure as a candidate update for the Current Architecture section of `docs/00-PROJECT.md`, and the bugs in chapter 8 as candidate task-list items. Do not move them into a long-term design document.
-- In a repository with `docs/template/DESIGN.md`, carry the approved scope into that document's procedure (the `change-design` skill) to create the change documents, any long-term design document needed, and the decision and task entries. This skill does not create or edit those documents. Without `docs/template/DESIGN.md`, proceed in the way the user specifies.
+- In a repository with `docs/template/DESIGN.md`, carry the approved scope into that document's procedure (the `change-design` skill) and, following the location written in chapter 9 of the proposal, create a change document or a long-term design document and the decision and task entries. This skill does not create or edit those documents. Without `docs/template/DESIGN.md`, proceed in the way the user specifies.
 - To keep the proposal as evidence of approval, the user must decide where to preserve it. The closing report in §10 says so.
 
 ## 10. Closing Report

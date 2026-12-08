@@ -3,7 +3,6 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
-import re
 import tempfile
 import time
 import unittest
@@ -1073,8 +1072,13 @@ Translated guidance
             root = Path(directory)
             # Create whatever the template links to, as seen from docs/template/, so
             # the test checks only that a copy in docs/designs/ resolves the same way.
-            for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)\s]*)?\)", text):
-                if "://" in target or target.startswith("/"):
+            # Read the links the way check_relative_links does.
+            searchable = CHECK_DOCS.markdown_searchable_text(text, mask_inline_code=True)
+            destinations = CHECK_DOCS.markdown_link_destinations(searchable)
+            destinations.extend(CHECK_DOCS.markdown_reference_destinations(text))
+            for link in destinations:
+                target = CHECK_DOCS.local_link_path(link)
+                if target is None:
                     continue
                 destination = (root / "docs/template" / target).resolve()
                 if not destination.exists():

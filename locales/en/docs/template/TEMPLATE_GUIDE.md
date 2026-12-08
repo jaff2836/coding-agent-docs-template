@@ -110,7 +110,7 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 
 | Status | Meaning | Action |
 |---|---|---|
-| `missing` | Not present in the target | Add the file from `artifact/` and fill in the project values. |
+| `missing` | Not present in the target | Add the file from `artifact/` and fill in the project values. Add the copyable forms under `docs/template/` (the change templates and the long-term design template) unchanged, and fill in values in the documents copied from them. |
 | `identical` | Already matches the artifact | No action. |
 | `merge` | The target file differs | For policy `merge` (project-owned), keep the existing content and merge in the template sections. For `copy` (template-owned), start from the artifact version and reapply only intentional project edits. |
 | `decision` | The project decides whether to adopt it | Decide whether to add, keep, or remove `LICENSE` under the license rule in §3, and `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md` under step 8. |
