@@ -8,6 +8,38 @@
 
 각 판의 「적용 저장소용 상세」는 템플릿을 적용한 저장소가 그 판으로 올릴 때 바뀐 것과 확인할 것입니다. `v2.0.0` 이전 판은 이 상세만 있습니다. 상세에서 '이 문서'와 문서 이름이 없는 절 번호(§2 등)는 artifact의 `docs/template/TEMPLATE_GUIDE.md`(`v4.0.0` 전에는 `docs/TEMPLATE_GUIDE.md`)를 가리킵니다. 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다. 템플릿 저장소는 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로 원문은 `git diff v1.1 v1.2`처럼 봅니다. `v1.1` 이전 판과 `v1.7.1`은 tag가 없습니다.
 
+## v6.0.0 (미공개 후보) — 장기 설계 양식과 도구 파일 양식, 리뷰 라운드의 `design_gate`, 템플릿 `LICENSE` 검사
+
+- 기본 설치에서 선택 파일 세 개(`docs/10-EXTENSION.md`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)를 빼고 `docs/template/`의 복사용 양식으로 옮겼습니다. 기본 설치 결과와 artifact 경로가 바뀌므로 major입니다.
+- 여러 변경이 공유하는 장기 설계(확장·구조 전환)는 공용 양식 `docs/template/LONG-TERM-DESIGN.md`를 `docs/designs/<이름>.md`로 복사해 씁니다. `refactor`는 장기 설계 문서와 양식이 있는 저장소와 없는 저장소를 모두 처리합니다.
+- 리뷰 라운드에 「수정 방식 검토」와 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤)를 더해, 라운드 안의 수정이 사용자 설계나 공개 계약을 바꿀 때 멈출지 알리고 진행할지를 정합니다.
+- `scripts/check-docs.py`는 루트 `LICENSE`가 템플릿 고지 그대로면 경고하고, 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 있으면 실패합니다.
+- 업그레이드할 때는 `adopt --base-version <적용한 판>`(`v5.0.0`에서 올라오면 `5.0.0`)의 report를 보고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v6.0.0 항목의 절차를 따르세요. `installer.py`, Python 3.12 하한, release manifest `schema_version` 2는 바뀌지 않습니다.
+
+**적용 저장소용 상세**
+
+- 선택 파일 세 개를 기본 설치에서 빼고 `docs/template/`의 복사용 양식(`copy`)으로 옮겼습니다. 기본 설치 결과와 artifact 경로가 바뀌므로 major입니다. artifact inventory는 locale마다 40개로 같습니다.
+
+| 이전 경로(`decide`) | 새 양식(`copy`) | 쓰는 법 |
+|---|---|---|
+| `docs/10-EXTENSION.md` | `docs/template/LONG-TERM-DESIGN.md` | 장기 설계가 있으면 `docs/designs/<이름>.md`로 복사 |
+| `.cursor/BUGBOT.md` | `docs/template/tools/BUGBOT.md` | Cursor Bugbot을 쓰면 `.cursor/BUGBOT.md`로 복사 |
+| `.omp/WATCHDOG.md` | `docs/template/tools/WATCHDOG.md` | OMP advisor를 쓰면 `.omp/WATCHDOG.md`로 복사 |
+
+- 장기 설계: 여러 변경이 계약과 단계별 완료 조건을 공유하는 설계(확장·구조 전환)는 공용 양식 하나를 쓰고 `Kind`로 종류를 적습니다. 복사본은 번호 없이 `docs/designs/<이름>.md`에 두어 PROJECT의 설계 문서 인덱스에 연결합니다. `DESIGN.md` §2·§4·§6, `DOCS_GUIDE.md`, `AGENTS.md`의 「제품·장기 설계와 변경 문서」가 이 문서를 다룹니다. 장기 설계 자체를 취소하거나 대체하면 그 문서의 `Status`도 바꿉니다. `bugfix`·`refactor`는 인덱스가 연결한 장기 설계와 `docs/designs/`의 문서(남아 있는 `docs/10-EXTENSION.md` 포함)를 읽되 `Rejected`·`Superseded`인 문서는 세지 않고, `refactor`는 승인된 설계를 둘 곳을 제안서 9장에 적습니다. `change-design`의 대체 절차도 장기 설계 문서를 다룹니다.
+- 리뷰 라운드: `docs/REVIEW_ROUND.md` §3 3단계 첫머리의 「수정 방식 검토」에서 고칠 finding마다 대안을 비교하고, 대안을 A 사용자 설계·B base 계약·C 새 계약·D 정합·E 표현으로 분류합니다. 새 파라미터 `design_gate`(1~5, 기본값 `3`)가 분류별로 「멈춤」·「알리고 진행」·「그냥 진행」을 정하며, 값이 클수록 더 자주 멈춥니다(`5`가 가장 엄격). 값 `1`은 사용자 설계도 묻지 않고 고치므로 사용자가 라운드에서 지정할 때만 쓰고, 그 지정이 속한 기간이 끝나면 이전 값으로 돌아갑니다. 「알리고 진행」한 수정은 「설계 영향 수정」(`design_impact`) 목록으로 보고합니다. 확정한 값과 사용자의 진행 지시는 라운드 안의 그런 수정에 한해 `AGENTS.md` 변경 설계 절차의 구현 전 합의를 대신하고, 새 production dependency처럼 동의가 필요한 행동은 값과 상관없이 멈춥니다. `review-round` skill의 대체 절차와 `AGENTS.md`의 리뷰 라운드 항목도 같게 맞췄습니다.
+- `scripts/check-docs.py`는 루트 `LICENSE`가 템플릿 자체의 MIT 고지 그대로면 경고하고(exit 0), 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일(`LICENSE.md`, `COPYING` 등)이 있으면 실패합니다. 새로 설치한 저장소는 이 경고로 시작하고, 업그레이드한 저장소는 그동안 통과하던 검사가 실패할 수 있습니다. 프로젝트 라이선스로 바꾸거나, 쓰지 않으면 지우세요(§3).
+- 이 문서에서 `scripts/check-docs.py`의 skill 사본 검사 설명을 바로잡았습니다. `.claude` 사본만 없으면(`--skills agents`) note로 알리고 통과하며, `.agents` 원본이 없거나 skill이 두 경로 모두에 없을 때 실패합니다. `v5.0.0` 항목의 "일부만 없으면 실패"는 이 뜻입니다.
+- 이 문서의 `adopt` status 표에서 `missing`인 복사용 양식은 그대로 추가하고 값은 복사본에서 채운다고 적었고, 8단계와 업그레이드 안내를 새 양식에 맞췄습니다. `REVIEW.md`는 「제품·장기 설계」로 용어를 맞췄습니다.
+- 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
+  1. `adopt --base-version <적용한 판>`을 돌립니다. `v5.0.0`에서 올라오면 `5.0.0`이고, `--skills`로 skill을 뺐다면 같은 값을 줍니다. 없어진 세 경로는 report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다.
+  2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 `tests/test_check_docs.py`는 `docs/template/LONG-TERM-DESIGN.md`가 있어야 통과합니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」은 새 판에 다시 적용하고, 「보존·제외」의 생략은 그대로 둡니다.
+  3. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. `AGENTS.md`(「제품·장기 설계와 변경 문서」 절, 변경 설계 산출물, 리뷰 라운드 항목의 `design_gate` 줄), `README.md`(문서 목록의 장기 설계 양식 줄), `docs/00-PROJECT.md`(§7 문구와 §13 설계 문서 인덱스의 장기 설계 행), `docs/REVIEW.md`(용어), `docs/REVIEW_ROUND.md`(§1 위임 범위, §2 `design_gate`와 값별 처리, §3 3단계 「수정 방식 검토」, §6~§9의 기록·중단·반영)가 대상입니다. 프로젝트가 채운 리뷰어 표와 불변조건은 보존합니다. 옛 `docs/10-EXTENSION.md`를 지우기 전에 이 병합으로 그 파일을 가리키던 링크를 정리하세요.
+  4. 없어진 경로를 처리합니다. `docs/10-EXTENSION.md`는 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 줄바꿈 차이만으로도 나오므로 내용을 확인해, 설계를 채웠으면 그대로 두고 설계 문서 인덱스에 장기 설계 문서로 연결합니다. `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`는 그 도구를 쓰면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 8단계대로 채웁니다.
+  5. 루트 `LICENSE`가 템플릿 고지 그대로면 §3대로 프로젝트 라이선스로 바꾸거나 지웁니다.
+  6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다.
+- `installer.py`는 바뀌지 않았습니다. Python 3.12 하한, installer 명령, release manifest `schema_version` 2는 `v5.0.0`과 같습니다.
+
 ## [v5.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v5.0.0) — `design` skill 이름 변경, installer `--skills`, skill 대체 절차
 
 - 변경 설계 skill `design`의 이름을 `change-design`으로 바꿨습니다. skill 폴더 경로와 호출 이름(`/design` 등)이 바뀌어 적용 저장소의 링크와 호출이 깨질 수 있으므로 major입니다. 정본 문서 `docs/template/DESIGN.md`의 이름과 행동 계약은 그대로입니다.

@@ -50,10 +50,10 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - D-032의 T-085 `change-design`·`review-round`의 대체 절차(GitLab MR !24)는 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). root skill 사본은 통합으로 바로 적용됐습니다.
 - D-033의 T-086 대체 절의 정본 hash 고정과 대체 절 보강(GitLab MR !25)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기, root skill 사본과 root `REVIEW_ROUND.md`는 통합으로 바로 적용됐습니다.
 - D-034의 T-087 installer `--skills` 옵션(설계 GitLab MR !26, 구현 MR !27)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기와 root `AGENTS.md`는 통합으로 바로 적용됐습니다.
-- D-035의 T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`(설계 GitLab MR !29, 구현 MR !31)는 source에 통합됐고(`main` `1069ff6`) 다음 release에서 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
-- D-036의 T-091 `design_gate` 보강(설계 GitLab MR !32, 구현 MR !33)은 source에 통합됐고(`main` `404c1b0`) 다음 release에서 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
-- D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 다음 release에서 공개합니다. 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
-- D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) 다음 release에서 공개합니다. root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
+- D-035의 T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`(설계 GitLab MR !29, 구현 MR !31)는 source에 통합됐고(`main` `1069ff6`) T-095 `v6.0.0`으로 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
+- D-036의 T-091 `design_gate` 보강(설계 GitLab MR !32, 구현 MR !33)은 source에 통합됐고(`main` `404c1b0`) T-095 `v6.0.0`으로 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
+- D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 T-095 `v6.0.0`으로 공개합니다. 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
+- D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) T-095 `v6.0.0`으로 공개합니다. root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.
@@ -118,7 +118,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 
 합의되었지만 아직 완전히 구현되지 않은 목표 구조를 기록합니다. **제안만 있고 합의되지 않은 항목은 여기 두지 않습니다.** 미합의 항목은 §11 Open Questions 또는 §12 Rejected or Deferred Ideas에 두고, 결정이 내려진 뒤에만 이 절로 옮깁니다. 이 절만 읽는 사람은 여기 있는 것을 이미 결정된 것으로 읽습니다.
 
-합의한 구조는 모두 구현되어 §5에 있습니다. 선택형 파일 양식화(D-037)는 source에 통합됐고 다음 release에서 공개합니다. 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
+합의한 구조는 모두 구현되어 §5에 있습니다. 선택형 파일 양식화(D-037)는 source에 통합됐고 T-095 `v6.0.0`으로 공개합니다. 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
 
 ## 7. Transition Plan
 

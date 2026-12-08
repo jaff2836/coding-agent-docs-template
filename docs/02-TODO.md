@@ -14,8 +14,8 @@
 
 ## Current Milestone
 
-- **Name:** 없음
-- **Status:** `v5.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-080~T-087, T-088)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
+- **Name:** `v6.0.0` — 미공개 payload 변경 공개 (T-089, T-091~T-094, T-095)
+- **Status:** In Progress — `v5.0.0` 뒤 GitLab `main`에 통합된 T-089, T-091~T-094를 T-095 `v6.0.0`으로 공개합니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다.
 
 ## 운영 규칙
 
@@ -33,13 +33,14 @@
 
 ## In Progress
 
-없음. 다음 작업은 사용자와 정한 뒤 시작합니다.
+- [ ] **T-095 `v6.0.0` release** — 2026-12-08 사용자가 "배포 준비하자."로 시작했습니다. `main`(`f728c56`)에서 branch `claude/v6.0.0-release-prep`으로 준비합니다.
+  - 바꾼 것: root `CHANGELOG.md`·`CHANGELOG.ko.md`에 `v6.0.0` 미공개 후보 항목, en·ko locale `TEMPLATE_GUIDE.md`의 변경 이력 절을 `v6.0.0` 항목만으로 바꿈(새 major), en·ko와 root 안내 문서의 `Template version` 6.0.0, T-090(skill 사본 검사 설명 정정)을 함께 고침.
+  - 업그레이드 안내는 실제 `v5.0.0` 설치본에 현재 artifact를 적힌 순서대로 반영해 확인했습니다(도구를 지운 경우와 남긴 경우 모두 `check-docs.py`가 `LICENSE` 경고만 내고 통과, 배포 테스트 통과).
+  - 남은 일: 준비 MR의 리뷰·필수 CI·통합, clean clone에서 package와 candidate 검증(`--base-version 5.0.0`), 사용자의 tag·draft·공개, Linux·Windows published 검증과 공개 기록입니다. tag와 공개는 사용자가 합니다.
 
 ## Next
 
-D-035~D-038(T-089, T-091~T-094)은 모두 source에 통합됐고 다음 release에서 공개합니다. release의 등급(변경 문서 §1.5의 14번, 기본 설치 결과가 바뀌어 major 후보)과 시점, 다음 작업은 사용자와 정한 뒤 진행합니다. 새 작업은 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
-
-다음 release note에 적을 것: T-089의 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤. 공개 전에 T-094가 방향을 정함)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `1`과 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091의 `design_gate` 보강(구판 정본에도 대체 정의 적용, 진행 지시 세 가지, 거절 범위), T-092·T-093의 선택형 파일 양식화(기본 설치 결과가 바뀌어 major 후보, 기존 `docs/10-EXTENSION.md` 처리, `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`가 `docs/template/tools/`의 양식이 되어 도구를 쓰면 복사하고 이미 있는 파일은 도구를 쓰는지로 남기거나 지운다는 것)도 더합니다. T-092에서 payload `AGENTS.md`의 설계 절 제목과 산출물 문구, `README.md`, PROJECT 양식의 설계 인덱스가 바뀌었으므로 이 `merge` 정책 파일들은 직접 병합이 필요하다고 적습니다. T-093의 `LICENSE` 검사로, 템플릿 고지를 그대로 둔 저장소는 업그레이드 뒤 `check-docs.py`에서 경고를 받고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패한다는 것도 적습니다.
+T-095 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증, 사용자의 공개, published 검증과 공개 기록 순서로 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -57,7 +58,6 @@ D-035~D-038(T-089, T-091~T-094)은 모두 source에 통합됐고 다음 release�
 
 | 순서 | PR 단위 | 작업 | 선행조건·통합 경계 |
 | --- | --- | --- | --- |
-| 52 | payload MR | **T-090 skill 생략 검사 문장 정정** — MR !28 리뷰 라운드의 인계 항목입니다(head `cb9987e`, base `c5f0825`, 기본 임계값). prview 지적 `4412212876/1`(인라인 `4412213065`, P3, `blocking=true`, 유효·직접 확인): en·ko locale `TEMPLATE_GUIDE.md`의 검사 설명(「교체할 값」 절)과 변경 이력의 v5.0.0 항목, 두 CHANGELOG의 "번들 `SKILL.md`가 일부만 없으면 실패"가 `.claude` 사본만 없는 구성(`--skills agents`)도 실패한다고 읽힙니다. 실제 검사기는 `.claude` 사본이 없으면 note만 남기고 통과합니다(`template/common/scripts/check-docs.py`의 `check_skill_copies`). 완료 조건: 실패하는 경우(`.agents` 원본이 없거나 일부 skill이 두 경로 모두에 없음)와 허용되는 경우(`.claude` 사본만 없음, 번들 전체 없음)를 나눠 적고, locale §6과 CHANGELOG 「적용 저장소용 상세」를 같은 글로 둡니다. | 다음 payload release 전. 공개된 `v5.0.0` 항목의 CHANGELOG 상세를 고칠지 다음 판의 정정으로 둘지 함께 정합니다 |
 
 ## Cancelled
 

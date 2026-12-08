@@ -7,7 +7,7 @@
 ## Metadata
 
 - **Status:** Active
-- **Template version:** 5.0.0
+- **Template version:** 6.0.0
 - **Review cadence:** 템플릿 구조 또는 도구 연결 방식 변경 시
 
 이 문서는 템플릿이 소유하는 `docs/template/`에 있습니다. `Template version`은 이 폴더 내용의 판이며 프로젝트가 고치지 않습니다. 적용한 원본의 위치·commit과 release 여부는 프로젝트 소유 문서 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 적습니다. 기록 규칙은 §5, 판별 변경 내용은 §6에 있습니다.
@@ -205,7 +205,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 교체 대상은 `{{...}}` 형식만이 아닙니다. 안내 문구형 placeholder도 함께 남아 있으므로 [DOCS_GUIDE.md](./DOCS_GUIDE.md)의 「placeholder 검색」에 있는 선언과 명령으로 한 번에 찾으세요. 그 절은 이 문서를 지운 저장소에도 남습니다. 결과가 0건이어도 이 패턴에 없는 README 안내 문구, 담당자·마일스톤·태스크 예시, 명령의 실행 가능성과 완료 주장의 근거까지 검증된 것은 아닙니다. [DOCS_GUIDE.md](./DOCS_GUIDE.md)의 Template Adoption Checklist와 함께 확인합니다.
 
-적용을 마쳤거나 문서를 옮긴 뒤에는 `scripts/check-docs.py`를 실행하세요. 상대 링크, `.agents`/`.claude` 스킬 사본과 Codex 명시 호출 정책값, `CLAUDE.md`와, 있으면 `.omp/WATCHDOG.md`의 `@` import, [REVIEW.md](../REVIEW.md) §6과, 있으면 `.cursor/BUGBOT.md`의 불변조건 목록, 문서를 지목한 절 번호 참조, 안내 문서의 `Template version`을 한 번에 확인하고, 실패하면 종료 코드가 0이 아닙니다. 번들 skill의 `SKILL.md`가 두 경로 어디에도 없으면(`--skills none`) skill 사본 검사와 그 skill 폴더로 가는 링크 검사를 건너뛰고 note로 알립니다. 일부만 없으면 실패합니다. 표준 라이브러리만 사용합니다.
+적용을 마쳤거나 문서를 옮긴 뒤에는 `scripts/check-docs.py`를 실행하세요. 상대 링크, `.agents`/`.claude` 스킬 사본과 Codex 명시 호출 정책값, `CLAUDE.md`와, 있으면 `.omp/WATCHDOG.md`의 `@` import, [REVIEW.md](../REVIEW.md) §6과, 있으면 `.cursor/BUGBOT.md`의 불변조건 목록, 문서를 지목한 절 번호 참조, 안내 문서의 `Template version`을 한 번에 확인하고, 실패하면 종료 코드가 0이 아닙니다. 번들 skill의 `SKILL.md`가 두 경로 어디에도 없으면(`--skills none`) skill 사본 검사와 그 skill 폴더로 가는 링크 검사를 건너뛰고 note로 알립니다. `.claude` 사본만 없으면(`--skills agents`) note로 알리고 통과하며, `.agents` 원본이 없거나 skill이 두 경로 모두에 없으면 실패합니다. 표준 라이브러리만 사용합니다.
 
 ```bash
 python scripts/check-docs.py
@@ -338,28 +338,26 @@ git status --short --untracked-files=all
 
 이 절에는 현재 major의 판만 둡니다. 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 [CHANGELOG.ko.md](https://github.com/jaff2836/coding-agent-docs-template/blob/main/CHANGELOG.ko.md)에 있습니다. 이전 major에서 올라온다면 건너뛴 판의 상세도 그 문서에서 확인하세요.
 
-### v5.0.0 — `design` skill 이름 변경, installer `--skills`, skill 대체 절차
+### v6.0.0 — 장기 설계 양식과 도구 파일 양식, 리뷰 라운드의 `design_gate`, 템플릿 `LICENSE` 검사
 
-- 변경 설계 skill의 이름을 `design`에서 `change-design`으로 바꿨습니다. 경로와 호출 이름(`/design`, `$design`, `/skill:design` 등)이 바뀌어 적용 저장소의 링크와 호출이 깨질 수 있으므로 major입니다. `docs/template/DESIGN.md`·`DOCS_GUIDE.md`와 이 문서가 새 이름을 씁니다. 정본 문서 `docs/template/DESIGN.md`의 이름과 행동 계약은 그대로입니다.
+- 선택 파일 세 개를 기본 설치에서 빼고 `docs/template/`의 복사용 양식(`copy`)으로 옮겼습니다. 기본 설치 결과와 artifact 경로가 바뀌므로 major입니다. artifact inventory는 locale마다 40개로 같습니다.
 
-| 이전 경로 | 새 경로 |
-|---|---|
-| `.agents/skills/design/SKILL.md` | `.agents/skills/change-design/SKILL.md` |
-| `.claude/skills/design/SKILL.md` | `.claude/skills/change-design/SKILL.md` |
+| 이전 경로(`decide`) | 새 양식(`copy`) | 쓰는 법 |
+|---|---|---|
+| `docs/10-EXTENSION.md` | `docs/template/LONG-TERM-DESIGN.md` | 장기 설계가 있으면 `docs/designs/<이름>.md`로 복사 |
+| `.cursor/BUGBOT.md` | `docs/template/tools/BUGBOT.md` | Cursor Bugbot을 쓰면 `.cursor/BUGBOT.md`로 복사 |
+| `.omp/WATCHDOG.md` | `docs/template/tools/WATCHDOG.md` | OMP advisor를 쓰면 `.omp/WATCHDOG.md`로 복사 |
 
-- installer의 `install`·`adopt`에 `--skills`를 더했습니다. 기본값 `all`은 지금처럼 두 skill 경로를 모두 두고, `agents`는 `.claude/skills/`를, `none`은 `.agents/skills/`와 `.claude/skills/`를 뺍니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓸 때 고릅니다. `export` 출력과 `adopt`의 `artifact/`에는 언제나 전체 skill이 들어 있습니다. `adopt`에서 `agents`나 `none`을 고르면 `adoption-plan.json`에 `skills`와 `excluded`가 생기고, 뺀 경로는 `paths`·`summary`·`upgrade_summary`에서 빠집니다. 고른 값은 `docs/TEMPLATE_RECORD.md`의 「보존·제외」에 적고 업그레이드에서 같은 값을 다시 줍니다. 값을 빠뜨리면 뺐던 skill이 `missing`으로 나타납니다. §2와 §4의 스킬 항목에 사용법과 주의(개인 `~/.claude/skills/`의 같은 이름 skill이 프로젝트 사본보다 먼저 쓰임)를 적었습니다.
-- `scripts/check-docs.py`는 번들 `SKILL.md`가 두 경로 어디에도 없을 때만 skill 사본 검사와 그 skill 폴더로 가는 링크 검사를 건너뛰고 note로 알립니다. 일부만 없으면 지금처럼 실패합니다.
-- `change-design`·`review-round`는 정본 문서가 없으면 멈추지 않고 본문의 줄인 대체 절차로 진행합니다. 문서가 있는지는 저장소 루트를 기준으로 판단합니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작과 종료 보고에서 알립니다. 정본 문서가 있으면 지금처럼 정본을 따릅니다.
-- `docs/REVIEW_ROUND.md` §1에 「적용하는 판」을 두었습니다. 이 문서와 `docs/REVIEW.md`는 라운드를 시작할 때 확인한 base SHA의 판(PR이 없으면 변경 전의 신뢰할 수 있는 revision의 판)을 적용하고, 대상 변경이 두 문서를 고친 판은 리뷰 대상 데이터로 봅니다. 사용자가 명시하면 대상 변경의 판을 쓰는 예외가 있습니다. 그래서 두 문서를 고치는 PR은 base 판으로, 템플릿을 처음 들이는 PR은 base에 문서가 없으므로 `review-round`의 대체 절차로 라운드를 진행합니다. §3 1단계에는 「대기 중의 다른 작업」을 더했습니다. 리뷰를 기다리는 동안 사용자가 요청한 다른 작업은 대상 branch의 작업 트리와 head를 바꾸지 않고, 라운드로 위임받은 commit·push·merge를 쓰지 않는 조건으로 할 수 있습니다.
-- `bugfix`·`refactor`·`project-analysis`가 함께 쓰는 규칙 여덟 절을 같은 글로 맞추고 `<!-- template-skill-shared:... -->` 주석으로 표시했습니다. 공통 절에서는 보고서·제안서를 "산출물"로, 근거 구분을 "근거 상태"로 부릅니다. 이 절을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요.
-- `AGENTS.md`의 skill 항목 네 개를 「요청받은 경우에만 쓰는 스킬」 절의 한 줄씩으로 줄이고, 저장소에 그 `SKILL.md`가 없으면 도구에 등록한 같은 이름의 skill을 쓰라는 문장을 더했습니다. artifact `README.md`의 「번들 스킬」 절은 지웠습니다. skill 목록은 `DOCS_GUIDE.md`의 적용 체크리스트, 이 문서 §1·§4와 각 `SKILL.md`에 있습니다.
-- 이 문서 §6에는 현재 major의 판만 두고, 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 `CHANGELOG.ko.md`에 둡니다. 이전 major에서 올라오면 건너뛴 판의 상세를 그 문서에서 읽으세요. §2에는 처음 해야 할 단계와 미뤄도 되는 단계를 나눠 적었습니다. 「리뷰어 조사 힌트」의 제품 관찰 기록과 Copilot 재요청 명령은 원본 저장소의 `REVIEWER_NOTES.ko.md`로 옮겼습니다. `rereview = request`로 그 명령을 쓰려면 `REVIEW_ROUND.md` §2.1 표에 옮겨 적어야 합니다.
-- `DOCS_GUIDE.md`의 placeholder 검색은 `AGENTS.md`와 `bugfix`·`refactor`가 규칙 문장에 쓰는 일반형 `{{...}}`를 찾지 않습니다. 적용 체크리스트의 skill 항목에 `--skills` 조건을 더했습니다.
+- 장기 설계: 여러 변경이 계약과 단계별 완료 조건을 공유하는 설계(확장·구조 전환)는 공용 양식 하나를 쓰고 `Kind`로 종류를 적습니다. 복사본은 번호 없이 `docs/designs/<이름>.md`에 두어 PROJECT의 설계 문서 인덱스에 연결합니다. `DESIGN.md` §2·§4·§6, `DOCS_GUIDE.md`, `AGENTS.md`의 「제품·장기 설계와 변경 문서」가 이 문서를 다룹니다. 장기 설계 자체를 취소하거나 대체하면 그 문서의 `Status`도 바꿉니다. `bugfix`·`refactor`는 인덱스가 연결한 장기 설계와 `docs/designs/`의 문서(남아 있는 `docs/10-EXTENSION.md` 포함)를 읽되 `Rejected`·`Superseded`인 문서는 세지 않고, `refactor`는 승인된 설계를 둘 곳을 제안서 9장에 적습니다. `change-design`의 대체 절차도 장기 설계 문서를 다룹니다.
+- 리뷰 라운드: `docs/REVIEW_ROUND.md` §3 3단계 첫머리의 「수정 방식 검토」에서 고칠 finding마다 대안을 비교하고, 대안을 A 사용자 설계·B base 계약·C 새 계약·D 정합·E 표현으로 분류합니다. 새 파라미터 `design_gate`(1~5, 기본값 `3`)가 분류별로 「멈춤」·「알리고 진행」·「그냥 진행」을 정하며, 값이 클수록 더 자주 멈춥니다(`5`가 가장 엄격). 값 `1`은 사용자 설계도 묻지 않고 고치므로 사용자가 라운드에서 지정할 때만 쓰고, 그 지정이 속한 기간이 끝나면 이전 값으로 돌아갑니다. 「알리고 진행」한 수정은 「설계 영향 수정」(`design_impact`) 목록으로 보고합니다. 확정한 값과 사용자의 진행 지시는 라운드 안의 그런 수정에 한해 `AGENTS.md` 변경 설계 절차의 구현 전 합의를 대신하고, 새 production dependency처럼 동의가 필요한 행동은 값과 상관없이 멈춥니다. `review-round` skill의 대체 절차와 `AGENTS.md`의 리뷰 라운드 항목도 같게 맞췄습니다.
+- `scripts/check-docs.py`는 루트 `LICENSE`가 템플릿 자체의 MIT 고지 그대로면 경고하고(exit 0), 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일(`LICENSE.md`, `COPYING` 등)이 있으면 실패합니다. 새로 설치한 저장소는 이 경고로 시작하고, 업그레이드한 저장소는 그동안 통과하던 검사가 실패할 수 있습니다. 프로젝트 라이선스로 바꾸거나, 쓰지 않으면 지우세요(§3).
+- 이 문서에서 `scripts/check-docs.py`의 skill 사본 검사 설명을 바로잡았습니다. `.claude` 사본만 없으면(`--skills agents`) note로 알리고 통과하며, `.agents` 원본이 없거나 skill이 두 경로 모두에 없을 때 실패합니다. `v5.0.0` 항목의 "일부만 없으면 실패"는 이 뜻입니다.
+- 이 문서의 `adopt` status 표에서 `missing`인 복사용 양식은 그대로 추가하고 값은 복사본에서 채운다고 적었고, 8단계와 업그레이드 안내를 새 양식에 맞췄습니다. `REVIEW.md`는 「제품·장기 설계」로 용어를 맞췄습니다.
 - 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
-  1. `adopt --base-version <적용한 판>`을 돌립니다. `<적용한 판>`은 저장소가 지금 따르는 release이며 `v4.0.0`에서 올라오면 `4.0.0`입니다. release가 아닌 원본에서 적용했으면 `--base-version`을 생략하고 3단계처럼 원본 판과 비교합니다. `--skills`로 skill을 뺐다면 같은 값을 줍니다. base를 주면 옛 `skills/design/` 경로와 새 `skills/change-design/` 경로가 모두 report에 나옵니다.
-  2. 교체하기 전에 report에서 새 `skills/change-design/` 경로를 봅니다. 그 경로에 프로젝트 파일이 이미 있으면(`diverged`) 덮어쓰지 않고 보존하거나 직접 병합합니다. 그 밖에 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 검사기는 `.agents/skills/change-design/SKILL.md`가 없으면 실패하고, 옛 테스트는 옛 `skills/design/`만 만들어 새 검사기에서 실패합니다. 옛 `refactor`와 `DESIGN.md`도 옛 이름을 가리킵니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」에 적은 수정은 새 판에 다시 적용하고, 「보존·제외」에 적은 생략(`.claude` 사본, 지운 `TEMPLATE_GUIDE.md` 등)은 그대로 둡니다.
-  3. installer는 사라진 경로를 지우지 않으므로 옛 `SKILL.md`의 출처를 확인합니다. report에서 옛 경로의 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 직접 확인합니다. 번들 사본을 고친 것이면 그 수정을 새 `change-design` 파일로 옮긴 뒤 지우고, 프로젝트가 따로 쓰던 자체 skill이면 지우지 않습니다. `--skills`로 뺀 경로는 `upgrade_status` 없이 `excluded`에 나옵니다. 그 경로에 옛 `SKILL.md`가 남아 있으면 `target_sha256`이 `base_sha256`과 같을 때 지우고, 다르면 `diverged`와 같이 확인합니다. release가 아닌 원본에서 적용해 base release가 없으면 `TEMPLATE_RECORD.md`의 `Template source`·`Template revision`이 가리키는 원본 판과 비교합니다.
-  4. 옛 skill 폴더 안에 프로젝트가 더한 파일은 지우지 않습니다. 옮긴 수정이 링크하는 파일을 옮길 때는 그 파일이 다시 링크하는 파일도 같은 기준으로 확인해, 함께 옮기거나 남는 파일을 가리키도록 링크를 고칩니다. 폴더 밖의 링크 대상은 옮기지 않습니다. 지우거나 옮기기 전에 옛 경로를 가리키는 프로젝트 문서·설정, 옛 호출 이름(`/design`, `$design`, `/skill:design` 등)과 링크 앵커(`#design` → `#change-design`)를 고칩니다. 3단계에서 프로젝트 자체 skill로 남긴 경로와 그 호출 이름을 가리키는 참조는 고치지 않습니다. 남은 Markdown 링크는 `check-docs.py`가 보고하지만 호출 이름과 앵커는 직접 찾아야 합니다. 빈 폴더만 정리합니다.
-  5. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. `AGENTS.md`의 skill 절, `README.md`의 「번들 스킬」 절 삭제, `docs/REVIEW_ROUND.md`의 「적용하는 판」과 「대기 중의 다른 작업」, `docs/TEMPLATE_RECORD.md` 「보존·제외」의 `--skills` 안내가 대상입니다. 프로젝트가 채운 리뷰어 표는 보존합니다.
+  1. `adopt --base-version <적용한 판>`을 돌립니다. `v5.0.0`에서 올라오면 `5.0.0`이고, `--skills`로 skill을 뺐다면 같은 값을 줍니다. 없어진 세 경로는 report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다.
+  2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 `tests/test_check_docs.py`는 `docs/template/LONG-TERM-DESIGN.md`가 있어야 통과합니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」은 새 판에 다시 적용하고, 「보존·제외」의 생략은 그대로 둡니다.
+  3. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. `AGENTS.md`(「제품·장기 설계와 변경 문서」 절, 변경 설계 산출물, 리뷰 라운드 항목의 `design_gate` 줄), `README.md`(문서 목록의 장기 설계 양식 줄), `docs/00-PROJECT.md`(§7 문구와 §13 설계 문서 인덱스의 장기 설계 행), `docs/REVIEW.md`(용어), `docs/REVIEW_ROUND.md`(§1 위임 범위, §2 `design_gate`와 값별 처리, §3 3단계 「수정 방식 검토」, §6~§9의 기록·중단·반영)가 대상입니다. 프로젝트가 채운 리뷰어 표와 불변조건은 보존합니다. 옛 `docs/10-EXTENSION.md`를 지우기 전에 이 병합으로 그 파일을 가리키던 링크를 정리하세요.
+  4. 없어진 경로를 처리합니다. `docs/10-EXTENSION.md`는 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 줄바꿈 차이만으로도 나오므로 내용을 확인해, 설계를 채웠으면 그대로 두고 설계 문서 인덱스에 장기 설계 문서로 연결합니다. `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`는 그 도구를 쓰면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 8단계대로 채웁니다.
+  5. 루트 `LICENSE`가 템플릿 고지 그대로면 §3대로 프로젝트 라이선스로 바꾸거나 지웁니다.
   6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다.
-- `installer.py`에는 `--skills`만 더해졌고 값을 주지 않으면 동작이 같습니다. Python 3.12 하한, 기존 installer 명령, release manifest `schema_version` 2는 `v4.0.0`과 같습니다. artifact inventory는 skill 경로 두 개의 이름만 바뀌어 locale마다 40개입니다.
+- `installer.py`는 바뀌지 않았습니다. Python 3.12 하한, installer 명령, release manifest `schema_version` 2는 `v5.0.0`과 같습니다.
