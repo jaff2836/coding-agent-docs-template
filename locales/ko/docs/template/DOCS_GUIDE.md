@@ -123,7 +123,7 @@
 
 ## Metadata Convention
 
-프로젝트 소유 문서의 `Status`, `Owner`, `Last reviewed`, `Review cadence`는 문서 자체의 상태·책임을 나타냅니다. `docs/template/`의 안내 문서는 템플릿이 정한 `Status`와 `Review cadence`만 두고 프로젝트가 고치지 않습니다. 복사용 양식(변경 양식과 장기 설계 양식)의 필드는 복사본에서 채웁니다. 변경 문서는 요청 출처, 상위 설계, 승인 근거, 검증 대상 revision을 역할에 맞게 추가합니다. 원본 템플릿의 안내 문구와 placeholder는 적용 시 채웁니다.
+프로젝트 소유 문서의 `Status`, `Owner`, `Last reviewed`, `Review cadence`는 문서 자체의 상태·책임을 나타냅니다. `docs/template/`의 안내 문서는 템플릿이 정한 `Status`와 `Review cadence`만 두고 프로젝트가 고치지 않습니다. 복사용 양식(변경 양식, 장기 설계 양식, 도구 파일 양식)의 필드는 복사본에서 채웁니다. 변경 문서는 요청 출처, 상위 설계, 승인 근거, 검증 대상 revision을 역할에 맞게 추가합니다. 원본 템플릿의 안내 문구와 placeholder는 적용 시 채웁니다.
 
 - `Template version`: `docs/template/`의 두 안내 문서에만 있는 폴더 내용의 판. 폴더를 바꾸면 함께 바뀌므로 프로젝트 기록에 다시 적지 않음.
 - `Template source`, `Template revision`, `Template release`: [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 적는 원본 위치, 복사한 원본 commit의 전체 SHA, release 여부. revision은 적용 프로젝트의 HEAD가 아님. 미커밋 변경을 포함하거나 확인 불가이면 revision에 `미확정`과 기준·추가 변경을, tag 이후 commit이나 tag 없는 원본이면 release에 `미릴리스 (...)`를 기록.

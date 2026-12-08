@@ -59,7 +59,7 @@ disable-model-invocation: true
 
 - 문서의 절은 헤딩 이름으로 찾습니다. 번호가 달라졌어도 이름이 같은 절을 씁니다.
 - 장기 설계 문서는 `docs/00-PROJECT.md`의 설계 문서 인덱스 절이 장기 설계(확장·구조 전환)로 연결한 문서와 `docs/designs/` 아래의 문서입니다. 예전 경로인 `docs/10-EXTENSION.md`가 남아 있으면 같은 문서로 읽습니다. Status가 `Rejected`나 `Superseded`인 문서는 장기 설계 문서로 세지 않습니다. 그 단계는 앞으로 하려는 것이 아니며, 그 문서는 기각·대체된 방향의 이력으로만 읽습니다. 하나도 없으면 없는 대로 진행합니다.
-- `docs/02-TODO.md`의 Completed·Cancelled 항목, `docs/template/` 아래의 복사용 양식(변경 양식과 장기 설계 양식), 자리 표시용 `T-001`·`D-001` 같은 예시는 계획이나 결정으로 세지 않습니다.
+- `docs/02-TODO.md`의 Completed·Cancelled 항목, `docs/template/` 아래의 복사용 양식(변경 양식, 장기 설계 양식, 도구 파일 양식), 자리 표시용 `T-001`·`D-001` 같은 예시는 계획이나 결정으로 세지 않습니다.
 
 ### 3.2 이 스킬이 더 쓰는 출처
 

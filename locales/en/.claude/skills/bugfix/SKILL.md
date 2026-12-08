@@ -59,7 +59,7 @@ For each item, use the document when it exists and confirm from the code when it
 
 - Locate document sections by heading name. When the numbering has changed, use the section with the same name.
 - Long-term design documents are the documents that the design document index section of `docs/00-PROJECT.md` links as long-term designs (extension or structural transition) and the documents under `docs/designs/`. When the older path `docs/10-EXTENSION.md` remains, read it as the same kind of document. Do not count a document whose Status is `Rejected` or `Superseded` as a long-term design document: its phases are not planned work, and read it only as history of a rejected or replaced direction. When there are none, proceed without them.
-- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms under `docs/template/` (the change templates and the long-term design template), or placeholder examples such as `T-001` and `D-001` as plans or decisions.
+- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms under `docs/template/` (the change templates, the long-term design template, and the tool file templates), or placeholder examples such as `T-001` and `D-001` as plans or decisions.
 
 ### 3.2 Sources This Skill Adds
 

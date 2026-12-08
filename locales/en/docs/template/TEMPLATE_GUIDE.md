@@ -109,7 +109,7 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 
 | Status | Meaning | Action |
 |---|---|---|
-| `missing` | Not present in the target | Add the file from `artifact/` and fill in the project values. Add the copyable forms under `docs/template/` (the change templates and the long-term design template) unchanged, and fill in values in the documents copied from them. |
+| `missing` | Not present in the target | Add the file from `artifact/` and fill in the project values. Add the copyable forms under `docs/template/` (the change templates, the long-term design template, and the tool file templates) unchanged, and fill in values in the documents copied from them. |
 | `identical` | Already matches the artifact | No action. |
 | `merge` | The target file differs | For policy `merge` (project-owned), keep the existing content and merge in the template sections. For `copy` (template-owned), start from the artifact version and reapply only intentional project edits. |
 | `decision` | The project decides whether to adopt it | Decide whether to add, keep, or remove `LICENSE` under the license rule in §3. |
@@ -232,7 +232,7 @@ The checker does not implement all of CommonMark; it interprets only the followi
 | `{{TEST_COMMAND}}` | Test command |
 | `{{LINT_COMMAND}}` | Lint command |
 | `{{TYPECHECK_COMMAND}}` | Type-check command |
-| `{{PROJECT_INVARIANT_1}}`, `{{PROJECT_INVARIANT_2}}` | Project-specific rules that must hold. Use the same content in [REVIEW.md](../REVIEW.md) §6 and, if you use Bugbot, in `.cursor/BUGBOT.md` |
+| `{{PROJECT_INVARIANT_1}}`, `{{PROJECT_INVARIANT_2}}` | Project-specific rules that must hold. Use the same content in [REVIEW.md](../REVIEW.md) §6 and, if you use Bugbot, in `.cursor/BUGBOT.md`. Keep them for copying in `docs/template/tools/BUGBOT.md` |
 
 - Mark unused commands `N/A` and record the reason in [AGENTS.md](../../AGENTS.md). Do not leave nonexistent commands looking like runnable examples.
 - Replace `Adapt to the project`, `Describe as appropriate for the project`, `Customize for the project`, `YYYY-MM-DD`, and owner, milestone, and task examples with actual information.

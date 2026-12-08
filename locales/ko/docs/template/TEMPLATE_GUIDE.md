@@ -109,7 +109,7 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 
 | status | 의미 | 처리 |
 |---|---|---|
-| `missing` | 대상에 없음 | `artifact/`의 파일을 추가하고 프로젝트 값을 채웁니다. `docs/template/`의 복사용 양식(변경 양식과 장기 설계 양식)은 그대로 추가하고, 값은 양식을 복사한 문서에서 채웁니다. |
+| `missing` | 대상에 없음 | `artifact/`의 파일을 추가하고 프로젝트 값을 채웁니다. `docs/template/`의 복사용 양식(변경 양식, 장기 설계 양식, 도구 파일 양식)은 그대로 추가하고, 값은 양식을 복사한 문서에서 채웁니다. |
 | `identical` | 이미 artifact와 같음 | 조치하지 않습니다. |
 | `merge` | 대상 파일이 다름 | policy가 `merge`(프로젝트 소유)면 기존 내용을 보존하고 템플릿 절을 병합합니다. `copy`(템플릿 소유)면 artifact 판에서 시작해 의도한 프로젝트 수정만 다시 적용합니다. |
 | `decision` | 채택 여부를 프로젝트가 결정 | `LICENSE`는 §3의 라이선스 규칙에 따라 추가·유지·삭제를 정합니다. |
@@ -232,7 +232,7 @@ python -m unittest discover -s tests -p 'test_check_docs.py' -v
 | `{{TEST_COMMAND}}` | 테스트 명령 |
 | `{{LINT_COMMAND}}` | 린트 명령 |
 | `{{TYPECHECK_COMMAND}}` | 타입 검사 명령 |
-| `{{PROJECT_INVARIANT_1}}`, `{{PROJECT_INVARIANT_2}}` | 반드시 지켜야 할 프로젝트 고유 규칙. [REVIEW.md](../REVIEW.md) §6에, Bugbot을 쓰면 `.cursor/BUGBOT.md`에도 같은 내용으로 |
+| `{{PROJECT_INVARIANT_1}}`, `{{PROJECT_INVARIANT_2}}` | 반드시 지켜야 할 프로젝트 고유 규칙. [REVIEW.md](../REVIEW.md) §6에, Bugbot을 쓰면 `.cursor/BUGBOT.md`에도 같은 내용으로. `docs/template/tools/BUGBOT.md`에서는 복사용으로 유지 |
 
 - 사용하지 않는 명령은 `N/A`로 표시하고 [AGENTS.md](../../AGENTS.md)에 이유를 남깁니다. 존재하지 않는 명령을 실행 가능한 예시처럼 남기지 마세요.
 - `프로젝트에 맞게 작성`, `YYYY-MM-DD`, 담당자·마일스톤·태스크 예시도 실제 정보로 바꿉니다.
