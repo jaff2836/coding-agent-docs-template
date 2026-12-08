@@ -43,7 +43,7 @@ Copyable templates are in `docs/template/changes/`. Keep the combined, split, an
 
 In both formats, link the decision and canonical location from [00-PROJECT.md](../00-PROJECT.md) §8, and add one change-level item to [02-TODO.md](../02-TODO.md). Do not duplicate design details in both places. When a PLAN exists, manage detailed work and verification status for that change only in the PLAN, and leave only links and integration-level information in the global TODO.
 
-If a decision affects review judgments, update both [REVIEW.md](../REVIEW.md) §6 Project-specific Invariants or §9 Accepted Deferrals and the corresponding copy in `.cursor/BUGBOT.md`. Existing commit authority rules still apply.
+If a decision affects review judgments, update [REVIEW.md](../REVIEW.md) §6 Project-specific Invariants or §9 Accepted Deferrals, and the corresponding copy in `.cursor/BUGBOT.md` when it exists. Existing commit authority rules still apply.
 
 ## 3. Stages
 

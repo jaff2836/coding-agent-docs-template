@@ -1,6 +1,6 @@
 # Bugbot Review Rules
 
-Bugbot은 이 파일만 프로젝트 리뷰 규칙으로 읽습니다. 그래서 [`docs/REVIEW.md`](../docs/REVIEW.md)의 판정 기준을 아래에 복제합니다. 두 문서가 충돌하면 `docs/REVIEW.md`가 canonical입니다. 정책을 바꿀 때는 두 파일을 함께 수정하세요.
+Bugbot은 이 파일만 프로젝트 리뷰 규칙으로 읽습니다. 그래서 `docs/REVIEW.md`의 판정 기준을 아래에 복제합니다. 두 문서가 충돌하면 `docs/REVIEW.md`가 canonical입니다. 정책을 바꿀 때는 두 파일을 함께 수정하세요.
 
 ## 언어
 

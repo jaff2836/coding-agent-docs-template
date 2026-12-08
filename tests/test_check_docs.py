@@ -97,7 +97,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         )
         for path, content in ROOT_COPY_FIXTURES.items():
             COMMON_TESTS.write(root, path, content)
-            COMMON_TESTS.write(root, "locales/ko/" + path, content)
+            COMMON_TESTS.write(root, self.payload_path(path), content)
         for path, header in README_FIXTURES.items():
             COMMON_TESTS.write(
                 root, path,
@@ -107,6 +107,11 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         root.joinpath("locales/manifest.json").write_bytes(
             REPOSITORY_ROOT.joinpath("locales/manifest.json").read_bytes()
         )
+
+    def payload_path(self, path: str) -> str:
+        # The root Bugbot copy in use is compared with its template (D-037).
+        moved = {".cursor/BUGBOT.md": "docs/template/tools/BUGBOT.md"}
+        return "locales/ko/" + moved.get(path, path)
 
     def edit(self, root: Path, path: str, old: str, new: str) -> None:
         target = root / path
@@ -318,8 +323,8 @@ class MaintainerCheckDocsTests(unittest.TestCase):
                 result, stdout, stderr = self.run_wrapper(root, [])
                 self.assertEqual(result, 1)
                 self.assertIn(
-                    "Root copy %s differs from locales/ko/%s outside "
-                    "project-owned sections at line %d" % (path, path, line),
+                    "Root copy %s differs from %s outside "
+                    "project-owned sections at line %d" % (path, self.payload_path(path), line),
                     stderr,
                 )
                 self.assertNotIn("All checks passed", stdout)

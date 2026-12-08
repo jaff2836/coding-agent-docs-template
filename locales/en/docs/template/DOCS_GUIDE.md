@@ -29,16 +29,17 @@ The root [README.md](../../README.md) contains project usage instructions for th
 | [`pr-review`](../../.agents/skills/pr-review/SKILL.md) | Static review of a named PR and publication of the review | Explicit user invocation |
 | [CI.md](../CI.md) | Runner-agnostic quality gate order and integration verification | Connecting CI or aligning it with local gates |
 | [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md) | Boundaries and maintenance rules for optional project release notes | Introducing or updating a project changelog |
+| [tools/BUGBOT.md](./tools/BUGBOT.md) and [tools/WATCHDOG.md](./tools/WATCHDOG.md) (optional) | Copyable templates for `.cursor/BUGBOT.md` (Cursor Bugbot) and `.omp/WATCHDOG.md` (OMP advisor) | When adding that tool |
 
 The [CHANGE](./changes/01-CHANGE.md), [INTENT](./changes/01-INTENT.md), [SPEC](./changes/02-SPEC.md), and [PLAN](./changes/03-PLAN.md) files in `docs/template/changes/` are one set of copyable templates. Keep all four files when applying the template to a project. Manage an actual change in a separate change-ID folder, and copy only the format appropriate to that change's scale. Do not count the templates themselves as approved designs or incomplete work. The same applies to the long-term design template [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md); copy it to `docs/designs/<name>.md` when you use it.
 
 ## Template-Owned Folder
 
-The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, and [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)), the change templates, and the long-term design template are owned by the template (`copy`). All other documents are owned by the project.
+The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, and [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)), the change templates, the long-term design template, and the tool file templates (`tools/`) are owned by the template (`copy`). All other documents are owned by the project.
 
 - Keep this folder byte-identical to the artifact. An upgrade replaces the files in this folder with the new artifact version; do not put project files in this folder.
 - Two differences are allowed: deleting `TEMPLATE_GUIDE.md`, and the edits recorded under "Changes to template-owned files" in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md). On upgrade, start each edited file from the artifact version and reapply those edits.
-- Documents in this folder do not link to files that may be deleted (`LICENSE`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`, and `TEMPLATE_GUIDE.md`), and do not put a section number after such a path or file name. When deleting one of those files, clean up links only in project-owned documents.
+- Documents in this folder do not link to files that may be deleted (`LICENSE` and `TEMPLATE_GUIDE.md`) or to tool files that exist only after copying their templates (`.cursor/BUGBOT.md` and `.omp/WATCHDOG.md`), and do not put a section number after such a path or file name. When deleting one of those files, clean up links only in project-owned documents.
 - Keep the values the project fills in (the template source, revision, release status, and adoption details) in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md). `Template version` in this folder is the version of the folder's contents, and the project does not change it.
 
 ## Numbers and File Count
@@ -122,7 +123,7 @@ A remote repository, PR, and CI are optional. Record the adopting project's inte
 
 ## Metadata Convention
 
-`Status`, `Owner`, `Last reviewed`, and `Review cadence` in project-owned documents describe the document's own status and responsibility. Guide documents in `docs/template/` carry only the `Status` and `Review cadence` set by the template, and the project does not change them. Fields in the copy templates (the change templates and the long-term design template) are filled in their copies. Change documents add the request source, parent design, approval evidence, and verification target revision as appropriate to their roles. Fill in guidance text and placeholders from the original template during adoption.
+`Status`, `Owner`, `Last reviewed`, and `Review cadence` in project-owned documents describe the document's own status and responsibility. Guide documents in `docs/template/` carry only the `Status` and `Review cadence` set by the template, and the project does not change them. Fields in the copy templates (the change templates, the long-term design template, and the tool file templates) are filled in their copies. Change documents add the request source, parent design, approval evidence, and verification target revision as appropriate to their roles. Fill in guidance text and placeholders from the original template during adoption.
 
 - `Template version`: The version of the folder's contents, present only in the two guide documents in `docs/template/`. It changes when the folder is replaced, so do not repeat it in the project record.
 - `Template source`, `Template revision`, `Template release`: The original location, the full SHA of the copied source commit, and whether it is a release, recorded in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md). The revision is not the adopting project's HEAD. If uncommitted changes are included or the revision cannot be verified, record `Unconfirmed` with the baseline and additional changes in the revision; for a commit after a tag or a source with no tag, record `Unreleased (...)` in the release.

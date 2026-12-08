@@ -166,19 +166,18 @@ class LocaleFixtureTests(unittest.TestCase):
         original = design.read_text(encoding="utf-8")
         guide = "links to deletable docs/template/TEMPLATE_GUIDE.md"
         cases = (
-            ("[Bugbot](../../.cursor/BUGBOT.md#x)", "links to deletable .cursor/BUGBOT.md"),
+            ("[라이선스](../../LICENSE#x)", "links to deletable LICENSE"),
             ("[라이선스](../../LICENSE)", "links to deletable LICENSE"),
             ("[가이드](./TEMPLATE_GUIDE.md)", guide),
             # The artifact checker also follows these forms, so the guard must too.
             ("[가이드][g]\n\n[g]: ./TEMPLATE_GUIDE.md", guide),
-            ("[ext]: <../../.omp/WATCHDOG.md>", "links to deletable .omp/WATCHDOG.md"),
+            ("[ext]: <../../LICENSE>", "links to deletable LICENSE"),
             ("[가이드](<./TEMPLATE_GUIDE.md>)", guide),
             ("[가이드](./TEMPLATE%5FGUIDE.md)", guide),
             (
                 "`docs/template/TEMPLATE_GUIDE.md` §1",
                 "cites a section of deletable docs/template/TEMPLATE_GUIDE.md",
             ),
-            ("`.omp/WATCHDOG.md` §2", "cites a section of deletable .omp/WATCHDOG.md"),
             ("TEMPLATE_GUIDE.md §4", "cites a section of deletable TEMPLATE_GUIDE.md"),
         )
         for snippet, expected in cases:
@@ -1566,7 +1565,7 @@ class LocaleFixtureTests(unittest.TestCase):
         )
 
     def test_review_and_bugbot_invariant_lists_must_match(self) -> None:
-        path = self.path("locales/en/.cursor/BUGBOT.md")
+        path = self.path("locales/en/docs/template/tools/BUGBOT.md")
         text = path.read_text(encoding="utf-8")
         path.write_text(
             text.replace("{{PROJECT_INVARIANT_2}}", "{{PROJECT_INVARIANT_2}} drift", 1),

@@ -62,8 +62,9 @@ root `CHANGELOG.md`에서 현재 version 이력을 확인하고, 이 파일과 �
 확인하며(D-024), 파일 누락·읽기 실패·저장소 밖 경로·사본 차이는 실패로
 진단합니다.
 
-root `docs/REVIEW.md`·`docs/REVIEW_ROUND.md`·`.cursor/BUGBOT.md`는
-`locales/ko`의 같은 파일과 줄 단위로 대조합니다(D-019). 이 저장소가 채우는
+root `docs/REVIEW.md`·`docs/REVIEW_ROUND.md`는 `locales/ko`의 같은 파일과,
+root `.cursor/BUGBOT.md`는 그 양식인 `locales/ko/docs/template/tools/BUGBOT.md`와
+줄 단위로 대조합니다(D-019). 이 저장소가 채우는
 부분인 REVIEW §6 전체와 §9 표의 행, REVIEW_ROUND §2.1 리뷰어 표의 행,
 BUGBOT의 불변조건 절과 결정·deferral 절은 ko heading으로 찾아 대조에서
 뺍니다. heading이 정확히 한 번 나오지 않거나 그 밖에서 다르면 처음 다른 줄을 보고하며

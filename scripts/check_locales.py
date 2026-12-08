@@ -100,8 +100,6 @@ TEMPLATE_RECORD_PATH = "docs/TEMPLATE_RECORD.md"
 # when they are gone, so they neither link to them nor cite their sections.
 DELETABLE_PATHS = frozenset((
     "LICENSE",
-    ".cursor/BUGBOT.md",
-    ".omp/WATCHDOG.md",
     "docs/template/TEMPLATE_GUIDE.md",
 ))
 # Copy templates directly under docs/template/. Their copies are project documents,
@@ -358,8 +356,8 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
 SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     "change-design": {
         "docs/template/DESIGN.md": {
-            "en": "00ebe5d8c0f8efa389d7e37ae4efbbba831818f4bce9f9a83986429ac8b0e1b4",
-            "ko": "b3605bc28599dab3b5e864098c76c1c3054c045ea9f9c229e33c4e859365b107",
+            "en": "bba0fe1464fa83e91808c5e3dcd7046456e5c86d5e93fe7456f5018edc7117c1",
+            "ko": "4e1f28042fb90036ddc1d88d6fa813d7b43a48bd51e651afc4fb9b1ac5a61f74",
         },
     },
     "review-round": {
@@ -2365,10 +2363,10 @@ def _check_invariant_contract(
         (path for path in section_contract["paths"] if path == "docs/REVIEW.md"), None
     )
     bugbot_path = next(
-        (path for path in section_contract["paths"] if path == ".cursor/BUGBOT.md"), None
+        (path for path in section_contract["paths"] if path == "docs/template/tools/BUGBOT.md"), None
     )
     if review_path is None or bugbot_path is None:
-        errors.append("project-invariants must cover docs/REVIEW.md and .cursor/BUGBOT.md")
+        errors.append("project-invariants must cover docs/REVIEW.md and docs/template/tools/BUGBOT.md")
         return
     if review_path not in example_contract["paths"]:
         errors.append("project-invariant-example must target docs/REVIEW.md")
