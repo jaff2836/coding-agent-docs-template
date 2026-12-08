@@ -52,7 +52,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - D-034의 T-087 installer `--skills` 옵션(설계 GitLab MR !26, 구현 MR !27)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기와 root `AGENTS.md`는 통합으로 바로 적용됐습니다.
 - D-035의 T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`(설계 GitLab MR !29, 구현 MR !31)는 source에 통합됐고(`main` `1069ff6`) 다음 release에서 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - D-036의 T-091 `design_gate` 보강(설계 GitLab MR !32, 구현 MR !33)은 source에 통합됐고(`main` `404c1b0`) 다음 release에서 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
-- D-037의 T-092 장기 설계 공용 양식(B-1)은 이 변경의 MR로, T-093 `LICENSE`와 도구 파일 양식(B-2)은 별도 MR로 통합해 다음 release에서 공개합니다. 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식과 root `docs/10-EXTENSION.md` 제거는 통합으로 바로 적용됩니다.
+- D-037의 T-092 장기 설계 공용 양식(B-1, GitLab MR !34)은 source에 통합됐고(`main` `dccff71`) 다음 release에서 공개합니다. 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식과 root `docs/10-EXTENSION.md` 제거는 통합으로 바로 적용됐습니다. T-093 `LICENSE`와 도구 파일 양식(B-2)은 별도 MR로 통합합니다.
 - D-038의 T-094 `design_gate` 값 방향 뒤집기는 이 변경의 MR로 통합해 다음 release에서 공개합니다. root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됩니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
@@ -270,7 +270,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | 템플릿 소유 문서 분리 | [2026-11-25-template-owned-docs-folder SPEC](./changes/2026-11-25-template-owned-docs-folder/02-SPEC.md) | Accepted — D-023이 D-002의 artifact inventory, D-006의 adoption policy 표, D-009의 문서 소유권을 확장 | 구현은 T-075(MR !15); `v4.0.0`(T-077)에서 공개 |
 | skill 설치 범위 선택 | [2026-12-07-skill-install-option](./changes/2026-12-07-skill-install-option/01-CHANGE.md) | Accepted — D-034가 D-006의 adoption plan과 D-030의 skill 누락 검출을 확장 | 구현은 T-087(MR !27); `v5.0.0`(T-088)에서 공개 |
 | 리뷰 라운드 수정 대안 검토 | [2026-12-07-review-round-fix-options](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md) | Accepted — D-035가 D-022의 리뷰 라운드 절차와 D-032의 `review-round` 대체 절차를 확장 | 설계 MR !29, 구현 MR !31(`main` `1069ff6`); 다음 release에서 공개 |
-| `design_gate` 보강과 선택형 파일·장기 설계 양식 | [2026-12-07-design-gate-followup-and-long-term-design](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) | Accepted — D-036이 D-035의 `design_gate`를, D-037이 D-023의 템플릿 소유 폴더와 D-006의 `decide` 경로를 확장 | 설계 MR !32, 구현은 T-091(MR !33), T-092, T-093의 별도 MR; R-016은 `LICENSE` 위치 확인 뒤 |
+| `design_gate` 보강과 선택형 파일·장기 설계 양식 | [2026-12-07-design-gate-followup-and-long-term-design](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) | Accepted — D-036이 D-035의 `design_gate`를, D-037이 D-023의 템플릿 소유 폴더와 D-006의 `decide` 경로를 확장 | 설계 MR !32, 구현은 T-091(MR !33), T-092(MR !34), T-093의 별도 MR; R-016은 `LICENSE` 위치 확인 뒤 |
 | `design_gate` 값 방향 | [2026-12-08-design-gate-value-direction](./changes/2026-12-08-design-gate-value-direction/01-CHANGE.md) | Accepted — D-038이 D-035·D-036의 `design_gate` 값 방향을 대체 | 구현은 T-094의 MR |
 
 선택형 문서를 사용하지 않으면 해당 행과 링크를 제거합니다. 개별 변경 SPEC은 §8의 결정에서 연결합니다. 문서 번호나 작성일만으로 다른 설계 전체를 대체하지 않습니다.
