@@ -36,6 +36,13 @@ def combined_form_source() -> Path:
     return change_form_source()
 
 
+def long_term_design_source() -> Path:
+    materialized = REPOSITORY_ROOT / "docs/template/LONG-TERM-DESIGN.md"
+    if materialized.is_file():
+        return materialized
+    return REPOSITORY_ROOT.parents[1] / "locales/en/docs/template/LONG-TERM-DESIGN.md"
+
+
 def write_minimal_artifact(root: Path) -> None:
     write(root, "AGENTS.md", "# Project\n")
     write(root, "CLAUDE.md", "@AGENTS.md\n")
@@ -1054,6 +1061,30 @@ Translated guidance
                 text = change_form_source(name).read_text(encoding="utf-8")
                 write(root, "docs/template/changes/" + name, text)
                 write(root, "docs/changes/example/" + name, text)
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, [])
+            self.assertEqual(errors, [])
+
+    def test_long_term_design_template_links_correctly_from_both_locations(self) -> None:
+        text = long_term_design_source().read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Create whatever the template links to, as seen from docs/template/, so
+            # the test checks only that a copy in docs/designs/ resolves the same way.
+            # Read the links the way check_relative_links does.
+            searchable = CHECK_DOCS.markdown_searchable_text(text, mask_inline_code=True)
+            destinations = CHECK_DOCS.markdown_link_destinations(searchable)
+            destinations.extend(CHECK_DOCS.markdown_reference_destinations(text))
+            for link in destinations:
+                target = CHECK_DOCS.local_link_path(link)
+                if target is None:
+                    continue
+                destination = (root / "docs/template" / target).resolve()
+                if not destination.exists():
+                    write(root, destination.relative_to(root.resolve()).as_posix(), "# Placeholder\n")
+            write(root, "docs/template/LONG-TERM-DESIGN.md", text)
+            write(root, "docs/designs/sample.md", text)
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_relative_links(errors, [])

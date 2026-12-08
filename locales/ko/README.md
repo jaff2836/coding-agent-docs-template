@@ -50,7 +50,7 @@ python -m unittest discover -s tests -p 'test_check_docs.py' -v
 - [00-PROJECT.md](./docs/00-PROJECT.md): 제품 개요·기본 설계·현재/목표 구조·결정·설계 인덱스
 - [DESIGN.md](./docs/template/DESIGN.md): 구조·계약을 바꾸는 변경의 구현 전 설계 절차
 - [02-TODO.md](./docs/02-TODO.md): 프로젝트 전체의 변경·우선순위·의존성과 통합 결과
-- [10-EXTENSION.md](./docs/10-EXTENSION.md): 선택형 장기 확장 설계와 단계별 완료 조건
+- [LONG-TERM-DESIGN.md](./docs/template/LONG-TERM-DESIGN.md): 여러 변경이 공유하는 장기 설계(확장·구조 전환)의 복사용 양식. 쓸 때 `docs/designs/<이름>.md`로 복사합니다
 - [TEMPLATE_RECORD.md](./docs/TEMPLATE_RECORD.md): 적용한 템플릿 원본·revision·release 구분과 적용 내역
 - 변경별 양식 묶음: 합본형 [01-CHANGE.md](./docs/template/changes/01-CHANGE.md), 분리형 [01-INTENT.md](./docs/template/changes/01-INTENT.md)·[02-SPEC.md](./docs/template/changes/02-SPEC.md), 선택형 [03-PLAN.md](./docs/template/changes/03-PLAN.md). 템플릿 적용 시 `docs/template/changes/` 묶음은 모두 복사하고, 실제 변경에서는 필요한 형식만 별도 변경-ID 폴더에 복사해 사용합니다.
 - [REVIEW.md](./docs/REVIEW.md): PR 리뷰 정책

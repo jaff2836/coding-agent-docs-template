@@ -93,7 +93,7 @@ Describe representative flows in the target state and the boundaries that differ
 
 ## 7. Transition Plan
 
-Describe the sequence and safety conditions for moving from the current architecture to the target architecture. Define phases and completion criteria here; manage detailed execution checkboxes in TODO or a change-specific PLAN. If an extension document defines the same transition, reference that section.
+Describe the sequence and safety conditions for moving from the current architecture to the target architecture. Define phases and completion criteria here; manage detailed execution checkboxes in TODO or a change-specific PLAN. If a long-term design document defines the same transition, reference that section.
 
 | Phase | Change | Preconditions | Compatibility/Rollback | Completion Evidence |
 |---|---|---|---|---|
@@ -144,6 +144,6 @@ Record why an idea was rejected or deferred and the conditions for reconsidering
 | Scope | Canonical Source | Relationship to Parent Design | Applicability |
 |---|---|---|---|
 | Base product design | This document or a retained existing design document | Base contracts and structure | Actual scope of application |
-| Long-term extension (optional) | [10-EXTENSION.md](./10-EXTENSION.md) or an existing extension document | Decisions and sections preserved, extended, or replaced | Approved scope and prerequisites |
+| Long-term design (optional) | `docs/designs/<name>.md` or an existing design document | Decisions and sections preserved, extended, or replaced | Approved scope and prerequisites |
 
-If the optional document is not used, remove its row and incoming links. Link individual change SPECs from decisions in §8. Do not treat a higher document number or later authoring date as replacing another design in its entirety.
+If no long-term design document is used, remove its row; if one is used, link it in the source-of-truth column. Link individual change SPECs from decisions in §8. Do not treat a higher document number or later authoring date as replacing another design in its entirety.

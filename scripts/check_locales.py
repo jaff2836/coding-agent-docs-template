@@ -100,11 +100,15 @@ TEMPLATE_RECORD_PATH = "docs/TEMPLATE_RECORD.md"
 # when they are gone, so they neither link to them nor cite their sections.
 DELETABLE_PATHS = frozenset((
     "LICENSE",
-    "docs/10-EXTENSION.md",
     ".cursor/BUGBOT.md",
     ".omp/WATCHDOG.md",
     "docs/template/TEMPLATE_GUIDE.md",
 ))
+# Copy templates directly under docs/template/. Their copies are project documents,
+# so they may carry the document's own Owner and Last reviewed fields; fields and
+# sections that belong in TEMPLATE_RECORD stay forbidden.
+TEMPLATE_COPY_PATHS = frozenset(("docs/template/LONG-TERM-DESIGN.md",))
+TEMPLATE_COPY_FIELDS = frozenset(("Owner", "Last reviewed"))
 DELETABLE_FILENAMES = frozenset(
     PurePosixPath(path).name for path in DELETABLE_PATHS if path.endswith(".md")
 )
@@ -354,8 +358,8 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
 SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     "change-design": {
         "docs/template/DESIGN.md": {
-            "en": "ef78279b3251be66254adebd2a17f6562e058020594f2e876b8b5b2711a9dc6f",
-            "ko": "8a39003b0931eb8152f76070d41f6034f2a6f500bfb1c39f95d6931af55f3168",
+            "en": "e0567a053a6d305ccc7e5e8c12332a515a230f9c26b56cf5d2c46c62ba9fa35b",
+            "ko": "d78426fb0b0cc747840c06af924bafb13258c7f78abb26467a869094601e40b2",
         },
     },
     "review-round": {
@@ -364,8 +368,8 @@ SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
             "ko": "b195d476869e15d5962351d90a92c339caa3768dc41a6c0d2d81920be13a0f04",
         },
         "docs/REVIEW.md": {
-            "en": "2652385052ffa4afacc4bc1ede4a7137ddf238fd347743e07beedaac823393d9",
-            "ko": "c0442f77589fca312fb881e0446e3a3dd0aec664c2825b154274f7b6a09b12de",
+            "en": "c158cea468c8a42c0eebde4b676d35ede61c24be7e9975c9d042737395708ba1",
+            "ko": "f8463391d2ba934ccf34230f653e1625bf00d0792222921877359adaa09a6eee",
         },
     },
 }
@@ -1868,9 +1872,14 @@ def _check_template_folder(
             # Copy templates under docs/template/changes/ keep the fields that a
             # copied change folder fills in.
             if "/" not in relative[len(TEMPLATE_FOLDER):]:
+                labels = (
+                    forbidden_labels - TEMPLATE_COPY_FIELDS
+                    if relative in TEMPLATE_COPY_PATHS
+                    else forbidden_labels
+                )
                 for line in _observable_markdown_text(text).splitlines():
                     field = LABELED_BULLET_RE.match(line)
-                    if field is not None and field.group(1).strip() in forbidden_labels:
+                    if field is not None and field.group(1).strip() in labels:
                         errors.append(
                             "%s holds project field %s; keep it in %s"
                             % (label, field.group(1).strip(), TEMPLATE_RECORD_PATH)

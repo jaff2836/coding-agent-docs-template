@@ -55,10 +55,11 @@ For each item, use the document when it exists and confirm from the code when it
 | Check commands | Commands in `AGENTS.md` | Lint, Typecheck, Test, and Build commands defined in configuration files and scripts |
 | External contracts to keep | The Constraints section of `docs/00-PROJECT.md`, External Boundaries and Contracts and Core Design under its Current Architecture section, Compatibility Requirements under its Target Architecture section | External boundaries confirmed in the code (database, external APIs, queues and schedulers, file and object storage, authentication and authorization) and public contracts (API signatures, CLI options and I/O, data models and serialization schemas, error-handling rules, trust boundaries, backward compatibility) |
 | Invariants | The Project-specific Invariants section of `docs/REVIEW.md` | Core rules, confirmed in the code, whose violation causes data corruption, a security incident, or inconsistent state |
-| Planned work | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and `docs/10-EXTENSION.md` when present | Roadmap documents, `TODO`, `FIXME`, and `HACK` comments in the code |
+| Planned work | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and, when present, the phases of long-term design documents whose Status is `Accepted` that their execution source (a TODO item or change-specific PLAN) does not mark as completed or cancelled | Roadmap documents, `TODO`, `FIXME`, and `HACK` comments in the code |
 
 - Locate document sections by heading name. When the numbering has changed, use the section with the same name.
-- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms in `docs/template/changes/`, or placeholder examples such as `T-001` and `D-001` as plans or decisions.
+- Long-term design documents are the documents that the design document index section of `docs/00-PROJECT.md` links as long-term designs (extension or structural transition) and the documents under `docs/designs/`. When the older path `docs/10-EXTENSION.md` remains, read it as the same kind of document. Do not count a document whose Status is `Rejected` or `Superseded` as a long-term design document: its phases are not planned work, and read it only as history of a rejected or replaced direction. When there are none, proceed without them.
+- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms under `docs/template/` (the change templates and the long-term design template), or placeholder examples such as `T-001` and `D-001` as plans or decisions.
 
 ### 3.2 Sources This Skill Adds
 
@@ -125,7 +126,7 @@ Search against the criteria below. When `docs/REVIEW.md` has a Required Checks s
 - For each candidate, re-open the file and confirm that the problem actually holds and that no other path already handles it. Do not estimate line numbers.
 - Give every item a severity (§6.1) and an evidence status (§6.2).
 - When it is unclear whether a behavior is intended, do not assert; put it in the questions that need a decision.
-- Do not drop an item that overlaps "already-known exceptions" (§3.2) or "planned work" (§3.1); cite the deferral ID or `T-nnn` with it.
+- Do not drop an item that overlaps "already-known exceptions" (§3.2) or "planned work" (§3.1); cite the deferral ID, the `T-nnn`, or the path and phase ID of the long-term design document with it.
 
 ## 6. Severity and Evidence Status
 
@@ -196,7 +197,7 @@ List bugs (behavior changes) and quality improvements (behavior-preserving) sepa
 - Problem and evidence: trigger or execution sequence, the code quotation that proves it, user and system impact
 - Minimal safe fix direction (one or two lines)
 - Risk and verification: the test that confirms it, or the red-green regression test to add first
-- Related plans and exceptions: overlapping `T-nnn`, deferral ID, `TODO`/`FIXME` location (omit when none)
+- Related plans and exceptions: overlapping `T-nnn`, deferral ID, long-term design document path and phase ID, `TODO`/`FIXME` location (omit when none)
 
 ## 3. Recommended First Work
 The 3–5 items to handle first, and why

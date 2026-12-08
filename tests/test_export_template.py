@@ -130,6 +130,26 @@ class ExportTemplateTests(unittest.TestCase):
                 for relative in old:
                     self.assertNotIn(relative, members)
 
+    def test_long_term_design_template_replaces_the_extension_document(self) -> None:
+        for locale in ("en", "ko"):
+            with self.subTest(locale=locale):
+                output = self.temp_root / locale
+                members = EXPORT_TEMPLATE.export_locale(REPOSITORY_ROOT, locale, output)
+                self.assertIn("docs/template/LONG-TERM-DESIGN.md", members)
+                self.assertNotIn("docs/10-EXTENSION.md", members)
+                # A project copies the template to docs/designs/ and the artifact
+                # checker still passes there.
+                designs = output / "docs/designs"
+                designs.mkdir()
+                (designs / "sample.md").write_bytes(
+                    (output / "docs/template/LONG-TERM-DESIGN.md").read_bytes()
+                )
+                completed = subprocess.run(
+                    [sys.executable, "scripts/check-docs.py"],
+                    cwd=output, capture_output=True, text=True, encoding="utf-8", check=False,
+                )
+                self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+
     def test_artifact_without_installer_skipped_skills_passes_check_docs(self) -> None:
         for locale in ("en", "ko"):
             for skills in ("agents", "none"):
@@ -155,7 +175,7 @@ class ExportTemplateTests(unittest.TestCase):
 
     def test_deleting_optional_files_needs_no_change_under_docs_template(self) -> None:
         deletable = (
-            "LICENSE", "docs/10-EXTENSION.md", ".cursor/BUGBOT.md", ".omp/WATCHDOG.md",
+            "LICENSE", ".cursor/BUGBOT.md", ".omp/WATCHDOG.md",
             "docs/template/TEMPLATE_GUIDE.md",
         )
         for locale in ("en", "ko"):

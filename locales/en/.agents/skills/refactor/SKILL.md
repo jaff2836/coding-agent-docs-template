@@ -30,7 +30,7 @@ This skill works from this file alone. Apply it unchanged in a repository that h
 - **Input:** Read the arguments and the request that came with the invocation as the analysis scope (directory or module), the analysis baseline (§4), and extra instructions. With no scope given, the whole repository is in scope.
 - **Output:** One proposal draft file, `refactor-rfc.md`. Its location follows §8.1 and its format §8.2. When the baseline follows §4.2, one analysis worktree is also created.
 - **What it does not write:** Create, modify, or delete no other file. Do not commit, push, or create or delete a branch. This skill does not implement; what happens after the user approves follows §9.
-- **What it does not record:** Record nothing in `docs/changes/`, `docs/00-PROJECT.md`, or `docs/02-TODO.md`. Do not issue new `D-` or `T-` numbers; refer to decisions and tasks that are not yet registered by a candidate change ID.
+- **What it does not record:** Record nothing in `docs/changes/`, `docs/designs/`, `docs/00-PROJECT.md`, or `docs/02-TODO.md`. Even when a long-term design document already exists, do not edit it; write what should change only in the proposal. Do not issue new `D-` or `T-` numbers; refer to decisions and tasks that are not yet registered by a candidate change ID.
 
 ## 2. Safety Rules
 
@@ -56,10 +56,11 @@ For each item, use the document when it exists and confirm from the code when it
 | Check commands | Commands in `AGENTS.md` | Lint, Typecheck, Test, and Build commands defined in configuration files and scripts |
 | External contracts to keep | The Constraints section of `docs/00-PROJECT.md`, External Boundaries and Contracts and Core Design under its Current Architecture section, Compatibility Requirements under its Target Architecture section | External boundaries confirmed in the code (database, external APIs, queues and schedulers, file and object storage, authentication and authorization) and public contracts (API signatures, CLI options and I/O, data models and serialization schemas, error-handling rules, trust boundaries, backward compatibility) |
 | Invariants | The Project-specific Invariants section of `docs/REVIEW.md` | Core rules, confirmed in the code, whose violation causes data corruption, a security incident, or inconsistent state |
-| Planned work | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and `docs/10-EXTENSION.md` when present | Roadmap documents, `TODO`, `FIXME`, and `HACK` comments in the code |
+| Planned work | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and, when present, the phases of long-term design documents whose Status is `Accepted` that their execution source (a TODO item or change-specific PLAN) does not mark as completed or cancelled | Roadmap documents, `TODO`, `FIXME`, and `HACK` comments in the code |
 
 - Locate document sections by heading name. When the numbering has changed, use the section with the same name.
-- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms in `docs/template/changes/`, or placeholder examples such as `T-001` and `D-001` as plans or decisions.
+- Long-term design documents are the documents that the design document index section of `docs/00-PROJECT.md` links as long-term designs (extension or structural transition) and the documents under `docs/designs/`. When the older path `docs/10-EXTENSION.md` remains, read it as the same kind of document. Do not count a document whose Status is `Rejected` or `Superseded` as a long-term design document: its phases are not planned work, and read it only as history of a rejected or replaced direction. When there are none, proceed without them.
+- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copyable forms under `docs/template/` (the change templates and the long-term design template), or placeholder examples such as `T-001` and `D-001` as plans or decisions.
 
 ### 3.2 Sources This Skill Adds
 
@@ -68,11 +69,14 @@ Handle them the same way as §3.1.
 | Item | When the document exists | When it does not |
 |---|---|---|
 | What is out of scope | The Non-goals section of `docs/00-PROJECT.md` | Non-goals stated in `README.md` and design documents |
-| Agreed structure and decisions | The Target Architecture section, the Transition Plan section, `Accepted` decisions in the Decisions section, and the design document index section of `docs/00-PROJECT.md`, and `docs/10-EXTENSION.md` when present | Structural decisions confirmed in `README.md`, existing design documents and ADRs, and code comments |
-| Not yet agreed | The Open Questions section and `Proposed` decisions in the Decisions section of `docs/00-PROJECT.md` | None |
-| Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md` | Rejection and deferral history confirmed in documents and comments |
+| Agreed structure and decisions | The Target Architecture section, the Transition Plan section, `Accepted` decisions in the Decisions section, and the design document index section of `docs/00-PROJECT.md`, and long-term design documents (§3.1) whose Status is `Accepted` when present | Structural decisions confirmed in `README.md`, existing design documents and ADRs, and code comments |
+| Not yet agreed | The Open Questions section and `Proposed` decisions in the Decisions section of `docs/00-PROJECT.md`, and long-term design documents whose Status is not `Accepted` | None |
+| Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md`, and documents not counted as long-term design documents because their Status is `Rejected` or `Superseded` (§3.1) | Rejection and deferral history confirmed in documents and comments |
 | Changes in progress | Change folders under `docs/changes/` that are neither completed nor cancelled | None |
 | Quality gates | `docs/CI.md` | The lint, type check, test, and build standards the project already has |
+| Where an approved design goes | The design procedure `docs/template/DESIGN.md`, the long-term design template `docs/template/LONG-TERM-DESIGN.md`, and the change templates in `docs/template/changes/` | Where the repository keeps design documents; none if there is no such place |
+
+Check whether the documents in this table exist at the repository root of the analysis baseline, not through the links in this file. §9 covers how to proceed with and without long-term design documents and the template.
 
 ## 4. Analysis Baseline
 
@@ -114,7 +118,7 @@ Before starting the analysis, state the chosen baseline (path, ref, commit) and 
 
 - Summarize module-level dependencies, the layering, a representative data flow (input → processing → result), the external boundaries, and state ownership (where state lives and who changes it).
 - Record where the documented structure and the actual code differ. When `docs/00-PROJECT.md` has a Current Architecture section, compare against it.
-- From "planned work" (§3.1) and "changes in progress" (§3.2), pick out the items that affect structure. When an item is ambiguous or looks already implemented, put it in the questions chapter ("Questions That Need a Decision" in §8.2).
+- From "planned work" (§3.1) and "changes in progress" (§3.2), pick out the items that affect structure. When long-term design documents exist, also pick out their contracts and remaining phases that fall within the analysis scope; when there are none, skip this. When an item is ambiguous or looks already implemented, put it in the questions chapter ("Questions That Need a Decision" in §8.2).
 - Name the areas you did not read as "not reviewed". Do not claim a full analysis from a sample.
 
 ### 5.3 Evidence
@@ -140,6 +144,10 @@ Confirm the following in fact. Without a measurement tool, count or read directl
 ### 5.6 Recommendation and Migration Plan
 
 Choose a recommendation and lay out a staged migration plan. When the evidence points to "keep the current structure + local improvements", recommend that.
+
+- Give the stages of the migration plan stage IDs such as `S0` and `S1`, used only within this proposal.
+- When a long-term design document overlaps in scope, state for each stage how it connects to that document's phases (refines the same phase, adds a new phase, or changes the order or completion criteria). When there is none, leave this out.
+- Decide where the approved design goes with the table in §9 and write it in chapter 9 of the proposal.
 
 ## 6. Severity and Evidence Status
 
@@ -169,7 +177,7 @@ Mark each judgment and finding as one of the following three.
 ## 7. Principles
 
 - **Tie to evidence:** Every structural change must connect to a concrete problem from §5.4, to "planned work" (§3.1), or to a "change in progress" (§3.2). Do not propose a change that connects to none of them (a fashionable pattern, unplanned "might need it later" extensibility, configurability nobody asked for).
-- **Respect existing decisions:** For a proposal that departs from an agreed target structure or an `Accepted` decision, name the decision it would replace (its `D-nnn` when it has one) and the reason and trade-off. To propose a rejected or deferred idea again, say how the original reason or the revisit condition has changed. When a proposal widens what the non-goals exclude, say so and put it in the questions chapter.
+- **Respect existing decisions:** For a proposal that departs from an agreed target structure or an `Accepted` decision, name the decision it would replace (its `D-nnn` when it has one) and the reason and trade-off. The same applies to a proposal that departs from the contracts or phases of an approved long-term design document; state which section or phase of that document it keeps, extends, or replaces. To propose a rejected or deferred idea again, say how the original reason or the revisit condition has changed. When a proposal widens what the non-goals exclude, say so and put it in the questions chapter.
 - **Fit the scale:** Match the project's scale. Do not bring team-scale architecture such as excessive layering, a DI container, or service splitting into a small project. Deletion beats addition, and plain code beats clever code.
 - **External contracts and compatibility:** Keep external contracts and invariants. When one must be broken, give it a separate item with the reason, data-migration safety, compatibility, and the rollback path.
 - **New dependencies:** For adding or replacing a production dependency, state the need and the alternatives as a proposal only, and put it in the questions chapter.
@@ -218,16 +226,17 @@ Below the table: pros and cons of each alternative, reasons for rejection, reaso
 - Target data flow and the boundaries that change from the current structure
 - Current → target mapping: what moves where
 - Plan mapping: where the planned items and in-progress changes that affect structure land in the target structure
-- Relation to existing decisions and external contracts: the decisions kept, extended, or replaced, and the compatibility conditions
+- Relation to existing decisions and external contracts: the decisions kept, extended, or replaced, the sections and phases of a long-term design document when there is one, and the compatibility conditions
 
 ## 6. Migration Plan
 Start with stage 0, the safety net (adding characterization tests, tightening the existing quality gates). For each stage:
-- Goal and change scope (modules and files)
+- Stage ID (`S0`, `S1`, …), goal and change scope (modules and files)
 - Preconditions (including overlapping planned items and in-progress changes)
 - How compatibility is kept and how to roll back
 - Completion criteria: which tests and checks must pass
 - Relative size (S/M/L)
 - Temporary code that remains after this stage (adapters, dual paths) and when it is removed
+- When a long-term design document overlaps in scope: which of its phases this stage connects to, and how
 
 ## 7. What Will Not Be Done
 Changes considered and excluded (non-goals, rejected alternatives), and why
@@ -240,7 +249,9 @@ Propose, without creating files, what must be updated together before implementa
 - Existing documents and sections that need updating
 - Checklist for external contracts, data migration, and backward compatibility
 - Effect on the invariants
-- In a repository with `docs/template/DESIGN.md`: a candidate change ID (`<UTC date>-<slug>`) and form (combined `01-CHANGE.md` or separate INTENT, SPEC, and PLAN), where each chapter of this proposal moves, and drafts of the `docs/00-PROJECT.md` sections and `docs/02-TODO.md` items that need updating
+- Where the approved design goes and why: whether an overlapping long-term design document and the long-term design template exist, whether the migration stages split into separate changes, and the location chosen from that
+- Where each chapter of this proposal moves
+- In a repository with `docs/template/DESIGN.md`: drafts of the `docs/00-PROJECT.md` sections and `docs/02-TODO.md` items that need updating. When the approved design goes into a change document, also a candidate change ID (`<UTC date>-<slug>`) and form (combined `01-CHANGE.md` or separate INTENT, SPEC, and PLAN)
 
 ## 10. Questions That Need a Decision
 What the user must answer before work can proceed, such as whether a design is intended or whether to introduce a new dependency
@@ -249,7 +260,29 @@ What the user must answer before work can proceed, such as whether a design is i
 ## 9. After Approval
 
 - This proposal is a draft. Even when the user approves it, this skill does not move on to implementation.
-- In a repository with `docs/template/DESIGN.md`, carry the approved scope into that document's procedure (the `change-design` skill) to create the change documents and the decision and task entries. Without that document, proceed in the way the user specifies.
+- Decide where the approved design goes with the table below, based on the repository state, and write it in chapter 9 of the proposal. This table covers repositories both with and without long-term design documents (§3.1) and the long-term design template (§3.2).
+
+| Repository state | What to write in chapter 9 of the proposal |
+|---|---|
+| A long-term design document overlaps this proposal in scope | Do not propose a new long-term design document. State which sections or phases of that document are kept, extended, or replaced, and which of its sections chapters 5 and 6 of this proposal go into. If that document is `Accepted`, mark the changed parts as scope to agree on again |
+| No overlapping long-term design document, and the migration stages proceed as separate changes | If the long-term design template exists, write a name candidate for `docs/designs/<name>.md`, its `Kind` (structural transition, or both when it also covers an extension), and the chapter mapping below. If the template does not exist, propose where the repository keeps design documents; if there is no such place either, put where to keep chapters 5 and 6 of this proposal in the questions chapter |
+| No overlapping long-term design document, and the migration plan ends as the execution plan of one change | Do not propose a long-term design document. Propose one change document and, when `docs/00-PROJECT.md` exists, write update drafts for its Target Architecture and Transition Plan sections. Creating the documents is left to the procedure that follows approval |
+
+- Judge whether the migration stages split into separate changes by whether each stage needs its own planning and integration and whether other work can come in between. When unclear, write both cases and put it in the questions chapter.
+- When carrying the proposal into the long-term design template, map the chapters as follows. Locate the template's sections by heading name.
+
+| Proposal | Long-term design template |
+|---|---|
+| Chapter 1 summary, chapter 3 structural problems, chapter 7 what will not be done | Purpose and Scope |
+| The relation to existing decisions and external contracts in chapter 5 | Relationship to the Parent Design |
+| Chapter 4 alternatives, chapter 5 target structure | Requirements and Design |
+| How compatibility is kept, how to roll back, and the remaining temporary code and its removal in chapter 6 | Compatibility and Transition |
+| Stage IDs, change scope, preconditions, and completion criteria in chapter 6 | Phase-Specific Completion Criteria |
+| Chapter 10 questions that need a decision | Risks and Open Decisions |
+| The stage 0 safety net and the checks in each stage's completion criteria | Verification Criteria |
+
+- Write chapter 2 current structure as a candidate update for the Current Architecture section of `docs/00-PROJECT.md`, and the bugs in chapter 8 as candidate task-list items. Do not move them into a long-term design document.
+- In a repository with `docs/template/DESIGN.md`, carry the approved scope into that document's procedure (the `change-design` skill) and, following the location written in chapter 9 of the proposal, create a change document or a long-term design document and the decision and task entries. This skill does not create or edit those documents. Without `docs/template/DESIGN.md`, proceed in the way the user specifies.
 - To keep the proposal as evidence of approval, the user must decide where to preserve it. The closing report in §10 says so.
 
 ## 10. Closing Report

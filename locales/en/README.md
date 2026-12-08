@@ -50,7 +50,7 @@ Run the documentation checker regression tests when changing `scripts/check-docs
 - [00-PROJECT.md](./docs/00-PROJECT.md): product overview, base design, current and target structures, decisions, and design index
 - [DESIGN.md](./docs/template/DESIGN.md): pre-implementation design process for changes to structure or contracts
 - [02-TODO.md](./docs/02-TODO.md): project-wide changes, priorities, dependencies, and integration results
-- [10-EXTENSION.md](./docs/10-EXTENSION.md): optional long-term extension design and phase-specific completion criteria
+- [LONG-TERM-DESIGN.md](./docs/template/LONG-TERM-DESIGN.md): template for a long-term design (extension or structural transition) shared by multiple changes. Copy it to `docs/designs/<name>.md` when you need one
 - [TEMPLATE_RECORD.md](./docs/TEMPLATE_RECORD.md): applied template source, revision, release status, and adoption details
 - Change template set: combined [01-CHANGE.md](./docs/template/changes/01-CHANGE.md), split [01-INTENT.md](./docs/template/changes/01-INTENT.md) and [02-SPEC.md](./docs/template/changes/02-SPEC.md), and optional [03-PLAN.md](./docs/template/changes/03-PLAN.md). When applying the template, copy the entire `docs/template/changes/` set. For an actual change, copy only the necessary format into a separate change-ID folder.
 - [REVIEW.md](./docs/REVIEW.md): PR review policy

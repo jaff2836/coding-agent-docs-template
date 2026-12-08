@@ -1294,6 +1294,72 @@ class InstallerTests(unittest.TestCase):
             ],
         )
 
+    def test_adopt_base_version_reports_the_removed_extension_document(self) -> None:
+        # D-037: docs/10-EXTENSION.md left the artifact for the long-term design
+        # template. The upgrade plan reports it and leaves the file in place.
+        template = b"# extension template\n"
+        base_members = {"docs/00-PROJECT.md": b"project\n", "docs/10-EXTENSION.md": template}
+        current_members = {
+            "docs/00-PROJECT.md": b"project\n",
+            "docs/template/LONG-TERM-DESIGN.md": b"# long-term design\n",
+        }
+        payloads = build_release_payloads(
+            version="2.0.0",
+            members=base_members,
+            schema_version=1,
+            installer_bytes=b"this is historical data, not Python\n",
+            source_commit="b" * 40,
+            publish_latest=False,
+        )
+        payloads.update(
+            build_release_payloads(
+                version="2.1.0",
+                members=current_members,
+                policies={
+                    "docs/00-PROJECT.md": "merge",
+                    "docs/template/LONG-TERM-DESIGN.md": "copy",
+                },
+                source_commit="c" * 40,
+            )
+        )
+        server = FakeReleaseServer(payloads)
+        self.addCleanup(server.close)
+        for label, content, expected in (
+            ("filled", b"# our extension plan\n", "diverged"),
+            ("unfilled", template, "template-only"),
+        ):
+            with self.subTest(target=label):
+                target = self.temp_root() / ("extension-" + label)
+                (target / "docs").mkdir(parents=True)
+                (target / "docs/00-PROJECT.md").write_bytes(b"project\n")
+                (target / "docs/10-EXTENSION.md").write_bytes(content)
+                before = _tree_snapshot(target)
+                output = self.temp_root() / ("extension-output-" + label)
+                completed = self.run_cli(
+                    "adopt",
+                    "--release-url",
+                    server.base_url,
+                    "--version",
+                    "2.1.0",
+                    "--base-version",
+                    "2.0.0",
+                    "--locale",
+                    "ko",
+                    "--repo-root",
+                    str(target),
+                    "--output",
+                    str(output),
+                )
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                self.assertEqual(_tree_snapshot(target), before)
+                plan = json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
+                entry = {item["path"]: item for item in plan["paths"]}["docs/10-EXTENSION.md"]
+                self.assertEqual(entry["upgrade_status"], expected)
+                self.assertIsNone(entry["policy"])
+                self.assertIsNone(entry["status"])
+                self.assertIsNone(entry["artifact_sha256"])
+                self.assertIn("absent from the current release", entry["reason"])
+
     def test_base_version_uses_semver_precedence(self) -> None:
         ordered = (
             "1.0.0-alpha",

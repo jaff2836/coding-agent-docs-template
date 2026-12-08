@@ -21,7 +21,7 @@ Do not repeat the full process for the following.
 - A clear bug fix whose cause is not structural
 - A clear change within one module that does not alter an external contract
 - A clear change limited to documentation, tests, or comments
-- Implementation of an already approved product or extension SPEC or decision. Link its requirements and completion criteria and write only the necessary implementation plan. If the requirements, contracts, or completion criteria need to change, apply this process to that change.
+- Implementation of an already approved product design, long-term design, SPEC, or decision. Link its requirements and completion criteria and write only the necessary implementation plan. If the requirements, contracts, or completion criteria need to change, apply this process to that change.
 
 An explicit `change-design` invocation takes precedence over the exceptions. Use the minimum deliverables below for a small request. When the request is unclear, ask only the questions needed to make a decision, and do not ask the user to reapprove something already agreed in the conversation.
 
@@ -34,7 +34,8 @@ Separate document roles first, then choose the number of files appropriate to th
 | Clear, small task | Global TODO item or work report. Do not create a new design file when the design process does not apply |
 | Typical design change | A single `docs/changes/<change-ID>/01-CHANGE.md` with Intent and Spec sections; implementation plan in the global TODO |
 | Change spanning multiple sessions, components, or contracts | `01-INTENT.md` and `02-SPEC.md` in the change folder; add `03-PLAN.md` when a detailed execution plan is needed |
-| Phased implementation of an approved product or extension design | Reference the applicable section and completion criteria in the parent design. Write only a TODO or change-specific PLAN; do not mechanically rewrite the INTENT and SPEC |
+| A design in which multiple changes share contracts and phase-specific completion criteria | `docs/designs/<name>.md` (template `docs/template/LONG-TERM-DESIGN.md`). Phase implementation goes in the global TODO or a change-specific PLAN |
+| Phased implementation of an approved product or long-term design | Reference the applicable section and completion criteria in the parent design. Write only a TODO or change-specific PLAN; do not mechanically rewrite the INTENT and SPEC |
 
 Prefer the split format for migrations, public contract changes, or work that requires multiple PRs or local review units. Do not judge safety or design completeness by the number of files alone.
 
@@ -114,7 +115,7 @@ The split format uses the [INTENT template](./changes/01-INTENT.md), [SPEC templ
 - If contracts or completion criteria in a Spec change, confirm the impact and user agreement before implementation. In PROJECT, preserve a changed decision as `Superseded` and link it to the new decision.
 - An approved version must remain identifiable by a Git revision or a separate preserved copy. If it has not been committed, preserve the existing approved content and distinguish the unagreed new content. Do not create a commit automatically for recordkeeping.
 - A Plan is updated to match implementation. Maintain work order and verification results, but do not use it to change the Spec's requirements or completion criteria.
-- Product baselines and long-term extension designs are living documents. Do not freeze their entire contents after implementation starts. Distinguish the historical agreement for an individual change from the current product description.
+- Product baselines and long-term designs are living documents. Do not freeze their entire contents after implementation starts. Distinguish the historical agreement for an individual change from the current product description.
 - Completion of change-specific checkboxes means implementation and verification on that branch. It does not mean integration, release, or support verification is complete.
 - Keep folders for completed and cancelled changes. Do not delete them when implementation finishes. PROJECT is the current product baseline; do not read a completed SPEC as the current contract.
 - Move an implemented contract into PROJECT's current architecture and contracts only after it has reached the specified integration target and changed the supported scope. For cancellation, mark the Intent or Spec `Rejected` and the global TODO item Cancelled. For deferral, use TODO Blocked and record the resume condition.
@@ -130,12 +131,13 @@ The split format uses the [INTENT template](./changes/01-INTENT.md), [SPEC templ
 - Record unagreed content as the current product or decided target architecture
 - Put project-specific design or operational status in this process document
 
-## 6. Existing Product and Extension Designs
+## 6. Existing Product Designs and Long-Term Designs
 
 - Preserve an existing design document by default and link it from PROJECT's design index. Do not recast historical records as a new INTENT or move all content into a change folder.
 - If the user requests integration, merge the base product design into PROJECT. Consolidate duplicate explanations and work status while preserving decision IDs, rationale, contracts, verification conditions, and references.
-- For long-term extensions, use the optional `docs/10-EXTENSION.md` or link an existing extension document. Do not maintain the same design in two places.
-- In an extension design, record the applicable parent revision and sections, preserved and replaced scope, phase dependencies, and completion criteria. Refer to TODO or PLAN for the current status of each phase.
+- For a long-term design (extension or structural transition) in which multiple changes share contracts and phase-specific completion criteria, copy `docs/template/LONG-TERM-DESIGN.md` to `docs/designs/<name>.md` or link an existing design document with the same role. When there is neither the template nor such a document, write `docs/designs/<name>.md` with the same sections as the template (Metadata, Purpose and Scope, Relationship to the Parent Design, Requirements and Design, Compatibility and Transition, Phase-Specific Completion Criteria, Risks and Open Decisions, and Verification Criteria). Do not maintain the same design in two places. If a filled `docs/10-EXTENSION.md` from an earlier version is in use, link that document as it is.
+- In a long-term design, record the applicable parent revision and sections, preserved and replaced scope, phase dependencies, and completion criteria. Refer to TODO or PLAN for the current status of each phase.
+- When a refactoring proposal (the `refactor` skill) is approved, carry it into this process. Depending on the location the proposal names, update the overlapping long-term design document, create a new long-term design document when the transition phases split into separate changes, or create only a change document when one change completes it.
 - If an existing design has its own checklist, state which document owns detailed status and replace duplicates elsewhere with links. If a phase has already been approved, its implementation remains an exception under §1.
 
 ## 7. External Specification Tools
