@@ -52,7 +52,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - D-034의 T-087 installer `--skills` 옵션(설계 GitLab MR !26, 구현 MR !27)은 source에 통합됐고 `v5.0.0`에서 공개했습니다(T-088). 검사기와 root `AGENTS.md`는 통합으로 바로 적용됐습니다.
 - D-035의 T-089 리뷰 라운드의 수정 대안 검토와 `design_gate`(설계 GitLab MR !29, 구현 MR !31)는 source에 통합됐고(`main` `1069ff6`) 다음 release에서 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - D-036의 T-091 `design_gate` 보강(설계 GitLab MR !32, 구현 MR !33)은 source에 통합됐고(`main` `404c1b0`) 다음 release에서 공개합니다. 검사기, root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
-- D-037의 T-092 장기 설계 공용 양식(B-1, GitLab MR !34)은 source에 통합됐고(`main` `dccff71`) 다음 release에서 공개합니다. 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식과 root `docs/10-EXTENSION.md` 제거는 통합으로 바로 적용됐습니다. T-093(B-2)의 `LICENSE` 검사(GitLab MR !36)는 source에 통합됐고(`main` `a105f47`), 도구 파일 양식은 이 변경의 MR로 통합합니다.
+- D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 다음 release에서 공개합니다. 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
 - D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) 다음 release에서 공개합니다. root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
@@ -92,6 +92,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 | `template/common/` | 현재 언어 비의존으로 확인된 payload source | `locales/manifest.json` inventory | Chae Sangwon |
 | `locales/en/`, `locales/ko/` | complete locale별 prose·도구 계약 source | common source와 합성 | Chae Sangwon |
 | `locales/manifest.json` | baseline, locale 상태, common/localized output inventory | checker·exporter·packager가 사용 | Chae Sangwon |
+| 템플릿 소유 폴더와 선택 파일 | artifact의 `docs/template/`에 안내 문서, 변경 양식, 장기 설계 양식 `LONG-TERM-DESIGN.md`, 도구 파일 양식 `tools/BUGBOT.md`·`tools/WATCHDOG.md`를 `copy`로 설치합니다(D-023, D-037). 장기 설계는 `docs/designs/<이름>.md`로, 도구 파일은 그 도구를 쓸 때 `.cursor/`·`.omp/`로 복사합니다. 채택을 프로젝트가 정하는 `decide` 정책 경로는 루트 `LICENSE`뿐이며, 배포 `check-docs.py`가 그것이 템플릿 고지 그대로면 경고하고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패합니다 | manifest `adoption_policy`, artifact 검사기 | Chae Sangwon |
 | 번들 skill | `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`의 조건부 절차를 tool별 고정 경로에 제공. artifact 검사기는 번들 전체가 없을 때만 생략으로 인정합니다(D-034) | locale별 `.agents`·`.claude` byte-identical 사본과 skill fixture | Chae Sangwon |
 | locale exporter·packager | 단일-locale tree와 deterministic ZIP·manifest·checksum 생성 | complete locale source, 고정 installer source | Chae Sangwon |
 | 비파괴 installer | 명시한 GitHub Releases root의 manifest·checksum·locale ZIP을 검증하고 새 경로 또는 빈 디렉터리에만 install하거나 빈 디렉터리로 export하며, 기존 저장소에는 `adopt`로 대상 밖 output에 artifact와 경로별 plan을 게시합니다. 선택형 exact base가 있으면 과거 코드를 실행하지 않고 base·current·target의 3-way upgrade 상태를 함께 분류합니다. `install`·`adopt`의 `--skills all\|agents\|none`(D-034)으로 프로젝트 범위 skill 파일을 고르며, `adopt`는 뺀 경로를 plan의 `excluded`에 따로 적습니다. | GitHub asset HTTPS redirect만 제한 허용, 비어 있지 않거나 읽을 수 없는 install 대상은 쓰기 전 전체 중단, `adopt`는 대상에 쓰거나 자동 병합·삭제하지 않음 | Chae Sangwon |
@@ -117,9 +118,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 
 합의되었지만 아직 완전히 구현되지 않은 목표 구조를 기록합니다. **제안만 있고 합의되지 않은 항목은 여기 두지 않습니다.** 미합의 항목은 §11 Open Questions 또는 §12 Rejected or Deferred Ideas에 두고, 결정이 내려진 뒤에만 이 절로 옮깁니다. 이 절만 읽는 사람은 여기 있는 것을 이미 결정된 것으로 읽습니다.
 
-- **선택형 파일의 양식화와 장기 설계 공용 양식(D-037):** artifact의 `decide` 정책 파일 가운데 `docs/10-EXTENSION.md`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`를 기본 설치에서 빼고 `docs/template/`의 `copy` 양식(`LONG-TERM-DESIGN.md`, `tools/BUGBOT.md`, `tools/WATCHDOG.md`)으로 둡니다. `LICENSE`는 루트에 `decide`로 두고, 배포 `check-docs.py`가 템플릿 고지 그대로면 경고하고 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 있으면 실패합니다(2026-12-08 사용자 결정으로 처음의 `docs/template/LICENSE` 이동을 바꿈). 확장과 구조 전환의 장기 설계 문서는 `docs/designs/<이름>.md`에 두고 §13에 연결합니다. B-1(T-092)로 `docs/10-EXTENSION.md`는 장기 설계 양식으로, B-2(T-093)로 도구 파일 두 개는 `docs/template/tools/`의 양식으로 바뀌어, `decide` 정책(`locales/manifest.json`의 `artifact.adoption_policy`)으로 설치하는 파일은 `LICENSE`뿐입니다. 단계와 완료 조건은 [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) §2.6, 실행은 T-092·T-093입니다.
-
-그 밖에 합의한 구조는 모두 구현되어 §5에 있습니다. 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
+합의한 구조는 모두 구현되어 §5에 있습니다. 선택형 파일 양식화(D-037)는 source에 통합됐고 다음 release에서 공개합니다. 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
 
 ## 7. Transition Plan
 
@@ -138,7 +137,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | 기존 저장소 adoption | adoption policy, release manifest schema 2, `adopt`, 기존 저장소 우선 문서와 `v2.1.0` 게시 | D-006, T-005 checker 강화 | `install`·`export` CLI 유지; 결함 시 `adopt`·policy를 제거한 patch release | PR #14~#18, `v2.1.0` tag `36a123f` immutable release와 [adoption PLAN](./changes/2026-09-18-existing-repository-adoption/03-PLAN.md) W-004 원격 E2E |
 | base-aware adoption 분류 | exact base 검증, 3-way 분류, format 2 report와 `v2.2.0` 지원 검증 | D-008, T-011 뒤 구현·review 후속 통합 | base 없는 format 1 유지; 과거 installer 비실행; 자동 merge·삭제 없음; `--base-version` 생략으로 rollback | Origin PR #24~#26, `v2.2.0` tag `70a5a7a`, [base-aware adoption PLAN](./changes/2026-09-20-adopt-upgrade-classification/03-PLAN.md) W-001~W-005 |
 | 문서 소유권과 changelog 안내 | locale guide 정본화, root maintainer addendum, skill Metadata 제거, 선택형 changelog 안내 | D-009 승인, T-010 구현·검증 | 기존 프로젝트 changelog 보존; 새 안내 경로 제거와 checker 기본값 복원으로 rollback | Origin PR #28 merge `5066d82`, `v2.3.0` immutable release와 [문서 소유권 변경](./changes/2026-09-22-documentation-ownership/01-CHANGE.md) R-001~R-006 |
-| 선택형 파일 양식화(D-037) | B-1 장기 설계 공용 양식(T-092), B-2 `LICENSE` 검사와 도구 파일 양식(T-093, MR 두 개) | D-037, T-091 통합 뒤; `LICENSE`는 2026-12-08 결정대로 루트 유지와 검사기 경고·실패 | 기존 적용 저장소의 파일은 installer가 지우거나 옮기지 않음; 구현 MR을 되돌려 rollback | B-1은 MR !34, B-2의 `LICENSE` 검사는 MR !36으로 통합, 도구 파일 양식은 이 변경의 MR — [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) §2.6 「단계별 완료 조건」 |
+| 선택형 파일 양식화(D-037) | B-1 장기 설계 공용 양식(T-092), B-2 `LICENSE` 검사와 도구 파일 양식(T-093, MR 두 개) | D-037, T-091 통합 뒤; `LICENSE`는 2026-12-08 결정대로 루트 유지와 검사기 경고·실패 | 기존 적용 저장소의 파일은 installer가 지우거나 옮기지 않음; 구현 MR을 되돌려 rollback | B-1 MR !34(`dccff71`), B-2 MR !36(`a105f47`)·!37(`d887d0d`) — [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) §2.6 「단계별 완료 조건」 |
 
 ## 8. Decisions
 
@@ -270,7 +269,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | 템플릿 소유 문서 분리 | [2026-11-25-template-owned-docs-folder SPEC](./changes/2026-11-25-template-owned-docs-folder/02-SPEC.md) | Accepted — D-023이 D-002의 artifact inventory, D-006의 adoption policy 표, D-009의 문서 소유권을 확장 | 구현은 T-075(MR !15); `v4.0.0`(T-077)에서 공개 |
 | skill 설치 범위 선택 | [2026-12-07-skill-install-option](./changes/2026-12-07-skill-install-option/01-CHANGE.md) | Accepted — D-034가 D-006의 adoption plan과 D-030의 skill 누락 검출을 확장 | 구현은 T-087(MR !27); `v5.0.0`(T-088)에서 공개 |
 | 리뷰 라운드 수정 대안 검토 | [2026-12-07-review-round-fix-options](./changes/2026-12-07-review-round-fix-options/01-CHANGE.md) | Accepted — D-035가 D-022의 리뷰 라운드 절차와 D-032의 `review-round` 대체 절차를 확장 | 설계 MR !29, 구현 MR !31(`main` `1069ff6`); 다음 release에서 공개 |
-| `design_gate` 보강과 선택형 파일·장기 설계 양식 | [2026-12-07-design-gate-followup-and-long-term-design](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) | Accepted — D-036이 D-035의 `design_gate`를, D-037이 D-023의 템플릿 소유 폴더와 D-006의 `decide` 경로를 확장 | 설계 MR !32, 구현은 T-091(MR !33), T-092(MR !34), T-093(`LICENSE` 검사 MR !36과 도구 파일 양식 MR) |
+| `design_gate` 보강과 선택형 파일·장기 설계 양식 | [2026-12-07-design-gate-followup-and-long-term-design](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) | Accepted — D-036이 D-035의 `design_gate`를, D-037이 D-023의 템플릿 소유 폴더와 D-006의 `decide` 경로를 확장 | 설계 MR !32, 구현은 T-091(MR !33), T-092(MR !34), T-093(MR !36, !37) |
 | `design_gate` 값 방향 | [2026-12-08-design-gate-value-direction](./changes/2026-12-08-design-gate-value-direction/01-CHANGE.md) | Accepted — D-038이 D-035·D-036의 `design_gate` 값 방향을 대체 | 구현 MR !35(`main` `e5160c3`) |
 
 선택형 문서를 사용하지 않으면 해당 행과 링크를 제거합니다. 개별 변경 SPEC은 §8의 결정에서 연결합니다. 문서 번호나 작성일만으로 다른 설계 전체를 대체하지 않습니다.

@@ -33,16 +33,13 @@
 
 ## In Progress
 
-- [ ] **T-093 `LICENSE` 검사와 도구 파일 양식(B-2)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-016~R-018, R-024, 그리고 R-019·R-020의 도구 파일 두 경로. 2026-12-08 사용자가 "이후 구현 진행하자."로 시작했고, 변경 문서 §2.6대로 MR 두 개로 나눕니다.
-  - MR 1(`LICENSE` 검사, GitLab MR !36, `main` `a105f47`로 통합): 배포 `check-docs.py`의 `check_license`(R-016 경고, R-024 실패)와 관리용 wrapper에서만 경고를 끄는 내부 옵션, TEMPLATE_GUIDE §3·구조도와 DOCS_GUIDE 확인 목록, T-092 MR의 인계 두 건(`docs/template/DESIGN.md` §4와 `change-design` 대체 절차의 장기 설계 `Status`, 장기 설계만 쓸 때의 기록 위치)과 D-033 hash.
-  - MR 2(도구 파일, branch `claude/t093-tool-templates`): en·ko `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`를 `docs/template/tools/`의 `copy` 양식으로 옮기고(BUGBOT의 상대 링크는 코드 경로로), manifest의 경로·정책과 `project-invariants` 계약, `DELETABLE_PATHS`, root `.cursor/BUGBOT.md`의 대조 대상(D-019), TEMPLATE_GUIDE 구조도·status 표·8단계·업그레이드 안내, DOCS_GUIDE 문서 지도·「템플릿 소유 폴더」, `DESIGN.md`의 BUGBOT 갱신 조건과 D-033 hash를 맞춥니다(R-017~R-020).
-  - 완료 조건: 변경 문서 §2.6 「단계별 완료 조건」.
+없음. 다음 작업은 사용자와 정한 뒤 시작합니다.
 
 ## Next
 
-T-093의 두 MR(`LICENSE` 검사, 도구 파일 양식)을 차례로 리뷰·필수 CI를 거쳐 통합합니다. `LICENSE`는 2026-12-08 사용자 결정대로 루트에 두고, 배포 검사기가 템플릿 고지 그대로면 경고하고 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 있으면 실패하게 합니다(변경 문서 §1.5의 8번, R-016·R-024). 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+D-035~D-038(T-089, T-091~T-094)은 모두 source에 통합됐고 다음 release에서 공개합니다. release의 등급(변경 문서 §1.5의 14번, 기본 설치 결과가 바뀌어 major 후보)과 시점, 다음 작업은 사용자와 정한 뒤 진행합니다. 새 작업은 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
-다음 release note에 적을 것: T-089의 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤. 공개 전에 T-094가 방향을 정함)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `1`과 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091의 `design_gate` 보강(구판 정본에도 대체 정의 적용, 진행 지시 세 가지, 거절 범위), T-092·T-093의 선택형 파일 양식화(기본 설치 결과가 바뀌어 major 후보, 기존 `docs/10-EXTENSION.md` 처리)도 더합니다. T-092에서 payload `AGENTS.md`의 설계 절 제목과 산출물 문구, `README.md`, PROJECT 양식의 설계 인덱스가 바뀌었으므로 이 `merge` 정책 파일들은 직접 병합이 필요하다고 적습니다. T-093의 `LICENSE` 검사로, 템플릿 고지를 그대로 둔 저장소는 업그레이드 뒤 `check-docs.py`에서 경고를 받고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패한다는 것도 적습니다.
+다음 release note에 적을 것: T-089의 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤. 공개 전에 T-094가 방향을 정함)와 값별 처리, 「설계 영향 수정」(`design_impact`), 값 `1`과 라운드 전체 진행 지시의 적용 기간, 되돌림과 거절의 처리, 그리고 `REVIEW_ROUND.md`는 `merge` 정책이라 이미 적용한 저장소가 직접 병합해야 한다는 것입니다. T-091의 `design_gate` 보강(구판 정본에도 대체 정의 적용, 진행 지시 세 가지, 거절 범위), T-092·T-093의 선택형 파일 양식화(기본 설치 결과가 바뀌어 major 후보, 기존 `docs/10-EXTENSION.md` 처리, `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`가 `docs/template/tools/`의 양식이 되어 도구를 쓰면 복사하고 이미 있는 파일은 도구를 쓰는지로 남기거나 지운다는 것)도 더합니다. T-092에서 payload `AGENTS.md`의 설계 절 제목과 산출물 문구, `README.md`, PROJECT 양식의 설계 인덱스가 바뀌었으므로 이 `merge` 정책 파일들은 직접 병합이 필요하다고 적습니다. T-093의 `LICENSE` 검사로, 템플릿 고지를 그대로 둔 저장소는 업그레이드 뒤 `check-docs.py`에서 경고를 받고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패한다는 것도 적습니다.
 
 ## Blocked
 
@@ -76,6 +73,7 @@ T-093의 두 MR(`LICENSE` 검사, 도구 파일 양식)을 차례로 리뷰·필
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-093 `LICENSE` 검사와 도구 파일 양식(B-2)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-016~R-020, R-024. 배포 `check-docs.py`가 루트 `LICENSE`가 템플릿 고지 그대로면 경고하고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패하게 했고(GitLab MR !36, `main` `a105f47`), en·ko `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`를 `docs/template/tools/`의 `copy` 양식으로 옮겨 `decide` 정책 경로를 `LICENSE`만 남겼습니다(MR !37, `main` `d887d0d`). T-092 MR의 인계 두 건도 고쳤고, MIT 고지 보존과 도구 파일의 업그레이드 안내는 사용자가 고른 (a)를 따랐습니다. GitHub `main`은 두 MR 모두 non-force fast-forward했습니다. 공개는 다음 release입니다.
 - [x] **T-094 `design_gate` 값 방향 뒤집기** — D-038, [변경 문서](./changes/2026-12-08-design-gate-value-direction/01-CHANGE.md) R-001~R-005. en·ko payload와 root의 `docs/REVIEW_ROUND.md`·`review-round` skill에서 값별 처리 표를 뒤집어(새 값 n = 이전 값 6−n, 기본값 `3` 그대로) 값이 클수록 더 자주 멈추게 하고, 값 `5`의 규칙을 값 `1`로 옮겼습니다. 같은 MR에 T-092 완료 기록과 2026-12-08 `LICENSE` 결정의 기록(D-037 변경 문서의 R-016 변경과 R-024)을 넣었습니다. prview 지적 7건 가운데 6건을 고쳤고, 템플릿 MIT 고지가 사라질 수 있다는 1건은 사용자가 (a) 그대로 둠을 골랐습니다. 통합: GitLab MR !35(`main` `e5160c3`, GitHub `main` non-force fast-forward). 공개는 다음 release입니다.
 - [x] **T-092 장기 설계 공용 양식(B-1)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-012~R-015, R-021~R-023, 그리고 R-019·R-020의 `docs/10-EXTENSION.md` 부분. en·ko `docs/10-EXTENSION.md`를 `docs/template/LONG-TERM-DESIGN.md`(`copy`)로 옮기고 분석·설계 skill, `DESIGN.md`, `DOCS_GUIDE.md`, `TEMPLATE_GUIDE.md`, PROJECT·`AGENTS.md`·`README.md` 양식, manifest, 검사기와 root 사본을 맞췄습니다. prview 리뷰 다섯 번의 지적 가운데 16건을 고쳤고(`refactor`의 기각·대체된 장기 설계 처리는 사용자가 고른 (a)), 마지막 2건(인라인 `4421462063`, `4421462116`)은 T-093으로 넘겼습니다. 통합: GitLab MR !34(`main` `dccff71`, GitHub `main` non-force fast-forward). 공개는 다음 release입니다.
 - [x] **T-091 `design_gate` 보강** — D-036, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) A(R-001~R-011). en·ko payload와 root의 `docs/REVIEW_ROUND.md`·`review-round` skill·payload `AGENTS.md`에 다른 지침과의 관계, 의도의 기준, 분류에 쓰는 판, 진행 지시 세 가지, 거절·되돌림 우선, 「멈춤」 대기 중 head 변경, 값 `5`의 기간(진행 중 `rounds` 증가 포함), 구판 정본의 대체 정의 적용을 더했습니다. 사용자가 전달한 patch는 `b5edd55` 기준이라 사용자가 정한 「MR !31 최종판과 합치는 규칙」대로 합쳤고, prview 지적에 사용자가 고른 (a)로 고르지 않은 대안의 거절 범위를 답한 finding으로 좁혔습니다. 통합: 설계·기록 GitLab MR !32(`main` `bd687fc`), 구현 MR !33(`main` `404c1b0`, GitHub `main` non-force fast-forward). 공개는 다음 release입니다.
