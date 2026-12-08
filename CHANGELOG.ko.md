@@ -8,13 +8,14 @@
 
 각 판의 「적용 저장소용 상세」는 템플릿을 적용한 저장소가 그 판으로 올릴 때 바뀐 것과 확인할 것입니다. `v2.0.0` 이전 판은 이 상세만 있습니다. 상세에서 '이 문서'와 문서 이름이 없는 절 번호(§2 등)는 artifact의 `docs/template/TEMPLATE_GUIDE.md`(`v4.0.0` 전에는 `docs/TEMPLATE_GUIDE.md`)를 가리킵니다. 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다. 템플릿 저장소는 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로 원문은 `git diff v1.1 v1.2`처럼 봅니다. `v1.1` 이전 판과 `v1.7.1`은 tag가 없습니다.
 
-## v6.0.0 (미공개 후보) — 장기 설계 양식과 도구 파일 양식, 리뷰 라운드의 `design_gate`, 템플릿 `LICENSE` 검사
+## [v6.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v6.0.0) — 장기 설계 양식과 도구 파일 양식, 리뷰 라운드의 `design_gate`, 템플릿 `LICENSE` 검사
 
 - 기본 설치에서 선택 파일 세 개(`docs/10-EXTENSION.md`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)를 빼고 `docs/template/`의 복사용 양식으로 옮겼습니다. 기본 설치 결과와 artifact 경로가 바뀌므로 major입니다.
 - 여러 변경이 공유하는 장기 설계(확장·구조 전환)는 공용 양식 `docs/template/LONG-TERM-DESIGN.md`를 `docs/designs/<이름>.md`로 복사해 씁니다. `refactor`는 장기 설계 문서와 양식이 있는 저장소와 없는 저장소를 모두 처리합니다.
 - 리뷰 라운드에 「수정 방식 검토」와 `design_gate`(1~5, 기본값 `3`, 값이 클수록 더 자주 멈춤)를 더해, 라운드 안의 수정이 사용자 설계나 공개 계약을 바꿀 때 멈출지 알리고 진행할지를 정합니다.
 - `scripts/check-docs.py`는 루트 `LICENSE`가 템플릿 고지 그대로면 경고하고, 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 있으면 실패합니다.
 - 업그레이드할 때는 `adopt --base-version <적용한 판>`(`v5.0.0`에서 올라오면 `5.0.0`)의 report를 보고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v6.0.0 항목의 절차를 따르세요. `installer.py`, Python 3.12 하한, release manifest `schema_version` 2는 바뀌지 않습니다.
+- 공개 전 candidate verifier가 draft byte를 loopback release root로 제공해 `v5.0.0` base-aware upgrade까지 installer E2E를 실행했습니다. 검증된 draft asset 5개를 그대로 immutable Latest로 공개했습니다. Linux·native Windows(Buildkite)의 published 검증에서 latest·exact의 두 locale 경로, `v5.0.0` base-aware upgrade와 비어 있지 않은 install 대상의 거부·tree 불변을 확인했습니다.
 
 **적용 저장소용 상세**
 

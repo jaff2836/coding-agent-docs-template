@@ -63,6 +63,16 @@ python3 installer.py list-locales --version latest
 
 다음 중 하나를 고르고 `--locale`에 지원 locale을 지정합니다.
 
+| 옵션 | 명령 | 뜻 |
+| --- | --- | --- |
+| `--version` | 모두 | release 판: `latest` 또는 `6.0.0` 같은 정확한 SemVer |
+| `--locale` | `install`, `adopt`, `export` | 그 release의 complete locale(`en`, `ko` 등, `list-locales`로 확인) |
+| `--repo-root` | `install`, `adopt` | `install`: 새 경로나 빈 디렉터리. `adopt`: 기존 프로젝트이며 고치지 않음 |
+| `--output` | `adopt`, `export` | 빈 output 디렉터리. `adopt`는 프로젝트 밖이어야 함 |
+| `--base-version` | `adopt` | 프로젝트에 적용했던 이전 판의 정확한 SemVer. report에 업그레이드 분류를 더함 |
+| `--skills` | `install`, `adopt` | 프로젝트 범위 skill 파일: `all`(기본값), `agents`(`.claude/skills/`를 뺌), `none`(두 skill 경로를 모두 뺌) |
+| `--release-url` | 모두 | GitHub Releases root. 기본값 `https://github.com/jaff2836/coding-agent-docs-template/releases` |
+
 #### 선택 A: 기존 프로젝트 (`adopt`)
 
 ```sh
@@ -98,7 +108,7 @@ installer는 쓰기 전에 release manifest, checksum과 자기 자신의 byte�
 3. 구조·공개 계약을 바꾸는 작업은 `change-design` 절차를 사용합니다.
 4. PR 리뷰는 `docs/REVIEW.md`를 따르고, 반복 수정·재리뷰가 필요할 때만 `review-round`를 명시적으로 호출합니다.
 
-각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, `.cursor/`, `.omp/`의 고정 경로를 통해 같은 계약을 읽습니다.
+각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`의 고정 경로를 통해 같은 계약을 읽습니다. Cursor Bugbot과 OMP advisor는 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`를 읽으며, 그 도구를 쓸 때 `docs/template/tools/`의 양식을 복사해 만듭니다.
 
 ## 템플릿 검사하기
 

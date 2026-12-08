@@ -63,6 +63,16 @@ python3 installer.py list-locales --version latest
 
 Choose one option and set `--locale` to a supported locale.
 
+| Option | Commands | Meaning |
+| --- | --- | --- |
+| `--version` | all | Release version: `latest` or an exact SemVer such as `6.0.0` |
+| `--locale` | `install`, `adopt`, `export` | A complete locale of that release, such as `en` or `ko` (see `list-locales`) |
+| `--repo-root` | `install`, `adopt` | `install`: a new path or an empty directory. `adopt`: the existing project, which is never modified |
+| `--output` | `adopt`, `export` | An empty output directory; for `adopt`, outside the project |
+| `--base-version` | `adopt` | The older exact SemVer the project was adopted from; adds the upgrade classification to the report |
+| `--skills` | `install`, `adopt` | Project-scope skill files: `all` (default), `agents` (leaves out `.claude/skills/`), or `none` (leaves out both skill paths) |
+| `--release-url` | all | GitHub Releases root; defaults to `https://github.com/jaff2836/coding-agent-docs-template/releases` |
+
 #### Option A: Existing project (`adopt`)
 
 ```sh
@@ -98,7 +108,7 @@ The installer verifies the release manifest, checksums, and its own bytes before
 3. Use the `change-design` process for changes to architecture or public contracts.
 4. Follow `docs/REVIEW.md` for PR reviews; invoke `review-round` only for an iterative fix-and-rereview cycle.
 
-Each tool reads the same contract through fixed paths in `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, `.cursor/`, and `.omp/`.
+Each tool reads the same contract through fixed paths in `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, and `.claude/skills/`. Cursor Bugbot and the OMP advisor read `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md`, which you copy from `docs/template/tools/` when you use those tools.
 
 ## Verifying the template
 

@@ -8,13 +8,14 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 
 Each version's "Details for adopting repositories" lists what changed and what to verify when a repository that adopted the template moves to that version. Versions before `v2.0.0` have only these details. In the details, "this document", "this guide", and section numbers without a document name (such as §2) refer to the artifact's `docs/template/TEMPLATE_GUIDE.md` (`docs/TEMPLATE_GUIDE.md` before `v4.0.0`). Old filenames and section numbers describe the structure at that time and are not steps to follow at current paths. The template repository preserves versions with Git tags (`v1.1`, `v1.2`, and so on), so inspect the source with a command such as `git diff v1.1 v1.2`. `v1.7.1` and the versions before `v1.1` have no tag.
 
-## v6.0.0 (unpublished candidate) — Long-term design and tool file templates, review-round `design_gate`, template `LICENSE` check
+## [v6.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v6.0.0) — Long-term design and tool file templates, review-round `design_gate`, template `LICENSE` check
 
 - Three optional files (`docs/10-EXTENSION.md`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`) leave the default install and become copyable templates under `docs/template/`. Because the default install result and artifact paths change, this is a major release.
 - A long-term design that multiple changes share (extension or structural transition) copies the shared template `docs/template/LONG-TERM-DESIGN.md` to `docs/designs/<name>.md`. `refactor` handles repositories with and without long-term design documents and the template.
 - Review rounds add "Fix options review" and `design_gate` (1 to 5, default `3`, a higher value stops more often), which decides whether to stop or proceed and report when a fix within the rounds changes the user's design or a public contract.
 - `scripts/check-docs.py` warns when the root `LICENSE` is still the template's notice, and fails when the repository root or `docs/` itself also has another license file.
 - To upgrade, run `adopt --base-version <applied version>` (`5.0.0` when coming from `v5.0.0`) and follow the v6.0.0 entry in §6 of the artifact's `docs/template/TEMPLATE_GUIDE.md`. `installer.py`, the Python 3.12 minimum, and release manifest `schema_version` 2 do not change.
+- Before publication, the candidate verifier served the draft bytes from a loopback release root and ran the installer E2E through a `v5.0.0` base-aware upgrade. The five verified draft assets were published unchanged as the immutable Latest release. The published verification on Linux and native Windows (Buildkite) confirmed the latest and exact paths of both locales, the `v5.0.0` base-aware upgrade, and that a non-empty install target is refused with its tree unchanged.
 
 **Details for adopting repositories**
 
