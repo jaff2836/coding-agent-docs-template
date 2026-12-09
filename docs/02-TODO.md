@@ -33,7 +33,8 @@
 
 ## In Progress
 
-- [ ] **T-096 root 자기 적용(`--skills none`)** — D-039, [변경 문서](./changes/2026-12-09-root-self-adoption/01-CHANGE.md) R-001~R-007. 2026-12-09 사용자 요청입니다. branch `claude/root-self-adoption`(기준 `main` `2b1857c`)에서 root skill 16개와 도구 전용 파일(`.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)을 지우고, root `docs/template/`을 ko artifact와 같게 맞추고 `docs/TEMPLATE_RECORD.md`를 채웠으며, 옛 root 보충 안내 두 개를 `docs/MAINTAINER.md`로 합쳤습니다. 무인자 `scripts/check-docs.py`는 root skill 사본 대신 root `docs/template/`과 ko source를 대조하고, `scripts/check_locales.py`는 새 위치의 검색 위임을 읽습니다. 남은 일: commit, MR, 리뷰·필수 CI와 통합. 통합하면 root·maintainer 변경이라 바로 적용되고 release는 필요 없습니다.
+- [ ] **T-097 응답 언어 규칙 확장** — D-040, [변경 문서](./changes/2026-12-09-response-language/01-CHANGE.md) R-001. 2026-12-09 사용자 결정입니다. en·ko payload와 root `AGENTS.md`의 Communication 첫 항목에 적용 범위(다른 언어의 tool 출력·코드·인용 문서, 여러 번의 요약 뒤)와 요약문의 언어를 더했습니다. branch `claude/t097-response-language`(MR !41 head 위에서 시작, target `main`). 도구별 복사용 양식(R-002~R-005)은 고려 단계로 보류하고, 사용자 개인 설정 시험 결과를 본 뒤 다시 정합니다. 공개는 다음 release입니다.
+- [ ] **T-096 root 자기 적용(`--skills none`)** — D-039, [변경 문서](./changes/2026-12-09-root-self-adoption/01-CHANGE.md) R-001~R-007. 2026-12-09 사용자 요청입니다. branch `claude/root-self-adoption`(기준 `main` `2b1857c`)에서 root skill 16개와 도구 전용 파일(`.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)을 지우고, root `docs/template/`을 ko artifact와 같게 맞추고 `docs/TEMPLATE_RECORD.md`를 채웠으며, 옛 root 보충 안내 두 개를 `docs/MAINTAINER.md`로 합쳤습니다. 무인자 `scripts/check-docs.py`는 root skill 사본 대신 root `docs/template/`과 ko source를 대조하고, `scripts/check_locales.py`는 새 위치의 검색 위임을 읽습니다. GitLab MR !41(prview 승인, Linux·Windows CI 성공)은 2026-12-09 `main` `c496cf4`로 merge했습니다. 남은 일: GitHub `main` fast-forward. 통합하면 root·maintainer 변경이라 바로 적용되고 release는 필요 없습니다.
 
 ## Next
 
@@ -55,6 +56,9 @@
 
 | 순서 | PR 단위 | 작업 | 선행조건·통합 경계 |
 | --- | --- | --- | --- |
+| 52 | T-098 Grok Build(옛 Cursor) 사실 갱신 | 2026-12-09 사용자 결정("갱신하자", "별도로 진행"). Cursor 문서가 `docs.grok.com`의 Grok Build 문서로 바뀌었습니다(rules·hooks·bugbot·skills 문서가 308 리다이렉트, 2026-12-09 확인). en·ko payload(TEMPLATE_GUIDE locale마다 23곳, DOCS_GUIDE 3곳, `DESIGN.md` 1곳)와 root 문서의 Cursor 서술을 새 문서와 하나씩 대조해 고칩니다. 하위 agent 보고(에디터 Agents Window, CLI `grok`, rule `.mdc`/`.md` 차이, hook 동작)는 직접 확인한 뒤 씁니다 | `DESIGN.md`는 D-033 hash 고정이라 대체 절과 다시 대조합니다. 문서가 `.cursor/` 경로를 계속 쓰므로 경로는 확인 전에 바꾸지 않습니다. 다음 release에서 공개 |
+| 53 | T-099 skill 앱 등록용 패키지 release(후순위) | 2026-12-09 사용자 입력. ChatGPT 앱은 `tmp/codex-plugins-ko/`의 형식(`.codex-plugin/plugin.json`, 범용 `plugin.json`, LICENSE, 아이콘, skill 폴더)이 필요하고 등록을 확인했습니다. Claude 앱은 아카이브에 `.claude-plugin/plugin.json` 또는 최상위 `SKILL.md`가 있어야 하고, zip 하나에 `SKILL.md`가 여럿 있으면 하나만 읽는 것으로 보입니다(사용자 확인). 그래서 skill 폴더를 묶은 zip 하나를 내고, 사용자가 풀어서 원하는 skill을 하나씩 등록하도록 안내합니다. Grok Build는 전환 뒤 웹에서 plugin을 등록할 수 있는지 확인이 필요하고, OMP는 웹 서비스가 없어 제외합니다 | release 형식 변경(manifest schema, packager, `SHA256SUMS`, 두 OS의 candidate·published 검증)이라 설계를 먼저 합니다 |
+| 54 | T-100 installer `--harness` 하네스 선택(후순위, 설계만) | 2026-12-09 사용자 제안. `install`·`adopt`에 `--harness all\|claude\|codex\|grok\|omp`(`all` 외에는 쉼표로 여러 개)를 두고 해당 하네스 관련 파일만 설치합니다. Cursor 값은 `grok`이고, 한국어 문서에서는 harness를 '하네스'로 씁니다 | `--skills`와 축을 나눔(도구 선택과 프로젝트 skill 여부), `claude`만 고를 때 `.agents` 원본이 없어지는 검사기 규칙(D-034), 업그레이드 때 같은 값을 다시 주는 것, adoption plan의 `excluded` 이유 |
 
 ## Cancelled
 
