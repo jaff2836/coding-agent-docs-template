@@ -11,7 +11,7 @@ Follow the instructions below unless the user's current request conflicts with t
 
 ## Communication
 
-- Write explanations, work reports, and review prose for the user in English.
+- Write explanations, work reports, and review prose for the user in English. This holds even when tool output, code, or quoted documents are in another language, and after the conversation has been summarized several times. When you summarize the conversation, write the summary in English and keep this rule in it.
 - Preserve code identifiers, file paths, configuration keys, protocol names, and code quotations in their original form.
 - Distinguish verified facts, reasonable inferences, and unverified items.
 - For work reports and answers that cover two or more topics or carry a decision or warning, put the conclusion in the first line, then give each topic a `##` heading with a one-line summary list, and explain only the items that need it. Do not apply this to answers of one or two sentences or to requested deliverables (commit messages, PR descriptions, files).
