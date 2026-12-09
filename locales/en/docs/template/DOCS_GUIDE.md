@@ -29,7 +29,7 @@ The root [README.md](../../README.md) contains project usage instructions for th
 | [`pr-review`](../../.agents/skills/pr-review/SKILL.md) | Static review of a named PR and publication of the review | Explicit user invocation |
 | [CI.md](../CI.md) | Runner-agnostic quality gate order and integration verification | Connecting CI or aligning it with local gates |
 | [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md) | Boundaries and maintenance rules for optional project release notes | Introducing or updating a project changelog |
-| [tools/BUGBOT.md](./tools/BUGBOT.md) and [tools/WATCHDOG.md](./tools/WATCHDOG.md) (optional) | Copyable templates for `.cursor/BUGBOT.md` (Cursor Bugbot) and `.omp/WATCHDOG.md` (OMP advisor) | When adding that tool |
+| [tools/BUGBOT.md](./tools/BUGBOT.md) and [tools/WATCHDOG.md](./tools/WATCHDOG.md) (optional) | Copyable templates for `.cursor/BUGBOT.md` (Bugbot, Grok Build PR review) and `.omp/WATCHDOG.md` (OMP advisor) | When adding that tool |
 
 The [CHANGE](./changes/01-CHANGE.md), [INTENT](./changes/01-INTENT.md), [SPEC](./changes/02-SPEC.md), and [PLAN](./changes/03-PLAN.md) files in `docs/template/changes/` are one set of copyable templates. Keep all four files when applying the template to a project. Manage an actual change in a separate change-ID folder, and copy only the format appropriate to that change's scale. Do not count the templates themselves as approved designs or incomplete work. The same applies to the long-term design template [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md); copy it to `docs/designs/<name>.md` when you use it.
 

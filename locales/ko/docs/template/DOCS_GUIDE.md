@@ -29,7 +29,7 @@
 | [`pr-review`](../../.agents/skills/pr-review/SKILL.md) | 지정한 PR의 정적 리뷰와 리뷰 게시 | 사용자의 명시 호출 |
 | [CI.md](../CI.md) | 러너 불문의 품질 게이트 순서·연결 확인 | CI를 붙이거나 로컬 게이트와 맞출 때 |
 | [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md) | 선택형 프로젝트 릴리스 노트의 경계와 관리 규칙 | 프로젝트 changelog를 도입하거나 갱신할 때 |
-| [tools/BUGBOT.md](./tools/BUGBOT.md)·[tools/WATCHDOG.md](./tools/WATCHDOG.md) (선택) | Cursor Bugbot용 `.cursor/BUGBOT.md`와 OMP advisor용 `.omp/WATCHDOG.md`의 복사용 양식 | 그 도구를 붙일 때 |
+| [tools/BUGBOT.md](./tools/BUGBOT.md)·[tools/WATCHDOG.md](./tools/WATCHDOG.md) (선택) | Bugbot(Grok Build PR 리뷰)용 `.cursor/BUGBOT.md`와 OMP advisor용 `.omp/WATCHDOG.md`의 복사용 양식 | 그 도구를 붙일 때 |
 
 `docs/template/changes/`의 [CHANGE](./changes/01-CHANGE.md)·[INTENT](./changes/01-INTENT.md)·[SPEC](./changes/02-SPEC.md)·[PLAN](./changes/03-PLAN.md)은 하나의 복사용 양식 묶음입니다. 템플릿을 프로젝트에 적용할 때는 네 파일을 모두 유지합니다. 실제 변경은 별도 변경-ID 폴더에서 관리하며, 그때는 변경 규모에 맞는 형식만 복사합니다. 양식 자체를 승인된 설계나 미완료 작업으로 집계하지 않습니다. 장기 설계 양식 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md)도 같으며, 쓸 때 `docs/designs/<이름>.md`로 복사합니다.
 

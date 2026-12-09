@@ -2,7 +2,7 @@
 
 AI 코딩 에이전트와 사람이 **같은 문서 체계, 설계 절차, 리뷰 기준**으로 협업하기 위한 템플릿입니다. 앱 프레임워크가 아니라 프로젝트 문서와 에이전트 지침을 제공합니다.
 
-Claude, Codex, Cursor와 [Oh My Pi](https://github.com/can1357/oh-my-pi)를 지원합니다.
+Claude, Codex, Grok Build(옛 Cursor)와 [Oh My Pi](https://github.com/can1357/oh-my-pi)를 지원합니다.
 
 [English](./README.md)
 
@@ -123,7 +123,7 @@ installer는 쓰기 전에 release manifest, checksum과 자기 자신의 byte�
 3. 구조·공개 계약을 바꾸는 작업은 `change-design` 절차를 사용합니다.
 4. PR 리뷰는 `docs/REVIEW.md`를 따르고, 반복 수정·재리뷰가 필요할 때만 `review-round`를 명시적으로 호출합니다.
 
-각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`의 고정 경로를 통해 같은 계약을 읽습니다. Cursor Bugbot과 OMP advisor는 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`를 읽으며, 그 도구를 쓸 때 `docs/template/tools/`의 양식을 복사해 만듭니다.
+각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`의 고정 경로를 통해 같은 계약을 읽습니다. Bugbot(Grok Build PR 리뷰)과 OMP advisor는 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`를 읽으며, 그 도구를 쓸 때 `docs/template/tools/`의 양식을 복사해 만듭니다.
 
 ## 템플릿 검사하기
 
@@ -167,7 +167,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 - **`refactor`:** 명시적으로 호출하면 구조적 문제를 진단하고 리팩터링 설계 제안서 초안 파일 하나를 씁니다. 코드는 바꾸지 않습니다.
 - **`pr-review`:** 명시적으로 호출하면 지정한 PR을 정적으로 리뷰하고 그 PR에 리뷰를 게시합니다.
 
-Codex·Cursor·OMP는 `.agents/skills/`, Claude Code는 byte-identical한 `.claude/skills/` 복제본을 읽습니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓰면 `install`에 `--skills agents`를 줘 `.claude/skills/`를 빼거나 `--skills none`으로 두 경로를 모두 뺍니다. 기본값 `all`은 둘 다 둡니다. `adopt`에 같은 값을 주면 그 경로가 `adoption-plan.json`의 `excluded`로 옮겨집니다. 다만 `artifact/`에는 언제나 전체 skill이 들어 있고 설치기는 프로젝트에 이미 있는 skill 파일을 지우지 않으므로, 병합할 때 그 경로를 빼고 옮깁니다. 고른 값은 `docs/TEMPLATE_RECORD.md`에 적고 업그레이드에서 다시 줍니다.
+Codex·OMP·Grok Build Agents Window는 `.agents/skills/`, Claude Code는 byte-identical한 `.claude/skills/` 복제본을 읽습니다. Grok Build Terminal UI(`grok`)는 프로젝트 `.agents/skills/`를 읽지 않습니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓰면 `install`에 `--skills agents`를 줘 `.claude/skills/`를 빼거나 `--skills none`으로 두 경로를 모두 뺍니다. 기본값 `all`은 둘 다 둡니다. `adopt`에 같은 값을 주면 그 경로가 `adoption-plan.json`의 `excluded`로 옮겨집니다. 다만 `artifact/`에는 언제나 전체 skill이 들어 있고 설치기는 프로젝트에 이미 있는 skill 파일을 지우지 않으므로, 병합할 때 그 경로를 빼고 옮깁니다. 고른 값은 `docs/TEMPLATE_RECORD.md`에 적고 업그레이드에서 다시 줍니다.
 
 ## 릴리스 노트
 

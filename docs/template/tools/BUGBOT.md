@@ -1,6 +1,6 @@
 # Bugbot Review Rules
 
-Bugbot은 이 파일만 프로젝트 리뷰 규칙으로 읽습니다. 그래서 `docs/REVIEW.md`의 판정 기준을 아래에 복제합니다. 두 문서가 충돌하면 `docs/REVIEW.md`가 canonical입니다. 정책을 바꿀 때는 두 파일을 함께 수정하세요.
+Bugbot은 이 파일이 링크하지 않은 `docs/REVIEW.md`를 읽지 않으며, 이 파일에는 링크를 두지 않습니다. 그래서 `docs/REVIEW.md`의 판정 기준을 아래에 복제합니다. 두 문서가 충돌하면 `docs/REVIEW.md`가 canonical입니다. 정책을 바꿀 때는 두 파일을 함께 수정하세요.
 
 ## 언어
 
@@ -36,7 +36,7 @@ non-blocking finding도 보고합니다. 유용한 맥락입니다. 기본 리�
 
 <!-- template-section:project-invariants -->
 
-Bugbot은 `docs/REVIEW.md` §6을 읽지 못하므로 같은 목록을 여기에 둡니다. 각 항목은 잘못된 동작, 영향 및 안전한 경로를 포함해야 하며, 두 파일의 목록은 항상 같아야 합니다. `scripts/check-docs.py`가 두 목록을 대조합니다.
+이 파일이 `docs/REVIEW.md`를 링크하지 않아 Bugbot은 §6을 보지 못하므로 같은 목록을 여기에 둡니다. 각 항목은 잘못된 동작, 영향 및 안전한 경로를 포함해야 하며, 두 파일의 목록은 항상 같아야 합니다. `scripts/check-docs.py`가 두 목록을 대조합니다.
 
 - **{{PROJECT_INVARIANT_1}}**
 - **{{PROJECT_INVARIANT_2}}**

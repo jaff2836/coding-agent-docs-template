@@ -16,7 +16,7 @@
 
 ### Problem
 
-Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용하도록 하는 공개 템플릿입니다. v1.7.1까지는 저장소 root가 한국어 복사형 payload와 저장소 관리 문서를 겸했기 때문에 locale 확장 시 maintainer 작업이 사용자 템플릿에 섞이는 문제가 있습니다.
+Claude, Codex, Grok Build(옛 Cursor)와 OMP가 같은 문서·설계·리뷰 계약을 사용하도록 하는 공개 템플릿입니다. v1.7.1까지는 저장소 root가 한국어 복사형 payload와 저장소 관리 문서를 겸했기 때문에 locale 확장 시 maintainer 작업이 사용자 템플릿에 섞이는 문제가 있습니다.
 
 ### Target Users
 
@@ -55,7 +55,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 - D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 `v6.0.0`에서 공개했습니다(T-095). 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
 - D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) `v6.0.0`에서 공개했습니다(T-095). root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - D-039의 T-096 root 자기 적용(GitLab MR !41, `main` `c496cf4`)은 root·maintainer 변경이라 통합으로 바로 적용됐습니다. root가 ko locale을 `--skills none`으로 적용하고 root skill 사본과 도구 전용 파일(`.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)을 지우며, artifact와 release는 바뀌지 않습니다.
-- D-040의 T-097 응답 언어 규칙 확장(이 변경의 MR)은 source에 통합되면 다음 release에서 공개합니다. root `AGENTS.md`는 통합으로 바로 적용됩니다.
+- D-040의 T-097 응답 언어 규칙 확장(GitLab MR !42, `main` `ab70009`)은 source에 통합됐고 다음 release에서 공개합니다. root `AGENTS.md`는 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.
@@ -64,7 +64,7 @@ Claude, Codex, Cursor와 OMP가 같은 문서·설계·리뷰 계약을 사용�
 
 - `en`·`ko` complete source에서 고정 경로의 단일-locale artifact를 재현 가능하게 생성합니다.
 - artifact와 exact source commit·version·member hash를 결합하고 비파괴 installer로 검증 후 설치합니다.
-- Claude, Codex, Cursor와 OMP에서 locale별 진입점·스킬·리뷰 계약이 동일하게 동작하는지 검증합니다.
+- Claude, Codex, Grok Build(옛 Cursor)와 OMP에서 locale별 진입점·스킬·리뷰 계약이 동일하게 동작하는지 검증합니다.
 
 ## 3. Non-goals
 
@@ -276,6 +276,6 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | `design_gate` 보강과 선택형 파일·장기 설계 양식 | [2026-12-07-design-gate-followup-and-long-term-design](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) | Accepted — D-036이 D-035의 `design_gate`를, D-037이 D-023의 템플릿 소유 폴더와 D-006의 `decide` 경로를 확장 | 설계 MR !32, 구현은 T-091(MR !33), T-092(MR !34), T-093(MR !36, !37) |
 | `design_gate` 값 방향 | [2026-12-08-design-gate-value-direction](./changes/2026-12-08-design-gate-value-direction/01-CHANGE.md) | Accepted — D-038이 D-035·D-036의 `design_gate` 값 방향을 대체 | 구현 MR !35(`main` `e5160c3`) |
 | root 자기 적용 | [2026-12-09-root-self-adoption](./changes/2026-12-09-root-self-adoption/01-CHANGE.md) | Accepted — D-039가 D-024와 D-021의 root 사본 규칙을 대체하고 D-009의 root addendum 위치를 바꿈 | GitLab MR !41(`main` `c496cf4`) |
-| 응답 언어 유지 | [2026-12-09-response-language](./changes/2026-12-09-response-language/01-CHANGE.md) | Accepted — D-040이 `AGENTS.md` Communication의 언어 규칙을 넓힘. 도구별 양식은 보류 | 이 변경의 MR |
+| 응답 언어 유지 | [2026-12-09-response-language](./changes/2026-12-09-response-language/01-CHANGE.md) | Accepted — D-040이 `AGENTS.md` Communication의 언어 규칙을 넓힘. 도구별 양식은 보류 | GitLab MR !42(`main` `ab70009`) |
 
 선택형 문서를 사용하지 않으면 해당 행과 링크를 제거합니다. 개별 변경 SPEC은 §8의 결정에서 연결합니다. 문서 번호나 작성일만으로 다른 설계 전체를 대체하지 않습니다.

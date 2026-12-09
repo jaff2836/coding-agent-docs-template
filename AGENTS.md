@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-- **목적:** Claude, Codex, Cursor, OMP가 같은 문서·설계·리뷰 계약을 사용하도록 locale별 템플릿 source와 검증된 배포 artifact를 관리합니다.
+- **목적:** Claude, Codex, Grok Build(옛 Cursor), OMP가 같은 문서·설계·리뷰 계약을 사용하도록 locale별 템플릿 source와 검증된 배포 artifact를 관리합니다.
 - **주요 사용자:** 템플릿 관리자와 문서 중심 협업 체계를 프로젝트에 적용하는 개발자
 - **핵심 런타임/프레임워크:** Python 3 표준 라이브러리 기반 검사·패키징 도구와 Markdown 문서
 - **저장소 구조:** root `docs/`와 도구 지침은 저장소 유지관리 영역이며 artifact에서 제외합니다. `template/common/`은 언어 비의존 payload, `locales/<tag>/`는 BCP 47 locale별 payload source입니다. root는 ko locale을 skill 없이 자기 적용하며(`docs/template/`은 ko 사본), source·artifact·release 작업의 보충 규칙은 [`docs/MAINTAINER.md`](./docs/MAINTAINER.md)에 있습니다.
