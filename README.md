@@ -2,7 +2,7 @@
 
 A documentation template for people and AI coding agents to collaborate with the **same document structure, design process, and review criteria**. It provides project documentation and agent instructions, not an application framework.
 
-It supports Claude, Codex, Cursor, and [Oh My Pi](https://github.com/can1357/oh-my-pi).
+It supports Claude, Codex, Grok Build (formerly Cursor), and [Oh My Pi](https://github.com/can1357/oh-my-pi).
 
 [한국어](./README.ko.md)
 
@@ -123,7 +123,7 @@ The installer verifies the release manifest, checksums, and its own bytes before
 3. Use the `change-design` process for changes to architecture or public contracts.
 4. Follow `docs/REVIEW.md` for PR reviews; invoke `review-round` only for an iterative fix-and-rereview cycle.
 
-Each tool reads the same contract through fixed paths in `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, and `.claude/skills/`. Cursor Bugbot and the OMP advisor read `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md`, which you copy from `docs/template/tools/` when you use those tools.
+Each tool reads the same contract through fixed paths in `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, and `.claude/skills/`. Bugbot (Grok Build PR review) and the OMP advisor read `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md`, which you copy from `docs/template/tools/` when you use those tools.
 
 ## Verifying the template
 
@@ -167,7 +167,7 @@ Structure and adoption checklists: [English Template Guide](./locales/en/docs/te
 - **`refactor`:** when explicitly invoked, diagnoses structural problems and writes a single refactoring design-proposal draft file; it does not change code.
 - **`pr-review`:** when explicitly invoked, reviews the named PR statically and publishes the review on that PR.
 
-Codex, Cursor, and OMP load the `.agents/skills/` copies; Claude Code loads the byte-identical `.claude/skills/` copies. If you register the same skills in your tools (an app, a plugin, or a personal skill folder), pass `--skills agents` to `install` to leave out `.claude/skills/`, or `--skills none` to leave out both paths; the default `all` keeps both. With `adopt`, the same value moves those paths to `excluded` in `adoption-plan.json`, but `artifact/` still contains every skill and the installer does not delete skill files already in the project, so leave those paths out when you merge. Record the value in `docs/TEMPLATE_RECORD.md` and pass it again when you upgrade.
+Codex, OMP, and the Grok Build Agents Window load the `.agents/skills/` copies; Claude Code loads the byte-identical `.claude/skills/` copies. The Grok Build Terminal UI (`grok`) does not read a project `.agents/skills/`. If you register the same skills in your tools (an app, a plugin, or a personal skill folder), pass `--skills agents` to `install` to leave out `.claude/skills/`, or `--skills none` to leave out both paths; the default `all` keeps both. With `adopt`, the same value moves those paths to `excluded` in `adoption-plan.json`, but `artifact/` still contains every skill and the installer does not delete skill files already in the project, so leave those paths out when you merge. Record the value in `docs/TEMPLATE_RECORD.md` and pass it again when you upgrade.
 
 ## Release notes
 

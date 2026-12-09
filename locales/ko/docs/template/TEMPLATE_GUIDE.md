@@ -28,20 +28,20 @@
 ├── .agents/
 │   └── skills/
 │       ├── bugfix/
-│       │   ├── SKILL.md       # 버그·품질 분석 보고: Codex, Cursor, OMP
+│       │   ├── SKILL.md       # 버그·품질 분석 보고: Codex, Grok Build Agents Window, OMP
 │       │   └── agents/openai.yaml  # Codex의 명시 호출 전용 설정
 │       ├── change-design/
-│       │   └── SKILL.md       # 변경 설계 절차 진입점: Codex, Cursor, OMP
+│       │   └── SKILL.md       # 변경 설계 절차 진입점: Codex, Grok Build Agents Window, OMP
 │       ├── pr-review/
-│       │   ├── SKILL.md       # PR 리뷰 게시: Codex, Cursor, OMP
+│       │   ├── SKILL.md       # PR 리뷰 게시: Codex, Grok Build Agents Window, OMP
 │       │   └── agents/openai.yaml  # Codex의 명시 호출 전용 설정
 │       ├── project-analysis/
-│       │   └── SKILL.md       # 전체 프로젝트 분석 절차: Codex, Cursor, OMP
+│       │   └── SKILL.md       # 전체 프로젝트 분석 절차: Codex, Grok Build Agents Window, OMP
 │       ├── refactor/
-│       │   ├── SKILL.md       # 리팩터링 제안서 초안: Codex, Cursor, OMP
+│       │   ├── SKILL.md       # 리팩터링 제안서 초안: Codex, Grok Build Agents Window, OMP
 │       │   └── agents/openai.yaml  # Codex의 명시 호출 전용 설정
 │       └── review-round/
-│           ├── SKILL.md       # 리뷰 라운드 진입점: Codex, Cursor, OMP
+│           ├── SKILL.md       # 리뷰 라운드 진입점: Codex, Grok Build Agents Window, OMP
 │           └── agents/openai.yaml  # Codex의 명시 호출 전용 설정
 ├── .claude/
 │   └── skills/
@@ -76,7 +76,7 @@
         │   ├── 02-SPEC.md     # 요구사항·시나리오·설계
         │   └── 03-PLAN.md     # 선택형 상세 작업·검증 기록
         └── tools/             # 선택 도구 파일의 복사용 양식. 도구를 쓸 때 도구 경로로 복사
-            ├── BUGBOT.md      # Cursor Bugbot: .cursor/BUGBOT.md로 복사. 리뷰 판정 기준 복제본
+            ├── BUGBOT.md      # Bugbot(Grok Build PR 리뷰): .cursor/BUGBOT.md로 복사. 리뷰 판정 기준 복제본
             └── WATCHDOG.md    # OMP advisor: .omp/WATCHDOG.md로 복사. REVIEW.md를 import
 ```
 
@@ -162,7 +162,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 5. [00-PROJECT.md](../00-PROJECT.md)에 현재 제품 기준과 승인된 목표를 구분하고 기존 설계의 정본을 연결합니다. [02-TODO.md](../02-TODO.md)에 통합 대상과 첫 마일스톤의 변경 단위 항목을 작성합니다. 변경별 PLAN이 있으면 상세 작업·검증 상태는 PLAN에만 둡니다. 여러 변경이 계약과 단계별 완료 조건을 공유하는 장기 설계가 있으면, 같은 역할의 기존 문서(채워 쓰던 `docs/10-EXTENSION.md` 포함)는 그대로 PROJECT의 설계 문서 인덱스에 연결합니다. 그런 문서가 없을 때만 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md)를 `docs/designs/<이름>.md`로 복사해 채우고 인덱스에 연결합니다. 장기 설계가 없으면 인덱스의 장기 설계 행을 지웁니다.
 6. [REVIEW.md](../REVIEW.md)에 프로젝트 고유 불변조건과 실제 승인된 예외만 기록합니다.
 7. [REVIEW_ROUND.md](../REVIEW_ROUND.md)의 기본 라운드 수와 통과 임계값을 확인하고, §2.1에 이 저장소에서 도는 리뷰어를 전부 기록합니다. 임계값은 사용자가 변경할 수 있으며 실제 라운드에서는 확정한 값을 적용합니다. 통과 후 인계와 다음 작업의 문서 반영은 §6·§7·§9를 따릅니다. 아래 「리뷰어 조사 힌트」를 참고하되 실제 동작은 직접 확인하세요.
-8. Cursor Bugbot을 쓴다면 [tools/BUGBOT.md](./tools/BUGBOT.md)를 `.cursor/BUGBOT.md`로 복사하고, 불변조건·확정 결정 절을 [REVIEW.md](../REVIEW.md), [00-PROJECT.md](../00-PROJECT.md)와 같은 내용으로 채웁니다. OMP advisor를 쓴다면 [tools/WATCHDOG.md](./tools/WATCHDOG.md)를 `.omp/WATCHDOG.md`로 복사하고 import가 동작하는지 확인합니다. 쓰지 않는 도구의 양식은 복사하지 않습니다.
+8. Bugbot(Grok Build의 PR 리뷰)을 쓴다면 [tools/BUGBOT.md](./tools/BUGBOT.md)를 `.cursor/BUGBOT.md`로 복사하고, 불변조건·확정 결정 절을 [REVIEW.md](../REVIEW.md), [00-PROJECT.md](../00-PROJECT.md)와 같은 내용으로 채웁니다. OMP advisor를 쓴다면 [tools/WATCHDOG.md](./tools/WATCHDOG.md)를 `.omp/WATCHDOG.md`로 복사하고 import가 동작하는지 확인합니다. 쓰지 않는 도구의 양식은 복사하지 않습니다.
 9. [DESIGN.md](./DESIGN.md)는 템플릿 소유의 공통 절차이므로 고치지 않고, 제품 설계 내용은 PROJECT와 변경 문서에 적습니다. §1·§2에 따라 필요한 산출물만 만들고 `docs/template/changes/`의 양식을 실제 작업으로 취급하지 않습니다. 승인된 단계 구현에 INTENT·SPEC을 재작성하지 않습니다.
 10. 사용하는 개발 도구에서 공통 지침과 관련 문서를 의도대로 읽는지 확인합니다.
 11. 외부 방법론·행동 규칙 도구를 함께 쓴다면 아래 §4 「외부 방법론·행동 규칙 도구」의 공존 규칙을 먼저 적용합니다.
@@ -253,20 +253,20 @@ Claude Code는 `CLAUDE.md`와 그 import 대상에서 `@`로 시작하는 토큰
 ### 지침 파일
 
 - [CLAUDE.md](../../CLAUDE.md)에는 `@AGENTS.md`만 둡니다. 이 템플릿은 심볼릭 링크 생성을 요구하지 않습니다. Windows에서는 심볼릭 링크에 관리자 권한이나 개발자 모드가 필요하므로 import 방식이 더 안전합니다.
-- Codex와 Cursor는 루트 `AGENTS.md`를 직접 읽습니다. Claude Code는 `CLAUDE.md`만 읽으므로 위 import가 필요합니다.
+- Codex와 Grok Build(옛 Cursor. Agents Window와 Terminal UI `grok`)는 루트 `AGENTS.md`를 직접 읽습니다. Grok Build는 `CLAUDE.md`도 읽지만 `@` import를 펼친다는 문서는 없습니다. Claude Code는 `CLAUDE.md`만 읽으므로 위 import가 필요합니다.
 - **OMP를 쓰는 저장소**에서는 `.claude/CLAUDE.md`, `.agents/AGENTS.md`, `.github/copilot-instructions.md`를 만들지 마세요. OMP는 같은 디렉터리 depth에서 우선순위가 높은 provider가 낮은 provider를 가리는데, 루트 `AGENTS.md`는 가장 낮은 우선순위입니다. 이 중 하나라도 있으면 OMP에서 루트 `AGENTS.md`가 로드되지 않을 수 있습니다. (근거: OMP `docs/context-files.md`의 provider 우선순위표. 사용 중인 버전에서 직접 확인하세요.)
 - **OMP를 쓰지 않는 저장소**에서는 해당 도구가 요구하는 전용 지침 파일을 둘 수 있습니다. 공통 규칙은 루트 `AGENTS.md`에 두고, 전용 파일에는 도구가 루트 파일을 읽지 못할 때만 필요한 연결(import 또는 한 줄 참조)을 남기며 본문을 복제하지 마세요. 나중에 OMP를 도입하면 이 파일들이 루트 `AGENTS.md`를 가리는지 먼저 확인하세요.
-- `.cursorrules`와 `.omp/AGENTS.md`는 이 템플릿에 포함하지 않습니다. 기존 프로젝트에 도구 전용 지침이 있다면 공통 규칙과 중복·충돌하는지 확인하세요.
-- CODEOWNERS를 쓰는 저장소라면 `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `.cursor/`, `.omp/`, `docs/REVIEW.md`, `docs/REVIEW_ROUND.md`, `docs/CI.md`, `docs/template/`을 owner 규칙에 추가하세요. 이 파일들은 에이전트의 commit·merge 권한과 리뷰 판정 기준을 정하므로 소스 코드와 같은 수준으로 보호해야 합니다. `docs/template/`은 artifact 판 그대로 두는 폴더라 보호하면 실수로 고치는 일도 막습니다. 이 템플릿은 CODEOWNERS 파일 자체를 포함하지 않습니다.
+- `.cursor/rules/`, legacy `.cursorrules`, `.grok/rules/`, `.omp/AGENTS.md` 같은 도구 전용 지침은 이 템플릿에 포함하지 않습니다. 기존 프로젝트에 도구 전용 지침이 있다면 공통 규칙과 중복·충돌하는지 확인하세요.
+- CODEOWNERS를 쓰는 저장소라면 `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `.cursor/`, `.grok/`, `.omp/`, `docs/REVIEW.md`, `docs/REVIEW_ROUND.md`, `docs/CI.md`, `docs/template/`을 owner 규칙에 추가하세요. 이 파일들은 에이전트의 commit·merge 권한과 리뷰 판정 기준을 정하므로 소스 코드와 같은 수준으로 보호해야 합니다. `docs/template/`은 artifact 판 그대로 두는 폴더라 보호하면 실수로 고치는 일도 막습니다. 이 템플릿은 CODEOWNERS 파일 자체를 포함하지 않습니다.
 - 지침은 에이전트의 행동을 기술적으로 막지 않습니다. commit·push·merge 제한처럼 반드시 지켜야 하는 규칙은 보호 branch, 필수 리뷰·CI와 도구의 권한 설정으로도 강제하세요.
 
 ### 리뷰 관련 파일
 
-- `.cursor/BUGBOT.md`는 Cursor Bugbot 전용 파일이며, 양식 `docs/template/tools/BUGBOT.md`를 복사해 만듭니다. Bugbot은 `.cursor/rules/`도 링크된 문서도 읽지 않고 이 파일만 프로젝트 규칙으로 사용하므로, [REVIEW.md](../REVIEW.md)의 판정 기준을 의도적으로 복제해 두었습니다. 판정 기준만이 아니라 **§6 불변조건과 §9 Accepted Deferrals, 되돌리지 않을 확정 결정**도 복제해야 Bugbot이 canonical 정책과 같은 blocking 판정을 냅니다. 리뷰 정책을 바꿀 때는 두 파일을 함께 수정하세요.
+- `.cursor/BUGBOT.md`는 Bugbot(Grok Build의 PR 리뷰)의 프로젝트 규칙 파일이며, 양식 `docs/template/tools/BUGBOT.md`를 복사해 만듭니다. Bugbot은 이 파일이 링크할 때만 `.cursor/rules/`를 적용하고, PR 리뷰에서는 이 파일이 Markdown으로 링크한 `.md`·`.mdc`와 그 파일의 링크를 PR head commit에서 함께 읽습니다. 이 템플릿은 링크 없이 이 파일만으로 완결되게 두므로 [REVIEW.md](../REVIEW.md)의 판정 기준을 의도적으로 복제해 두었습니다. 판정 기준만이 아니라 **§6 불변조건과 §9 Accepted Deferrals, 되돌리지 않을 확정 결정**도 복제해야 Bugbot이 canonical 정책과 같은 blocking 판정을 냅니다. 리뷰 정책을 바꿀 때는 두 파일을 함께 수정하세요.
 - `.omp/WATCHDOG.md`는 OMP advisor(주 에이전트를 감시하는 두 번째 모델) 전용 파일이며, 양식 `docs/template/tools/WATCHDOG.md`를 복사해 만듭니다. OMP는 이 파일을 advisor의 system prompt에만 붙이고 주 에이전트 컨텍스트에는 넣지 않으며, `AGENTS.md`와 달리 context file로 취급하지 않습니다. Bugbot과 다르게 `@path` import를 확장하므로 [REVIEW.md](../REVIEW.md)를 복제하지 않고 `@../docs/REVIEW.md`로 import합니다. 발견 위치는 `<dir>/WATCHDOG.md` 또는 `<dir>/.omp/WATCHDOG.md`이며, 루트를 어지르지 않기 위해 후자를 택했습니다. `.omp/` 디렉터리에 `AGENTS.md`를 두지는 마세요(위 지침 파일 절). 함께 두는 `WATCHDOG.yml`(advisor 명단·모델·도구)은 모델과 비용에 관한 프로젝트별 선택이라 템플릿에 포함하지 않습니다. (근거: OMP `docs/advisor-watchdog.md`. import 경로의 `..` 해석을 사용 중인 버전에서 확인하세요.)
-- 스킬(`change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`)은 같은 내용을 두 경로에 둡니다. `.agents/skills/`는 Codex, Cursor, OMP가 읽고 `.claude/skills/`는 Claude Code가 읽습니다. `change-design`과 `review-round`는 `docs/`의 정본 절차를 가리키는 어댑터이고, 그 문서가 없는 저장소를 위해 줄인 대체 절차를 본문에 둡니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작 전에 사용자에게 알립니다. `project-analysis`, `bugfix`, `refactor`, `pr-review`는 독립적으로 로드할 수 있도록 절차 전체를 본문에 담습니다. `project-analysis`, `bugfix`, `refactor`가 함께 쓰는 규칙은 `<!-- template-skill-shared:... -->` 주석 아래에 같은 글로 들어 있으므로, 그 부분을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요. Cursor는 두 경로를 모두 로드하므로 슬래시 명령이 중복 표시될 수 있습니다. 내용이 같아 동작 차이는 없습니다. Claude Code를 쓰지 않거나 Claude 쪽 skill을 도구에 등록해 쓰면 §2의 `--skills agents`로 `.claude/skills/`를 빼고, 모든 도구에 등록해 쓰면 `--skills none`으로 두 경로를 모두 뺍니다. 그러면 도구에 등록하지 않은 팀원과 CI agent는 그 skill을 쓰지 못하고, 등록한 skill은 저장소의 `docs/`와 따로 업그레이드되므로 같은 release로 맞춥니다. `--skills all`이어도 Claude Code는 개인 `~/.claude/skills/`에 있는 같은 이름의 skill을 프로젝트 사본보다 먼저 씁니다.
-- `review-round`, `bugfix`, `refactor`, `pr-review`는 명시 호출 전용입니다. Claude Code·Cursor·OMP는 `disable-model-invocation: true`를 사용하고 Codex는 아래 별도 설정을 사용합니다. `bugfix`와 `refactor`는 이름이 일반적인 수정 요청과 겹치는데 실제로는 분석과 제안만 하고, `pr-review`는 PR에 리뷰를 게시하기 때문입니다. `change-design`은 합의 전까지 읽기 전용이라 자동 호출을 차단하지 않습니다. `project-analysis`도 자동 호출을 차단하지 않지만 description과 본문이 요구하는 명시적인 전체 분석 요청이 있을 때만 적용합니다. 각 모델은 설명 문구에 맞는 요청에서 절차를 선택하며, `change-design`의 적용 조건은 [DESIGN.md](./DESIGN.md) §1이 가릅니다.
-- 자동 호출 차단 키는 Cursor·Claude Code 모두 `disable-model-invocation`이고 OMP는 이 표기를 그대로 인식합니다. Codex는 명시 호출 전용 스킬마다 둔 `agents/openai.yaml`(예: [.agents/skills/review-round/agents/openai.yaml](../../.agents/skills/review-round/agents/openai.yaml))의 `policy.allow_implicit_invocation: false`로 자동 호출을 차단하며 `$review-round` 같은 명시적 호출은 허용합니다([공식 문서](https://learn.chatgpt.com/docs/build-skills)). 이 설정은 Codex 전용이므로 `.claude/skills/`에 복제하지 않습니다. 두 `SKILL.md`의 내용은 동일하게 유지하며 본문에도 명시 호출 조건을 남깁니다. `argument-hint`는 Claude Code 전용 필드이며 다른 도구는 무시합니다.
+- 스킬(`change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`)은 같은 내용을 두 경로에 둡니다. `.agents/skills/`는 Codex, OMP, Grok Build Agents Window가 읽고 `.claude/skills/`는 Claude Code가 읽습니다. `change-design`과 `review-round`는 `docs/`의 정본 절차를 가리키는 어댑터이고, 그 문서가 없는 저장소를 위해 줄인 대체 절차를 본문에 둡니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작 전에 사용자에게 알립니다. `project-analysis`, `bugfix`, `refactor`, `pr-review`는 독립적으로 로드할 수 있도록 절차 전체를 본문에 담습니다. `project-analysis`, `bugfix`, `refactor`가 함께 쓰는 규칙은 `<!-- template-skill-shared:... -->` 주석 아래에 같은 글로 들어 있으므로, 그 부분을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요. Grok Build는 호환용으로 `.claude/skills/`도 읽어 슬래시 명령이 중복 표시될 수 있습니다. Grok Build Terminal UI(`grok`)는 프로젝트 `.agents/skills/`를 읽지 않으므로, 특히 `--skills agents`로 설치했다면 `/skills`로 skill이 보이는지 확인하세요. 내용이 같아 동작 차이는 없습니다. Claude Code를 쓰지 않거나 Claude 쪽 skill을 도구에 등록해 쓰면 §2의 `--skills agents`로 `.claude/skills/`를 빼고, 모든 도구에 등록해 쓰면 `--skills none`으로 두 경로를 모두 뺍니다. 그러면 도구에 등록하지 않은 팀원과 CI agent는 그 skill을 쓰지 못하고, 등록한 skill은 저장소의 `docs/`와 따로 업그레이드되므로 같은 release로 맞춥니다. `--skills all`이어도 Claude Code는 개인 `~/.claude/skills/`에 있는 같은 이름의 skill을 프로젝트 사본보다 먼저 씁니다.
+- `review-round`, `bugfix`, `refactor`, `pr-review`는 명시 호출 전용입니다. Claude Code·Grok Build·OMP는 `disable-model-invocation: true`를 사용하고 Codex는 아래 별도 설정을 사용합니다. `bugfix`와 `refactor`는 이름이 일반적인 수정 요청과 겹치는데 실제로는 분석과 제안만 하고, `pr-review`는 PR에 리뷰를 게시하기 때문입니다. `change-design`은 합의 전까지 읽기 전용이라 자동 호출을 차단하지 않습니다. `project-analysis`도 자동 호출을 차단하지 않지만 description과 본문이 요구하는 명시적인 전체 분석 요청이 있을 때만 적용합니다. 각 모델은 설명 문구에 맞는 요청에서 절차를 선택하며, `change-design`의 적용 조건은 [DESIGN.md](./DESIGN.md) §1이 가릅니다.
+- 자동 호출 차단 키는 Grok Build·Claude Code 모두 `disable-model-invocation`이고 OMP는 이 표기를 그대로 인식합니다. Codex는 명시 호출 전용 스킬마다 둔 `agents/openai.yaml`(예: [.agents/skills/review-round/agents/openai.yaml](../../.agents/skills/review-round/agents/openai.yaml))의 `policy.allow_implicit_invocation: false`로 자동 호출을 차단하며 `$review-round` 같은 명시적 호출은 허용합니다([공식 문서](https://learn.chatgpt.com/docs/build-skills)). 이 설정은 Codex 전용이므로 `.claude/skills/`에 복제하지 않습니다. 두 `SKILL.md`의 내용은 동일하게 유지하며 본문에도 명시 호출 조건을 남깁니다. `argument-hint`는 Claude Code와 Grok Build Terminal UI가 쓰는 slash 명령 힌트이며, 그 밖의 도구는 무시합니다.
 - Codex의 GitHub 리뷰는 인라인 finding에 `AGENTS.md` 줄 번호를 인용하고 finding 형식(`confidence`, `blocking`)도 그 절을 따릅니다. `AGENTS.md`의 Code Review Rules는 로컬 에이전트만이 아니라 GitHub 리뷰어의 출력 형식에도 영향을 주므로, 링크만 남기고 본문을 줄이지 마세요. Codex가 링크된 `docs/REVIEW.md`까지 읽는지는 확인되지 않았습니다.
 
 ### 외부 방법론·행동 규칙 도구
@@ -345,7 +345,7 @@ git status --short --untracked-files=all
 | 이전 경로(`decide`) | 새 양식(`copy`) | 쓰는 법 |
 |---|---|---|
 | `docs/10-EXTENSION.md` | `docs/template/LONG-TERM-DESIGN.md` | 장기 설계가 있으면 `docs/designs/<이름>.md`로 복사 |
-| `.cursor/BUGBOT.md` | `docs/template/tools/BUGBOT.md` | Cursor Bugbot을 쓰면 `.cursor/BUGBOT.md`로 복사 |
+| `.cursor/BUGBOT.md` | `docs/template/tools/BUGBOT.md` | Bugbot(Grok Build PR 리뷰)을 쓰면 `.cursor/BUGBOT.md`로 복사 |
 | `.omp/WATCHDOG.md` | `docs/template/tools/WATCHDOG.md` | OMP advisor를 쓰면 `.omp/WATCHDOG.md`로 복사 |
 
 - 장기 설계: 여러 변경이 계약과 단계별 완료 조건을 공유하는 설계(확장·구조 전환)는 공용 양식 하나를 쓰고 `Kind`로 종류를 적습니다. 복사본은 번호 없이 `docs/designs/<이름>.md`에 두어 PROJECT의 설계 문서 인덱스에 연결합니다. `DESIGN.md` §2·§4·§6, `DOCS_GUIDE.md`, `AGENTS.md`의 「제품·장기 설계와 변경 문서」가 이 문서를 다룹니다. 장기 설계 자체를 취소하거나 대체하면 그 문서의 `Status`도 바꿉니다. `bugfix`·`refactor`는 인덱스가 연결한 장기 설계와 `docs/designs/`의 문서(남아 있는 `docs/10-EXTENSION.md` 포함)를 읽되 `Rejected`·`Superseded`인 문서는 세지 않고, `refactor`는 승인된 설계를 둘 곳을 제안서 9장에 적습니다. `change-design`의 대체 절차도 장기 설계 문서를 다룹니다.

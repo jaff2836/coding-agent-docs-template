@@ -1,6 +1,6 @@
 # Bugbot Review Rules
 
-Bugbot reads only this file for the project's review rules. The decision criteria from `docs/REVIEW.md` are therefore duplicated below. If the two documents conflict, `docs/REVIEW.md` is canonical. Update both files together when changing the policy.
+Bugbot does not read `docs/REVIEW.md` unless this file links to it, and this file has no links. The decision criteria from `docs/REVIEW.md` are therefore duplicated below. If the two documents conflict, `docs/REVIEW.md` is canonical. Update both files together when changing the policy.
 
 ## Language
 
@@ -35,7 +35,7 @@ Report non-blocking findings as well; they provide useful context. The default r
 ## This Repository's Invariants
 <!-- template-section:project-invariants -->
 
-Bugbot cannot read `docs/REVIEW.md` §6, so the same list is included here. Every item must include the incorrect behavior, its impact, and the safe path, and the lists in the two files must always match. `scripts/check-docs.py` compares them.
+This file does not link to `docs/REVIEW.md`, so Bugbot does not see its §6, and the same list is included here. Every item must include the incorrect behavior, its impact, and the safe path, and the lists in the two files must always match. `scripts/check-docs.py` compares them.
 
 - **{{PROJECT_INVARIANT_1}}**
 - **{{PROJECT_INVARIANT_2}}**
