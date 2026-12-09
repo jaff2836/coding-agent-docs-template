@@ -38,20 +38,15 @@ non-blocking finding도 보고합니다. 유용한 맥락입니다. 기본 리�
 
 Bugbot은 `docs/REVIEW.md` §6을 읽지 못하므로 같은 목록을 여기에 둡니다. 각 항목은 잘못된 동작, 영향 및 안전한 경로를 포함해야 하며, 두 파일의 목록은 항상 같아야 합니다. `scripts/check-docs.py`가 두 목록을 대조합니다.
 
-- **Artifact 경계:** 저장소 root의 maintainer 문서나 source landing README를 사용자 artifact에 포함하지 않습니다. 포함하면 저장소 로드맵이 적용 프로젝트 정책으로 오염되므로, 안전한 경로는 `locales/manifest.json`의 닫힌 inventory에 따라 `template/common/`과 locale 하나만 합성하는 것입니다.
-- **Locale 완전성:** 서로 다른 locale의 자연어 정책·스킬을 한 artifact에 섞거나 미완료 locale을 안정판으로 게시하지 않습니다. agent 행동과 사용자 검수가 언어별로 달라질 수 있으므로, 안전한 경로는 `en`·`ko` complete gate와 locale별 artifact 검사를 통과한 immutable asset만 게시하는 것입니다.
-- **Install 대상 보존:** `installer.py install`은 비어 있지 않거나 emptiness를 확인할 수 없는 대상에 template 파일을 추가하지 않습니다. 겹치지 않는 기존 파일만 있다는 이유로 설치를 허용하면 새 프로젝트용 계약과 대상 보존 경계가 깨지므로, 안전한 경로는 release·archive 검증 뒤 첫 쓰기 전에 대상이 존재하지 않는 경로나 읽을 수 있는 빈 실제 디렉터리인지 fail-closed로 확인하고, 대상 검사에서 거부하면 tree를 보존하는 것입니다. 비어 있음 검사에서 비어 있지 않거나 emptiness를 확인할 수 없어 거부한 경우에는 빈 대상 또는 읽기 전용 `adopt`를 안내합니다.
-- **Adoption 읽기 전용:** `installer.py adopt`는 대상 저장소에 파일을 만들거나 수정·삭제하지 않고, artifact 경로를 policy 없이 배포하지 않습니다. 대상 안에 staging을 쓰거나 충돌 파일을 덮어쓰면 사용자 문서와 라이선스 결정이 손상되므로, 안전한 경로는 `locales/manifest.json`의 닫힌 adoption policy를 release manifest에 결합하고 대상 밖의 빈 output에 검증된 artifact와 report만 원자적으로 게시하는 것입니다.
-- **Base release 격리:** `adopt --base-version`은 다운로드한 과거 installer를 import·evaluation·execution 또는 subprocess로 호출하지 않고 schema 1·2 compatibility parser를 base 검증 경로 밖에 연결하지 않습니다. 과거 코드를 실행하거나 legacy schema 허용이 current 검증으로 새면 신뢰 경계와 self-binding이 약화되므로, 안전한 경로는 base installer를 opaque byte로 길이·SHA-256만 대조하고 exact-key parser를 base 전용으로 격리하며 다른 schema를 fail-closed하는 것입니다.
+- **{{PROJECT_INVARIANT_1}}**
+- **{{PROJECT_INVARIANT_2}}**
 
 ## 확정된 설계 결정과 승인된 deferral
 
 `docs/REVIEW.md` §9 Accepted Deferrals와 `docs/00-PROJECT.md` §8 Decisions 중 리뷰 판정에 영향을 주는 항목을 여기에 복제합니다. 여기 있는 결정을 **되돌리라는** 지적은 새 정보가 아니므로 보고하지 않습니다. 결정의 **전제가 깨졌다는 증거**(문서가 약속한 것과 코드가 실제로 하는 것이 다름, 결정이 가정한 조건이 더 이상 성립하지 않음)는 새 정보이므로 보고합니다.
 
-- 승인된 deferral: DFR-001 — `check-docs.py`가 적용 가이드 §3의 지원 범위 밖 Markdown 구문(Setext heading, 여러 줄 링크 텍스트·reference definition, 지원하지 않는 HTML block 형식)을 해석하지 못하는 오탐·미탐은 non-blocking입니다. 범위 안의 결함과 범위 문서·코드 불일치는 예외가 아닙니다.
-- 확정된 결정: D-001 — 저장소 root 유지관리 영역과 배포 payload source를 분리하고 source root를 직접 복사하지 않습니다.
-- 확정된 결정: D-006 — 기존 저장소 adoption은 `adopt`가 대상 밖 output에 검증된 staging과 실험적 report만 만들며, 자동 적용·overwrite·3-way merge와 공개 report schema는 제공하지 않습니다.
-- 확정된 결정: D-008 — 선택형 `adopt --base-version`은 과거 installer를 실행하지 않는 base 전용 schema 1·2 검증과 읽기 전용 3-way 분류만 제공하며, 자동 merge·삭제와 base 없는 format 1 변경은 제공하지 않습니다.
+- 승인된 deferral: 실제로 승인된 `DFR-*` 항목이 없으면 이 목록은 비워 둡니다
+- 확정된 결정: 되돌리라는 finding을 만들지 않을 `D-*` 항목만 적습니다
 
 ## Finding 필수 항목
 

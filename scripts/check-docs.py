@@ -5,8 +5,8 @@ The distributable checker lives under ``template/common``. A source checkout
 also contains locale and common source directories that are not materialized
 project documentation, so the no-argument maintainer command excludes those
 two top-level trees from recursive Markdown discovery. It also checks the
-root skill copies and the root review copies against the Korean payload, and
-the root README locale tables against the locale manifest.
+root template folder and the root review copies against the Korean payload,
+and the root README locale tables against the locale manifest.
 Passing any CLI option delegates unchanged to the artifact checker; in
 particular, ``--root`` checks an arbitrary materialized artifact without
 maintainer exclusions.
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import importlib.util
 import itertools
+import os
 import re
 import sys
 from pathlib import Path
@@ -37,13 +38,7 @@ ROOT_COPY_OWNED_SECTIONS = {
     "docs/REVIEW_ROUND.md": (
         ("### 2.1 리뷰어 등록", "rows"),
     ),
-    ".cursor/BUGBOT.md": (
-        ("## 이 저장소의 불변조건", "section"),
-        ("## 확정된 설계 결정과 승인된 deferral", "section"),
-    ),
 }
-# Root copies whose Korean payload source has a different path.
-ROOT_COPY_SOURCES = {".cursor/BUGBOT.md": "docs/template/tools/BUGBOT.md"}
 README_LOCALE_TABLES = ("README.md", "README.ko.md")
 TABLE_SEPARATOR_RE = re.compile(r"^\|(\s*:?-+:?\s*\|)+\s*$")
 
@@ -70,42 +65,58 @@ def read_source_file(relative_path: str) -> bytes:
     return resolved.read_bytes()
 
 
-# Every bundled skill. The root keeps the payload paths that the change-design
-# and review-round adapters link to, so the root copies this repository loads
-# must be the Korean payload byte for byte.
-SOURCE_COPY_SKILLS = (
-    "project-analysis", "bugfix", "pr-review", "refactor", "change-design",
-    "review-round",
-)
+# The root applies the Korean payload to itself with --skills none (D-039): it
+# keeps no bundled skill copies, and its template-owned folder must be the Korean
+# source folder of the same commit, file for file and byte for byte.
+TEMPLATE_FOLDER = "docs/template"
+TEMPLATE_FOLDER_SOURCE = "locales/ko/docs/template"
 
 
-def check_source_analysis_copies() -> list[str]:
-    errors = []
-    for skill in SOURCE_COPY_SKILLS:
-        reference = None
-        reference_path = None
-        for relative_path in (
-            ".agents/skills/%s/SKILL.md" % skill,
-            ".claude/skills/%s/SKILL.md" % skill,
-            "locales/ko/.agents/skills/%s/SKILL.md" % skill,
-            "locales/ko/.claude/skills/%s/SKILL.md" % skill,
-        ):
+def folder_entries(relative_dir: str, errors: list[str]) -> Optional[set[str]]:
+    base = REPOSITORY_ROOT / relative_dir
+    if base.is_symlink() or not base.is_dir():
+        errors.append("Cannot read template folder %s: expected a directory" % relative_dir)
+        return None
+    entries = set()
+    for directory, dirnames, filenames in os.walk(base):
+        current = Path(directory)
+        # os.walk does not descend into linked directories; list them so the
+        # comparison below reports them instead of skipping their contents.
+        linked = [name for name in dirnames if (current / name).is_symlink()]
+        for name in filenames + linked:
+            entries.add((current / name).relative_to(base).as_posix())
+    return entries
+
+
+def check_template_folder() -> list[str]:
+    errors: list[str] = []
+    copies = folder_entries(TEMPLATE_FOLDER, errors)
+    sources = folder_entries(TEMPLATE_FOLDER_SOURCE, errors)
+    if copies is None or sources is None:
+        return errors
+    for name in sorted(copies | sources):
+        copy_path = "%s/%s" % (TEMPLATE_FOLDER, name)
+        source_path = "%s/%s" % (TEMPLATE_FOLDER_SOURCE, name)
+        if name not in sources:
+            errors.append(
+                "Template folder file %s has no Korean source %s" % (copy_path, source_path)
+            )
+            continue
+        if name not in copies:
+            errors.append(
+                "Template folder file %s is missing; copy %s" % (copy_path, source_path)
+            )
+            continue
+        contents = []
+        for path in (copy_path, source_path):
             try:
-                content = read_source_file(relative_path)
+                contents.append(read_source_file(path))
             except (OSError, RuntimeError, ValueError) as error:
-                errors.append(
-                    "Cannot read source analysis skill %s: %s"
-                    % (relative_path, error)
-                )
-                continue
-            if reference is None:
-                reference = content
-                reference_path = relative_path
-            elif content != reference:
-                errors.append(
-                    "Source analysis skill copies differ: %s != %s"
-                    % (reference_path, relative_path)
-                )
+                errors.append("Cannot read template folder file %s: %s" % (path, error))
+        if len(contents) == 2 and contents[0] != contents[1]:
+            errors.append(
+                "Template folder file %s differs from %s" % (copy_path, source_path)
+            )
     return errors
 
 
@@ -175,7 +186,7 @@ def shared_lines(
 def check_root_copies() -> list[str]:
     errors: list[str] = []
     for relative_path, owned in ROOT_COPY_OWNED_SECTIONS.items():
-        source_path = "locales/ko/" + ROOT_COPY_SOURCES.get(relative_path, relative_path)
+        source_path = "locales/ko/" + relative_path
         compared = []
         for path in (relative_path, source_path):
             try:
@@ -264,7 +275,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     CHECK_DOCS.HISTORY_PATH = "CHANGELOG.md"
     CHECK_DOCS.HISTORY_TRANSLATIONS = ("CHANGELOG.ko.md",)
     errors = (
-        check_source_analysis_copies()
+        check_template_folder()
         + check_root_copies()
         + check_readme_locale_table()
     )

@@ -37,10 +37,10 @@ class LocaleFixtureTests(unittest.TestCase):
             self.root / "template",
             ignore=_ignore_generated,
         )
-        self.root.joinpath("docs/template").mkdir(parents=True)
+        self.root.joinpath("docs").mkdir()
         shutil.copy2(
-            REPOSITORY_ROOT / "docs/template/TEMPLATE_GUIDE.md",
-            self.root / "docs/template/TEMPLATE_GUIDE.md",
+            REPOSITORY_ROOT / "docs/MAINTAINER.md",
+            self.root / "docs/MAINTAINER.md",
         )
 
     def tearDown(self) -> None:
@@ -327,18 +327,18 @@ class LocaleFixtureTests(unittest.TestCase):
             self.assert_error(command + " must use the quoted shared pattern")
 
     def test_root_search_delegation_rejects_missing_or_decoy_links(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         for label, tag in (("영문 가이드", "en"), ("한국어 가이드", "ko")):
-            link = "[%s](../../locales/%s/docs/template/DOCS_GUIDE.md)" % (label, tag)
+            link = "[%s](../locales/%s/docs/template/DOCS_GUIDE.md)" % (label, tag)
             for replacement in ("", "<!-- " + link + " -->", "\n```md\n" + link + "\n```\n"):
                 with self.subTest(tag=tag, replacement=replacement):
                     self.assertEqual(original.count(link), 1)
                     path.write_text(original.replace(link, replacement, 1), encoding="utf-8", newline="\n")
-                    self.assert_error("search section must delegate to ../../locales/%s/" % tag)
+                    self.assert_error("search section must delegate to ../locales/%s/" % tag)
 
     def test_root_guide_cannot_own_an_independent_search_pattern(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         for snippet in (
             "```sh\nrg 'YYYY-MM-DD|Customize for the project' .\n```\n",
@@ -355,14 +355,14 @@ class LocaleFixtureTests(unittest.TestCase):
         self.assertEqual(self.errors(), [])
 
     def test_root_search_gate_does_not_skip_a_missing_or_non_file_guide(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         path.unlink()
-        self.assert_error("cannot read maintainer docs/template/TEMPLATE_GUIDE.md")
+        self.assert_error("cannot read maintainer docs/MAINTAINER.md")
         path.mkdir()
-        self.assert_error("cannot read maintainer docs/template/TEMPLATE_GUIDE.md")
+        self.assert_error("cannot read maintainer docs/MAINTAINER.md")
 
     def test_root_search_gate_rejects_git_grep_and_command_wrappers(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         for command in (
             "git grep -nE 'YYYY-MM-DD|Customize for the project' -- '*.md'",
@@ -386,7 +386,7 @@ class LocaleFixtureTests(unittest.TestCase):
         self.assert_error("not a maintainer check command: git grep -nE 'YYYY-MM-DD .")
 
     def test_root_search_gate_allows_unrelated_sections_and_search_mentions(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         mention = (
             "`rg` 또는 `grep`의 정본은 locale 가이드입니다.\n"
@@ -402,7 +402,7 @@ class LocaleFixtureTests(unittest.TestCase):
         self.assertEqual(self.errors(), [])
 
     def test_root_search_gate_rejects_search_tool_spellings(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         for tool in ("egrep", "fgrep", "/usr/bin/grep", "/usr/bin/egrep", "grep.exe",
                      "RG.EXE", '"C:\\Tools\\grep.exe"', "'/opt/search tools/rg'",
@@ -415,7 +415,7 @@ class LocaleFixtureTests(unittest.TestCase):
                     self.assert_error("maintainer guide must not define an independent placeholder search")
 
     def test_root_search_gate_rejects_shell_wrapped_searches(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         for command in (
             '''sh -c "git grep -nE 'YYYY-MM-DD|Customize for the project' -- '*.md'"''',
@@ -435,7 +435,7 @@ class LocaleFixtureTests(unittest.TestCase):
 
     def test_root_search_gate_rejects_other_search_tools_and_vocabulary(self) -> None:
         # C51-001: no search-tool list can be complete, so any spelling must be rejected.
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         for snippet, reason in (
             ("```sh\nsed -n '/YYYY-MM-DD\\|Customize for the project/p' README.md\n```\n", "code line"),
@@ -472,14 +472,14 @@ class LocaleFixtureTests(unittest.TestCase):
         guide.write_text(guide.read_text(encoding="utf-8").replace(pattern, pattern + "|Fill in later", 1),
                          encoding="utf-8", newline="\n")
         self.assertEqual(self.errors(), [])
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         path.write_text(original.replace("## 4. ", "root에서 `Fill in later`도 찾습니다.\n\n## 4. ", 1),
                         encoding="utf-8", newline="\n")
         self.assert_error("text matches a locale placeholder search pattern: root에서 `Fill in later`")
 
     def test_root_search_gate_allows_only_maintainer_checks_in_code(self) -> None:
-        path = self.path("docs/template/TEMPLATE_GUIDE.md")
+        path = self.path("docs/MAINTAINER.md")
         original = path.read_text(encoding="utf-8")
         allowed = (
             "`egrep`·`fgrep`·`grep.exe`·`sh -c` 이름 언급입니다.\n"

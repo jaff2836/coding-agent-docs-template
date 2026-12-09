@@ -123,9 +123,11 @@ SECTION_FILENAME_REF_RE = re.compile(
     r"(?<![\w./-])([A-Za-z0-9][A-Za-z0-9_.-]*\.md)[ \t]+" + SECTION_REF_GROUP,
     re.IGNORECASE,
 )
-# Root guide section 3 delegates placeholder searches to the locale guides. Its code
-# may hold only the maintainer checks from AGENTS.md, and its other visible text must
-# not match any locale's declared placeholder search pattern.
+# Section 3 of the root maintainer guide delegates placeholder searches to the
+# locale guides. Its code may hold only the maintainer checks from AGENTS.md, and
+# its other visible text must not match any locale's declared placeholder search
+# pattern.
+MAINTAINER_GUIDE = "docs/MAINTAINER.md"
 ROOT_SEARCH_SECTION_COMMANDS = frozenset((
     "python3 scripts/check-docs.py",
     "python3 -m unittest discover -s tests -p 'test_check_docs.py' -v",
@@ -1738,14 +1740,14 @@ def _check_placeholder_searches(
 def _check_root_search_delegation(
     root: Path, patterns: Sequence[re.Pattern[str]], errors: List[str]
 ) -> None:
-    path = root / "docs/template/TEMPLATE_GUIDE.md"
+    path = root / MAINTAINER_GUIDE
     try:
         resolved = path.resolve(strict=True)
         resolved.relative_to(root.resolve())
         if not resolved.is_file():
             raise ValueError("expected a regular file")
     except (OSError, RuntimeError, ValueError) as error:
-        errors.append("cannot read maintainer docs/template/TEMPLATE_GUIDE.md: %s" % error)
+        errors.append("cannot read maintainer %s: %s" % (MAINTAINER_GUIDE, error))
         return
     text = _check_utf8_lf_file(resolved, "maintainer", errors)
     if text is None:
@@ -1753,7 +1755,7 @@ def _check_root_search_delegation(
     section = _mask_html_comments(_replacement_section(text) or "")
     targets = _relative_link_target_sequence(section)
     for tag in PLACEHOLDER_SEARCH_SENTINELS:
-        target = "../../locales/%s/%s" % (tag, PLACEHOLDER_SEARCH_DOCUMENT)
+        target = "../locales/%s/%s" % (tag, PLACEHOLDER_SEARCH_DOCUMENT)
         if target not in targets:
             errors.append("maintainer search section must delegate to %s" % target)
     # A closed grammar instead of a search-tool denylist: any tool or wrapper can

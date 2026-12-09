@@ -291,10 +291,8 @@ class ExportTemplateTests(unittest.TestCase):
         shutil.copytree(
             REPOSITORY_ROOT / "template", fixture / "template", ignore=_ignore_generated
         )
-        fixture.joinpath("docs/template").mkdir(parents=True)
-        shutil.copy2(
-            REPOSITORY_ROOT / "docs/template/TEMPLATE_GUIDE.md", fixture / "docs/template/TEMPLATE_GUIDE.md"
-        )
+        fixture.joinpath("docs").mkdir()
+        shutil.copy2(REPOSITORY_ROOT / "docs/MAINTAINER.md", fixture / "docs/MAINTAINER.md")
         (fixture / "locales/en/README.md").unlink()
         output = self.temp_root / "failed-output"
         with self.assertRaisesRegex(EXPORT_TEMPLATE.ExportError, "missing source file"):

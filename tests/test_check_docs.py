@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import io
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -52,14 +53,9 @@ ROOT_COPY_FIXTURES = {
         "| 리뷰어 | 슬롯 |\n|---|---|\n\nShared text after the table.\n\n"
         "## 3. Steps\n\nShared steps.\n"
     ),
-    ".cursor/BUGBOT.md": (
-        "# Bugbot\n\n## 이 저장소의 불변조건\n\n"
-        "<!-- template-section:project-invariants -->\n\n"
-        "- **Keep:** The fixture keeps this rule.\n\n"
-        "## 확정된 설계 결정과 승인된 deferral\n\n- 확정된 결정: none\n\n"
-        "## Do Not Report\n\nShared list.\n"
-    ),
 }
+TEMPLATE_FOLDER = "docs/template"
+TEMPLATE_SOURCE = "locales/ko/docs/template"
 README_FIXTURES = {
     "README.md": "| Locale | Language | Status |\n| --- | --- | --- |\n",
     "README.ko.md": "| Locale | 언어 | 상태 |\n| --- | --- | --- |\n",
@@ -69,23 +65,8 @@ README_FIXTURES = {
 class MaintainerCheckDocsTests(unittest.TestCase):
     def write_source(self, root: Path) -> None:
         COMMON_TESTS.write_minimal_artifact(root)
-        for path in (
-            ".claude/skills/project-analysis/SKILL.md",
-            "locales/ko/.agents/skills/project-analysis/SKILL.md",
-            "locales/ko/.claude/skills/project-analysis/SKILL.md",
-        ):
-            COMMON_TESTS.write(root, path, "# Analysis\n")
-        for name, content in (
-            ("bugfix", "# Skill\n"),
-            ("pr-review", "# Skill\n"),
-            ("refactor", "# Skill\n"),
-            ("change-design", "# Design\n"),
-            ("review-round", "# Review\n"),
-        ):
-            for prefix in (".claude", "locales/ko/.agents", "locales/ko/.claude"):
-                COMMON_TESTS.write(
-                    root, "%s/skills/%s/SKILL.md" % (prefix, name), content
-                )
+        # The root installs the Korean payload with --skills none (D-039).
+        shutil.rmtree(root / ".agents")
         COMMON_TESTS.write(
             root, "docs/template/TEMPLATE_GUIDE.md",
             "# Source Guide\n\n- **Template version:** 1.0.0\n",
@@ -97,7 +78,9 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         )
         for path, content in ROOT_COPY_FIXTURES.items():
             COMMON_TESTS.write(root, path, content)
-            COMMON_TESTS.write(root, self.payload_path(path), content)
+            COMMON_TESTS.write(root, "locales/ko/" + path, content)
+        # The root uses no tool files; the Bugbot form stays in the template folder.
+        COMMON_TESTS.write(root, TEMPLATE_SOURCE + "/tools/BUGBOT.md", "# Bugbot form\n")
         for path, header in README_FIXTURES.items():
             COMMON_TESTS.write(
                 root, path,
@@ -107,11 +90,9 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         root.joinpath("locales/manifest.json").write_bytes(
             REPOSITORY_ROOT.joinpath("locales/manifest.json").read_bytes()
         )
-
-    def payload_path(self, path: str) -> str:
-        # The root Bugbot copy in use is compared with its template (D-037).
-        moved = {".cursor/BUGBOT.md": "docs/template/tools/BUGBOT.md"}
-        return "locales/ko/" + moved.get(path, path)
+        # The root template folder is the Korean one, file for file.
+        shutil.copytree(root / TEMPLATE_FOLDER, root / TEMPLATE_SOURCE, dirs_exist_ok=True)
+        shutil.copytree(root / TEMPLATE_SOURCE, root / TEMPLATE_FOLDER, dirs_exist_ok=True)
 
     def edit(self, root: Path, path: str, old: str, new: str) -> None:
         target = root / path
@@ -161,68 +142,70 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         self.assertEqual(MAINTAINER_CHECKER.CHECK_DOCS.HISTORY_TRANSLATIONS, ())
         artifact_main.assert_called_once_with(arguments)
 
-    def test_matching_skill_copies_pass(self) -> None:
+    def test_matching_template_folder_passes_without_root_skills(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.write_source(root)
             result, stdout, stderr = self.run_wrapper(root, [])
             self.assertEqual(result, 0, stderr)
+            self.assertIn("Bundled skills omitted (allowed)", stdout)
             self.assertIn("All checks passed", stdout)
 
-    def test_every_skill_root_copy_must_match_the_ko_payload(self) -> None:
-        for name in ("bugfix", "pr-review", "refactor", "change-design", "review-round"):
-            with self.subTest(skill=name), tempfile.TemporaryDirectory() as directory:
+    def test_template_folder_drift_is_rejected_on_either_side(self) -> None:
+        for side in (TEMPLATE_FOLDER, TEMPLATE_SOURCE):
+            with self.subTest(side=side), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 self.write_source(root)
-                for adapter in (".agents", ".claude"):
-                    COMMON_TESTS.write(
-                        root, "locales/ko/%s/skills/%s/SKILL.md" % (adapter, name),
-                        "# Skill\n\nPayload moved ahead of the root copy.\n",
-                    )
+                self.edit(
+                    root, side + "/DOCS_GUIDE.md", "# Documentation Guide\n",
+                    "# Documentation Guide\n\nOne side moved ahead.\n",
+                )
                 result, stdout, stderr = self.run_wrapper(root, [])
                 self.assertEqual(result, 1)
-                self.assertIn("Source analysis skill copies differ", stderr)
-                self.assertIn(".agents/skills/%s/SKILL.md" % name, stderr)
+                self.assertIn(
+                    "Template folder file docs/template/DOCS_GUIDE.md differs from "
+                    "locales/ko/docs/template/DOCS_GUIDE.md",
+                    stderr,
+                )
                 self.assertNotIn("All checks passed", stdout)
 
-    def test_analysis_pair_drift_is_rejected_even_when_each_pair_matches(self) -> None:
-        for prefix in ("", "locales/ko/"):
-            with self.subTest(prefix=prefix), tempfile.TemporaryDirectory() as directory:
+    def test_template_folder_must_hold_the_same_files(self) -> None:
+        for side, message in (
+            (TEMPLATE_SOURCE, "Template folder file docs/template/tools/NEW.md is missing; "
+             "copy locales/ko/docs/template/tools/NEW.md"),
+            (TEMPLATE_FOLDER, "Template folder file docs/template/tools/NEW.md has no "
+             "Korean source locales/ko/docs/template/tools/NEW.md"),
+        ):
+            with self.subTest(side=side), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 self.write_source(root)
-                for adapter in (".agents", ".claude"):
-                    COMMON_TESTS.write(
-                        root, prefix + adapter + "/skills/project-analysis/SKILL.md",
-                        "# Analysis\n\n## Metadata\n\n- **Owner:** Regression\n",
-                    )
+                COMMON_TESTS.write(root, side + "/tools/NEW.md", "# New\n")
                 result, stdout, stderr = self.run_wrapper(root, [])
                 self.assertEqual(result, 1)
-                self.assertIn("Source analysis skill copies differ", stderr)
-                self.assertIn(".agents/skills/project-analysis/SKILL.md", stderr)
-                self.assertIn("locales/ko/", stderr)
+                self.assertIn(message, stderr)
                 self.assertNotIn("All checks passed", stdout)
 
-    def test_missing_or_non_file_locale_analysis_copy_is_rejected(self) -> None:
-        for state in ("missing", "directory"):
+    def test_missing_or_linked_template_folder_is_rejected(self) -> None:
+        for state in ("missing", "symlink"):
             with self.subTest(state=state), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 self.write_source(root)
-                path = root / "locales/ko/.agents/skills/project-analysis/SKILL.md"
-                path.unlink()
-                if state == "directory":
-                    path.mkdir()
+                shutil.rmtree(root / TEMPLATE_FOLDER)
+                if state == "symlink":
+                    COMMON_TESTS.CheckDocsTests.symlink_or_skip(
+                        self, root / TEMPLATE_FOLDER, root / TEMPLATE_SOURCE,
+                        target_is_directory=True,
+                    )
                 result, stdout, stderr = self.run_wrapper(root, [])
                 self.assertEqual(result, 1)
-                self.assertIn("Cannot read source analysis skill locales/ko/", stderr)
+                self.assertIn("Cannot read template folder docs/template", stderr)
                 self.assertNotIn("All checks passed", stdout)
 
-    def test_unreadable_locale_analysis_copy_reports_path_without_traceback(self) -> None:
+    def test_unreadable_template_file_reports_path_without_traceback(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.write_source(root)
-            target = (
-                root / "locales/ko/.agents/skills/project-analysis/SKILL.md"
-            ).resolve()
+            target = (root / TEMPLATE_SOURCE / "DOCS_GUIDE.md").resolve()
             read_bytes = Path.read_bytes
 
             def read_with_denial(path: Path) -> bytes:
@@ -233,35 +216,39 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             with patch.object(Path, "read_bytes", read_with_denial):
                 result, stdout, stderr = self.run_wrapper(root, [])
             self.assertEqual(result, 1)
-            self.assertIn("locales/ko/.agents/skills/project-analysis/SKILL.md", stderr)
+            self.assertIn(
+                "Cannot read template folder file locales/ko/docs/template/DOCS_GUIDE.md", stderr
+            )
             self.assertIn("fixture access denied", stderr)
             self.assertNotIn("All checks passed", stdout)
 
-    def test_external_locale_analysis_copy_is_rejected_even_with_matching_bytes(self) -> None:
+    def test_external_template_file_is_rejected_even_with_matching_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as directory, \
                 tempfile.TemporaryDirectory() as outside:
             root = Path(directory)
             self.write_source(root)
-            external = Path(outside) / "SKILL.md"
-            path = root / "locales/ko/.agents/skills/project-analysis/SKILL.md"
+            external = Path(outside) / "DOCS_GUIDE.md"
+            path = root / TEMPLATE_SOURCE / "DOCS_GUIDE.md"
             external.write_bytes(path.read_bytes())
             path.unlink()
             COMMON_TESTS.CheckDocsTests.symlink_or_skip(self, path, external)
             result, stdout, stderr = self.run_wrapper(root, [])
             self.assertEqual(result, 1)
-            self.assertIn("Cannot read source analysis skill locales/ko/", stderr)
+            self.assertIn(
+                "Cannot read template folder file locales/ko/docs/template/DOCS_GUIDE.md", stderr
+            )
             self.assertNotIn("All checks passed", stdout)
 
     @unittest.skipUnless(os.name == "nt", "native Windows junction required")
-    def test_external_locale_analysis_directory_junction_is_rejected(self) -> None:
+    def test_external_template_directory_junction_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory, \
                 tempfile.TemporaryDirectory() as outside:
             root = Path(directory)
             self.write_source(root)
             external = Path(outside)
-            link = root / "locales/ko/.agents/skills/project-analysis"
-            external.joinpath("SKILL.md").write_bytes(link.joinpath("SKILL.md").read_bytes())
-            link.joinpath("SKILL.md").unlink()
+            link = root / TEMPLATE_SOURCE / "tools"
+            external.joinpath("BUGBOT.md").write_bytes(link.joinpath("BUGBOT.md").read_bytes())
+            link.joinpath("BUGBOT.md").unlink()
             link.rmdir()
             subprocess.run(
                 ["cmd.exe", "/c", "mklink", "/J", str(link), str(external)],
@@ -271,7 +258,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
                 self.assertTrue(link.is_junction())
                 result, stdout, stderr = self.run_wrapper(root, [])
                 self.assertEqual(result, 1)
-                self.assertIn("Cannot read source analysis skill locales/ko/", stderr)
+                self.assertIn("locales/ko/docs/template/tools", stderr)
                 self.assertNotIn("All checks passed", stdout)
             finally:
                 os.rmdir(link)
@@ -280,12 +267,11 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.write_source(root)
-            for path in ("docs/REVIEW.md", ".cursor/BUGBOT.md"):
-                self.edit(
-                    root, path, "- **Keep:** The fixture keeps this rule.\n",
-                    "- **Keep:** The fixture keeps this rule.\n"
-                    "- **Own:** The project adds this rule.\n",
-                )
+            self.edit(
+                root, "docs/REVIEW.md", "- **Keep:** The fixture keeps this rule.\n",
+                "- **Keep:** The fixture keeps this rule.\n"
+                "- **Own:** The project adds this rule.\n",
+            )
             self.edit(
                 root, "docs/REVIEW.md", "| --- | --- |\n",
                 "| --- | --- |\n| DFR-001 | Project deferral |\n",
@@ -293,10 +279,6 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             self.edit(
                 root, "docs/REVIEW_ROUND.md", "|---|---|\n",
                 "|---|---|\n| Reviewer | `A` |\n",
-            )
-            self.edit(
-                root, ".cursor/BUGBOT.md", "- 확정된 결정: none\n",
-                "- 확정된 결정: D-001 — project decision\n",
             )
             result, stdout, stderr = self.run_wrapper(root, [])
             self.assertEqual(result, 0, stderr)
@@ -312,8 +294,6 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             ("docs/REVIEW_ROUND.md", "| 리뷰어 | 슬롯 |", "| 리뷰어 | 역할 |", 7),
             ("docs/REVIEW_ROUND.md", "Shared text after the table.\n",
              "Shared text after the table.\n| Pipe paragraph.\n", 11),
-            (".cursor/BUGBOT.md", "Shared list.\n", "Shared list.\n\nExtra.\n",
-             16),
         ):
             with self.subTest(path=path, new=new), \
                     tempfile.TemporaryDirectory() as directory:
@@ -324,7 +304,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
                 self.assertEqual(result, 1)
                 self.assertIn(
                     "Root copy %s differs from %s outside "
-                    "project-owned sections at line %d" % (path, self.payload_path(path), line),
+                    "project-owned sections at line %d" % (path, "locales/ko/" + path, line),
                     stderr,
                 )
                 self.assertNotIn("All checks passed", stdout)
