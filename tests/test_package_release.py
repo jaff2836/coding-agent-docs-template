@@ -48,10 +48,10 @@ class PackageReleaseTests(unittest.TestCase):
             self.repository / "template",
             ignore=_ignore_generated,
         )
-        self.repository.joinpath("docs/template").mkdir(parents=True)
+        self.repository.joinpath("docs").mkdir()
         shutil.copy2(
-            REPOSITORY_ROOT / "docs/template/TEMPLATE_GUIDE.md",
-            self.repository / "docs/template/TEMPLATE_GUIDE.md",
+            REPOSITORY_ROOT / "docs/MAINTAINER.md",
+            self.repository / "docs/MAINTAINER.md",
         )
         self.installer = self.repository / "scripts/installer.py"
         self.installer.parent.mkdir()
