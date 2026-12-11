@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import shutil
 import stat
@@ -48,6 +49,7 @@ class PackageReleaseTests(unittest.TestCase):
             self.repository / "template",
             ignore=_ignore_generated,
         )
+        shutil.copy2(REPOSITORY_ROOT / "LICENSE", self.repository / "LICENSE")
         self.repository.joinpath("docs").mkdir()
         shutil.copy2(
             REPOSITORY_ROOT / "docs/MAINTAINER.md",
@@ -92,13 +94,17 @@ class PackageReleaseTests(unittest.TestCase):
                 "SHA256SUMS",
                 "coding-agent-docs-template-en-v%s.zip" % SOURCE_VERSION,
                 "coding-agent-docs-template-ko-v%s.zip" % SOURCE_VERSION,
+                "coding-agent-skills-chatgpt-en-v%s.zip" % SOURCE_VERSION,
+                "coding-agent-skills-chatgpt-ko-v%s.zip" % SOURCE_VERSION,
+                "coding-agent-skills-claude-en-v%s.zip" % SOURCE_VERSION,
+                "coding-agent-skills-claude-ko-v%s.zip" % SOURCE_VERSION,
                 "installer.py",
                 "release-manifest.json",
             ),
         )
 
         manifest = json.loads(first.files["release-manifest.json"])
-        self.assertEqual(manifest["schema_version"], 2)
+        self.assertEqual(manifest["schema_version"], 3)
         self.assertEqual(manifest["version"], SOURCE_VERSION)
         self.assertEqual(manifest["source_commit"], "a" * 40)
         self.assertEqual(
@@ -115,6 +121,46 @@ class PackageReleaseTests(unittest.TestCase):
         for line in checksum_lines:
             digest, name = line.split("  ", 1)
             self.assertEqual(digest, _sha256(first.files[name]))
+
+    def test_app_bundles_cover_skills_and_include_references(self) -> None:
+        artifacts = self.build()
+        self.assertEqual(artifacts.manifest["schema_version"], 3)
+        for locale in ("en", "ko"):
+            for app in ("chatgpt", "claude"):
+                record = artifacts.manifest["app_bundles"][locale][app]
+                with zipfile.ZipFile(io.BytesIO(artifacts.files[record["asset"]])) as outer:
+                    self.assertEqual(len(outer.namelist()), 7)
+                    for skill in ("bugfix", "change-design", "pr-review", "project-analysis", "refactor", "review-round"):
+                        with zipfile.ZipFile(io.BytesIO(outer.read(skill + ".zip"))) as inner:
+                            names = inner.namelist()
+                            prefix = ("skills/" if app == "chatgpt" else "") + skill + "/"
+                            self.assertIn(prefix + "SKILL.md", names)
+                            reference_root = self.repository / "locales" / locale / ".agents/skills" / skill / "references"
+                            references = sorted(reference_root.iterdir())
+                            self.assertTrue(references)
+                            for reference in references:
+                                self.assertEqual(inner.read(prefix + "references/" + reference.name), reference.read_bytes())
+                            skill_data = inner.read(prefix + "SKILL.md")
+                            source_data = (reference_root.parent / "SKILL.md").read_bytes()
+                            self.assertEqual(skill_data.split(b"---\n", 2)[2], source_data.split(b"---\n", 2)[2])
+                            if app == "chatgpt":
+                                self.assertEqual(skill_data, source_data)
+                                self.assertIn(".codex-plugin/plugin.json", names)
+                                self.assertIn("plugin.json", names)
+                            if app == "claude":
+                                front = inner.read(prefix + "SKILL.md").split(b"---", 2)[1]
+                                self.assertNotIn(b"disable-model-invocation:", front)
+                                self.assertNotIn(b"argument-hint:", front)
+
+    def test_app_archive_rejects_duplicate_members(self) -> None:
+        archive = PACKAGE_RELEASE._zip_bytes((("README.md", b"safe"), ("README.md", b"other")))
+        with self.assertRaisesRegex(PACKAGE_RELEASE.ReleaseError, "inventory differs"):
+            PACKAGE_RELEASE._verified_zip(archive, {"README.md"})
+
+    def test_app_skill_rejects_unknown_frontmatter(self) -> None:
+        data = b"---\nname: bugfix\ndescription: test\nunknown: value\n---\nBody\n"
+        with self.assertRaisesRegex(PACKAGE_RELEASE.ReleaseError, "unexpected skill front matter"):
+            PACKAGE_RELEASE._app_skill_frontmatter(data, "bugfix")
 
     def test_artifact_members_use_posix_relative_path_order(self) -> None:
         output = self.temp_root / "exported"
@@ -357,7 +403,7 @@ class PackageReleaseTests(unittest.TestCase):
             )
         )
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
-        self.assertEqual(schema["properties"]["schema_version"]["const"], 2)
+        self.assertEqual(schema["properties"]["schema_version"]["const"], 3)
         self.assertIn("policy", schema["$defs"]["member"]["required"])
         self.assertEqual(
             schema["$defs"]["member"]["properties"]["policy"]["enum"],

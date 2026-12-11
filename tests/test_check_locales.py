@@ -85,6 +85,73 @@ class LocaleFixtureTests(unittest.TestCase):
     def test_repository_locale_sources_are_consistent(self) -> None:
         self.assertEqual(self.errors(), [])
 
+    def test_skill_entry_rejects_more_than_7500_utf8_bytes(self) -> None:
+        for adapter in (".agents", ".claude"):
+            path = self.path("locales/en/%s/skills/change-design/SKILL.md" % adapter)
+            path.write_text(path.read_text(encoding="utf-8") + "\n" + "a" * 7501 + "\n", encoding="utf-8")
+        self.assert_error("SKILL.md exceeds 7500 bytes")
+
+    def test_skill_entry_byte_limit_accepts_7500_and_rejects_multibyte_overflow(self) -> None:
+        paths = [self.path("locales/en/%s/skills/change-design/SKILL.md" % adapter)
+                 for adapter in (".agents", ".claude")]
+        original = paths[0].read_text(encoding="utf-8")
+        exact = original + "x" * (7500 - len(original.encode("utf-8")))
+        self.assertEqual(len(exact.encode("utf-8")), 7500)
+        for path in paths:
+            path.write_text(exact, encoding="utf-8")
+        self.assertFalse(any("SKILL.md exceeds 7500 bytes" in error for error in self.errors()))
+        for path in paths:
+            path.write_text(exact + "x", encoding="utf-8")
+        self.assert_error("SKILL.md exceeds 7500 bytes (7501)")
+        for path in paths:
+            path.write_text(exact + "가", encoding="utf-8")
+        self.assert_error("SKILL.md exceeds 7500 bytes (7503)")
+
+    def test_fallback_references_are_in_inventory_and_match(self) -> None:
+        manifest = self.load_manifest()
+        for skill in ("change-design", "review-round"):
+            with self.subTest(skill=skill):
+                left = ".agents/skills/%s/references/fallback.md" % skill
+                right = ".claude/skills/%s/references/fallback.md" % skill
+                self.assertIn(left, manifest["artifact"]["localized_paths"])
+                self.assertIn(right, manifest["artifact"]["localized_paths"])
+                target = self.path("locales/en/" + right)
+                target.write_text(target.read_text(encoding="utf-8") + "drift\n", encoding="utf-8")
+                self.assert_error("skill reference pair differs for %s" % skill)
+
+    def test_reference_link_must_name_the_bundled_file(self) -> None:
+        for adapter in (".agents", ".claude"):
+            path = self.path("locales/en/%s/skills/pr-review/SKILL.md" % adapter)
+            content = path.read_text(encoding="utf-8")
+            path.write_text(content.replace("references/review-method.md", "../review-method.md"), encoding="utf-8")
+        self.assert_error("missing reference link: review-method.md")
+
+    def test_extra_reference_link_cannot_escape_skill(self) -> None:
+        for adapter in (".agents", ".claude"):
+            path = self.path("locales/en/%s/skills/pr-review/SKILL.md" % adapter)
+            path.write_text(path.read_text(encoding="utf-8") + "\n[extra](../outside.md)\n", encoding="utf-8")
+        self.assert_error("unexpected skill reference link: ../outside.md")
+
+    def test_shared_section_in_reference_cannot_drift(self) -> None:
+        for adapter in (".agents", ".claude"):
+            path = self.path("locales/en/%s/skills/refactor/references/analysis.md" % adapter)
+            content = path.read_text(encoding="utf-8")
+            self.assertIn("<!-- template-skill-shared:baseline-checks -->", content)
+            path.write_text(content.replace("<!-- template-skill-shared:baseline-checks -->", "<!-- template-skill-shared:baseline-checks -->\n\nChanged rule."), encoding="utf-8")
+        self.assert_error("shared skill section baseline-checks differs")
+
+    def test_reference_document_cannot_link_outside_its_skill(self) -> None:
+        for adapter in (".agents", ".claude"):
+            path = self.path("locales/en/%s/skills/pr-review/references/review-method.md" % adapter)
+            path.write_text(path.read_text(encoding="utf-8") + "\n[escape](../../outside.md)\n", encoding="utf-8")
+        self.assert_error("reference link escapes skill directory: ../../outside.md")
+
+    def test_skill_reference_link_cannot_be_absolute(self) -> None:
+        for adapter in (".agents", ".claude"):
+            path = self.path("locales/en/%s/skills/pr-review/SKILL.md" % adapter)
+            path.write_text(path.read_text(encoding="utf-8") + "\n[escape](/tmp/outside.md)\n", encoding="utf-8")
+        self.assert_error("absolute skill reference link: /tmp/outside.md")
+
     def search_pattern(self, tag: str) -> str:
         text = self.path("locales/%s/docs/template/DOCS_GUIDE.md" % tag).read_text(encoding="utf-8")
         declaration = next(
@@ -1015,9 +1082,14 @@ class LocaleFixtureTests(unittest.TestCase):
         )
         for skill_id, section, old, new in cases:
             with self.subTest(skill=skill_id, section=section):
-                original = self.skill_text("en", skill_id)
+                workflow = section == "analysis-baseline"
+                paths = [self.path("locales/en/%s/skills/%s/%s" % (
+                    adapter, skill_id, "references/workflow.md" if workflow else "SKILL.md"
+                )) for adapter in (".agents", ".claude")]
+                original = paths[0].read_text(encoding="utf-8")
                 self.assertEqual(original.count(old), 1)
-                self.write_skill_pair("en", skill_id, original.replace(old, new))
+                for path in paths:
+                    path.write_text(original.replace(old, new), encoding="utf-8")
                 errors = self.errors()
                 self.assert_error(
                     "en shared skill section %s differs: bugfix != %s"
@@ -1027,7 +1099,8 @@ class LocaleFixtureTests(unittest.TestCase):
                 self.assertFalse(
                     any("skill pair differs" in error for error in errors), errors
                 )
-                self.write_skill_pair("en", skill_id, original)
+                for path in paths:
+                    path.write_text(original, encoding="utf-8")
         self.assertEqual(self.errors(), [])
 
     def test_shared_skill_section_marker_must_be_registered_and_placed(self) -> None:
@@ -1270,10 +1343,10 @@ class LocaleFixtureTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             path.write_text(
                 text.replace("<!-- template-skill-contract:change-design:v1 -->\n", "<!-- template-skill-contract:change-design:v1 -->\n<!-- template-skill-fixture:change-design-minimal-artifact -->\n", 1)
-                .replace("../../../docs/template/DESIGN.md", "../../../docs/00-PROJECT.md"),
+                .replace("docs/template/DESIGN.md", "docs/00-PROJECT.md"),
                 encoding="utf-8",
             )
-        self.assert_error("is missing canonical skill link")
+        self.assert_error("is missing canonical project path")
 
     def test_review_round_design_gate_tokens_are_enforced(self) -> None:
         skills = (
@@ -1345,46 +1418,12 @@ class LocaleFixtureTests(unittest.TestCase):
         self.assertTrue(CHECK_LOCALES._contains_observable_token("§1은 범위", "§1"))
         self.assertTrue(CHECK_LOCALES._contains_observable_token("See §1.", "§1"))
 
-        link = "[docs/template/DESIGN.md](../../../docs/template/DESIGN.md)"
-        decoy = (
-            "docs/template/DESIGN.md"
-            "\n\n```markdown\n"
-            "[design](../../../docs/template/DESIGN.md)\n"
-            "```\n"
-        )
         for relative in relatives:
             self.path(relative).write_text(
-                originals[relative].replace(link, decoy, 1),
-                encoding="utf-8",
+                originals[relative].replace("docs/template/DESIGN.md", "docs/template/OTHER.md")
+                + "\n```\ndocs/template/DESIGN.md\n```\n", encoding="utf-8"
             )
-        self.assert_error("is missing canonical skill link")
-
-        blockquote_decoy = (
-            "docs/template/DESIGN.md"
-            "\n\n> ```markdown\n"
-            "> [design](../../../docs/template/DESIGN.md)\n"
-            "> ```\n"
-        )
-        for relative in relatives:
-            self.path(relative).write_text(
-                originals[relative].replace(link, blockquote_decoy, 1),
-                encoding="utf-8",
-            )
-        self.assert_error("is missing canonical skill link")
-
-        root_fence_decoy = (
-            "docs/template/DESIGN.md"
-            "\n\n```markdown\n"
-            "> ```\n"
-            "[design](../../../docs/template/DESIGN.md)\n"
-            "```\n"
-        )
-        for relative in relatives:
-            self.path(relative).write_text(
-                originals[relative].replace(link, root_fence_decoy, 1),
-                encoding="utf-8",
-            )
-        self.assert_error("is missing canonical skill link")
+        self.assert_error("is missing canonical project path")
 
     def test_skill_fixture_assertions_are_exact_and_adjacent(self) -> None:
         cases = (

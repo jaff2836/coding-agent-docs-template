@@ -54,6 +54,14 @@ def write_minimal_artifact(root: Path) -> None:
     write(root, ".agents/skills/change-design/SKILL.md", "# Design\n")
     write(root, ".agents/skills/project-analysis/SKILL.md", "# Analysis\n")
     write(root, ".agents/skills/review-round/SKILL.md", "# Review\n")
+    for name in ("change-design", "review-round"):
+        write(root, ".agents/skills/%s/references/fallback.md" % name, "# Fallback\n")
+    for name in ("review-method.md", "report-and-publish.md"):
+        write(root, ".agents/skills/pr-review/references/%s" % name, "# Review\n")
+    write(root, ".agents/skills/pr-review/references/workflow.md", "# Workflow\n")
+    for skill in ("bugfix", "refactor", "project-analysis"):
+        for name in ("workflow.md", "analysis.md", "proposal.md" if skill == "refactor" else "report.md"):
+            write(root, ".agents/skills/%s/references/%s" % (skill, name), "# Analysis\n")
     for name in ("bugfix", "pr-review", "refactor", "review-round"):
         if name != "review-round":
             write(root, ".agents/skills/%s/SKILL.md" % name, "# Skill\n")
@@ -65,6 +73,65 @@ def write_minimal_artifact(root: Path) -> None:
 
 
 class CheckDocsTests(unittest.TestCase):
+    def test_fallback_reference_is_required_and_copies_match(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            relative = ".agents/skills/change-design/references/fallback.md"
+            copy = ".claude/skills/change-design/references/fallback.md"
+            (root / relative).unlink()
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_skill_copies(errors, [])
+            self.assertIn("Skill files are missing: %s, %s" % (relative, copy), errors)
+            write(root, relative, "# Fallback\n")
+            write(root, ".claude/skills/change-design/SKILL.md", "# Design\n")
+            write(root, copy, "# Different\n")
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_skill_copies(errors, [])
+            self.assertTrue(any("Skill copies differ" in error and relative in error for error in errors))
+
+    def test_reference_cannot_escape_its_skill_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            ref = root / ".agents/skills/change-design/references/fallback.md"
+            ref.unlink()
+            other = root / ".agents/skills/review-round/references/fallback.md"
+            self.symlink_or_skip(ref, other)
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_skill_copies(errors, [])
+            self.assertTrue(any("escapes skill directory" in error for error in errors), errors)
+
+    def test_installed_copy_cannot_omit_its_reference(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, ".claude/skills/change-design/SKILL.md", "# Design\n")
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_skill_copies(errors, [])
+            self.assertTrue(any("Skill copy is missing" in error and "fallback.md" in error for error in errors), errors)
+
+    def test_reference_alone_is_not_an_omitted_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, ".agents/skills/change-design/references/fallback.md", "# Fallback\n")
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                self.assertFalse(CHECK_DOCS.bundled_skills_omitted())
+
+    def test_reference_without_its_skill_entry_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, ".claude/skills/change-design/references/fallback.md", "# Fallback\n")
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_skill_copies(errors, [])
+            self.assertTrue(any("Skill entry is missing" in error for error in errors), errors)
+
     def symlink_or_skip(
         self, link: Path, target: str | Path, *, target_is_directory: bool = False
     ) -> None:

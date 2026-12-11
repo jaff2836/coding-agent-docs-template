@@ -154,7 +154,7 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
             "> [template-contract:v1] "
             "MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS"
         ),
-        "skill_links": ("../../../docs/template/DESIGN.md",),
+        "skill_project_paths": ("docs/template/DESIGN.md",),
         "skill_tokens": ("§1", "§2", "§3"),
     },
     "change-design-requires-approval": {
@@ -173,7 +173,7 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
             "MUST_REUSE_ACCEPTED_SCOPE_WITHOUT_REAPPROVAL"
         ),
         "skill_tokens": ("INTENT", "SPEC", "PLAN"),
-        "skill_links": ("../../../docs/02-TODO.md",),
+        "skill_project_paths": ("docs/02-TODO.md",),
     },
     "project-analysis-explicit-only": {
         "skill_id": "project-analysis",
@@ -197,10 +197,7 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
             "MUST_DISTINGUISH_VERIFIED_INFERRED_UNVERIFIED"
         ),
         "skill_tokens": ("evidence_status=verified|inference|unverified",),
-        "skill_links": (
-            "../../../docs/00-PROJECT.md",
-            "../../../docs/02-TODO.md",
-        ),
+        "skill_project_paths": ("docs/00-PROJECT.md", "docs/02-TODO.md"),
     },
     "review-round-explicit-only": {
         "skill_id": "review-round",
@@ -218,10 +215,7 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
         "assertion": (
             "> [template-contract:v1] MUST_GATE_ON_EXACT_HEAD_AND_BASE"
         ),
-        "skill_links": (
-            "../../../docs/REVIEW.md",
-            "../../../docs/REVIEW_ROUND.md",
-        ),
+        "skill_project_paths": ("docs/REVIEW.md", "docs/REVIEW_ROUND.md"),
         "document": "docs/REVIEW_ROUND.md",
         "document_tokens": ("head SHA", "base"),
     },
@@ -242,7 +236,7 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
             "MUST_APPLY_DESIGN_GATE_BEFORE_DESIGN_CHANGING_FIX"
         ),
         "skill_tokens": ("design_gate",),
-        "skill_links": ("../../../docs/REVIEW_ROUND.md",),
+        "skill_project_paths": ("docs/REVIEW_ROUND.md",),
         "document": "docs/REVIEW_ROUND.md",
         "document_tokens": ("design_gate",),
     },
@@ -1448,6 +1442,18 @@ def _relative_link_target_sequence(text: str) -> Tuple[str, ...]:
     return tuple(targets)
 
 
+def _absolute_file_link_targets(text: str) -> Tuple[str, ...]:
+    visible = _structural_markdown_text(text)
+    targets = []
+    for line, (outside_fence, _) in zip(visible.splitlines(), _markdown_line_context(visible)):
+        if outside_fence:
+            targets.extend(
+                target for target in LINK_TARGET_RE.findall(line)
+                if target.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:[\\/]", target)
+            )
+    return tuple(targets)
+
+
 def _check_structural_parity(
     manifest: Mapping[str, Any],
     texts: Mapping[Tuple[str, str], str],
@@ -1969,6 +1975,47 @@ def _check_skills(
     texts: Mapping[Tuple[str, str], str],
     errors: List[str],
 ) -> None:
+    references = (("change-design", "fallback.md"), ("review-round", "fallback.md"),
+                  ("pr-review", "review-method.md"), ("pr-review", "report-and-publish.md"),
+                  ("bugfix", "analysis.md"), ("bugfix", "report.md"),
+                  ("refactor", "analysis.md"), ("refactor", "proposal.md"),
+                  ("project-analysis", "analysis.md"), ("project-analysis", "report.md"),
+                  ("bugfix", "workflow.md"), ("refactor", "workflow.md"),
+                  ("project-analysis", "workflow.md"), ("pr-review", "workflow.md"))
+    for tag in manifest["locales"]:
+        for skill_id in sorted({skill for skill, _ in references}):
+            allowed = {"references/" + name for skill, name in references if skill == skill_id}
+            for adapter in (".agents", ".claude"):
+                source = "%s/skills/%s/SKILL.md" % (adapter, skill_id)
+                body = texts.get((tag, source), "")
+                for target in _absolute_file_link_targets(body):
+                    errors.append("%s:%s absolute skill reference link: %s" % (tag, source, target))
+                for target in _relative_link_target_sequence(body):
+                    if target not in allowed:
+                        errors.append("%s:%s unexpected skill reference link: %s" % (tag, source, target))
+    for skill_id, name in references:
+        left = ".agents/skills/%s/references/%s" % (skill_id, name)
+        right = ".claude/skills/%s/references/%s" % (skill_id, name)
+        for path in (left, right):
+            if path not in manifest["artifact"]["localized_paths"]:
+                errors.append("skill reference missing from inventory: %s" % path)
+        for tag in manifest["locales"]:
+            if (tag, left) in texts and (tag, right) in texts:
+                if texts[(tag, left)] != texts[(tag, right)]:
+                    errors.append("%s skill reference pair differs for %s" % (tag, skill_id))
+            for adapter in (".agents", ".claude"):
+                source = "%s/skills/%s/SKILL.md" % (adapter, skill_id)
+                body = texts.get((tag, source), "")
+                if "references/" + name not in _relative_link_target_sequence(body):
+                    errors.append("%s:%s missing reference link: %s" % (tag, source, name))
+                reference_path = "%s/skills/%s/references/%s" % (adapter, skill_id, name)
+                reference = texts.get((tag, reference_path), "")
+                for target in _absolute_file_link_targets(reference):
+                    errors.append("%s:%s absolute skill reference link: %s" % (tag, reference_path, target))
+                for target in _relative_link_target_sequence(reference):
+                    resolved = posixpath.normpath(posixpath.join("references", target))
+                    if resolved == ".." or resolved.startswith("../"):
+                        errors.append("%s:%s reference link escapes skill directory: %s" % (tag, reference_path, target))
     for contract in manifest["contracts"]["skills"]:
         paths = contract["paths"]
         if len(paths) != 2:
@@ -1996,6 +2043,9 @@ def _check_skills(
                 text = texts.get((tag, relative))
                 if text is None:
                     continue
+                size = len(text.encode("utf-8"))
+                if size > 7500:
+                    errors.append("%s:%s SKILL.md exceeds 7500 bytes (%d)" % (tag, relative, size))
                 visible_marker_count = sum(
                     1
                     for line, line_context in zip(
@@ -2055,10 +2105,18 @@ def _check_skill_shared_sections(
 
     for tag in manifest["locales"]:
         present: Dict[str, List[str]] = {}
+        skill_contents: Dict[str, str] = {}
         for skill_id, relative in skill_paths.items():
             text = texts.get((tag, relative))
             if text is None:
                 continue
+            if skill_id in ("bugfix", "refactor", "project-analysis"):
+                reference = relative.rsplit("/", 1)[0] + "/references/workflow.md"
+                text += "\n" + texts.get((tag, reference), "")
+            if skill_id in ("bugfix", "refactor"):
+                reference = relative.rsplit("/", 1)[0] + "/references/analysis.md"
+                text += "\n" + texts.get((tag, reference), "")
+            skill_contents[skill_id] = text
             present[skill_id] = _visible_full_line_matches(
                 text, SKILL_SHARED_MARKER_RE
             )
@@ -2082,7 +2140,7 @@ def _check_skill_shared_sections(
                 relative = skill_paths[skill_id]
                 try:
                     _, marker_index, end_index, lines = _marked_section_line_bounds(
-                        texts[(tag, relative)], marker
+                        skill_contents[skill_id], marker
                     )
                 except ValueError as error:
                     errors.append("%s:%s %s" % (tag, relative, error))
@@ -2176,15 +2234,14 @@ def _check_skill_fixture_observables(
                     "%s fixture %s is missing skill token(s): %s"
                     % (tag, fixture_id, ", ".join(missing_skill_tokens))
                 )
-            links = set(_relative_link_target_sequence(skill_text))
             missing_links = [
                 target
-                for target in rule.get("skill_links", ())
-                if target not in links
+                for target in rule.get("skill_project_paths", ())
+                if not _contains_observable_token(skill_text, target)
             ]
             if missing_links:
                 errors.append(
-                    "%s fixture %s is missing canonical skill link(s): %s"
+                    "%s fixture %s is missing canonical project path(s): %s"
                     % (tag, fixture_id, ", ".join(missing_links))
                 )
 

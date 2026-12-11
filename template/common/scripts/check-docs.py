@@ -276,14 +276,31 @@ def optional_file_present(path: Path, label: str, errors: List[str]) -> bool:
     return True
 
 
+def skill_reference_pairs() -> List[Tuple[str, str]]:
+    return [
+        (".agents/skills/%s/references/%s" % (skill, name),
+         ".claude/skills/%s/references/%s" % (skill, name))
+        for skill, name in (("change-design", "fallback.md"),
+                            ("review-round", "fallback.md"),
+                            ("pr-review", "review-method.md"),
+                            ("pr-review", "report-and-publish.md"),
+                            ("bugfix", "analysis.md"), ("bugfix", "report.md"),
+                            ("refactor", "analysis.md"), ("refactor", "proposal.md"),
+                            ("project-analysis", "analysis.md"), ("project-analysis", "report.md"),
+                            ("bugfix", "workflow.md"), ("refactor", "workflow.md"),
+                            ("project-analysis", "workflow.md"), ("pr-review", "workflow.md"))
+    ]
+
+
 def bundled_skills_omitted() -> bool:
-    """Return whether no bundled SKILL.md entry exists in either tool folder.
+    """Return whether no bundled skill or reference file exists in either tool folder.
 
     Installing with ``--skills none`` leaves the whole bundle out. Omitting only
     some skills stays an error, so a missing or renamed skill is still caught.
     """
     return not any(
-        path_entry_exists(ROOT / path) for pair in SKILL_PAIRS for path in pair
+        path_entry_exists(ROOT / path)
+        for pair in SKILL_PAIRS + skill_reference_pairs() for path in pair
     )
 
 
@@ -346,9 +363,22 @@ def check_skill_copies(errors: List[str], notes: List[str]) -> None:
             "Bundled skills omitted (allowed): %d skills" % len(SKILL_PAIRS)
         )
         return
-    for left, right in SKILL_PAIRS:
+    reference_pairs = skill_reference_pairs()
+    for left, right in SKILL_PAIRS + reference_pairs:
         a = ROOT / left
         b = ROOT / right
+        if (left, right) in reference_pairs:
+            unsafe = False
+            for relative, path in ((left, a), (right, b)):
+                skill_dir = ROOT.joinpath(*Path(relative).parts[:3])
+                if path_entry_exists(path) and not is_file_inside_root(skill_dir / "SKILL.md"):
+                    errors.append("Skill entry is missing for reference: %s" % relative)
+                    unsafe = True
+                if any(part.is_symlink() for part in (skill_dir, path.parent, path)):
+                    errors.append("Skill reference escapes skill directory or is a symlink: %s" % relative)
+                    unsafe = True
+            if unsafe:
+                continue
         a_is_file = is_file_inside_root(a)
         b_is_file = is_file_inside_root(b)
         if path_entry_exists(a) and not is_inside_root(a):
@@ -364,7 +394,10 @@ def check_skill_copies(errors: List[str], notes: List[str]) -> None:
             errors.append("Skill source is missing: %s" % left)
             continue
         if not b_is_file:
-            notes.append("Skill copy omitted (allowed): %s" % right)
+            if (left, right) in reference_pairs and path_entry_exists(b.parent.parent / "SKILL.md"):
+                errors.append("Skill copy is missing: %s" % right)
+            else:
+                notes.append("Skill copy omitted (allowed): %s" % right)
             continue
         if a.read_bytes() != b.read_bytes():
             errors.append("Skill copies differ: %s ↔ %s" % (left, right))

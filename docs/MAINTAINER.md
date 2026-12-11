@@ -146,16 +146,16 @@ locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 
 - 문서 Metadata는 그 문서의 상태·책임만 나타냅니다. 독립적으로 배포되는
   runtime skill에는 프로젝트별 Owner·검토일 placeholder를 넣지 않습니다.
 - `change-design`과 `review-round` skill은 locale의 정본 절차를 가리키는 adapter이고,
-  그 문서가 없을 때 쓰는 줄인 대체 절차를 본문에 둡니다(D-032).
+  그 문서가 없을 때 쓰는 줄인 대체 절차를 각 skill의 `references/fallback.md`에 둡니다(D-032).
   `scripts/check_locales.py`의 `SKILL_FALLBACK_SOURCES`는 대체 절차를 마지막으로
   대조한 locale 정본의 sha256을 고정하고, 정본이 바뀌면 검사가 실패합니다(D-033).
   그때는 정본에서 바뀐 부분을 대체 절차와 대조해 필요하면 고친 뒤 hash를 갱신합니다.
   hash는 정본이 바뀌었다는 것만 알려 주므로, 대체 절차가 정본과 맞는지는 리뷰로
   확인합니다.
-  `project-analysis`는 독립 로딩 가능한 분석 계약을 본문에 담습니다. `bugfix`,
-  `refactor`, `pr-review`도 절차 전체를 본문에 담습니다.
+  `project-analysis`, `bugfix`, `refactor`, `pr-review`는 필수 절차를 같은 skill
+  디렉터리의 본문과 reference에 둡니다.
 - `bugfix`·`refactor`·`project-analysis`가 함께 쓰는 규칙은 공통 문서로 빼지 않고
-  각 skill에 같은 글로 둡니다(D-027). skill 하나만 복사해도 동작해야 하기
+  각 skill에 같은 글로 둡니다(D-027). skill 디렉터리 하나만 복사해도 동작해야 하기
   때문입니다. 그 절을 고칠 때는 등록된 skill 모두에서 똑같이 고치고, 한 skill에만
   맞는 문장은 marker가 없는 절에 씁니다.
 - 외부 리뷰어의 동작처럼 release와 무관하게 낡는 관찰 기록은 root
@@ -169,6 +169,14 @@ locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 
   요구하는 우선순위와 import 동작은 사용하는 version에서 확인합니다.
 
 ## 5. Release와 consumer 검증
+
+앱용 asset은 complete locale마다 ChatGPT·Claude 묶음 ZIP을 하나씩 만듭니다.
+묶음을 푼 뒤 원하는 개별 skill ZIP을 등록합니다. source의 skill 본문과 reference는
+공유하며 Claude 업로드본에서는 CLI 전용 front matter를 제외합니다. 앱의 자동 호출
+차단·개별 등록 및 동기화 동작은 실제 대상 앱에서 확인하기 전까지 보장하지 않습니다.
+release manifest schema 3과 `SHA256SUMS`가 앱 ZIP도 포함합니다. 현재 installer는
+같은 release의 것을 사용하고, base-aware adopt는 과거 schema 1·2도 읽습니다.
+
 
 release candidate는 clean exact source commit에서 package하고 tag·manifest·draft
 asset provenance를 대조한 뒤, draft와 byte가 같은 asset을 loopback release

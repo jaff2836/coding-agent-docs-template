@@ -85,7 +85,7 @@ def build_release_payloads(
     locale_record_overrides: dict | None = None,
     installer_record_overrides: dict | None = None,
     sums: bytes | None = None,
-    schema_version: int = 2,
+    schema_version: int = 3,
     repository: str = "jaff2836/coding-agent-docs-template",
     installer_bytes: bytes = REAL_INSTALLER_BYTES,
     publish_latest: bool = True,
@@ -128,17 +128,26 @@ def build_release_payloads(
         "locales": {locale: locale_record},
         "installer": installer_record,
     }
+    app_data = {}
+    if schema_version == 3:
+        app_records = {}
+        for app in ("chatgpt", "claude"):
+            name = "coding-agent-skills-%s-%s-v%s.zip" % (app, locale, version)
+            app_data[name] = b"fixture app bundle"
+            app_records[app] = {"asset": name, "sha256": _sha256(app_data[name]), "bytes": len(app_data[name])}
+        manifest["app_bundles"] = {locale: app_records}
     manifest_data = (
         json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
         + "\n"
     ).encode("utf-8")
     if sums is None:
-        names = sorted(["release-manifest.json", "installer.py", locale_record["asset"]])
+        names = sorted(["release-manifest.json", "installer.py", locale_record["asset"], *app_data])
         digests = {
             "release-manifest.json": _sha256(manifest_data),
             "installer.py": _sha256(installer_bytes),
             locale_record["asset"]: _sha256(archive),
         }
+        digests.update({name: _sha256(data) for name, data in app_data.items()})
         sums = "".join("%s  %s\n" % (digests[name], name) for name in names).encode("ascii")
     version_dir = "/releases/%s" % version
     payloads = {
@@ -147,6 +156,7 @@ def build_release_payloads(
         "%s/%s" % (version_dir, locale_record["asset"]): archive,
         "%s/installer.py" % version_dir: installer_bytes,
     }
+    payloads.update({"%s/%s" % (version_dir, name): data for name, data in app_data.items()})
     if publish_latest:
         payloads["/releases/latest/release-manifest.json"] = manifest_data
     return payloads
@@ -841,6 +851,58 @@ class InstallerTests(unittest.TestCase):
     }
     PLAN_KEYS = {"format", "format_version", "stability", "release", "guide", "summary", "paths"}
 
+    def test_reference_files_install_and_upgrade_with_skill_selection(self) -> None:
+        refs = {
+            ".agents/skills/design/references/analysis.md": b"# analysis\n",
+            ".claude/skills/design/references/analysis.md": b"# analysis\n",
+        }
+        old = self.SKILL_MEMBERS
+        new = {**old, **refs}
+        payloads = build_release_payloads(
+            version="2.0.0", members=old, source_commit="b" * 40,
+            publish_latest=False,
+        )
+        payloads.update(build_release_payloads(version="2.1.0", members=new, source_commit="c" * 40))
+        server = FakeReleaseServer(payloads)
+        self.addCleanup(server.close)
+        for selection in ("all", "agents", "none"):
+            with self.subTest(selection=selection):
+                installed = self.temp_root() / ("reference-install-" + selection)
+                result = self.run_cli("install", "--release-url", server.base_url,
+                                      "--version", "2.1.0", "--locale", "ko",
+                                      "--repo-root", str(installed), "--skills", selection)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for path, data in refs.items():
+                    expected = selection == "all" or (selection == "agents" and path.startswith(".agents/"))
+                    self.assertEqual((installed / path).exists(), expected)
+                    if expected:
+                        self.assertEqual((installed / path).read_bytes(), data)
+
+                target = self.temp_root() / ("reference-target-" + selection)
+                target.mkdir()
+                (target / "AGENTS.md").write_bytes(old["AGENTS.md"])
+                before = _tree_snapshot(target)
+                output = self.temp_root() / ("reference-adopt-" + selection)
+                result = self.run_cli("adopt", "--release-url", server.base_url,
+                                      "--version", "2.1.0", "--base-version", "2.0.0",
+                                      "--locale", "ko", "--repo-root", str(target),
+                                      "--output", str(output), "--skills", selection)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(_tree_snapshot(target), before)
+                plan = json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
+                paths = {entry["path"]: entry for entry in plan["paths"]}
+                excluded = {entry["path"]: entry for entry in plan.get("excluded", [])}
+                for path, data in refs.items():
+                    self.assertEqual((output / "artifact" / path).read_bytes(), data)
+                    expected = selection == "all" or (selection == "agents" and path.startswith(".agents/"))
+                    entry = paths[path] if expected else excluded[path]
+                    self.assertIsNone(entry["base_sha256"])
+                    self.assertEqual(entry["artifact_sha256"], _sha256(data))
+                    if expected:
+                        self.assertEqual(entry["upgrade_status"], "template-only")
+                    else:
+                        self.assertNotIn(path, paths)
+
     def test_install_skills_option_leaves_out_project_skill_files(self) -> None:
         base = self.publish(members=self.SKILL_MEMBERS)
         everything = sorted(self.SKILL_MEMBERS)
@@ -1470,6 +1532,7 @@ class InstallerTests(unittest.TestCase):
     def test_base_schema_two_checks_all_locale_digests_without_downloading_them(self) -> None:
         payloads = build_release_payloads(
             version="2.1.0",
+            schema_version=2,
             members={"AGENTS.md": b"base\n"},
             policies={"AGENTS.md": "merge"},
             publish_latest=False,
@@ -1727,6 +1790,16 @@ class InstallerTests(unittest.TestCase):
                     self.call_install(base, target)
                 self.assertIn("SHA256SUMS", str(context.exception))
                 self.assertFalse(target.exists())
+
+    def test_rejects_app_bundle_checksum_disagreement(self) -> None:
+        sums_path = "%s/SHA256SUMS" % VERSION_DIR
+        lines = build_release_payloads()[sums_path].decode("ascii").splitlines(keepends=True)
+        lines = [("0" * 64 + line[64:]) if "coding-agent-skills-claude-" in line else line for line in lines]
+        base = self.publish(sums="".join(lines).encode("ascii"))
+        target = self.temp_root() / "app-checksum"
+        with self.assertRaisesRegex(INSTALLER.InstallerError, "disagree about app bundle"):
+            self.call_install(base, target)
+        self.assertFalse(target.exists())
 
     def test_rejects_an_installer_record_with_the_wrong_size(self) -> None:
         base = self.publish(installer_record_overrides={"bytes": 1})
@@ -2092,6 +2165,25 @@ def _zip_with_duplicate_members(name: str, payloads: tuple[bytes, ...]) -> bytes
             info.external_attr = (stat.S_IFREG | 0o644) << 16
             handle.writestr(info, payload)
     return output.getvalue()
+
+
+class AppBundleManifestTests(unittest.TestCase):
+    def test_schema_three_requires_exact_app_bundle_records(self) -> None:
+        manifest = json.loads(build_release_payloads()["/releases/2.0.0/release-manifest.json"])
+        manifest["schema_version"] = 3
+        manifest["app_bundles"] = {"ko": {app: {"asset": "coding-agent-skills-%s-ko-v2.0.0.zip" % app,
+                            "sha256": "a" * 64, "bytes": 10} for app in ("chatgpt", "claude")}}
+        try:
+            result = INSTALLER._validated_manifest(manifest)
+        except INSTALLER.InstallerError:
+            result = None
+        self.assertEqual(result, manifest)
+        self.assertEqual(INSTALLER._validated_base_manifest(manifest), manifest)
+        with self.assertRaises(INSTALLER.InstallerError):
+            INSTALLER._validated_manifest(dict(manifest, schema_version=3.0))
+        manifest["app_bundles"]["ko"]["claude"]["asset"] = "../escape.zip"
+        with self.assertRaises(INSTALLER.InstallerError):
+            INSTALLER._validated_manifest(manifest)
 
 
 class ReleaseManifestSchemaTests(unittest.TestCase):

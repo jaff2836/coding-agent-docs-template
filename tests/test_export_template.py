@@ -202,7 +202,7 @@ class ExportTemplateTests(unittest.TestCase):
                     skipped = [
                         name for name in members if INSTALLER._skill_excluded(name, skills)
                     ]
-                    self.assertEqual(len(skipped), 6 if skills == "agents" else 16)
+                    self.assertEqual(len(skipped), 20 if skills == "agents" else 44)
                     for name in skipped:
                         (output / name).unlink()
                     completed = subprocess.run(
