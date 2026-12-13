@@ -1620,27 +1620,59 @@ def _replacement_section(text: str) -> Optional[str]:
 
 
 def _fenced_code_blocks(text: str) -> List[Tuple[str, str]]:
+    """Return ``(language, code)`` per fenced block, also inside blockquotes.
+
+    A fence keeps the blockquote depth it opened at: its code lines and its
+    closing line lose that many markers, and leaving the blockquote closes it.
+    """
+
     blocks = []
     fence = None
+    fence_depth = 0
     language = ""
     lines: List[str] = []
     for line in _mask_html_comments(text).splitlines():
+        depth, content = _strip_blockquote_markers(line)
+        if fence is not None and depth < fence_depth:
+            blocks.append((language, "\n".join(lines)))
+            fence = None
         if fence is None:
-            match = FENCE_LINE_RE.fullmatch(line)
+            match = FENCE_LINE_RE.fullmatch(content)
             if match is not None:
                 fence = match.group(1)
+                fence_depth = depth
                 language = match.group(2).strip()
                 lines = []
-        elif re.fullmatch(
-            r"[ ]{0,3}" + re.escape(fence[0]) + "{%d,}[ \t]*" % len(fence), line
+            continue
+        _, inner = _strip_blockquote_markers(line, fence_depth)
+        if re.fullmatch(
+            r"[ ]{0,3}" + re.escape(fence[0]) + "{%d,}[ \t]*" % len(fence), inner
         ):
             blocks.append((language, "\n".join(lines)))
             fence = None
         else:
-            lines.append(line)
+            lines.append(inner)
     if fence is not None:
         blocks.append((language, "\n".join(lines)))
     return blocks
+
+
+def _check_search_sentinel_registration(
+    manifest: Mapping[str, Any], errors: List[str]
+) -> None:
+    """Every manifest locale needs registered sentinels, or its checks are skipped.
+
+    The declaration check and the root delegation check walk the registered
+    locales only, so a locale missing here would pass them unexamined.
+    """
+
+    for tag in manifest["locales"]:
+        if tag not in PLACEHOLDER_SEARCH_SENTINELS:
+            errors.append(
+                "locale %s has no placeholder search sentinels registered in "
+                "PLACEHOLDER_SEARCH_SENTINELS, so its search declaration and the "
+                "root delegation are not checked" % tag
+            )
 
 
 def _check_placeholder_searches(
@@ -2458,6 +2490,7 @@ def check_locales(root: Path = ROOT, require_stable: bool = False) -> List[str]:
     _check_markers(manifest, texts, errors)
     _check_commands(manifest, texts, errors)
     _check_template_folder(manifest, texts, errors)
+    _check_search_sentinel_registration(manifest, errors)
     patterns = _check_placeholder_searches(texts, errors)
     _check_root_search_delegation(root, patterns, errors)
     _check_skills(manifest, texts, errors)

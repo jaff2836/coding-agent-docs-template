@@ -119,8 +119,8 @@ placeholder를 확인합니다. 검색 선언·rg/grep 명령의 정본은
 해당 locale의 Bash·동일 shell 실행 순서를 따릅니다. DOCS_GUIDE는 지울 수 없는
 문서라 TEMPLATE_GUIDE를 지운 적용 저장소에도 선언과 명령이 남습니다.
 source locale 검사는 이 선언·참조·sentinel과 root 안내의 정본 위임을 확인합니다.
-이 절의 코드 블록에는 위 세 source 검사 명령과 `#` 주석만 둘 수 있고, 코드 블록
-밖에도 locale 검색식에 걸리는 어휘를 옮겨 적지 않습니다. 검색 도구와 관계없이
+이 절의 코드 블록에는 위 세 source 검사 명령과 `#` 주석만 둘 수 있고(인용 블록 안의
+코드 블록도 같습니다), 코드 블록 밖에도 locale 검색식에 걸리는 어휘를 옮겨 적지 않습니다. 검색 도구와 관계없이
 적용됩니다.
 locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 변경 양식의
 설명·복사용 placeholder는 걸리지 않고, 프로젝트 기록 `docs/TEMPLATE_RECORD.md`의

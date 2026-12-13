@@ -354,6 +354,66 @@ class LocaleFixtureTests(unittest.TestCase):
         path.write_text(original + "\nrg 또는 grep의 정본은 locale 가이드입니다.\n", encoding="utf-8", newline="\n")
         self.assertEqual(self.errors(), [])
 
+    def test_root_guide_cannot_hide_a_search_in_a_blockquote_fence(self) -> None:
+        # Blockquote markers hid the fence from the code check while the
+        # vocabulary check already skipped the lines as code.
+        path = self.path("docs/MAINTAINER.md")
+        original = path.read_text(encoding="utf-8")
+        for snippet in (
+            "> ```sh\n> rg 'YYYY-MM-DD|Customize for the project' .\n> ```\n",
+            "> ```bash\n> template_placeholder_pattern='YYYY-MM-DD'\n> ```\n",
+            "> > ```sh\n> > grep -rnE 'YYYY-MM-DD' .\n> > ```\n",
+            "> ```sh\n> rg 'YYYY-MM-DD' .\n\nQuote ended without closing the fence.\n",
+        ):
+            with self.subTest(snippet=snippet):
+                path.write_text(original.replace("## 4. ", snippet + "\n## 4. ", 1),
+                                encoding="utf-8", newline="\n")
+                self.assert_error("maintainer guide must not define an independent placeholder search")
+        allowed = "> ```sh\n> python3 scripts/check-docs.py\n> ```\n"
+        path.write_text(original.replace("## 4. ", allowed + "\n## 4. ", 1),
+                        encoding="utf-8", newline="\n")
+        self.assertEqual(self.errors(), [])
+
+    def test_fenced_code_blocks_follow_blockquote_depth(self) -> None:
+        blocks = CHECK_LOCALES._fenced_code_blocks(
+            "```sh\na\n```\n> ```bash\n> b\n> ```\n> > ```\n> > c\n> d\n"
+        )
+        # The deeper fence ends when the quote gets shallower, before `> d`.
+        self.assertEqual(blocks, [("sh", "a"), ("bash", "b"), ("", "c")])
+
+    def add_third_locale(self) -> None:
+        shutil.copytree(self.path("locales/en"), self.path("locales/ja"))
+        manifest = self.load_manifest()
+        manifest["locales"]["ja"] = dict(
+            manifest["locales"]["en"], status="experimental", source_root="locales/ja"
+        )
+        self.write_manifest(manifest)
+
+    def test_a_manifest_locale_without_registered_sentinels_is_reported(self) -> None:
+        self.add_third_locale()
+        self.assert_error("locale ja has no placeholder search sentinels registered")
+
+    def test_a_registered_third_locale_is_checked_like_en_and_ko(self) -> None:
+        self.add_third_locale()
+        sentinels = dict(CHECK_LOCALES.PLACEHOLDER_SEARCH_SENTINELS)
+        sentinels["ja"] = sentinels["en"]
+        with mock.patch.object(CHECK_LOCALES, "PLACEHOLDER_SEARCH_SENTINELS", sentinels):
+            errors = self.errors()
+            self.assertFalse(
+                any("no placeholder search sentinels registered" in error for error in errors)
+            )
+            # The root guide must delegate to the new locale's guide as well.
+            self.assert_error("maintainer search section must delegate to ../locales/ja/", errors)
+            guide = self.path("locales/ja/docs/template/DOCS_GUIDE.md")
+            text = guide.read_text(encoding="utf-8")
+            declaration = next(
+                line for line in text.splitlines() if "template_placeholder_pattern=" in line
+            )
+            guide.write_text(text.replace(declaration, "", 1), encoding="utf-8", newline="\n")
+            self.assert_error(
+                "ja:docs/template/DOCS_GUIDE.md must declare template_placeholder_pattern"
+            )
+
     def test_root_search_gate_does_not_skip_a_missing_or_non_file_guide(self) -> None:
         path = self.path("docs/MAINTAINER.md")
         path.unlink()
