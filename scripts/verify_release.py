@@ -66,7 +66,9 @@ class VerificationError(ValueError):
     """Raised when a release verification condition is not satisfied."""
 
 
-def _command(arguments: Sequence[str], *, cwd: Path) -> bytes:
+def _command(
+    arguments: Sequence[str], *, cwd: Path, input: Optional[bytes] = None
+) -> bytes:
     """Run one read-only verification command and return its stdout bytes."""
 
     command = [str(argument) for argument in arguments]
@@ -77,6 +79,7 @@ def _command(arguments: Sequence[str], *, cwd: Path) -> bytes:
             command,
             cwd=cwd,
             env=environment,
+            input=input,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             check=False,
@@ -119,11 +122,16 @@ def _run_local_gates(repository_root: Path, source_commit: str) -> None:
     """Run the documented source gates without changing the checkout."""
 
     package_release.verify_source_revision(repository_root, source_commit)
+    # The checkout is clean, so a plain `git diff --check` would see nothing.
+    # Compare the whole commit with the empty tree of this object format.
+    empty_tree = _command(
+        ["git", "hash-object", "-t", "tree", "--stdin"], cwd=repository_root, input=b""
+    ).decode("ascii").strip()
     commands = (
         [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
         [sys.executable, "-B", "scripts/check-docs.py"],
         [sys.executable, "-B", "scripts/check-locales.py", "--require-stable"],
-        ["git", "diff", "--check"],
+        ["git", "diff", "--check", empty_tree, source_commit],
     )
     for command in commands:
         _command(command, cwd=repository_root)
@@ -332,8 +340,10 @@ def _require_release_shape(
         raise VerificationError(
             "GitHub release %s immutable state must be %s" % (tag, immutable)
         )
-    if not draft and metadata.get("prerelease") is not False:
-        raise VerificationError("published release must not be a prerelease")
+    if metadata.get("prerelease") is not False:
+        raise VerificationError(
+            "%s release must not be a prerelease" % ("draft" if draft else "published")
+        )
 
 
 def _download_release_assets(
