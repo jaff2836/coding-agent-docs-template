@@ -20,7 +20,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from urllib.parse import unquote, urlsplit
 
 
@@ -63,9 +63,18 @@ LINE_BLOCK_RE = re.compile(
 # A comment that starts a line opens an HTML block (type 2). Elsewhere in a
 # paragraph `<!--` is inline HTML only when `-->` closes it before the paragraph ends.
 HTML_COMMENT_BLOCK_RE = re.compile(r"^[ ]{0,3}<!--")
+# A setext underline ends the paragraph it underlines; code spans do not cross it.
+SETEXT_UNDERLINE_RE = re.compile(r"^[ ]{0,3}(?:=+|-+)[ \t]*\r?$")
 # CommonMark HTML blocks: type 1 ends at its closing tag, type 6 at a blank line.
 HTML_BLOCK_RAW_RE = re.compile(
     r"^[ ]{0,3}<(pre|script|style|textarea)(?:[ \t>]|$)", re.IGNORECASE
+)
+# Type 7: a lone complete tag starts an HTML block unless a paragraph is open.
+HTML_BLOCK_LONE_TAG_RE = re.compile(
+    r"^[ ]{0,3}(?:<[A-Za-z][A-Za-z0-9-]*"
+    r"(?:[ \t]+[A-Za-z_:][A-Za-z0-9_.:-]*"
+    r"(?:[ \t]*=[ \t]*(?:[^\s\"'=<>`]+|'[^']*'|\"[^\"]*\"))?)*[ \t]*/?>"
+    r"|</[A-Za-z][A-Za-z0-9-]*[ \t]*>)[ \t]*$"
 )
 HTML_BLOCK_TAG_RE = re.compile(
     r"^[ ]{0,3}</?(address|article|aside|base|basefont|blockquote|body|caption|"
@@ -533,20 +542,41 @@ def leaves_container(line: str, blockquote_depth: int, list_indent: int) -> bool
     return bool(content.strip()) and leading < list_indent
 
 
-def indented_code_line_indexes(text: str) -> set:
-    """Return line indexes belonging to ordinary or list-relative code blocks."""
+def starts_block(line: str) -> bool:
+    """Return whether *line* starts a block, so it cannot continue a paragraph."""
+
+    return any(
+        pattern.match(line)
+        for pattern in (
+            LINE_BLOCK_RE, FENCE_LINE_RE, HTML_BLOCK_RAW_RE, HTML_BLOCK_TAG_RE,
+            HTML_COMMENT_BLOCK_RE,
+        )
+    )
+
+
+def indented_code_line_indexes(text: str, block_ends: Iterable[int] = ()) -> set:
+    """Return line indexes belonging to ordinary or list-relative code blocks.
+
+    *block_ends* are the lines that end a fenced or HTML block: what follows
+    one is no paragraph, so an indented line right after it is code.
+    """
 
     code_lines = set()
+    block_ends = frozenset(block_ends)
     list_items: List[Tuple[int, int]] = []
     list_depth = 0
     in_code = False
     code_indent = 4
     previous_blank = True
+    in_paragraph = False
     empty_item = False
 
     for index, raw_line in enumerate(text.splitlines()):
         depth, line = strip_blockquote_markers(raw_line)
         line = line.expandtabs(4)
+        if index - 1 in block_ends:
+            previous_blank = True
+            in_paragraph = False
         # Lists live inside one blockquote level and end when it changes.
         if depth != list_depth:
             list_items.clear()
@@ -559,6 +589,7 @@ def indented_code_line_indexes(text: str) -> set:
                 list_items.pop()
             empty_item = False
             previous_blank = True
+            in_paragraph = False
             continue
         empty_item = False
 
@@ -569,6 +600,7 @@ def indented_code_line_indexes(text: str) -> set:
             if leading >= code_indent:
                 code_lines.add(index)
                 previous_blank = False
+                in_paragraph = False
                 continue
             in_code = False
         if previous_blank and leading >= required_indent:
@@ -576,6 +608,7 @@ def indented_code_line_indexes(text: str) -> set:
             in_code = True
             code_lines.add(index)
             previous_blank = False
+            in_paragraph = False
             continue
 
         # Indented that far, a marker continues the open paragraph instead.
@@ -595,11 +628,14 @@ def indented_code_line_indexes(text: str) -> set:
             if content.startswith("    ") and not empty_item:
                 code_indent = list_item.end() + 4
                 in_code = True
-        else:
+        elif not in_paragraph or starts_block(line):
+            # Only paragraph text continues an open item lazily; a line that
+            # starts a block of its own closes the item.
             while list_items and leading < list_items[-1][1]:
                 list_items.pop()
         # Like a blank line, a heading or thematic break lets code start next.
         previous_blank = list_item is None and LINE_BLOCK_RE.match(line) is not None
+        in_paragraph = not previous_blank and not empty_item and not in_code
     return code_lines
 
 
@@ -612,15 +648,33 @@ def markdown_line_context(text: str) -> Tuple[Tuple[bool, bool], ...]:
 def markdown_line_scan(
     text: str,
 ) -> Tuple[Tuple[Tuple[bool, bool], ...], Dict[int, int], Dict[int, int]]:
-    """Return the line context, list prefix widths and comment block lines.
+    """Return the line context, list prefix widths and comment block lines."""
+
+    # Which lines are indented code depends on where blocks end, and where they
+    # end depends on the lines, so a first pass finds the block ends.
+    block_ends = scan_lines(text, frozenset())[3]
+    context, list_widths, comment_lines, _ = scan_lines(
+        text, indented_code_line_indexes(text, block_ends)
+    )
+    return context, list_widths, comment_lines
+
+
+def scan_lines(
+    text: str, indented_code_lines: Iterable[int]
+) -> Tuple[
+    Tuple[Tuple[bool, bool], ...], Dict[int, int], Dict[int, int], Set[int]
+]:
+    """Scan once and return the context, widths, comment lines and block ends.
 
     The width counts tab-expanded columns after the blockquote markers. A
     comment that starts a line is an HTML block that ends with the line holding
     its `-->`, so that line's text after the opener is hidden: the third result
-    maps each such line to the column where the hidden text starts.
+    maps each such line to the column where the hidden text starts. The fourth
+    result holds the lines that end a fenced or HTML block.
     """
 
     context = []
+    block_ends: Set[int] = set()
     list_widths: Dict[int, int] = {}
     fence_character: Optional[str] = None
     fence_length = 0
@@ -629,7 +683,6 @@ def markdown_line_scan(
     comment_end = 0
     comment_lines: Dict[int, int] = {}
     html_block_end: Optional[str] = None
-    indented_code_lines = indented_code_line_indexes(text)
     openers = CommentOpenerSearch(text)
     list_items: List[Tuple[int, int]] = []
     list_depth = 0
@@ -646,6 +699,7 @@ def markdown_line_scan(
         ) and leaves_container(line, block_depth, block_list_indent):
             html_block_end = None
             fence_character = None
+            block_ends.add(index - 1)
         if html_block_end is not None:
             if html_block_end == "-->":
                 context.append((True, False))
@@ -657,6 +711,7 @@ def markdown_line_scan(
                 html_block_end = None
             elif html_block_end and html_block_end in line.lower():
                 html_block_end = None
+                block_ends.add(index)
             continue
         if fence_character is not None:
             _, closing_container = strip_blockquote_markers(line, block_depth)
@@ -675,6 +730,7 @@ def markdown_line_scan(
             ):
                 fence_character = None
                 fence_length = 0
+                block_ends.add(index)
             continue
 
         # A blockquote depth change ends the lists even on a code line.
@@ -718,6 +774,8 @@ def markdown_line_scan(
             openers.skip_line(index)
             if closing not in fence_candidate.lower()[raw_block.end() :]:
                 html_block_end = closing
+            else:
+                block_ends.add(index)
             continue
         # A code span that crosses lines still hides a `<!--` that starts a line.
         comment_block = (
@@ -765,13 +823,14 @@ def markdown_line_scan(
             ):
                 comment_lines[index] = position
                 openers.skip_line(index)
+                block_ends.add(index)
                 break
             end = openers.comment_end(line_start + position, blockquote_depth)
             if end is not None:
                 comment_end = end
                 in_html_comment = True
             cursor = position + 4
-    return tuple(context), list_widths, comment_lines
+    return tuple(context), list_widths, comment_lines, block_ends
 
 
 class CommentOpenerSearch:
@@ -972,8 +1031,8 @@ def paragraph_ends_between(text: str, start: int, end: int, depth: int) -> bool:
     """Return whether a line starting in ``text[start:end]`` ends a paragraph.
 
     A paragraph at blockquote *depth* ends at a blank line, a deeper
-    blockquote, or a heading, thematic break or list item line. A shallower
-    line continues it lazily.
+    blockquote, a heading, thematic break, fence or HTML block start, or a
+    list item line. A shallower line continues it lazily.
     """
 
     newline = text.find("\n", start, end)
@@ -993,7 +1052,9 @@ def line_ends_paragraph(line: str, depth: int) -> bool:
     return (
         line_depth > depth
         or not content.strip()
-        or bool(LINE_BLOCK_RE.match(content))
+        or starts_block(content)
+        # An underline belongs to its own container; it is never a lazy line.
+        or (line_depth == depth and bool(SETEXT_UNDERLINE_RE.match(content)))
         or bool(LIST_ITEM_RE.match(content))
     )
 
@@ -1258,6 +1319,7 @@ def markdown_reference_definitions(text: str) -> List[Tuple[str, str]]:
     searchable = markdown_searchable_text(text, mask_inline_code=True)
     _, list_widths, _ = markdown_line_scan(text)
     paragraph = False
+    quote_depth = 0
     # The content column of a marker that only continued a paragraph.
     text_item: Optional[int] = None
     start = 0
@@ -1268,7 +1330,11 @@ def markdown_reference_definitions(text: str) -> List[Tuple[str, str]]:
         line = searchable[start : start + len(source)]
         start += len(source_line)
         width = list_widths.get(index)
-        _, source = strip_blockquote_markers(source)
+        depth, source = strip_blockquote_markers(source)
+        if depth > quote_depth:
+            # A new blockquote starts its own block, so no paragraph stays open.
+            paragraph = False
+        quote_depth = depth
         if width is None:
             # Code, fences and raw HTML end a paragraph, except when they open
             # on a marker that CommonMark reads as paragraph text.
@@ -1302,20 +1368,24 @@ def markdown_reference_definitions(text: str) -> List[Tuple[str, str]]:
                     text_item = width
                     continue
                 paragraph = False
-            # A definition cannot interrupt a paragraph, so such a line keeps
-            # its list indentation and is read as before.
-            if not paragraph:
-                line = line[width:]
-        definition = reference_definition(line)
+            line = line[width:]
+        # A definition cannot interrupt a paragraph; it is paragraph text then.
+        definition = None if paragraph else reference_definition(line)
         if definition is not None:
             definitions.append(definition)
         elif (
             not source.strip()
+            or not line.strip()
             or LINE_BLOCK_RE.match(source)
-            or (not paragraph and source.startswith("    "))
+            or (
+                not paragraph
+                and (
+                    source.startswith("    ") or HTML_BLOCK_LONE_TAG_RE.match(source)
+                )
+            )
         ):
-            # Empty items, headings, thematic breaks and code leave no
-            # paragraph open.
+            # Empty items, comment lines, headings, thematic breaks, code and a
+            # lone tag that opens an HTML block leave no paragraph open.
             paragraph = False
         else:
             paragraph = True

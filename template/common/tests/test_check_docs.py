@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import re
 import tempfile
 import time
 import unittest
@@ -901,7 +902,9 @@ Translated guidance
             + "## 1. Visible heading\n",
         )
 
-        code_span_across_lines = "`code\n<!-- still code`\n## 1. Visible\n"
+        # A code span that crosses lines hides an opener that does not start a
+        # line; one that starts a line is an HTML block, which ends the paragraph.
+        code_span_across_lines = "`code\ny <!-- still code`\n## 1. Visible\n"
         self.assertEqual(
             CHECK_DOCS.markdown_line_context(code_span_across_lines),
             ((True, True), (True, True), (True, True)),
@@ -1638,6 +1641,111 @@ Translated guidance
                 CHECK_DOCS.check_relative_links(errors, [])
             return "\n".join(errors)
 
+    def report_names(self, source: str) -> set:
+        return set(re.findall(r"(?:MISSING|HIDDEN)-\w+", self.link_report(source)))
+
+    def test_lazy_continuation_keeps_its_list_item_open(self) -> None:
+        # `lazy` continues the item's paragraph, so the item stays open and the
+        # line after the blank is a paragraph in it, not indented code.
+        self.assertEqual(
+            self.report_names("- item\nlazy\n\n    [x](./MISSING-A.md)\n"),
+            {"MISSING-A"},
+        )
+        # With no lazy line the same line is code.
+        self.assertEqual(
+            self.report_names("- item\n\n\n        [x](./HIDDEN-B.md)\n"), set()
+        )
+
+    def test_an_indented_line_right_after_a_block_end_is_code(self) -> None:
+        # Nothing is left to continue after a fence, an HTML block or a comment.
+        for source in (
+            "```\ncode\n```\n    [x](./HIDDEN-1.md)\n",
+            "~~~\ncode\n~~~\n    [x](./HIDDEN-2.md)\n",
+            "<pre>\nx\n</pre>\n    [x](./HIDDEN-3.md)\n",
+            "<!-- c -->\n    [x](./HIDDEN-4.md)\n",
+            # A container that ends takes its unclosed fence or HTML block with it.
+            "> ```\n> code\n    [x](./HIDDEN-6.md)\n",
+            "> <pre>\n> x\n    [x](./HIDDEN-7.md)\n",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), set())
+        # Paragraph text is continued instead.
+        self.assertEqual(
+            self.report_names("text\n    [x](./MISSING-5.md)\n"), {"MISSING-5"}
+        )
+
+    def test_a_definition_cannot_interrupt_a_paragraph(self) -> None:
+        for source, names in (
+            ("text\n[a]: ./HIDDEN-1.md\n\n[a]\n", set()),
+            ("> text\n[a]: ./HIDDEN-2.md\n\n[a]\n", set()),
+            ("- text\n  [a]: ./HIDDEN-3.md\n", set()),
+            ("text\n\n[a]: ./MISSING-4.md\n", {"MISSING-4"}),
+            ("[a]: ./MISSING-5.md\n[b]: ./MISSING-6.md\n", {"MISSING-5", "MISSING-6"}),
+            # A blockquote start ends the paragraph, so the definition opens one.
+            ("text\n> [a]: ./MISSING-7.md\n", {"MISSING-7"}),
+            ("- [a]: ./MISSING-8.md\n", {"MISSING-8"}),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
+    def test_a_lone_tag_line_does_not_open_a_paragraph(self) -> None:
+        # `<b>` alone on a line starts an HTML block, not a paragraph. A container
+        # ends it, and the definition after it is a definition; after paragraph
+        # text the same tag continues the paragraph and the definition stays text.
+        for source, names in (
+            ("> <b>\n[a]: ./MISSING-1.md\n", {"MISSING-1"}),
+            ("- <b>\n[a]: ./MISSING-2.md\n", {"MISSING-2"}),
+            ("<br />\n\n[a]: ./MISSING-3.md\n", {"MISSING-3"}),
+            ("text\n<b>\n[a]: ./HIDDEN-4.md\n", set()),
+            ("<b> text\n[a]: ./HIDDEN-5.md\n", set()),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
+    def test_block_starts_end_the_paragraph_a_code_span_lives_in(self) -> None:
+        # A fence, a heading, an HTML block or a comment that starts a line
+        # closes the paragraph, so a backtick before it never pairs with one after.
+        for source in (
+            "`a\n```\ncode\n```\nb` [x](./MISSING-1.md)\n",
+            "`a\n<div>\n\nb` [x](./MISSING-2.md)\n",
+            "`a\n===\nb [x](./MISSING-3.md)` z\n",
+            "`a\n<!-- c -->\n\nb` [x](./MISSING-4.md)\n",
+            "`a\n--\nb [x](./MISSING-5.md)` z\n",
+            "`a\n-\nb [x](./MISSING-6.md)` z\n",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(
+                    self.report_names(source), {re.search(r"MISSING-\d", source).group()}
+                )
+
+    def test_a_lazy_line_is_not_a_setext_underline(self) -> None:
+        # An underline must sit in its paragraph's own container; without the `>`
+        # it is lazy text. A thematic break still interrupts and ends the quote.
+        for source, names in (
+            ("> `a\n===\nb [x](./HIDDEN-1.md)` z\n", set()),
+            ("> `a\n--\nb [x](./HIDDEN-2.md)` z\n", set()),
+            ("> `a\n---\nb [x](./MISSING-3.md)` z\n", {"MISSING-3"}),
+            ("> `a\n> ===\nb [x](./MISSING-4.md)` z\n", {"MISSING-4"}),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
+    def test_a_comment_that_starts_a_line_ends_an_open_code_span(self) -> None:
+        # `<!--` at the start of a line is an HTML block that interrupts the
+        # paragraph, so it hides the rest of the document when never closed.
+        self.assertEqual(
+            self.report_names("`code\n<!-- still code`\n[x](./HIDDEN-1.md)\n"), set()
+        )
+        self.assertEqual(
+            self.report_names("`code\n<!-- still code`\n-->\n[x](./MISSING-2.md)\n"),
+            {"MISSING-2"},
+        )
+        # Not at the start of a line, a code span still hides the opener.
+        self.assertEqual(
+            self.report_names("x `code\ny <!-- still code`\n[x](./MISSING-3.md)\n"),
+            {"MISSING-3"},
+        )
+
     def test_unclosed_inline_comment_does_not_hide_the_rest(self) -> None:
         # `<!--` inside a paragraph is a comment only if `-->` closes it there.
         for source, missing in (
@@ -1735,8 +1843,8 @@ Translated guidance
             write(
                 root,
                 "docs/SOURCE.md",
-                "[prose]: ./NOT-A-DEFINITION.md trailing prose\n"
-                "[glued]: <./NOT-A-DEFINITION-2.md>trailing\n"
+                "[prose]: ./NOT-A-DEFINITION.md trailing prose\n\n"
+                "[glued]: <./NOT-A-DEFINITION-2.md>trailing\n\n"
                 "[title]: ./MISSING-TITLE.md \"Title\"\n"
                 "[angle]: <./MISSING-ANGLE.md> 'Title'\n"
                 "[paren]: ./MISSING-PAREN.md (Title)  \n",
@@ -1756,7 +1864,7 @@ Translated guidance
             write(
                 root,
                 "docs/SOURCE.md",
-                "[escaped\\]: ./NOT-A-DEFINITION.md\n"
+                "[escaped\\]: ./NOT-A-DEFINITION.md\n\n"
                 "[backslash\\\\]: ./MISSING-BACKSLASH.md\n",
             )
 
