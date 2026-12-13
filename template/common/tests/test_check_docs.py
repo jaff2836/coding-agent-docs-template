@@ -1583,11 +1583,23 @@ Translated guidance
             self.assertEqual(errors, [])
             self.assertIn("checked 0 links", "\n".join(notes))
 
+    def test_angle_destination_ends_at_an_unescaped_opening_bracket(self) -> None:
+        # CommonMark: `<...>` holds no unescaped `<`, so `[a](<x<y>)` is not a link.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/SOURCE.md", "[a](<x<y>) [b](<./MISSING-D.md>)\n")
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, [])
+            report = "\n".join(errors)
+        self.assertNotIn("x<y", report)
+        self.assertIn("MISSING-D.md", report)
+
     def test_unbalanced_destinations_are_scanned_in_linear_time(self) -> None:
-        text = "[a](b" * 12000
-        started = time.monotonic()
-        self.assertEqual(CHECK_DOCS.markdown_inline_links(text), [])
-        self.assertLess(time.monotonic() - started, 5)
+        for text in ("[a](b" * 12000, "[a](<" * 12000):
+            started = time.monotonic()
+            self.assertEqual(CHECK_DOCS.markdown_inline_links(text), [])
+            self.assertLess(time.monotonic() - started, 5)
 
     def test_root_relative_urls_are_not_file_links(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

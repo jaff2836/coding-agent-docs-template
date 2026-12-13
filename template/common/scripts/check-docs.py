@@ -1030,6 +1030,10 @@ def markdown_inline_links(text: str) -> List[Tuple[int, str, int]]:
                     valid = True
                     cursor += 1
                     break
+                if character == "<":
+                    # An unescaped `<` cannot occur inside `<...>`, so the scan
+                    # of a failed destination ends before the next link starts.
+                    break
                 destination.append(character)
                 cursor += 1
             if valid:
