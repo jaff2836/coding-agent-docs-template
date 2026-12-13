@@ -13,6 +13,7 @@ artifact; otherwise the artifact root is inferred from this script's location.
 from __future__ import annotations
 
 import argparse
+import bisect
 import hashlib
 import itertools
 import os
@@ -59,6 +60,9 @@ BLOCKQUOTE_MARKER_RE = re.compile(r"[ ]{0,3}>[ \t]?")
 LINE_BLOCK_RE = re.compile(
     r"^[ ]{0,3}(?:#{1,6}(?:[ \t]|\r?$)|([-*_])(?:[ \t]*\1){2,}[ \t]*\r?$)"
 )
+# A comment that starts a line opens an HTML block (type 2). Elsewhere in a
+# paragraph `<!--` is inline HTML only when `-->` closes it before the paragraph ends.
+HTML_COMMENT_BLOCK_RE = re.compile(r"^[ ]{0,3}<!--")
 # CommonMark HTML blocks: type 1 ends at its closing tag, type 6 at a blank line.
 HTML_BLOCK_RAW_RE = re.compile(
     r"^[ ]{0,3}<(pre|script|style|textarea)(?:[ \t>]|$)", re.IGNORECASE
@@ -607,10 +611,13 @@ def markdown_line_context(text: str) -> Tuple[Tuple[bool, bool], ...]:
 
 def markdown_line_scan(
     text: str,
-) -> Tuple[Tuple[Tuple[bool, bool], ...], Dict[int, int]]:
-    """Return the line context and the list prefix width of each visible line.
+) -> Tuple[Tuple[Tuple[bool, bool], ...], Dict[int, int], Dict[int, int]]:
+    """Return the line context, list prefix widths and comment block lines.
 
-    The width counts tab-expanded columns after the blockquote markers.
+    The width counts tab-expanded columns after the blockquote markers. A
+    comment that starts a line is an HTML block that ends with the line holding
+    its `-->`, so that line's text after the opener is hidden: the third result
+    maps each such line to the column where the hidden text starts.
     """
 
     context = []
@@ -619,7 +626,8 @@ def markdown_line_scan(
     fence_length = 0
     block_depth = 0
     block_list_indent = 0
-    in_html_comment = False
+    comment_end = 0
+    comment_lines: Dict[int, int] = {}
     html_block_end: Optional[str] = None
     indented_code_lines = indented_code_line_indexes(text)
     openers = CommentOpenerSearch(text)
@@ -627,6 +635,8 @@ def markdown_line_scan(
     list_depth = 0
     empty_item = False
     for index, line in enumerate(text.splitlines()):
+        line_start = openers.line_starts[index]
+        in_html_comment = comment_end > line_start
         after_empty_item = empty_item
         empty_item = False
         blockquote_depth, container_line = strip_blockquote_markers(line)
@@ -637,7 +647,11 @@ def markdown_line_scan(
             html_block_end = None
             fence_character = None
         if html_block_end is not None:
-            context.append((False, False))
+            if html_block_end == "-->":
+                context.append((True, False))
+                comment_lines[index] = 0
+            else:
+                context.append((False, False))
             openers.skip_line(index)
             if html_block_end == "" and not container_line.strip():
                 html_block_end = None
@@ -705,6 +719,24 @@ def markdown_line_scan(
             if closing not in fence_candidate.lower()[raw_block.end() :]:
                 html_block_end = closing
             continue
+        # A code span that crosses lines still hides a `<!--` that starts a line.
+        comment_block = (
+            None if in_html_comment else HTML_COMMENT_BLOCK_RE.match(fence_candidate)
+        )
+        if comment_block is not None and (
+            openers.find(index, 0, len(line)) != line.find("<!--")
+        ):
+            comment_block = None
+        if (
+            comment_block is not None
+            and "-->" not in fence_candidate[comment_block.end() - 2 :]
+        ):
+            # Ends at the line holding `-->` or when its container ends.
+            context.append((True, True))
+            openers.skip_line(index)
+            comment_lines[index] = line.find("<!--")
+            html_block_end = "-->"
+            continue
         if not in_html_comment and HTML_BLOCK_TAG_RE.match(fence_candidate):
             context.append((False, False))
             openers.skip_line(index)
@@ -716,19 +748,30 @@ def markdown_line_scan(
         cursor = 0
         while cursor < len(line):
             if in_html_comment:
-                position = line.find("-->", cursor)
-                if position < 0:
+                end_column = comment_end - line_start
+                if end_column > len(line):
                     break
                 in_html_comment = False
-                cursor = position + 3
+                cursor = end_column
                 openers.comment_closed(index, cursor)
-            else:
-                position = openers.find(index, cursor, len(line))
-                if position < 0:
-                    break
+                continue
+            position = openers.find(index, cursor, len(line))
+            if position < 0:
+                break
+            if (
+                cursor == 0
+                and position == line.find("<!--")
+                and comment_block is not None
+            ):
+                comment_lines[index] = position
+                openers.skip_line(index)
+                break
+            end = openers.comment_end(line_start + position, blockquote_depth)
+            if end is not None:
+                comment_end = end
                 in_html_comment = True
-                cursor = position + 4
-    return tuple(context), list_widths
+            cursor = position + 4
+    return tuple(context), list_widths, comment_lines
 
 
 class CommentOpenerSearch:
@@ -750,6 +793,28 @@ class CommentOpenerSearch:
         self.pairing_start = 0
         self.next_backtick = text.find("`")
         self.span = (0, 0)
+        self.closers = [match.start() for match in re.finditer("-->", text)]
+        # Per blockquote depth: openers in [low, high) share the break at *high*.
+        self.paragraph_breaks: Dict[int, Tuple[int, int]] = {}
+
+    def comment_end(self, start: int, depth: int) -> Optional[int]:
+        """Return the offset after the `-->` closing the inline comment at *start*.
+
+        `<!-->` and `<!--->` are complete comments, so `-->` is searched from
+        the third character. An opener without a `-->` before its paragraph
+        ends is literal text, so it hides nothing.
+        """
+
+        found = bisect.bisect_left(self.closers, start + 2)
+        if found == len(self.closers):
+            return None
+        closing = self.closers[found]
+        low, high = self.paragraph_breaks.get(depth, (0, -1))
+        if not low <= start < high:
+            high = paragraph_break_after(self.text, start, depth)
+            self.paragraph_breaks[depth] = (start, high)
+        # Each paragraph is walked once, however many openers it holds.
+        return None if high <= closing else closing + 3
 
     def comment_closed(self, index: int, column: int) -> None:
         """Pair later backticks from *column* of line *index*."""
@@ -915,24 +980,48 @@ def paragraph_ends_between(text: str, start: int, end: int, depth: int) -> bool:
     while newline >= 0:
         line_end = text.find("\n", newline + 1)
         line = text[newline + 1 : len(text) if line_end < 0 else line_end]
-        line_depth, content = strip_blockquote_markers(line)
-        if (
-            line_depth > depth
-            or not content.strip()
-            or LINE_BLOCK_RE.match(content)
-            or LIST_ITEM_RE.match(content)
-        ):
+        if line_ends_paragraph(line, depth):
             return True
         newline = text.find("\n", newline + 1, end)
     return False
+
+
+def line_ends_paragraph(line: str, depth: int) -> bool:
+    """Return whether *line* ends a paragraph at blockquote *depth*."""
+
+    line_depth, content = strip_blockquote_markers(line)
+    return (
+        line_depth > depth
+        or not content.strip()
+        or bool(LINE_BLOCK_RE.match(content))
+        or bool(LIST_ITEM_RE.match(content))
+    )
+
+
+def paragraph_break_after(text: str, start: int, depth: int) -> int:
+    """Return the start of the first line after *start* that ends the paragraph.
+
+    ``len(text) + 1`` means the paragraph runs to the end of the text.
+    """
+
+    newline = text.find("\n", start)
+    while newline >= 0:
+        line_start = newline + 1
+        line_end = text.find("\n", line_start)
+        if line_ends_paragraph(
+            text[line_start : len(text) if line_end < 0 else line_end], depth
+        ):
+            return line_start
+        newline = line_end
+    return len(text) + 1
 
 
 def markdown_searchable_text(text: str, *, mask_inline_code: bool = False) -> str:
     """Mask non-prose Markdown constructs while preserving string offsets."""
 
     masked_lines = []
-    in_html_comment = False
-    contexts = markdown_line_context(text)
+    comment_end = 0
+    contexts, _, comment_lines = markdown_line_scan(text)
     openers = CommentOpenerSearch(text)
     for index, (line, (outside_fence, _)) in enumerate(
         zip(text.splitlines(keepends=True), contexts)
@@ -945,14 +1034,22 @@ def markdown_searchable_text(text: str, *, mask_inline_code: bool = False) -> st
             openers.skip_line(index)
             continue
 
+        if index in comment_lines:
+            mask_text_range(characters, comment_lines[index], content_end)
+            masked_lines.append("".join(characters))
+            openers.skip_line(index)
+            continue
+        line_start = openers.line_starts[index]
+        in_html_comment = comment_end > line_start
+        depth = strip_blockquote_markers(line)[0]
         cursor = 0
         while cursor < content_end:
             if in_html_comment:
-                end = line.find("-->", cursor, content_end)
-                stop = content_end if end < 0 else end + 3
+                end_column = comment_end - line_start
+                stop = min(end_column, content_end)
                 mask_text_range(characters, cursor, stop)
                 cursor = stop
-                if end >= 0:
+                if end_column <= content_end:
                     in_html_comment = False
                     openers.comment_closed(index, stop)
                 continue
@@ -960,14 +1057,13 @@ def markdown_searchable_text(text: str, *, mask_inline_code: bool = False) -> st
             start = openers.find(index, cursor, content_end)
             if start < 0:
                 break
-            end = line.find("-->", start + 4, content_end)
-            stop = content_end if end < 0 else end + 3
-            mask_text_range(characters, start, stop)
-            cursor = stop
-            if end < 0:
-                in_html_comment = True
-            else:
-                openers.comment_closed(index, stop)
+            end = openers.comment_end(line_start + start, depth)
+            if end is None:
+                cursor = start + 4
+                continue
+            comment_end = end
+            in_html_comment = True
+            cursor = start
         masked_lines.append("".join(characters))
     searchable = "".join(masked_lines)
     return mask_inline_code_spans(searchable) if mask_inline_code else searchable
@@ -1160,7 +1256,7 @@ def markdown_reference_definitions(text: str) -> List[Tuple[str, str]]:
 
     definitions = []
     searchable = markdown_searchable_text(text, mask_inline_code=True)
-    _, list_widths = markdown_line_scan(text)
+    _, list_widths, _ = markdown_line_scan(text)
     paragraph = False
     # The content column of a marker that only continued a paragraph.
     text_item: Optional[int] = None

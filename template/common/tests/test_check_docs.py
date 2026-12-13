@@ -883,9 +883,11 @@ Translated guidance
             self.assertNotIn("LAZY.md", report)
 
     def test_backticks_inside_comments_do_not_pair_with_code_spans(self) -> None:
+        # Inline comments: the second one stays open across the paragraph's
+        # lines, and none of the backticks inside them pairs with another.
         text = (
-            "<!-- ` --> <!-- `\n"
-            "## 9. Commented decoy\n"
+            "x <!-- ` --> y <!-- `\n"
+            "cont `\n"
             "-->\n"
             "## 1. Visible heading\n"
         )
@@ -895,7 +897,7 @@ Translated guidance
         )
         self.assertEqual(
             CHECK_DOCS.markdown_searchable_text(text),
-            " " * 17 + "\n" + " " * 21 + "\n" + " " * 3 + "\n"
+            "x " + " " * 10 + " y " + " " * 6 + "\n" + " " * 6 + "\n" + " " * 3 + "\n"
             + "## 1. Visible heading\n",
         )
 
@@ -907,12 +909,12 @@ Translated guidance
 
     def test_comment_opener_search_masks_each_code_span_once(self) -> None:
         lines = 200
-        text = "<!-- `note` --> `code` prose\n" * lines
+        text = "x <!-- `note` --> `code` prose\n" * lines
         with patch.object(
             CHECK_DOCS, "mask_text_range", wraps=CHECK_DOCS.mask_text_range
         ) as mask_text_range:
             searchable = CHECK_DOCS.markdown_searchable_text(text)
-        self.assertEqual(searchable, (" " * 15 + " `code` prose\n") * lines)
+        self.assertEqual(searchable, ("x " + " " * 15 + " `code` prose\n") * lines)
         # Comments are masked once each; code spans are paired, not re-masked.
         self.assertLessEqual(mask_text_range.call_count, 2 * lines)
 
@@ -1626,6 +1628,68 @@ Translated guidance
             started = time.monotonic()
             self.assertEqual(CHECK_DOCS.markdown_inline_links(text), [])
             self.assertLess(time.monotonic() - started, 5)
+
+    def link_report(self, source: str) -> str:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/SOURCE.md", source)
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, [])
+            return "\n".join(errors)
+
+    def test_unclosed_inline_comment_does_not_hide_the_rest(self) -> None:
+        # `<!--` inside a paragraph is a comment only if `-->` closes it there.
+        for source, missing in (
+            ("Write <!-- to open a comment.\n\n[x](./MISSING-1.md)\n", "MISSING-1.md"),
+            ("Write <!-- open\n# Heading\n\n[x](./MISSING-2.md)\n", "MISSING-2.md"),
+            ("A <!--> B\n\n[x](./MISSING-3.md)\n", "MISSING-3.md"),
+            ("A <!---> B [x](./MISSING-4.md)\n", "MISSING-4.md"),
+        ):
+            with self.subTest(source=source):
+                self.assertIn(missing, self.link_report(source))
+
+    def test_inline_comment_hides_links_until_its_closing_marker(self) -> None:
+        report = self.link_report(
+            "Text <!-- start\n[x](./HIDDEN.md)\nend --> [y](./MISSING-Y.md)\n"
+        )
+        self.assertNotIn("HIDDEN.md", report)
+        self.assertIn("MISSING-Y.md", report)
+
+    def test_comment_block_in_a_container_ends_with_the_container(self) -> None:
+        for source, hidden, missing in (
+            ("> <!-- never closed\n> [h](./HIDDEN-Q.md)\n\n[x](./MISSING-Q.md)\n",
+             "HIDDEN-Q.md", "MISSING-Q.md"),
+            ("- <!-- never closed\n  [h](./HIDDEN-L.md)\n\n[x](./MISSING-L.md)\n",
+             "HIDDEN-L.md", "MISSING-L.md"),
+            ("<!--\n[h](./HIDDEN-B.md)\n\n[h2](./HIDDEN-B2.md)\n-->\n[x](./MISSING-B.md)\n",
+             "HIDDEN-B", "MISSING-B.md"),
+        ):
+            with self.subTest(source=source):
+                report = self.link_report(source)
+                self.assertNotIn(hidden, report)
+                self.assertIn(missing, report)
+
+    def test_unclosed_comment_openers_are_scanned_in_linear_time(self) -> None:
+        # Every opener finds the same closer past the paragraph's end; the
+        # paragraph is walked once, not once per opener.
+        text = "text <!--\n" * 12000 + "\n-->\n"
+        started = time.monotonic()
+        searchable = CHECK_DOCS.markdown_searchable_text(text)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(searchable, text)
+
+    def test_a_line_that_starts_with_a_comment_is_one_html_block(self) -> None:
+        # The line holding `-->` belongs to the block, so nothing after it is a link.
+        report = self.link_report(
+            "<!-- c --> [l](./HIDDEN-1.md)\n\n"
+            "> <!-- c --> [l](./HIDDEN-2.md)\n\n"
+            "- <!-- c --> [l](./HIDDEN-3.md)\n\n"
+            "<!--\nnote\n--> [l](./HIDDEN-4.md)\n\n"
+            "text <!-- c --> [l](./MISSING-INLINE.md)\n"
+        )
+        self.assertNotIn("HIDDEN", report)
+        self.assertIn("MISSING-INLINE.md", report)
 
     def test_root_relative_urls_are_not_file_links(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
