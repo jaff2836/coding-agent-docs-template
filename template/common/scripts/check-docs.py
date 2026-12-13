@@ -93,6 +93,8 @@ REFERENCE_DEFINITION_TAIL_RE = re.compile(
 # A connector allows at most one space or tab on each side: masked inline code
 # or comments are runs of at least three blanks, so a reference never extends
 # over the next reference that follows such a span.
+# CommonMark implementations stop reading a destination at this nesting depth.
+LINK_PARENTHESIS_LIMIT = 32
 SECTION_ITEM = r"§\d+(?:\.\d+)*"
 SECTION_JOIN = r"(?:[ \t]?[·–-][ \t]?|,[ \t](?:and[ \t])?|[ \t](?:and|to)[ \t])"
 SECTION_GROUP = SECTION_ITEM + "(?:" + SECTION_JOIN + SECTION_ITEM + ")*"
@@ -1043,6 +1045,8 @@ def markdown_inline_links(text: str) -> List[Tuple[int, str, int]]:
                     continue
                 if character == "(":
                     depth += 1
+                    if depth > LINK_PARENTHESIS_LIMIT:
+                        break
                     destination.append(character)
                     cursor += 1
                     continue
@@ -1056,8 +1060,10 @@ def markdown_inline_links(text: str) -> List[Tuple[int, str, int]]:
                     destination.append(character)
                     cursor += 1
                     continue
-                if character.isspace() and depth == 0:
-                    valid = True
+                if character.isspace():
+                    # A destination without `<>` never contains a space, so
+                    # one inside unbalanced parentheses ends it unsuccessfully.
+                    valid = depth == 0
                     break
                 destination.append(character)
                 cursor += 1
@@ -1065,7 +1071,9 @@ def markdown_inline_links(text: str) -> List[Tuple[int, str, int]]:
                 link_end = markdown_inline_link_end(text, cursor)
         if link_end is not None and destination:
             links.append((label_start, "".join(destination), link_end))
-        search_from = max(link_end or cursor, marker + 2)
+        # A failed link resumes right after its `](`: a later link may sit in
+        # the text that the failed destination scan passed over.
+        search_from = link_end if link_end is not None else marker + 2
     return links
 
 

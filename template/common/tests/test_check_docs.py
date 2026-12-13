@@ -1557,6 +1557,38 @@ Translated guidance
             self.assertIn("MISSING-SPLIT.md", report)
             self.assertNotIn("NOT-A-LINK.md", report)
 
+    def test_unbalanced_destination_parenthesis_does_not_hide_later_links(self) -> None:
+        # The failed destination scan used to resume at its stopping point,
+        # which skipped every link and section reference after it.
+        for source, missing in (
+            ("[a](https://en.wikipedia.org/wiki/Foo_(bar\n\nMore [b](./MISSING-B.md).\n",
+             "MISSING-B.md"),
+            ("[a](x([b](./MISSING-C.md)\n", "MISSING-C.md"),
+        ):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write(root, "docs/SOURCE.md", source)
+                errors = []
+                with patch.object(CHECK_DOCS, "ROOT", root):
+                    CHECK_DOCS.check_relative_links(errors, [])
+                self.assertIn(missing, "\n".join(errors))
+
+    def test_destination_with_a_space_inside_parentheses_is_not_a_link(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/SOURCE.md", "[x](a(b c).md)\n")
+            errors, notes = [], []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, notes)
+            self.assertEqual(errors, [])
+            self.assertIn("checked 0 links", "\n".join(notes))
+
+    def test_unbalanced_destinations_are_scanned_in_linear_time(self) -> None:
+        text = "[a](b" * 12000
+        started = time.monotonic()
+        self.assertEqual(CHECK_DOCS.markdown_inline_links(text), [])
+        self.assertLess(time.monotonic() - started, 5)
+
     def test_root_relative_urls_are_not_file_links(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
