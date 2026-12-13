@@ -1644,6 +1644,15 @@ Translated guidance
                 self.assertNotIn(hidden, report)
                 self.assertIn(missing, report)
 
+    def test_unclosed_comment_openers_are_scanned_in_linear_time(self) -> None:
+        # Every opener finds the same closer past the paragraph's end; the
+        # paragraph is walked once, not once per opener.
+        text = "text <!--\n" * 12000 + "\n-->\n"
+        started = time.monotonic()
+        searchable = CHECK_DOCS.markdown_searchable_text(text)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(searchable, text)
+
     def test_a_line_that_starts_with_a_comment_is_one_html_block(self) -> None:
         # The line holding `-->` belongs to the block, so nothing after it is a link.
         report = self.link_report(

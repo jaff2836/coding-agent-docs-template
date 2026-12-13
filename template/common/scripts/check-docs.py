@@ -794,6 +794,8 @@ class CommentOpenerSearch:
         self.next_backtick = text.find("`")
         self.span = (0, 0)
         self.closers = [match.start() for match in re.finditer("-->", text)]
+        # Per blockquote depth: openers in [low, high) share the break at *high*.
+        self.paragraph_breaks: Dict[int, Tuple[int, int]] = {}
 
     def comment_end(self, start: int, depth: int) -> Optional[int]:
         """Return the offset after the `-->` closing the inline comment at *start*.
@@ -807,9 +809,12 @@ class CommentOpenerSearch:
         if found == len(self.closers):
             return None
         closing = self.closers[found]
-        if paragraph_ends_between(self.text, start, closing, depth):
-            return None
-        return closing + 3
+        low, high = self.paragraph_breaks.get(depth, (0, -1))
+        if not low <= start < high:
+            high = paragraph_break_after(self.text, start, depth)
+            self.paragraph_breaks[depth] = (start, high)
+        # Each paragraph is walked once, however many openers it holds.
+        return None if high <= closing else closing + 3
 
     def comment_closed(self, index: int, column: int) -> None:
         """Pair later backticks from *column* of line *index*."""
@@ -966,16 +971,40 @@ def paragraph_ends_between(text: str, start: int, end: int, depth: int) -> bool:
     while newline >= 0:
         line_end = text.find("\n", newline + 1)
         line = text[newline + 1 : len(text) if line_end < 0 else line_end]
-        line_depth, content = strip_blockquote_markers(line)
-        if (
-            line_depth > depth
-            or not content.strip()
-            or LINE_BLOCK_RE.match(content)
-            or LIST_ITEM_RE.match(content)
-        ):
+        if line_ends_paragraph(line, depth):
             return True
         newline = text.find("\n", newline + 1, end)
     return False
+
+
+def line_ends_paragraph(line: str, depth: int) -> bool:
+    """Return whether *line* ends a paragraph at blockquote *depth*."""
+
+    line_depth, content = strip_blockquote_markers(line)
+    return (
+        line_depth > depth
+        or not content.strip()
+        or bool(LINE_BLOCK_RE.match(content))
+        or bool(LIST_ITEM_RE.match(content))
+    )
+
+
+def paragraph_break_after(text: str, start: int, depth: int) -> int:
+    """Return the start of the first line after *start* that ends the paragraph.
+
+    ``len(text) + 1`` means the paragraph runs to the end of the text.
+    """
+
+    newline = text.find("\n", start)
+    while newline >= 0:
+        line_start = newline + 1
+        line_end = text.find("\n", line_start)
+        if line_ends_paragraph(
+            text[line_start : len(text) if line_end < 0 else line_end], depth
+        ):
+            return line_start
+        newline = line_end
+    return len(text) + 1
 
 
 def markdown_searchable_text(text: str, *, mask_inline_code: bool = False) -> str:
