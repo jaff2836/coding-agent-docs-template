@@ -1438,6 +1438,90 @@ Translated guidance
             self.assertTrue(errors)
             self.assertIn("§1.2.99", "\n".join(errors))
 
+    def section_errors(self, source: str, target: str = "# Target\n## 1. One\n## 2. Two\n"):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/TARGET.md", target)
+            write(root, "docs/SOURCE.md", source)
+            errors, notes = [], []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_section_refs(errors, notes)
+            return "\n".join(errors), "\n".join(notes)
+
+    def test_every_section_in_a_joined_reference_is_checked(self) -> None:
+        # The first number was always checked; later ones were skipped or cut short.
+        for joined in (
+            "§1·§99", "§1 and §99", "§1, §99", "§1, §2, and §99", "§1–§99",
+            "§1-§99", "§1 to §99", "§1·§2·§99",
+        ):
+            with self.subTest(joined=joined):
+                errors, _ = self.section_errors("[t](./TARGET.md) %s\n" % joined)
+                self.assertIn("TARGET.md §99 (section does not exist", errors)
+        errors, _ = self.section_errors(
+            "[t](./TARGET.md) §1·§2.1.7\n", "# T\n## 1. One\n## 2.1 Sub\n"
+        )
+        self.assertIn("§2.1.7", errors)
+
+    def test_joined_section_reference_with_valid_sections_passes_and_counts_each(self) -> None:
+        errors, notes = self.section_errors(
+            "[t](./TARGET.md) §1·§2, `TARGET.md` §1 and §2, TARGET.md §1–§2\n"
+        )
+        self.assertEqual(errors, "")
+        self.assertIn("checked 6", notes)
+
+    def test_section_connectors_do_not_swallow_prose(self) -> None:
+        # A connector continues a reference only when the next item has its own `§`.
+        errors, notes = self.section_errors(
+            "[t](./TARGET.md) §1 and the rest, §1, then 99, §2 to the end, §1-based, §2 or §99\n"
+        )
+        self.assertEqual(errors, "")
+        self.assertIn("checked 1", notes)
+
+    def test_connector_spacing_follows_the_documented_forms(self) -> None:
+        # `and`/`to`: one space each side; a comma: one space after, none before;
+        # `·` and a dash: at most one space each side.
+        for joined in ("§1, §99", "§1 and §99", "§1 to §99", "§1 · §99", "§1 – §99", "§1·§99"):
+            with self.subTest(joined=joined):
+                errors, _ = self.section_errors("[t](./TARGET.md) %s\n" % joined)
+                self.assertIn("§99 (section does not exist", errors)
+        for joined in ("§1 , §99", "§1,  §99", "§1  and §99", "§1 and  §99"):
+            with self.subTest(joined=joined):
+                errors, _ = self.section_errors("[t](./TARGET.md) %s\n" % joined)
+                self.assertEqual(errors, "")
+
+    def test_path_in_a_longer_code_span_is_not_a_section_reference(self) -> None:
+        # Only a code span that is exactly the path counts; example text that
+        # quotes one inside a longer span does not.
+        for source in (
+            "`` example `TARGET.md` §1 and §99 ``\n",
+            "```md\n`TARGET.md` §99\n```\n",
+            "`` `TARGET.md` §99 ``\n",
+        ):
+            with self.subTest(source=source):
+                errors, _ = self.section_errors(source)
+                self.assertEqual(errors, "")
+        errors, _ = self.section_errors("see `TARGET.md` §1 and §99\n")
+        self.assertIn("§99 (section does not exist", errors)
+
+    def test_joined_section_reference_stops_before_the_next_reference(self) -> None:
+        # Masked inline code is blank, so a connector must not reach over it:
+        # `OTHER.md` §9 belongs to OTHER.md, not to TARGET.md.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/TARGET.md", "# T\n## 1. One\n")
+            write(root, "docs/OTHER.md", "# O\n## 9. Nine\n")
+            for source in (
+                "[t](./TARGET.md) §1, `OTHER.md` §9\n",
+                "[t](./TARGET.md) §1 and `OTHER.md` §9\n",
+                "TARGET.md §1, `OTHER.md` §9\n",
+                "TARGET.md §1 <!-- x --> §9\n",
+            ):
+                write(root, "docs/SOURCE.md", source)
+                errors, notes = [], []
+                with patch.object(CHECK_DOCS, "ROOT", root):
+                    CHECK_DOCS.check_section_refs(errors, notes)
+                self.assertEqual(errors, [], source)
+
     def test_missing_explicit_section_path_is_an_error(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

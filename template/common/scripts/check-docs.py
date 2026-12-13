@@ -87,7 +87,15 @@ REFERENCE_DEFINITION_RE = re.compile(
 REFERENCE_DEFINITION_TAIL_RE = re.compile(
     r"(?:[ \t]+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?[ \t]*"
 )
-SECTION_GROUP = r"§\d+(?:\.\d+)*(?:·§\d+(?:\.\d+))*"
+# A reference names one section or several joined by `·`, `, `, `and`, a range
+# dash or `to`. Every later item repeats the `§`, and a range checks only its
+# two ends, so a connector cannot swallow prose that carries no section mark.
+# A connector allows at most one space or tab on each side: masked inline code
+# or comments are runs of at least three blanks, so a reference never extends
+# over the next reference that follows such a span.
+SECTION_ITEM = r"§\d+(?:\.\d+)*"
+SECTION_JOIN = r"(?:[ \t]?[·–-][ \t]?|,[ \t](?:and[ \t])?|[ \t](?:and|to)[ \t])"
+SECTION_GROUP = SECTION_ITEM + "(?:" + SECTION_JOIN + SECTION_ITEM + ")*"
 SECTION_AFTER_LINK_RE = re.compile(r"[ \t]*(" + SECTION_GROUP + ")")
 SECTION_PATH_RE = re.compile(r"`([^`\s]+\.md)`[ \t]*(" + SECTION_GROUP + ")")
 SECTION_FILENAME_RE = re.compile(
@@ -99,7 +107,7 @@ SECTION_FILENAME_RE = re.compile(
 SECTION_NAME_RE = re.compile(
     r"(?<![\w./-])([A-Z][A-Z_]*)[ \t]+(" + SECTION_GROUP + ")"
 )
-SECTION_SPLIT_RE = re.compile(r"[§·]+")
+SECTION_NUMBER_RE = re.compile(r"§(\d+(?:\.\d+)*)")
 
 PROJECT_INVARIANTS_MARKER = "<!-- template-section:project-invariants -->"
 RELEASE_HISTORY_MARKER = "<!-- template-section:release-history -->"
@@ -828,10 +836,10 @@ def mask_text_range(characters: List[str], start: int, end: int) -> None:
             characters[index] = " "
 
 
-def mask_inline_code_spans(text: str) -> str:
-    """Mask paired Markdown backtick spans while preserving string offsets."""
+def inline_code_spans(text: str) -> List[Tuple[int, int]]:
+    """Return ``(start, end)`` of each paired backtick span, outermost first."""
 
-    characters = list(text)
+    spans = []
     cursor = 0
     while cursor < len(text):
         start = text.find("`", cursor)
@@ -841,8 +849,17 @@ def mask_inline_code_spans(text: str) -> str:
         if closing_end is None:
             cursor = opening_end
             continue
-        mask_text_range(characters, start, closing_end)
+        spans.append((start, closing_end))
         cursor = closing_end
+    return spans
+
+
+def mask_inline_code_spans(text: str) -> str:
+    """Mask paired Markdown backtick spans while preserving string offsets."""
+
+    characters = list(text)
+    for start, end in inline_code_spans(text):
+        mask_text_range(characters, start, end)
     return "".join(characters)
 
 
@@ -1610,6 +1627,7 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
         definitions = {}
         for label, destination in markdown_reference_definitions(text):
             definitions.setdefault(label, destination)
+        path_spans = set(inline_code_spans(searchable))
         links = markdown_inline_links(searchable_without_inline_code)
         links.extend(
             markdown_reference_links(searchable_without_inline_code, definitions)
@@ -1633,6 +1651,12 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
         ):
             for match in regex.finditer(search_text):
                 if match.start() >= limit:
+                    continue
+                # A path in backticks is a reference only as a whole code span:
+                # inside a longer span it is example text.
+                if kind == "path" and (
+                    match.start(), match.end(1) + 1
+                ) not in path_spans:
                     continue
                 ref, group = match.group(1), match.group(2)
                 references.append((ref, group, kind))
@@ -1680,7 +1704,7 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
             target = target.resolve()
             if target not in headings:
                 headings[target] = numbered_headings(target)
-            for number in filter(None, SECTION_SPLIT_RE.split(group)):
+            for number in SECTION_NUMBER_RE.findall(group):
                 checked += 1
                 if number not in headings[target]:
                     broken.append(
