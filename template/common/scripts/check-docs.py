@@ -65,6 +65,8 @@ LINE_BLOCK_RE = re.compile(
 HTML_COMMENT_BLOCK_RE = re.compile(r"^[ ]{0,3}<!--")
 # A setext underline ends the paragraph it underlines; code spans do not cross it.
 SETEXT_UNDERLINE_RE = re.compile(r"^[ ]{0,3}(?:=+|-+)[ \t]*\r?$")
+# A bare `-` that is less indented than its item opens a sibling item instead.
+EMPTY_BULLET_RE = re.compile(r"^[ ]{0,3}-[ \t]*\r?$")
 # CommonMark HTML blocks: type 1 ends at its closing tag, type 6 at a blank line.
 HTML_BLOCK_RAW_RE = re.compile(
     r"^[ ]{0,3}<(pre|script|style|textarea)(?:[ \t>]|$)", re.IGNORECASE
@@ -855,10 +857,11 @@ class CommentOpenerSearch:
         self.next_backtick = text.find("`")
         self.span = (0, 0)
         self.closers = [match.start() for match in re.finditer("-->", text)]
-        # Per blockquote depth: openers in [low, high) share the break at *high*.
-        self.paragraph_breaks: Dict[int, Tuple[int, int]] = {}
+        # Per blockquote depth and item column: openers in [low, high) share the
+        # break at *high*.
+        self.paragraph_breaks: Dict[Tuple[int, int], Tuple[int, int]] = {}
 
-    def comment_end(self, start: int, depth: int) -> Optional[int]:
+    def comment_end(self, start: int, depth: int, column: int = 0) -> Optional[int]:
         """Return the offset after the `-->` closing the inline comment at *start*.
 
         `<!-->` and `<!--->` are complete comments, so `-->` is searched from
@@ -870,10 +873,11 @@ class CommentOpenerSearch:
         if found == len(self.closers):
             return None
         closing = self.closers[found]
-        low, high = self.paragraph_breaks.get(depth, (0, -1))
+        key = (depth, column)
+        low, high = self.paragraph_breaks.get(key, (0, -1))
         if not low <= start < high:
-            high = paragraph_break_after(self.text, start, depth)
-            self.paragraph_breaks[depth] = (start, high)
+            high = paragraph_break_after(self.text, start, depth, column)
+            self.paragraph_breaks[key] = (start, high)
         # Each paragraph is walked once, however many openers it holds.
         return None if high <= closing else closing + 3
 
@@ -1012,12 +1016,13 @@ def code_span_at(text: str, start: int) -> Tuple[int, Optional[int]]:
     if line_end < 0:
         line_end = len(text)
     depth, content = strip_blockquote_markers(text[line_start:line_end])
+    column = paragraph_item_column(content)
     limit = line_end if HEADING_RE.match(content) else len(text)
     candidate = opening_end
     while candidate < limit:
         closing_start = text.find("`", candidate, limit)
         if closing_start < 0 or paragraph_ends_between(
-            text, candidate, closing_start, depth
+            text, candidate, closing_start, depth, column
         ):
             break
         run_end = closing_start + 1
@@ -1029,39 +1034,71 @@ def code_span_at(text: str, start: int) -> Tuple[int, Optional[int]]:
     return opening_end, None
 
 
-def paragraph_ends_between(text: str, start: int, end: int, depth: int) -> bool:
+def paragraph_ends_between(
+    text: str, start: int, end: int, depth: int, column: int = 0
+) -> bool:
     """Return whether a line starting in ``text[start:end]`` ends a paragraph.
 
     A paragraph at blockquote *depth* ends at a blank line, a deeper
     blockquote, a heading, thematic break, fence or HTML block start, or a
-    list item line. A shallower line continues it lazily.
+    list item line. A shallower line continues it lazily. *column* is the
+    content column of the list item the paragraph opened in (see
+    ``paragraph_item_column``).
     """
 
     newline = text.find("\n", start, end)
     while newline >= 0:
         line_end = text.find("\n", newline + 1)
         line = text[newline + 1 : len(text) if line_end < 0 else line_end]
-        if line_ends_paragraph(line, depth):
+        if line_ends_paragraph(line, depth, column):
             return True
         newline = text.find("\n", newline + 1, end)
     return False
 
 
-def line_ends_paragraph(line: str, depth: int) -> bool:
-    """Return whether *line* ends a paragraph at blockquote *depth*."""
+def paragraph_item_column(content: str) -> int:
+    """Return the content column of the list item a paragraph line opens, else 0.
+
+    Only a marker that starts a list inside a paragraph counts: a `2.` after
+    paragraph text is plain text, and whether it follows text is not known here.
+    Markers nested on the same line count as their first marker.
+    """
+
+    item = LIST_ITEM_RE.match(content)
+    return item.end() if item is not None and interrupts_paragraph(item) else 0
+
+
+def line_ends_paragraph(line: str, depth: int, column: int = 0) -> bool:
+    """Return whether *line* ends a paragraph at blockquote *depth*.
+
+    *column* is the content column of the list item the paragraph opened in, 0
+    outside a list item.
+    """
 
     line_depth, content = strip_blockquote_markers(line)
     return (
         line_depth > depth
         or not content.strip()
         or starts_block(content)
-        # An underline belongs to its own container; it is never a lazy line.
-        or (line_depth == depth and bool(SETEXT_UNDERLINE_RE.match(content)))
+        or (line_depth == depth and is_setext_underline(content, column))
         or bool(LIST_ITEM_RE.match(content))
     )
 
 
-def paragraph_break_after(text: str, start: int, depth: int) -> int:
+def is_setext_underline(content: str, column: int) -> bool:
+    """Return whether *content* underlines the paragraph of an item at *column*.
+
+    An underline is never a lazy line, so inside a list item it has to be
+    indented to the item's content column; a line indented less is lazy text.
+    """
+
+    indent = len(content) - len(content.lstrip(" "))
+    if indent < column:
+        return bool(EMPTY_BULLET_RE.match(content))
+    return bool(SETEXT_UNDERLINE_RE.match(content[column:]))
+
+
+def paragraph_break_after(text: str, start: int, depth: int, column: int = 0) -> int:
     """Return the start of the first line after *start* that ends the paragraph.
 
     ``len(text) + 1`` means the paragraph runs to the end of the text.
@@ -1072,7 +1109,7 @@ def paragraph_break_after(text: str, start: int, depth: int) -> int:
         line_start = newline + 1
         line_end = text.find("\n", line_start)
         if line_ends_paragraph(
-            text[line_start : len(text) if line_end < 0 else line_end], depth
+            text[line_start : len(text) if line_end < 0 else line_end], depth, column
         ):
             return line_start
         newline = line_end
@@ -1104,7 +1141,8 @@ def markdown_searchable_text(text: str, *, mask_inline_code: bool = False) -> st
             continue
         line_start = openers.line_starts[index]
         in_html_comment = comment_end > line_start
-        depth = strip_blockquote_markers(line)[0]
+        depth, line_content = strip_blockquote_markers(line)
+        column = None
         cursor = 0
         while cursor < content_end:
             if in_html_comment:
@@ -1120,7 +1158,9 @@ def markdown_searchable_text(text: str, *, mask_inline_code: bool = False) -> st
             start = openers.find(index, cursor, content_end)
             if start < 0:
                 break
-            end = openers.comment_end(line_start + start, depth)
+            if column is None:
+                column = paragraph_item_column(line_content)
+            end = openers.comment_end(line_start + start, depth, column)
             if end is None:
                 cursor = start + 4
                 continue

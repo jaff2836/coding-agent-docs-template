@@ -1758,6 +1758,34 @@ Translated guidance
             with self.subTest(source=source):
                 self.assertEqual(self.report_names(source), names)
 
+    def test_an_underline_less_indented_than_its_item_is_a_lazy_line(self) -> None:
+        # Inside a list item an underline belongs to the item only when it is
+        # indented to the item's content column; less is lazy text and ends
+        # nothing, so the code span or comment goes on and hides the link. Markers
+        # nested on one line count as the first marker only.
+        for source in (
+            "- `a\n--\nb [x](./HIDDEN-1.md)` z\n",
+            "- `a\n=\nb [x](./HIDDEN-2.md)` z\n",
+            "- `a\n --\nb [x](./HIDDEN-3.md)` z\n",
+            "1. `a\n  --\nb [x](./HIDDEN-4.md)` z\n",
+            "> - `a\n> --\n> b [x](./HIDDEN-6.md)` z\n",
+            "- a <!-- c [x](./HIDDEN-7.md)\n--\nd -->\n",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), set())
+        # At the content column it is an underline, and a bare `-` starts a
+        # sibling item, so the paragraph ends and the link is read.
+        for source, name in (
+            ("- `a\n  --\nb [x](./MISSING-8.md)` z\n", "MISSING-8"),
+            ("1. `a\n   --\nb [x](./MISSING-9.md)` z\n", "MISSING-9"),
+            ("- - `a\n    --\nb [x](./MISSING-10.md)` z\n", "MISSING-10"),
+            ("- `a\n-\nb [x](./MISSING-11.md)` z\n", "MISSING-11"),
+            ("> - `a\n>   --\n> b [x](./MISSING-12.md)` z\n", "MISSING-12"),
+            ("- a <!-- c [x](./MISSING-13.md)\n  --\nd -->\n", "MISSING-13"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), {name})
+
     def test_a_comment_that_starts_a_line_ends_an_open_code_span(self) -> None:
         # `<!--` at the start of a line is an HTML block that interrupts the
         # paragraph, so it hides the rest of the document when never closed.
