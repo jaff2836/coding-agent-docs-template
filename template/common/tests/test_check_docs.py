@@ -910,6 +910,37 @@ Translated guidance
             ((True, True), (True, True), (True, True)),
         )
 
+    def test_line_context_and_masking_agree_on_a_comment_in_a_list_item(self) -> None:
+        # A lazy underline does not end the item's paragraph, so the comment goes
+        # on to `-->`; an underline at the content column ends it first. Both scans
+        # must decide alike, or filters that read the line context see marker
+        # and heading lines that the masked text hides.
+        text = "- a <!-- c\n--\nd -->\n## 1. Visible heading\n"
+        self.assertEqual(
+            CHECK_DOCS.markdown_line_context(text),
+            ((True, True), (True, False), (True, False), (True, True)),
+        )
+        self.assertEqual(
+            CHECK_DOCS.markdown_line_context("- a <!-- c\n  --\nd -->\n"),
+            ((True, True),) * 3,
+        )
+        for source in (
+            "- a <!-- c\n--\nd -->\n",
+            "- a <!-- c\n  --\nd -->\n",
+            "- a <!-- c\n=\nd -->\n",
+            "1. a <!-- c\n  --\nd -->\n",
+            "1. a <!-- c\n   --\nd -->\n",
+            "> - a <!-- c\n> --\n> d -->\n",
+            "> - a <!-- c\n>   --\n> d -->\n",
+            "a <!-- c\n--\nd -->\n",
+        ):
+            with self.subTest(source=source):
+                contexts = CHECK_DOCS.markdown_line_context(source)
+                masked = CHECK_DOCS.markdown_searchable_text(source).splitlines()
+                for original, context, line in zip(source.splitlines(), contexts, masked):
+                    if not context[1] and original.strip():
+                        self.assertFalse(line.strip(), original)
+
     def test_comment_opener_search_masks_each_code_span_once(self) -> None:
         lines = 200
         text = "x <!-- `note` --> `code` prose\n" * lines

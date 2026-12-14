@@ -807,6 +807,7 @@ def scan_lines(
 
         context.append((True, not in_html_comment))
         list_widths[index] = len(container_line) - len(fence_candidate)
+        column = None
         cursor = 0
         while cursor < len(line):
             if in_html_comment:
@@ -829,7 +830,9 @@ def scan_lines(
                 openers.skip_line(index)
                 block_ends.add(index)
                 break
-            end = openers.comment_end(line_start + position, blockquote_depth)
+            if column is None:
+                column = paragraph_item_column(container_line)
+            end = openers.comment_end(line_start + position, blockquote_depth, column)
             if end is not None:
                 comment_end = end
                 in_html_comment = True
@@ -861,7 +864,7 @@ class CommentOpenerSearch:
         # break at *high*.
         self.paragraph_breaks: Dict[Tuple[int, int], Tuple[int, int]] = {}
 
-    def comment_end(self, start: int, depth: int, column: int = 0) -> Optional[int]:
+    def comment_end(self, start: int, depth: int, column: int) -> Optional[int]:
         """Return the offset after the `-->` closing the inline comment at *start*.
 
         `<!-->` and `<!--->` are complete comments, so `-->` is searched from
@@ -1035,7 +1038,7 @@ def code_span_at(text: str, start: int) -> Tuple[int, Optional[int]]:
 
 
 def paragraph_ends_between(
-    text: str, start: int, end: int, depth: int, column: int = 0
+    text: str, start: int, end: int, depth: int, column: int
 ) -> bool:
     """Return whether a line starting in ``text[start:end]`` ends a paragraph.
 
@@ -1068,7 +1071,7 @@ def paragraph_item_column(content: str) -> int:
     return item.end() if item is not None and interrupts_paragraph(item) else 0
 
 
-def line_ends_paragraph(line: str, depth: int, column: int = 0) -> bool:
+def line_ends_paragraph(line: str, depth: int, column: int) -> bool:
     """Return whether *line* ends a paragraph at blockquote *depth*.
 
     *column* is the content column of the list item the paragraph opened in, 0
@@ -1098,7 +1101,7 @@ def is_setext_underline(content: str, column: int) -> bool:
     return bool(SETEXT_UNDERLINE_RE.match(content[column:]))
 
 
-def paragraph_break_after(text: str, start: int, depth: int, column: int = 0) -> int:
+def paragraph_break_after(text: str, start: int, depth: int, column: int) -> int:
     """Return the start of the first line after *start* that ends the paragraph.
 
     ``len(text) + 1`` means the paragraph runs to the end of the text.
