@@ -112,7 +112,9 @@ SECTION_ITEM = r"§\d+(?:\.\d+)*"
 SECTION_JOIN = r"(?:[ \t]?[·–-][ \t]?|,[ \t](?:and[ \t])?|[ \t](?:and|to)[ \t])"
 SECTION_GROUP = SECTION_ITEM + "(?:" + SECTION_JOIN + SECTION_ITEM + ")*"
 SECTION_AFTER_LINK_RE = re.compile(r"[ \t]*(" + SECTION_GROUP + ")")
-SECTION_PATH_RE = re.compile(r"`([^`\s]+\.md)`[ \t]*(" + SECTION_GROUP + ")")
+# A path counts as a reference only when a whole code span is the path, so the
+# opening and closing backtick runs must have the same length.
+CODE_SPAN_PATH_RE = re.compile(r"(`+)([^`\s]+\.md)\1")
 SECTION_FILENAME_RE = re.compile(
     r"(?<![\w./-])([A-Za-z0-9][A-Za-z0-9_.-]*\.md)[ \t]+("
     + SECTION_GROUP
@@ -1805,7 +1807,7 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
         definitions = {}
         for label, destination in markdown_reference_definitions(text):
             definitions.setdefault(label, destination)
-        path_spans = set(inline_code_spans(searchable))
+        code_spans = inline_code_spans(searchable)
         links = markdown_inline_links(searchable_without_inline_code)
         links.extend(
             markdown_reference_links(searchable_without_inline_code, definitions)
@@ -1822,19 +1824,22 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
             if section is not None:
                 references.append((destination, section.group(1), "path"))
 
+        # A path in backticks is a reference only as a whole code span: inside a
+        # longer span it is example text.
+        for start, end in code_spans:
+            if start >= limit:
+                continue
+            span = CODE_SPAN_PATH_RE.fullmatch(searchable, start, end)
+            section = SECTION_AFTER_LINK_RE.match(searchable, end) if span else None
+            if section is not None:
+                references.append((span.group(2), section.group(1), "path"))
+
         for regex, kind, search_text in (
-            (SECTION_PATH_RE, "path", searchable),
             (SECTION_FILENAME_RE, "filename", searchable_without_inline_code),
             (SECTION_NAME_RE, "name", searchable_without_inline_code),
         ):
             for match in regex.finditer(search_text):
                 if match.start() >= limit:
-                    continue
-                # A path in backticks is a reference only as a whole code span:
-                # inside a longer span it is example text.
-                if kind == "path" and (
-                    match.start(), match.end(1) + 1
-                ) not in path_spans:
                     continue
                 ref, group = match.group(1), match.group(2)
                 references.append((ref, group, kind))

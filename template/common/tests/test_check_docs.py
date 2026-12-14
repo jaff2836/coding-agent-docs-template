@@ -1508,6 +1508,19 @@ Translated guidance
         errors, _ = self.section_errors("see `TARGET.md` §1 and §99\n")
         self.assertIn("§99 (section does not exist", errors)
 
+    def test_path_in_a_code_span_with_several_backticks_is_a_reference(self) -> None:
+        # A code span that is exactly the path counts whatever its delimiter
+        # length; delimiters of different lengths do not make a span.
+        for source in (
+            "``TARGET.md`` §99\n",
+            "see ```TARGET.md``` §1 and §99\n",
+        ):
+            with self.subTest(source=source):
+                errors, _ = self.section_errors(source)
+                self.assertIn("§99 (section does not exist", errors)
+        errors, _ = self.section_errors("``TARGET.md` §99\n")
+        self.assertEqual(errors, "")
+
     def test_joined_section_reference_stops_before_the_next_reference(self) -> None:
         # Masked inline code is blank, so a connector must not reach over it:
         # `OTHER.md` §9 belongs to OTHER.md, not to TARGET.md.
