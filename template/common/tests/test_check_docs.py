@@ -1701,6 +1701,21 @@ Translated guidance
             with self.subTest(source=source):
                 self.assertEqual(self.report_names(source), names)
 
+    def test_a_line_masked_to_blank_still_belongs_to_its_paragraph(self) -> None:
+        # Inline code and a comment inside a paragraph are masked to blanks, but
+        # the line is still paragraph text, so a definition after it stays text.
+        # A comment that starts a line is an HTML block, so a definition after it
+        # is a definition.
+        for source, names in (
+            ("Intro\n`TARGET`\n[a]: ./HIDDEN-1.md\n\n[a]\n", set()),
+            ("text `a\nb`\n[a]: ./HIDDEN-2.md\n\n[a]\n", set()),
+            ("text <!--\nc\n-->\n[a]: ./HIDDEN-3.md\n\n[a]\n", set()),
+            ("Intro\n<!-- c -->\n[a]: ./MISSING-4.md\n\n[a]\n", {"MISSING-4"}),
+            ("Intro\n<!-- c\nd -->\n[a]: ./MISSING-5.md\n\n[a]\n", {"MISSING-5"}),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
     def test_a_lone_tag_line_does_not_open_a_paragraph(self) -> None:
         # `<b>` alone on a line starts an HTML block, not a paragraph. A container
         # ends it, and the definition after it is a definition; after paragraph

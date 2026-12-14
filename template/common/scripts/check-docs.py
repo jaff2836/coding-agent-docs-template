@@ -1319,7 +1319,7 @@ def markdown_reference_definitions(text: str) -> List[Tuple[str, str]]:
 
     definitions = []
     searchable = markdown_searchable_text(text, mask_inline_code=True)
-    _, list_widths, _ = markdown_line_scan(text)
+    _, list_widths, comment_lines = markdown_line_scan(text)
     paragraph = False
     quote_depth = 0
     # The content column of a marker that only continued a paragraph.
@@ -1377,7 +1377,7 @@ def markdown_reference_definitions(text: str) -> List[Tuple[str, str]]:
             definitions.append(definition)
         elif (
             not source.strip()
-            or not line.strip()
+            or index in comment_lines
             or LINE_BLOCK_RE.match(source)
             or (
                 not paragraph
