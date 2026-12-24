@@ -29,34 +29,46 @@ This document is in `docs/template/`, which the template owns. `Template version
 │   └── skills/
 │       ├── bugfix/
 │       │   ├── SKILL.md       # Bug and quality analysis report: Codex, Grok Build Agents Window, OMP
+│       │   ├── references/       # Detailed procedures that SKILL.md loads
 │       │   └── agents/openai.yaml  # Explicit-invocation-only configuration for Codex
 │       ├── change-design/
-│       │   └── SKILL.md       # Entry point for change design: Codex, Grok Build Agents Window, OMP
+│       │   ├── SKILL.md       # Entry point for change design: Codex, Grok Build Agents Window, OMP
+│       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── pr-review/
 │       │   ├── SKILL.md       # PR review publication: Codex, Grok Build Agents Window, OMP
+│       │   ├── references/       # Detailed procedures that SKILL.md loads
 │       │   └── agents/openai.yaml  # Explicit-invocation-only configuration for Codex
 │       ├── project-analysis/
-│       │   └── SKILL.md       # Whole-project analysis process: Codex, Grok Build Agents Window, OMP
+│       │   ├── SKILL.md       # Whole-project analysis process: Codex, Grok Build Agents Window, OMP
+│       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── refactor/
 │       │   ├── SKILL.md       # Refactoring proposal draft: Codex, Grok Build Agents Window, OMP
+│       │   ├── references/       # Detailed procedures that SKILL.md loads
 │       │   └── agents/openai.yaml  # Explicit-invocation-only configuration for Codex
 │       └── review-round/
 │           ├── SKILL.md       # Entry point for review rounds: Codex, Grok Build Agents Window, OMP
+│           ├── references/       # Detailed procedures that SKILL.md loads
 │           └── agents/openai.yaml  # Explicit-invocation-only configuration for Codex
 ├── .claude/
 │   └── skills/
 │       ├── bugfix/
-│       │   └── SKILL.md       # Bug and quality analysis report: Claude Code
+│       │   ├── SKILL.md       # Bug and quality analysis report: Claude Code
+│       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── change-design/
-│       │   └── SKILL.md       # Entry point for change design: Claude Code
+│       │   ├── SKILL.md       # Entry point for change design: Claude Code
+│       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── pr-review/
-│       │   └── SKILL.md       # PR review publication: Claude Code
+│       │   ├── SKILL.md       # PR review publication: Claude Code
+│       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── project-analysis/
-│       │   └── SKILL.md       # Whole-project analysis process: Claude Code
+│       │   ├── SKILL.md       # Whole-project analysis process: Claude Code
+│       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── refactor/
-│       │   └── SKILL.md       # Refactoring proposal draft: Claude Code
+│       │   ├── SKILL.md       # Refactoring proposal draft: Claude Code
+│       │   └── references/       # Detailed procedures that SKILL.md loads
 │       └── review-round/
-│           └── SKILL.md       # Entry point for review rounds: Claude Code
+│           ├── SKILL.md       # Entry point for review rounds: Claude Code
+│           └── references/       # Detailed procedures that SKILL.md loads
 └── docs/
     ├── 00-PROJECT.md          # Product baseline, base design, decisions, and design index
     ├── 02-TODO.md             # Global changes, priorities, dependencies, and integration results
@@ -266,7 +278,7 @@ The source of truth for shared rules is [AGENTS.md](../../AGENTS.md). This layou
 - `.omp/WATCHDOG.md` is specific to the OMP advisor, a second model that monitors the primary agent; create it by copying the template `docs/template/tools/WATCHDOG.md`. OMP appends this file only to the advisor's system prompt, not to the primary agent context, and does not treat it as a context file like `AGENTS.md`. Unlike Bugbot, it expands `@path` imports, so it imports [REVIEW.md](../REVIEW.md) through `@../docs/REVIEW.md` instead of duplicating it. OMP discovers `<dir>/WATCHDOG.md` or `<dir>/.omp/WATCHDOG.md`; this template uses the latter to keep the root uncluttered. Do not place `AGENTS.md` in `.omp/` (see "Instruction Files" above). The companion `WATCHDOG.yml` (advisor list, models, and tools) is a project-specific choice involving models and cost, so the template does not include it. (Source: OMP `docs/advisor-watchdog.md`; verify `..` resolution in import paths with the version you use.)
 - Skills (`change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`) contain the same content at two paths. Codex, OMP, and the Grok Build Agents Window read `.agents/skills/`; Claude Code reads `.claude/skills/`. `change-design` and `review-round` are adapters to canonical procedures in `docs/`, and they carry a condensed fallback procedure in each skill’s `references/fallback.md` for repositories without those documents. The `review-round` fallback has fewer safeguards, such as reviewer registration, so it is not recommended, and the agent tells the user before starting when it uses it. `project-analysis`, `bugfix`, `refactor`, and `pr-review` keep their procedures in each skill directory’s `SKILL.md` and `references/`. Copy the entire directory, including references, when registering a skill. The rules that `project-analysis`, `bugfix`, and `refactor` share appear as the same text under `<!-- template-skill-shared:... -->` comments, so when you change such a part, change every skill that carries the same comment. Grok Build also loads `.claude/skills/` for compatibility, so slash commands may appear twice. The Grok Build Terminal UI (`grok`) does not read a project `.agents/skills/`; check with `/skills` that it sees the skills, especially if you installed with `--skills agents`. Their identical content means there is no behavioral difference. If a repository does not use Claude Code, or registers the Claude-side skills in a tool, leave out `.claude/skills/` with `--skills agents` from §2; if it registers them in every tool, leave out both paths with `--skills none`. Teammates and CI agents without those registrations then cannot use the skills, and registered skills are upgraded apart from the repository's `docs/`, so keep them at the same release. Even with `--skills all`, Claude Code uses a same-named skill in the personal `~/.claude/skills/` before the project copy.
 - `review-round`, `bugfix`, `refactor`, and `pr-review` are explicit-invocation-only. Claude Code, Grok Build, and OMP use `disable-model-invocation: true`; Codex uses the separate configuration below. The names `bugfix` and `refactor` overlap ordinary change requests although the skills only analyze and propose, and `pr-review` publishes a review on a PR. Because `change-design` is read-only until agreement, its automatic invocation is not blocked. `project-analysis` is also not blocked from automatic selection, but its description and body require an explicit whole-project analysis request. A model may select a process for a matching request, while [DESIGN.md](./DESIGN.md) §1 determines design applicability.
-- The automatic-invocation blocking key is `disable-model-invocation` for both Grok Build and Claude Code, and OMP recognizes the same spelling. For Codex, the `agents/openai.yaml` kept beside each explicit-invocation-only skill (for example [.agents/skills/review-round/agents/openai.yaml](../../.agents/skills/review-round/agents/openai.yaml)) blocks implicit invocation with `policy.allow_implicit_invocation: false` while allowing an explicit invocation such as `$review-round` ([official documentation](https://learn.chatgpt.com/docs/build-skills)). This configuration is Codex-specific, so do not copy it into `.claude/skills/`. Keep the two `SKILL.md` files identical and retain the explicit-invocation requirement in their bodies. `argument-hint` is a slash-command hint used by Claude Code and the Grok Build Terminal UI; check support and upload restrictions for other tools.
+- The automatic-invocation blocking key is `disable-model-invocation` for both Grok Build and Claude Code, and OMP recognizes the same spelling. For Codex, the `agents/openai.yaml` kept beside each explicit-invocation-only skill (for example [.agents/skills/review-round/agents/openai.yaml](../../.agents/skills/review-round/agents/openai.yaml)) blocks implicit invocation with `policy.allow_implicit_invocation: false` while allowing an explicit invocation such as `$review-round` ([official documentation](https://learn.chatgpt.com/docs/build-skills)). This configuration is Codex-specific, so do not copy it into `.claude/skills/`. Keep the two `SKILL.md` files and their `references/` identical and retain the explicit-invocation requirement in their bodies. `argument-hint` is a slash-command hint used by Claude Code and the Grok Build Terminal UI; check support and upload restrictions for other tools.
 - When registering `bugfix`, `refactor`, `pr-review`, or `review-round` in ChatGPT or Claude apps, their explicit-invocation-only settings are not verified to be enforced as in the CLIs. Automatic invocation may occur; instructions in the skill body do not guarantee a block. Check permissions and approval requirements for review publication, commits, pushes, and merges. Do not install an unwanted skill, or disable it using a verified method. Individual on/off control for skills inside a bundled plugin is unverified.
 - Codex's GitHub review cites `AGENTS.md` line numbers in inline findings and follows that file's format for `confidence` and `blocking`. The Code Review Rules in `AGENTS.md` therefore affect the GitHub reviewer's output, not only the local agent. Do not replace the body with a link alone. It is not verified whether Codex follows the linked `docs/REVIEW.md`.
 
