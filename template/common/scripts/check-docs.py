@@ -206,6 +206,8 @@ LICENSE_NAME_RE = re.compile(
     r"^(?:licen[cs]e|unlicense|copying|copyright)(?:[-._].*)?$", re.IGNORECASE
 )
 ALLOW_TEMPLATE_LICENSE = False
+# Files that a check had to read but that are not UTF-8, with the first bad offset.
+NON_UTF8_FILES: Dict[Path, int] = {}
 
 
 def md_files(errors: Optional[List[str]] = None) -> List[Path]:
@@ -273,6 +275,16 @@ def is_inside_root(path: Path) -> bool:
     except (OSError, RuntimeError, ValueError):
         return False
     return True
+
+
+def read_text(path: Path) -> str:
+    """Read UTF-8 text; record another encoding so one file cannot stop the run."""
+
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        NON_UTF8_FILES[path] = error.start
+        return path.read_text(encoding="utf-8", errors="replace")
 
 
 def is_file_inside_root(path: Path) -> bool:
@@ -366,7 +378,7 @@ def check_relative_links(errors: List[str], notes: List[str]) -> None:
     skills_omitted = bundled_skills_omitted()
     for md in md_files(errors):
         scanned += 1
-        text = md.read_text(encoding="utf-8")
+        text = read_text(md)
         searchable = markdown_searchable_text(text, mask_inline_code=True)
         destinations = markdown_link_destinations(searchable)
         destinations.extend(markdown_reference_destinations(text))
@@ -455,7 +467,7 @@ def read_implicit_invocation_policy(path: Path) -> Optional[bool]:
     than parsing all YAML. Quoted strings and duplicate keys are not accepted
     as the policy boolean.
     """
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = read_text(path).splitlines()
     policy_indexes = [
         index
         for index, line in enumerate(lines)
@@ -525,7 +537,7 @@ def check_imports(errors: List[str], notes: List[str]) -> None:
     if not is_file_inside_root(claude):
         errors.append("CLAUDE.md is missing")
     else:
-        body = claude.read_text(encoding="utf-8").strip()
+        body = read_text(claude).strip()
         if body != "@AGENTS.md":
             errors.append("CLAUDE.md import is not @AGENTS.md: %r" % body)
         else:
@@ -538,7 +550,7 @@ def check_imports(errors: List[str], notes: List[str]) -> None:
         return
 
     imports = []
-    for line in watchdog.read_text(encoding="utf-8").splitlines():
+    for line in read_text(watchdog).splitlines():
         match = IMPORT_LINE_RE.match(line)
         if match:
             imports.append(match.group(1))
@@ -1745,7 +1757,7 @@ def section_bullets(
 
 def numbered_headings(path: Path) -> set:
     numbers = set()
-    text = path.read_text(encoding="utf-8")
+    text = read_text(path)
     for line, context in zip(text.splitlines(), markdown_line_context(text)):
         if not all(context):
             continue
@@ -1800,7 +1812,7 @@ def history_cuts(errors: List[str]) -> dict:
         path = ROOT / relative
         if not is_file_inside_root(path):
             continue
-        text = path.read_text(encoding="utf-8")
+        text = read_text(path)
         try:
             heading_index, _, _, _ = marked_section_bounds(text, RELEASE_HISTORY_MARKER)
         except ValueError as error:
@@ -1889,7 +1901,7 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
     checked = 0
 
     for md in md_files(errors):
-        text = md.read_text(encoding="utf-8")
+        text = read_text(md)
         searchable = markdown_searchable_text(text)
         searchable_without_inline_code = markdown_searchable_text(
             text, mask_inline_code=True
@@ -2010,7 +2022,7 @@ def check_invariants(errors: List[str], notes: List[str]) -> None:
 
     try:
         source = section_bullets(
-            source_file.read_text(encoding="utf-8"),
+            read_text(source_file),
             PROJECT_INVARIANTS_MARKER,
             PROJECT_INVARIANT_EXAMPLE_MARKER,
         )
@@ -2019,7 +2031,7 @@ def check_invariants(errors: List[str], notes: List[str]) -> None:
         source = None
     try:
         copy = section_bullets(
-            copy_file.read_text(encoding="utf-8"), PROJECT_INVARIANTS_MARKER
+            read_text(copy_file), PROJECT_INVARIANTS_MARKER
         )
     except ValueError as error:
         errors.append("%s: %s" % (INVARIANT_COPY, error))
@@ -2043,7 +2055,7 @@ def check_invariants(errors: List[str], notes: List[str]) -> None:
 def read_template_versions(path: Path) -> List[str]:
     if not is_file_inside_root(path):
         return []
-    text = path.read_text(encoding="utf-8")
+    text = read_text(path)
     return VERSION_RE.findall(markdown_searchable_text(text, mask_inline_code=True))
 
 
@@ -2099,7 +2111,7 @@ def check_versions(errors: List[str], notes: List[str]) -> None:
                 "Release history source is missing or unsafe: %s" % HISTORY_PATH
             )
             return
-        history = history_path.read_text(encoding="utf-8")
+        history = read_text(history_path)
         try:
             _, marker_index, end_index, _ = marked_section_bounds(
                 history, RELEASE_HISTORY_MARKER
@@ -2138,6 +2150,10 @@ def _run_checks() -> int:
     check_section_refs(errors, notes)
     check_versions(errors, notes)
     check_license(errors, notes)
+    errors[:0] = [
+        "%s is not UTF-8 text (first invalid byte at offset %d)" % (rel(path), offset)
+        for path, offset in sorted(NON_UTF8_FILES.items())
+    ]
     for line in notes:
         sys.stdout.write(line + "\n")
     if errors:
@@ -2179,6 +2195,7 @@ def run_checks(
     ROOT = root.expanduser().resolve()
     EXCLUDED_TOP_LEVEL_NAMES = exclusions
     ALLOW_TEMPLATE_LICENSE = allow_template_license
+    NON_UTF8_FILES.clear()
     try:
         return _run_checks()
     finally:

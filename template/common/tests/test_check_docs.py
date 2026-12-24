@@ -76,6 +76,26 @@ def write_minimal_artifact(root: Path) -> None:
 
 
 class CheckDocsTests(unittest.TestCase):
+    def test_non_utf8_files_are_named_and_other_checks_still_run(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            legacy = "# 문서\n\n[없음](./MISSING.md)\n".encode("cp949")
+            (root / "docs/legacy.md").write_bytes(legacy)
+            config = ".agents/skills/bugfix/agents/openai.yaml"
+            (root / config).write_bytes(b"\xff\xfe" + (root / config).read_bytes())
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                try:
+                    result = CHECK_DOCS.run_checks(root)
+                except UnicodeDecodeError as error:
+                    self.fail("the checker stopped at a non-UTF-8 file: %s" % error)
+            self.assertEqual(result, 1)
+            errors = stderr.getvalue().splitlines()
+            self.assertIn("docs/legacy.md is not UTF-8 text (first invalid byte at offset 2)", errors)
+            self.assertIn("%s is not UTF-8 text (first invalid byte at offset 0)" % config, errors)
+            self.assertTrue(any("docs/legacy.md: ./MISSING.md" in line for line in errors), errors)
+
     def test_fallback_reference_is_required_and_copies_match(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
