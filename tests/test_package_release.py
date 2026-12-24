@@ -49,7 +49,6 @@ class PackageReleaseTests(unittest.TestCase):
             self.repository / "template",
             ignore=_ignore_generated,
         )
-        shutil.copy2(REPOSITORY_ROOT / "LICENSE", self.repository / "LICENSE")
         self.repository.joinpath("docs").mkdir()
         shutil.copy2(
             REPOSITORY_ROOT / "docs/MAINTAINER.md",
@@ -128,6 +127,8 @@ class PackageReleaseTests(unittest.TestCase):
             return tuple((name, archive.read(name)) for name in archive.namelist())
 
     def test_app_bundles_cover_skills_and_include_references(self) -> None:
+        # The bundles carry the artifact's LICENSE, not the repository's own.
+        self.repository.joinpath("LICENSE").write_bytes(b"repository license\n")
         artifacts = self.build()
         self.assertEqual(artifacts.manifest["schema_version"], 3)
         for locale in ("en", "ko"):
@@ -151,7 +152,8 @@ class PackageReleaseTests(unittest.TestCase):
                                 else:
                                     self.assertEqual(inner.read(path), data)
                             self.assertEqual(
-                                inner.read("LICENSE"), (self.repository / "LICENSE").read_bytes()
+                                inner.read("LICENSE"),
+                                dict(self.locale_members(artifacts, locale))["LICENSE"],
                             )
                             manifests = (
                                 (".claude-plugin/plugin.json",) if app == "claude"
@@ -185,7 +187,7 @@ class PackageReleaseTests(unittest.TestCase):
         for app in ("chatgpt", "claude"):
             data = artifacts.files["coding-agent-skills-%s-en-v%s.zip" % (app, SOURCE_VERSION)]
             members = self.locale_members(artifacts, "en")
-            license_data = (self.repository / "LICENSE").read_bytes()
+            license_data = dict(members)["LICENSE"]
             PACKAGE_RELEASE._validate_app_bundle(data, members, app, license_data)
             with self.subTest(app=app), self.assertRaisesRegex(
                 PACKAGE_RELEASE.ReleaseError, "content differs: LICENSE"

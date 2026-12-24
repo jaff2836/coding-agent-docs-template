@@ -47,4 +47,4 @@ Claude는 조직에서 개별 provision한 스킬을 사용자가 끌 수 있다
 ## 5. 명세 변경 기록
 
 - 2026-12-24: Claude 내부 ZIP의 front matter 두 필드를 유지하도록 바꿨다(사용자 승인, 2026-12-24 대화 "2. 유지."). 두 필드를 지우면 `pr-review`·`review-round`처럼 외부에 쓰는 스킬이 자동으로 호출될 수 있고, 계정 동기화로 Claude Code에도 제한 없는 사본이 생긴다.
-- 2026-12-24: 같은 날 !44 리뷰 지적에 따라 Claude 내부 ZIP을 plugin 형식으로 바꾸고 `LICENSE`를 넣었다. README가 안내하는 "Upload plugin"은 `.claude-plugin/plugin.json` 또는 최상위 `SKILL.md`를 요구하는데(2026-12-09 사용자 확인) 옛 구조 `<skill>/SKILL.md`에는 둘 다 없었다. 이미 등록된 스킬도 plugin 구조이고 두 필드를 유지한다. 새 ZIP의 앱 등록은 아직 확인하지 않았다(PLAN W-006).
+- 2026-12-24: 같은 날 !44 리뷰 지적에 따라 Claude 내부 ZIP을 plugin 형식으로 바꾸고 `LICENSE`를 넣었다. README가 안내하는 "Upload plugin"은 `.claude-plugin/plugin.json` 또는 최상위 `SKILL.md`를 요구하는데(2026-12-09 사용자 확인) 옛 구조 `<skill>/SKILL.md`에는 둘 다 없었다. 이미 등록된 스킬도 plugin 구조이고 두 필드를 유지한다. 새 ZIP의 앱 등록은 같은 날 `change-design` 하나로 확인했다(PLAN W-006).

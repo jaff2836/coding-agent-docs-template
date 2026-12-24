@@ -315,8 +315,8 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
                    "\nChatGPT: web Admin console → Plugins → Add → Upload plugin; upload permission may be required. Verified so far: test builds in this format were registered privately on 2026-12-11 with Plugin Creator on a personal account. This menu path and behavior in chats are unverified.\n")
         readme += "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt\n"
     else:
-        readme += ("\nClaude: claude.ai/plugins → Add → Upload plugin. 실행 기능과 업로드 권한을 확인하세요. 계정 설정에 따라 Claude Code에 동기화될 수 있습니다. 확인한 범위: `claude plugin validate`의 형식 검사까지입니다. 앱 등록과 앱에서의 동작은 확인하지 않았습니다.\n" if locale == "ko" else
-                   "\nClaude: claude.ai/plugins → Add → Upload plugin; check code execution and upload permissions. The skill may sync to Claude Code depending on account settings. Verified so far: the format check of `claude plugin validate`. Registration and behavior in the app are unverified.\n")
+        readme += ("\nClaude: claude.ai/plugins → Add → Upload plugin. 실행 기능과 업로드 권한을 확인하세요. 계정 설정에 따라 Claude Code에 동기화될 수 있습니다. 확인한 범위: `claude plugin validate`의 형식 검사와, 2026-12-24에 Claude 앱에서 같은 형식의 `change-design` ZIP을 등록해 파일 목록을 본 것까지입니다. 대화에서의 동작과 자동 호출 제한은 확인하지 않았습니다.\n" if locale == "ko" else
+                   "\nClaude: claude.ai/plugins → Add → Upload plugin; check code execution and upload permissions. The skill may sync to Claude Code depending on account settings. Verified so far: the format check of `claude plugin validate`, and on 2026-12-24 a `change-design` ZIP in this format was registered in the Claude app and its file list was viewed. Behavior in chats and the limit on automatic invocation are unverified.\n")
         readme += "https://support.claude.com/en/articles/12512180-use-skills-in-claude\n"
     output["README.md"] = readme.encode("utf-8")
     return _zip_bytes(tuple(sorted(output.items())))
@@ -403,10 +403,6 @@ def build_release_artifacts(
     files: dict[str, bytes] = {}
     locale_records: dict[str, Any] = {}
     app_records: dict[str, Any] = {}
-    license_path = repository_root / "LICENSE"
-    if license_path.is_symlink() or not license_path.is_file():
-        raise ReleaseError("project LICENSE must be a regular file")
-    license_data = license_path.read_bytes()
     with tempfile.TemporaryDirectory(prefix="template-package-") as temporary:
         temporary_root = Path(temporary)
         for locale in complete:
@@ -430,6 +426,9 @@ def build_release_artifacts(
             )
             if tuple(path for path, _ in members) != expected:
                 raise ReleaseError("exported member inventory differs for %s" % locale)
+            license_data = dict(members).get("LICENSE")
+            if license_data is None:
+                raise ReleaseError("app bundles need LICENSE in the %s artifact" % locale)
             app_records[locale] = {}
             for app in ("chatgpt", "claude"):
                 bundle = _app_bundle(members, locale, app, version, repository, license_data)

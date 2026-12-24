@@ -20,8 +20,10 @@
 
 - !44 리뷰 지적 세 건(Claude ZIP 진입점, Claude ZIP의 `LICENSE`, schema 3 base의 경로 충돌 판정)과 front matter 유지, skill 목록 대조를 반영했다. 현재 release와 base release의 경로 충돌 검사는 같은 함수(`casefold()`)를 쓴다.
 - 새 테스트마다 수정을 되돌리면 해당 assertion에서 실패하고 복원하면 통과하는 것을 확인했다.
-- 전체 테스트 366개 통과, Linux에서 Windows 전용 3개 skip.
+- `python3 -m unittest discover -s tests`: 병합 직전 문구 수정 전의 !44 작업 트리에서 366개 통과, Linux에서 Windows 전용 3개 skip. 병합 head `bd6ee17`에서는 Buildkite Linux(345)·Windows(364) build가 통과했다.
 - 생성한 Claude ZIP 12개를 풀어 `claude plugin validate --strict`(CLI 2.1.354)로 검사했고 모두 통과했다. 로컬 형식 검사이며 앱 등록의 근거는 아니다.
+- Claude 앱 등록(W-006의 일부): 사용자가 ko `change-design.zip`을 Claude 앱에 plugin으로 등록했고, 화면의 파일 목록이 ZIP의 네 파일(`.claude-plugin/plugin.json`, `skills/change-design/SKILL.md`, `skills/change-design/references/fallback.md`, `LICENSE`)과 같았다. 나머지 다섯 skill과 en ZIP의 등록, 대화에서의 reference 로딩, 명시·일반 호출, 제거·개별 토글, Claude Code 동기화는 미확인이다.
+- 앱 묶음의 `LICENSE`는 저장소 루트가 아니라 locale artifact의 것(`template/common/LICENSE`)을 쓴다. 두 파일은 지금 같다.
 - 아래 두 절은 2026-12-11 시점의 기록이다. 그때의 Claude ZIP은 구조와 front matter가 지금과 다르다. ChatGPT ZIP의 형식은 그대로다.
 - 2026-12-11 기록이 남긴다고 한 W-003은 2026-12-24에 완료했다. candidate·published 검증은 packager가 다시 만든 asset 전체를 대조하므로 앱 묶음도 포함한다.
 
