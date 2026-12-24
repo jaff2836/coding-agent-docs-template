@@ -49,6 +49,7 @@
 구현 중 SPEC 요구나 완료 조건이 달라지면 설계 변경과 사용자 합의를 거친다.
 
 - 2026-12-24: 사용자 결정으로 MR !44에서 T-102를 분리했다. !44 리뷰의 지적 가운데 T-102에 해당하는 세 건(Windows CRLF에서 실패하는 byte 경계 테스트, 참조형 링크가 피하는 경계 검사, junction을 놓치는 symlink 검사)을 고쳤다. `scripts/check_locales.py`는 reference 목록을 따로 두지 않고 manifest inventory에서 읽는다.
+- 2026-12-24: MR !51 리뷰의 P3 세 건을 고쳤다. `review-round` 대체 절차가 옮겨진 예외를 `SKILL.md`로 가리키게 하고, `review-round` 진입점에 위임 범위와 신뢰 경계를 넣고, `pr-review`의 신뢰 지시 범위에 reference를 명시했다.
 
 ## 5. 인계
 
