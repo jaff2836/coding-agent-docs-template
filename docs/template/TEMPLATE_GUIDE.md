@@ -7,7 +7,7 @@
 ## Metadata
 
 - **Status:** Active
-- **Template version:** 6.0.0
+- **Template version:** 7.0.0
 - **Review cadence:** 템플릿 구조 또는 도구 연결 방식 변경 시
 
 이 문서는 템플릿이 소유하는 `docs/template/`에 있습니다. `Template version`은 이 폴더 내용의 판이며 프로젝트가 고치지 않습니다. 적용한 원본의 위치·commit과 release 여부는 프로젝트 소유 문서 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 적습니다. 기록 규칙은 §5, 판별 변경 내용은 §6에 있습니다.
@@ -351,26 +351,22 @@ git status --short --untracked-files=all
 
 이 절에는 현재 major의 판만 둡니다. 모든 판의 이력과 적용 저장소용 상세는 원본 저장소의 [CHANGELOG.ko.md](https://github.com/jaff2836/coding-agent-docs-template/blob/main/CHANGELOG.ko.md)에 있습니다. 이전 major에서 올라온다면 건너뛴 판의 상세도 그 문서에서 확인하세요.
 
-### v6.0.0 — 장기 설계 양식과 도구 파일 양식, 리뷰 라운드의 `design_gate`, 템플릿 `LICENSE` 검사
+### v7.0.0 — skill `references/` 분리, 문서 검사기의 검사 범위 확대, 앱 등록용 skill ZIP
 
-- 선택 파일 세 개를 기본 설치에서 빼고 `docs/template/`의 복사용 양식(`copy`)으로 옮겼습니다. 기본 설치 결과와 artifact 경로가 바뀌므로 major입니다. artifact inventory는 locale마다 40개로 같습니다.
-
-| 이전 경로(`decide`) | 새 양식(`copy`) | 쓰는 법 |
-|---|---|---|
-| `docs/10-EXTENSION.md` | `docs/template/LONG-TERM-DESIGN.md` | 장기 설계가 있으면 `docs/designs/<이름>.md`로 복사 |
-| `.cursor/BUGBOT.md` | `docs/template/tools/BUGBOT.md` | Bugbot(Grok Build PR 리뷰)을 쓰면 `.cursor/BUGBOT.md`로 복사 |
-| `.omp/WATCHDOG.md` | `docs/template/tools/WATCHDOG.md` | OMP advisor를 쓰면 `.omp/WATCHDOG.md`로 복사 |
-
-- 장기 설계: 여러 변경이 계약과 단계별 완료 조건을 공유하는 설계(확장·구조 전환)는 공용 양식 하나를 쓰고 `Kind`로 종류를 적습니다. 복사본은 번호 없이 `docs/designs/<이름>.md`에 두어 PROJECT의 설계 문서 인덱스에 연결합니다. `DESIGN.md` §2·§4·§6, `DOCS_GUIDE.md`, `AGENTS.md`의 「제품·장기 설계와 변경 문서」가 이 문서를 다룹니다. 장기 설계 자체를 취소하거나 대체하면 그 문서의 `Status`도 바꿉니다. `bugfix`·`refactor`는 인덱스가 연결한 장기 설계와 `docs/designs/`의 문서(남아 있는 `docs/10-EXTENSION.md` 포함)를 읽되 `Rejected`·`Superseded`인 문서는 세지 않고, `refactor`는 승인된 설계를 둘 곳을 제안서 9장에 적습니다. `change-design`의 대체 절차도 장기 설계 문서를 다룹니다.
-- 리뷰 라운드: `docs/REVIEW_ROUND.md` §3 3단계 첫머리의 「수정 방식 검토」에서 고칠 finding마다 대안을 비교하고, 대안을 A 사용자 설계·B base 계약·C 새 계약·D 정합·E 표현으로 분류합니다. 새 파라미터 `design_gate`(1~5, 기본값 `3`)가 분류별로 「멈춤」·「알리고 진행」·「그냥 진행」을 정하며, 값이 클수록 더 자주 멈춥니다(`5`가 가장 엄격). 값 `1`은 사용자 설계도 묻지 않고 고치므로 사용자가 라운드에서 지정할 때만 쓰고, 그 지정이 속한 기간이 끝나면 이전 값으로 돌아갑니다. 「알리고 진행」한 수정은 「설계 영향 수정」(`design_impact`) 목록으로 보고합니다. 확정한 값과 사용자의 진행 지시는 라운드 안의 그런 수정에 한해 `AGENTS.md` 변경 설계 절차의 구현 전 합의를 대신하고, 새 production dependency처럼 동의가 필요한 행동은 값과 상관없이 멈춥니다. `review-round` skill의 대체 절차와 `AGENTS.md`의 리뷰 라운드 항목도 같게 맞췄습니다.
-- `scripts/check-docs.py`는 루트 `LICENSE`가 템플릿 자체의 MIT 고지 그대로면 경고하고(exit 0), 그때 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일(`LICENSE.md`, `COPYING` 등)이 있으면 실패합니다. 새로 설치한 저장소는 이 경고로 시작하고, 업그레이드한 저장소는 그동안 통과하던 검사가 실패할 수 있습니다. 프로젝트 라이선스로 바꾸거나, 쓰지 않으면 지우세요(§3).
-- 이 문서에서 `scripts/check-docs.py`의 skill 사본 검사 설명을 바로잡았습니다. `.claude` 사본만 없으면(`--skills agents`) note로 알리고 통과하며, `.agents` 원본이 없거나 skill이 두 경로 모두에 없을 때 실패합니다. `v5.0.0` 항목의 "일부만 없으면 실패"는 이 뜻입니다.
-- 이 문서의 `adopt` status 표에서 `missing`인 복사용 양식은 그대로 추가하고 값은 복사본에서 채운다고 적었고, 8단계와 업그레이드 안내를 새 양식에 맞췄습니다. `REVIEW.md`는 「제품·장기 설계」로 용어를 맞췄습니다.
+- skill 여섯 개의 상세 절차를 `SKILL.md`에서 같은 폴더의 `references/`로 옮겼습니다. 호출 이름, 절차와 권한 범위는 `v6.0.0`과 같습니다. 이제 skill은 폴더 전체가 있어야 동작하고 이전 판의 installer로는 이 판을 받을 수 없으므로 major입니다. artifact inventory는 locale마다 40개에서 68개로 늘었습니다(추가된 28개는 모두 `.agents/skills/`와 `.claude/skills/`의 `references/` 파일이며 정책은 `copy`).
+- `scripts/check-docs.py`가 전에 놓치던 깨진 링크와 절 참조를 보고합니다. 문서를 고치지 않아도 업그레이드 뒤 검사가 실패할 수 있습니다.
+  - `·`, 쉼표, `and`, `to`, 범위 대시로 이은 절 참조(`§2·§4`, `§1–§4`)의 모든 절을 확인합니다. 범위는 양 끝만 봅니다.
+  - 닫히지 않은 괄호가 있는 링크, 문단·인용문·목록 항목 안의 닫히지 않은 `<!--`, 목록에 이어진 들여쓴 줄 때문에 가려지던 뒤쪽 글도 확인합니다.
+  - inline code span은 `===` 밑줄이나 줄 시작 주석을 건너지 않으므로 그 뒤의 링크도 확인합니다. 반대로 줄 시작 주석 뒤에 같은 줄로 이어진 글, 코드 블록이 끝난 바로 뒤의 들여쓴 코드, 문단 글 바로 다음 줄의 reference definition 모양은 더 이상 링크로 보지 않습니다.
+  - UTF-8이 아닌 문서는 traceback 대신 파일 이름과 위치를 오류로 알리고 나머지 파일을 계속 검사합니다.
+  - 설치된 skill의 reference가 없거나 `.agents`·`.claude` 사본이 서로 다르면 실패합니다. 읽는 형식의 정확한 범위는 §3 마지막 문단에 있습니다.
+- `AGENTS.md`의 응답 언어 규칙에, 도구 출력이나 인용한 문서가 다른 언어이거나 대화를 여러 번 요약한 뒤에도 같은 언어를 쓰고 요약문에도 이 규칙을 남긴다는 문장을 더했습니다.
+- Cursor로 적었던 설명을 Grok Build(옛 Cursor)의 문서에 맞췄습니다. 이 문서, `DOCS_GUIDE.md`, `tools/BUGBOT.md`의 설명 글이며, 설치 경로는 바뀌지 않습니다.
+- release에 ChatGPT·Claude 앱에 skill을 하나씩 등록할 수 있는 ZIP 묶음을 앱과 locale별로 넣었습니다(`coding-agent-skills-<앱>-<locale>-v7.0.0.zip`). 저장소에 설치하는 파일이 아니므로 앱에서 쓰지 않으면 무시하세요. 확인한 것은 앱에 등록되는 것까지이며, 대화에서의 동작과 자동 호출 제한은 확인하지 않았습니다. 등록한 skill은 새 release로 자동 갱신되지 않습니다.
 - 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
-  1. `adopt --base-version <적용한 판>`을 돌립니다. `v5.0.0`에서 올라오면 `5.0.0`이고, `--skills`로 skill을 뺐다면 같은 값을 줍니다. 없어진 세 경로는 report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다.
-  2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. 새 `tests/test_check_docs.py`는 `docs/template/LONG-TERM-DESIGN.md`가 있어야 통과합니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」은 새 판에 다시 적용하고, 「보존·제외」의 생략은 그대로 둡니다.
-  3. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. `AGENTS.md`(「제품·장기 설계와 변경 문서」 절, 변경 설계 산출물, 리뷰 라운드 항목의 `design_gate` 줄), `README.md`(문서 목록의 장기 설계 양식 줄), `docs/00-PROJECT.md`(§7 문구와 §13 설계 문서 인덱스의 장기 설계 행), `docs/REVIEW.md`(용어), `docs/REVIEW_ROUND.md`(§1 위임 범위, §2 `design_gate`와 값별 처리, §3 3단계 「수정 방식 검토」, §6~§9의 기록·중단·반영)가 대상입니다. 프로젝트가 채운 리뷰어 표와 불변조건은 보존합니다. 옛 `docs/10-EXTENSION.md`를 지우기 전에 이 병합으로 그 파일을 가리키던 링크를 정리하세요.
-  4. 없어진 경로를 처리합니다. `docs/10-EXTENSION.md`는 `upgrade_status`가 `template-only`이면 지웁니다. `diverged`는 줄바꿈 차이만으로도 나오므로 내용을 확인해, 설계를 채웠으면 그대로 두고 설계 문서 인덱스에 장기 설계 문서로 연결합니다. `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`는 그 도구를 쓰면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 8단계대로 채웁니다.
-  5. 루트 `LICENSE`가 템플릿 고지 그대로면 §3대로 프로젝트 라이선스로 바꾸거나 지웁니다.
-  6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다.
-- `installer.py`는 바뀌지 않았습니다. Python 3.12 하한, installer 명령, release manifest `schema_version` 2는 `v5.0.0`과 같습니다.
+  1. 이 판의 `installer.py`를 새로 받아 `adopt --version 7.0.0 --base-version <적용한 판>`을 돌립니다. `v6.0.0`에서 올라오면 `6.0.0`이고, `--skills`로 skill을 뺐다면 같은 값을 줍니다. release manifest의 `schema_version`이 3으로 바뀌어 이전 판의 installer는 `--version latest`로도 이 판을 거부합니다(`v6.0.0`의 installer는 `release manifest has unexpected top-level keys` 오류로 멈춤). 새 installer는 `schema_version`이 1·2인 이전 판을 base로 읽습니다.
+  2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. skill은 `references/`를 포함한 폴더 전체를 바꾸세요. `SKILL.md`만 바꾸면 검사가 실패합니다. 저장소 밖(사용자 설정 폴더, plugin)에 등록한 사본도 폴더 전체로 바꿉니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」은 새 판에 다시 적용하고, 「보존·제외」의 생략은 그대로 둡니다.
+  3. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. 이 판에서 바뀐 것은 `AGENTS.md`의 Communication 첫 항목 하나입니다. 프로젝트가 정한 응답 언어는 그대로 두세요.
+  4. `.cursor/BUGBOT.md`를 쓰면 Bugbot이 `docs/REVIEW.md`를 읽지 않는 이유를 적은 두 문장이 양식에서 바뀌었습니다. 판정 기준은 같으므로 설명만 맞추면 됩니다.
+  5. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다. 새로 보고된 깨진 링크와 절 참조는 전부터 있던 문제이므로 문서를 고치세요.
+- Python 3.12 하한과 installer 명령·옵션은 `v6.0.0`과 같습니다.
