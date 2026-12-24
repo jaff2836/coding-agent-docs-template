@@ -3,8 +3,8 @@
 - **Status:** In Progress — 2026-12-11 사용자 동의
 - **Spec:** [02-SPEC.md](./02-SPEC.md)
 - **Global task:** [T-099](../../02-TODO.md)
-- **Baseline:** T-102 branch `claude/t102-skill-references`
-- **Integration target:** GitLab `main`, MR !44(branch `codex/t102-t099-skills`). T-102 MR이 먼저 병합된다. branch 구현·통합·실제 앱 지원·release 공개를 별도로 판단한다.
+- **Baseline:** T-102를 병합한 `main` `b7d3970`
+- **Integration target:** GitLab `main`, MR !44(branch `codex/t102-t099-skills`). T-102는 MR !51로 먼저 병합됐다. branch 구현·통합·실제 앱 지원·release 공개를 별도로 판단한다.
 
 ## 순서
 
@@ -23,6 +23,7 @@
 - 전체 테스트 366개 통과, Linux에서 Windows 전용 3개 skip.
 - 생성한 Claude ZIP 12개를 풀어 `claude plugin validate --strict`(CLI 2.1.354)로 검사했고 모두 통과했다. 로컬 형식 검사이며 앱 등록의 근거는 아니다.
 - 아래 두 절은 2026-12-11 시점의 기록이다. 그때의 Claude ZIP은 구조와 front matter가 지금과 다르다. ChatGPT ZIP의 형식은 그대로다.
+- 2026-12-11 기록이 남긴다고 한 W-003은 2026-12-24에 완료했다. candidate·published 검증은 packager가 다시 만든 asset 전체를 대조하므로 앱 묶음도 포함한다.
 
 ## 2026-12-11 결과
 
