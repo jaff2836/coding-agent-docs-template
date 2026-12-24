@@ -17,7 +17,7 @@
 - `on_pass`: merge after user confirmation when there is a PR; do not merge when there is no PR
 - Branch cleanup: none
 
-**Decision criteria.** If `docs/REVIEW.md` exists at the base SHA for a PR, or at the pre-change revision without a PR, use that version. Otherwise use the following, even if the target change adds that document, unless the user has told you to use that version under the exception at the top of this file.
+**Decision criteria.** If `docs/REVIEW.md` exists at the base SHA for a PR, or at the pre-change revision without a PR, use that version. Otherwise use the following, even if the target change adds that document, unless the user has told you to use that version under the user-request exception in `SKILL.md`.
 
 - **Severity:** P0 is data loss or corruption, a security hole, or a crash on a common path. P1 is a defect with a real effect under ordinary use (wrong results, a hang, a leak, a feature that cannot work in production). P2 is a defect with a narrow impact or rare conditions, or a meaningful robustness gap. P3 is worth knowing but does not block a merge. Give P0 or P1 only when you have traced the defect through the code from its trigger to its effect.
 - **`blocking`:** `true` if this change introduced the defect or directly worsened an existing one; otherwise `false`. Do not change the value because it would block a pass.
