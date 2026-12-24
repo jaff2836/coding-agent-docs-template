@@ -236,7 +236,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 | installer가 기존 문서를 덮어씀 | Low | High | 충돌 시 전체 중단, `--force` 미제공 | before/after tree hash 차이 |
 | release asset redirect가 신뢰 경계를 넓힘 | Low | High | 검증된 GitHub asset URL에서 시작한 HTTPS chain만 허용하고 exact tag checksum 검증 | HTTP downgrade, 비-release 시작점 또는 checksum 불일치 |
 | `adopt` report를 자동 병합 승인으로 오해하거나 대상에 기록 | Medium | High | 대상 밖 output 강제, `decision` 분류, 실험적 report 표시와 대상 tree 불변 테스트 | 대상 before/after snapshot 차이 또는 `LICENSE` 무단 추가 |
-| base 비교를 위해 검증되지 않은 과거 installer를 실행하거나 legacy parser가 current 검증을 느슨하게 함 | Low | High | base installer는 opaque byte로만 검증, schema 1·2 exact-key parser를 base 경로에 격리, 나머지 schema fail-closed | subprocess/import 감시 실패, current 명령에서 legacy schema 수용 |
+| base 비교를 위해 검증되지 않은 과거 installer를 실행하거나 legacy parser가 current 검증을 느슨하게 함 | Low | High | base installer는 opaque byte로만 검증, schema 1·2 exact-key parser를 base 경로에 격리, schema 3 base는 현재 release와 같은 검증 사용, 나머지 schema fail-closed | subprocess/import 감시 실패, current 명령에서 legacy schema 수용 |
 | 수동 release gate에서 source·asset·remote 근거가 어긋남 | Medium | High | candidate는 exact source·두 remote·draft asset byte와 그 byte의 loopback installer E2E를, published는 immutable Latest asset과 package의 installer를 통한 공개 E2E를 각각 한 실행에 결합 | 단계별 검증 대상 SHA·version 불일치 또는 일부 locale 누락 |
 | 비어 있지 않은 기존 저장소에 `install`이 파일을 추가 | Medium | High | 새 경로·빈 디렉터리 preflight와 불변 snapshot 회귀, 기존 저장소에는 읽기 전용 `adopt` 안내 | 겹치지 않는 `existing.txt`가 있는 대상에서 install 성공 또는 tree 변경 |
 

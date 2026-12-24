@@ -311,12 +311,12 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
                   "natural-language instructions cannot prevent automatic invocation; take care with external actions such as "
                   "posting reviews. Stop when repository or tool access is unavailable.\n")
     if app == "chatgpt":
-        readme += ("\nChatGPT: 웹 Admin console → Plugins → Add → Upload plugin. 권한이 필요할 수 있습니다.\n" if locale == "ko" else
-                   "\nChatGPT: web Admin console → Plugins → Add → Upload plugin; upload permission may be required.\n")
+        readme += ("\nChatGPT: 웹 Admin console → Plugins → Add → Upload plugin. 권한이 필요할 수 있습니다. 확인한 범위: 2026-12-11에 개인 계정의 Plugin Creator로 같은 형식의 시험본을 비공개 등록했습니다. 이 메뉴 경로와 대화에서의 동작은 확인하지 않았습니다.\n" if locale == "ko" else
+                   "\nChatGPT: web Admin console → Plugins → Add → Upload plugin; upload permission may be required. Verified so far: test builds in this format were registered privately on 2026-12-11 with Plugin Creator on a personal account. This menu path and behavior in chats are unverified.\n")
         readme += "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt\n"
     else:
-        readme += ("\nClaude: claude.ai/plugins → Add → Upload plugin. 실행 기능과 업로드 권한을 확인하세요. 계정 설정에 따라 Claude Code에 동기화될 수 있습니다.\n" if locale == "ko" else
-                   "\nClaude: claude.ai/plugins → Add → Upload plugin; check code execution and upload permissions. The skill may sync to Claude Code depending on account settings.\n")
+        readme += ("\nClaude: claude.ai/plugins → Add → Upload plugin. 실행 기능과 업로드 권한을 확인하세요. 계정 설정에 따라 Claude Code에 동기화될 수 있습니다. 확인한 범위: `claude plugin validate`의 형식 검사까지입니다. 앱 등록과 앱에서의 동작은 확인하지 않았습니다.\n" if locale == "ko" else
+                   "\nClaude: claude.ai/plugins → Add → Upload plugin; check code execution and upload permissions. The skill may sync to Claude Code depending on account settings. Verified so far: the format check of `claude plugin validate`. Registration and behavior in the app are unverified.\n")
         readme += "https://support.claude.com/en/articles/12512180-use-skills-in-claude\n"
     output["README.md"] = readme.encode("utf-8")
     return _zip_bytes(tuple(sorted(output.items())))

@@ -238,6 +238,7 @@ release에는 complete locale마다 ChatGPT·Claude 묶음 ZIP이 하나씩 있�
   packaging이 실패합니다.
 - candidate 검증은 ZIP의 내용과 checksum만 확인합니다. 앱 등록과 호출 제한은 대상
   앱에서 직접 확인하고, 확인하지 않은 앱은 지원한다고 적지 않습니다.
+  확인 범위가 바뀌면 `_app_bundle`이 만드는 `README.md`의 문구도 고칩니다.
 - 앱에 등록한 skill은 저장소와 자동으로 맞춰지지 않습니다. skill이 바뀐 release를
   공개한 뒤에는 새 ZIP으로 다시 등록하고 이전 등록본을 제거합니다. root 작업도 등록한
   skill을 쓰므로(§1) 등록본과 `locales/ko/`의 skill이 같은지 확인합니다.
