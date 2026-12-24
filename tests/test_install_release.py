@@ -841,6 +841,58 @@ class InstallerTests(unittest.TestCase):
     }
     PLAN_KEYS = {"format", "format_version", "stability", "release", "guide", "summary", "paths"}
 
+    def test_reference_files_install_and_upgrade_with_skill_selection(self) -> None:
+        refs = {
+            ".agents/skills/design/references/analysis.md": b"# analysis\n",
+            ".claude/skills/design/references/analysis.md": b"# analysis\n",
+        }
+        old = self.SKILL_MEMBERS
+        new = {**old, **refs}
+        payloads = build_release_payloads(
+            version="2.0.0", members=old, source_commit="b" * 40,
+            publish_latest=False,
+        )
+        payloads.update(build_release_payloads(version="2.1.0", members=new, source_commit="c" * 40))
+        server = FakeReleaseServer(payloads)
+        self.addCleanup(server.close)
+        for selection in ("all", "agents", "none"):
+            with self.subTest(selection=selection):
+                installed = self.temp_root() / ("reference-install-" + selection)
+                result = self.run_cli("install", "--release-url", server.base_url,
+                                      "--version", "2.1.0", "--locale", "ko",
+                                      "--repo-root", str(installed), "--skills", selection)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for path, data in refs.items():
+                    expected = selection == "all" or (selection == "agents" and path.startswith(".agents/"))
+                    self.assertEqual((installed / path).exists(), expected)
+                    if expected:
+                        self.assertEqual((installed / path).read_bytes(), data)
+
+                target = self.temp_root() / ("reference-target-" + selection)
+                target.mkdir()
+                (target / "AGENTS.md").write_bytes(old["AGENTS.md"])
+                before = _tree_snapshot(target)
+                output = self.temp_root() / ("reference-adopt-" + selection)
+                result = self.run_cli("adopt", "--release-url", server.base_url,
+                                      "--version", "2.1.0", "--base-version", "2.0.0",
+                                      "--locale", "ko", "--repo-root", str(target),
+                                      "--output", str(output), "--skills", selection)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(_tree_snapshot(target), before)
+                plan = json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
+                paths = {entry["path"]: entry for entry in plan["paths"]}
+                excluded = {entry["path"]: entry for entry in plan.get("excluded", [])}
+                for path, data in refs.items():
+                    self.assertEqual((output / "artifact" / path).read_bytes(), data)
+                    expected = selection == "all" or (selection == "agents" and path.startswith(".agents/"))
+                    entry = paths[path] if expected else excluded[path]
+                    self.assertIsNone(entry["base_sha256"])
+                    self.assertEqual(entry["artifact_sha256"], _sha256(data))
+                    if expected:
+                        self.assertEqual(entry["upgrade_status"], "template-only")
+                    else:
+                        self.assertNotIn(path, paths)
+
     def test_install_skills_option_leaves_out_project_skill_files(self) -> None:
         base = self.publish(members=self.SKILL_MEMBERS)
         everything = sorted(self.SKILL_MEMBERS)
