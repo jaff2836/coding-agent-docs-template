@@ -55,7 +55,9 @@ Claude, Codex, Grok Build(옛 Cursor)와 OMP가 같은 문서·설계·리뷰 �
 - D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 `v6.0.0`에서 공개했습니다(T-095). 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
 - D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) `v6.0.0`에서 공개했습니다(T-095). root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - D-039의 T-096 root 자기 적용(GitLab MR !41, `main` `c496cf4`)은 root·maintainer 변경이라 통합으로 바로 적용됐습니다. root가 ko locale을 `--skills none`으로 적용하고 root skill 사본과 도구 전용 파일(`.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)을 지우며, artifact와 release는 바뀌지 않습니다.
-- D-040의 T-097 응답 언어 규칙 확장(GitLab MR !42, `main` `ab70009`)은 source에 통합됐고 다음 release에서 공개합니다. root `AGENTS.md`는 통합으로 바로 적용됐습니다.
+- D-040의 T-097 응답 언어 규칙 확장(GitLab MR !42, `main` `ab70009`)은 source에 통합됐고 T-111 `v7.0.0`으로 공개합니다. root `AGENTS.md`는 통합으로 바로 적용됐습니다. T-098 Grok Build 서술 갱신(MR !43, `main` `468f608`)도 같은 판으로 공개합니다.
+- D-041의 T-102 skill reference 분리(GitLab MR !51, `main` `b7d3970`)와 D-042의 T-099 앱 등록용 skill ZIP·release manifest schema 3(MR !44, `main` `ae133a0`)은 source에 통합됐고 T-111 `v7.0.0`으로 공개합니다. 앱에서는 등록까지만 확인했고 대화에서의 동작은 미확인입니다.
+- D-043의 T-103~T-106 배포 문서 검사기 범위 확장(GitLab MR !46·!47·!48·!50, `main` `ce77ae9`)과 T-108 UTF-8이 아닌 파일의 오류 처리(MR !52, `main` `27619d8`)는 source에 통합됐고 T-111 `v7.0.0`으로 공개합니다. T-101(MR !45)과 T-107(MR !49)은 maintainer 도구라 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.

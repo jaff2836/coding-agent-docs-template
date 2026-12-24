@@ -14,8 +14,8 @@
 
 ## Current Milestone
 
-- **Name:** 없음
-- **Status:** `v6.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-089, T-091~T-094, T-095)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. `v6.0.0` 뒤의 미공개 payload 변경은 T-097(D-040), T-098, T-103~T-106(D-043), T-108이며 다음 release에서 공개합니다. 다음 마일스톤은 사용자와 정합니다.
+- **Name:** `v7.0.0` — 미공개 payload 변경 공개 (T-097~T-099, T-102~T-106, T-108, T-111)
+- **Status:** In Progress — `v6.0.0` 뒤 GitLab `main`에 통합된 payload 변경 T-097(D-040), T-098, T-099(D-042), T-102(D-041), T-103~T-106(D-043), T-108을 T-111 `v7.0.0`으로 공개합니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다.
 
 ## 운영 규칙
 
@@ -33,12 +33,16 @@
 
 ## In Progress
 
+- [ ] **T-111 `v7.0.0` release** — 2026-12-24 사용자가 "7.0.0 release 준비하자."로 시작했고 판 번호도 정했습니다. branch `claude/v7.0.0-release-prep`으로 준비합니다.
+  - 바꾼 것: root `CHANGELOG.md`·`CHANGELOG.ko.md`에 `v7.0.0` 미공개 후보 항목, en·ko locale `TEMPLATE_GUIDE.md`의 변경 이력 절을 `v7.0.0` 항목만으로 바꿈(새 major), en·ko와 root 안내 문서의 `Template version` 7.0.0.
+  - 업그레이드 안내는 공개된 `v6.0.0` installer로 만든 en·ko 설치본(`--skills` `all`·`agents`·`none`)에 이 branch로 만든 artifact를 적힌 순서대로 반영해 확인했습니다. 여섯 조합 모두 `check-docs.py`가 `LICENSE` 경고만 내고 통과하고 배포 테스트 119개가 통과했습니다. `SKILL.md`만 바꾸면 검사가 실패하고 `v6.0.0` installer는 이 판을 거부하는 것도 확인했습니다.
+  - 남은 일: 준비 MR의 리뷰·필수 CI·통합, clean clone에서 package와 candidate 검증(`--base-version 6.0.0`), 사용자의 tag·draft·공개, Linux·Windows published 검증과 공개 기록입니다. tag와 공개는 사용자가 합니다.
 - [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. 앱 대화에서의 동작 시험과 release 공개가 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
 - [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. 공개는 다음 release입니다.
 
 ## Next
 
-진행할 작업이 없습니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+T-111 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증, 사용자의 공개, published 검증과 공개 기록 순서로 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
