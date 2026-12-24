@@ -15,7 +15,7 @@
 ## Current Milestone
 
 - **Name:** 없음
-- **Status:** `v6.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-089, T-091~T-094, T-095)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. `v6.0.0` 뒤의 미공개 payload 변경은 T-097(D-040), T-098, T-103~T-106(D-043)이며 다음 release에서 공개합니다. 다음 마일스톤은 사용자와 정합니다.
+- **Status:** `v6.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-089, T-091~T-094, T-095)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. `v6.0.0` 뒤의 미공개 payload 변경은 T-097(D-040), T-098, T-103~T-106(D-043), T-108이며 다음 release에서 공개합니다. 다음 마일스톤은 사용자와 정합니다.
 
 ## 운영 규칙
 
@@ -57,6 +57,7 @@
 | 순서 | PR 단위 | 작업 | 선행조건·통합 경계 |
 | --- | --- | --- | --- |
 | 54 | T-100 installer `--harness` 하네스 선택(후순위, 설계만) | 2026-12-09 사용자 제안. `install`·`adopt`에 `--harness all\|claude\|codex\|grok\|omp`(`all` 외에는 쉼표로 여러 개)를 두고 해당 하네스 관련 파일만 설치합니다. Cursor 값은 `grok`이고, 한국어 문서에서는 harness를 '하네스'로 씁니다 | `--skills`와 축을 나눔(도구 선택과 프로젝트 skill 여부), `claude`만 고를 때 `.agents` 원본이 없어지는 검사기 규칙(D-034), 업그레이드 때 같은 값을 다시 주는 것, adoption plan의 `excluded` 이유 |
+| 55 | T-109 installer·packager 오류 처리와 검사기 성능(후순위) | 2026-12-24 bugfix 분석의 P3 두 건. (1) 깨진 HTTP 응답에서 installer가 `BadStatusLine`·`IncompleteRead` traceback을 내고, 쓸 수 없는 output 경로에서 exporter가 `FileNotFoundError` traceback을 냅니다. installer·exporter·packager의 `tempfile.mkdtemp` 호출이 오류 처리 밖에 있습니다. (2) 배포 문서 검사기는 닫히지 않은 backtick 묶음이 늘면 시간이 급격히 늡니다(200·400·800개에서 0.17·1.30·8.44초) | 없음 |
 
 ## Cancelled
 
@@ -72,6 +73,7 @@
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-108 UTF-8이 아닌 파일의 검사기 오류** — 배포 문서 검사기가 CP949처럼 UTF-8이 아닌 문서를 만나면 파일 이름 없이 `UnicodeDecodeError` traceback으로 멈췄습니다. 이제 해당 파일마다 이름과 위치를 오류로 보고하고 다른 파일의 검사를 계속합니다. 2026-12-24 bugfix 분석의 B-003입니다. branch `claude/t108-non-utf8-files`의 MR로 통합합니다. 공개는 다음 release입니다.
 - [x] **T-103~T-107 검사기 범위 확장** — D-043, [변경 문서](./changes/2026-12-13-checker-scope/01-CHANGE.md). 배포 문서 검사기의 절 참조·inline destination·HTML 주석·블록 구조 판정과 maintainer 검사기의 인용 블록·locale 범위를 고쳤습니다. 목록 marker 규칙(R-010의 일부)은 구현하지 않았고 사용자 확인을 기다립니다. 통합: T-103 !46, T-104 !47, T-105 !48, T-107 !49, T-106 !50. T-103~T-106의 공개는 다음 release이고 T-107은 release가 필요 없습니다.
 - [x] **T-101 release 검증 공백 두 건(B-1·B-2)** — `scripts/verify_release.py`의 candidate 검증이 prerelease로 표시된 draft를 거부하고, 공백 검사(`git diff --check`)를 commit 전체에 적용합니다. 통합: MR !45. release가 필요 없습니다.
 - [x] **T-098 Grok Build(옛 Cursor) 사실 갱신** — Cursor 문서가 `docs.grok.com`의 Grok Build 문서로 바뀐 것(2026-12-09 확인)에 맞춰 en·ko `TEMPLATE_GUIDE.md`·`DOCS_GUIDE.md`·`tools/BUGBOT.md`와 root README·`AGENTS.md`·PROJECT의 Cursor 서술을 고쳤습니다. 이름 외에 Bugbot의 링크 읽기, Terminal UI(`grok`)의 skill 경로, `argument-hint`, 호환용 `.claude/skills/` 읽기를 반영했고 `.cursor/` 경로와 `DESIGN.md`는 그대로 뒀습니다. GitLab MR !43은 리뷰 라운드 1라운드(prview 승인 0건, 부분 결과)로 통과해 2026-12-09 `main` `468f608`로 merge했고, 같은 날 GitHub `main`을 그 commit으로 fast-forward해 두 `main`이 같음을 확인했습니다. 공개는 다음 release입니다.
