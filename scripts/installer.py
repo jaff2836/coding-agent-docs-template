@@ -483,21 +483,7 @@ def _validated_locale_record(tag: str, record: Any, version: str) -> None:
     paths = [member["path"] for member in members]
     if len(set(paths)) != len(paths):
         raise InstallerError("locale %s declares duplicate member paths" % tag)
-    if len({path.lower() for path in paths}) != len(paths):
-        raise InstallerError("locale %s declares case-fold colliding member paths" % tag)
-    for path in paths:
-        _validated_member_path(path)
-    folded_paths = {path.lower(): path for path in paths}
-    for path in paths:
-        parts = PurePosixPath(path).parts
-        for length in range(1, len(parts)):
-            parent = "/".join(parts[:length])
-            conflicting = folded_paths.get(parent.lower())
-            if conflicting is not None:
-                raise InstallerError(
-                    "locale %s declares member path prefix conflict: %s and %s"
-                    % (tag, conflicting, path)
-                )
+    _reject_colliding_member_paths(paths, "locale %s" % tag)
 
 
 def _validated_member_record(tag: str, member: Any) -> None:
@@ -531,7 +517,7 @@ def _validated_member_record(tag: str, member: Any) -> None:
 
 
 def _validated_base_manifest(manifest: Any) -> Mapping[str, Any]:
-    """Validate only the two historical schemas accepted for base comparison.
+    """Validate a release accepted for base comparison; schemas 1 and 2 are historical.
 
     This parser must not be used by current release verification. Its exact-key
     handling is intentionally isolated so historical compatibility cannot loosen
@@ -631,21 +617,7 @@ def _validated_base_locale_record(
     paths = [member["path"] for member in members]
     if len(set(paths)) != len(paths):
         raise InstallerError("base locale %s declares duplicate member paths" % tag)
-    if len({path.casefold() for path in paths}) != len(paths):
-        raise InstallerError("base locale %s declares case-fold colliding member paths" % tag)
-    for path in paths:
-        _validated_member_path(path)
-    folded_paths = {path.casefold(): path for path in paths}
-    for path in paths:
-        parts = PurePosixPath(path).parts
-        for length in range(1, len(parts)):
-            parent = "/".join(parts[:length])
-            conflicting = folded_paths.get(parent.casefold())
-            if conflicting is not None:
-                raise InstallerError(
-                    "base locale %s declares member path prefix conflict: %s and %s"
-                    % (tag, conflicting, path)
-                )
+    _reject_colliding_member_paths(paths, "base locale %s" % tag)
 
 
 def _validated_base_member_record(tag: str, member: Any, schema_version: int) -> None:
@@ -678,6 +650,26 @@ def _validated_base_member_record(tag: str, member: Any, schema_version: int) ->
             "base locale %s member timestamp must be %s"
             % (tag, ARCHIVE_TIMESTAMP_TEXT)
         )
+
+
+def _reject_colliding_member_paths(paths: Sequence[str], label: str) -> None:
+    """Apply one case-folding rule to current and historical release inventories."""
+
+    if len({path.casefold() for path in paths}) != len(paths):
+        raise InstallerError("%s declares case-fold colliding member paths" % label)
+    for path in paths:
+        _validated_member_path(path)
+    folded_paths = {path.casefold(): path for path in paths}
+    for path in paths:
+        parts = PurePosixPath(path).parts
+        for length in range(1, len(parts)):
+            parent = "/".join(parts[:length])
+            conflicting = folded_paths.get(parent.casefold())
+            if conflicting is not None:
+                raise InstallerError(
+                    "%s declares member path prefix conflict: %s and %s"
+                    % (label, conflicting, path)
+                )
 
 
 def _validated_member_path(path: str) -> PurePosixPath:

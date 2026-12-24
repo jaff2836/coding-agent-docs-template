@@ -2181,6 +2181,13 @@ class AppBundleManifestTests(unittest.TestCase):
         self.assertEqual(INSTALLER._validated_base_manifest(manifest), manifest)
         with self.assertRaises(INSTALLER.InstallerError):
             INSTALLER._validated_manifest(dict(manifest, schema_version=3.0))
+        members = manifest["locales"]["ko"]["members"]
+        colliding = [dict(members[0], path=path) for path in ("docs/Straße.md", "docs/STRASSE.md")]
+        manifest["locales"]["ko"]["members"] = members + colliding
+        for validate in (INSTALLER._validated_manifest, INSTALLER._validated_base_manifest):
+            with self.assertRaisesRegex(INSTALLER.InstallerError, "case-fold colliding"):
+                validate(manifest)
+        manifest["locales"]["ko"]["members"] = members
         manifest["app_bundles"]["ko"]["claude"]["asset"] = "../escape.zip"
         with self.assertRaises(INSTALLER.InstallerError):
             INSTALLER._validated_manifest(manifest)

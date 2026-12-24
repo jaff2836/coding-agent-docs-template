@@ -122,6 +122,11 @@ class PackageReleaseTests(unittest.TestCase):
             digest, name = line.split("  ", 1)
             self.assertEqual(digest, _sha256(first.files[name]))
 
+    def locale_members(self, artifacts, locale: str) -> tuple[tuple[str, bytes], ...]:
+        data = artifacts.files["coding-agent-docs-template-%s-v%s.zip" % (locale, SOURCE_VERSION)]
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            return tuple((name, archive.read(name)) for name in archive.namelist())
+
     def test_app_bundles_cover_skills_and_include_references(self) -> None:
         artifacts = self.build()
         self.assertEqual(artifacts.manifest["schema_version"], 3)
@@ -133,24 +138,59 @@ class PackageReleaseTests(unittest.TestCase):
                     for skill in ("bugfix", "change-design", "pr-review", "project-analysis", "refactor", "review-round"):
                         with zipfile.ZipFile(io.BytesIO(outer.read(skill + ".zip"))) as inner:
                             names = inner.namelist()
-                            prefix = ("skills/" if app == "chatgpt" else "") + skill + "/"
-                            self.assertIn(prefix + "SKILL.md", names)
-                            reference_root = self.repository / "locales" / locale / ".agents/skills" / skill / "references"
-                            references = sorted(reference_root.iterdir())
-                            self.assertTrue(references)
-                            for reference in references:
-                                self.assertEqual(inner.read(prefix + "references/" + reference.name), reference.read_bytes())
-                            skill_data = inner.read(prefix + "SKILL.md")
-                            source_data = (reference_root.parent / "SKILL.md").read_bytes()
-                            self.assertEqual(skill_data.split(b"---\n", 2)[2], source_data.split(b"---\n", 2)[2])
-                            if app == "chatgpt":
-                                self.assertEqual(skill_data, source_data)
-                                self.assertIn(".codex-plugin/plugin.json", names)
-                                self.assertIn("plugin.json", names)
-                            if app == "claude":
-                                front = inner.read(prefix + "SKILL.md").split(b"---", 2)[1]
-                                self.assertNotIn(b"disable-model-invocation:", front)
-                                self.assertNotIn(b"argument-hint:", front)
+                            prefix = "skills/" + skill + "/"
+                            source = {
+                                path[len(".agents/"):]: data
+                                for path, data in self.locale_members(artifacts, locale)
+                                if path.startswith(".agents/" + prefix)
+                            }
+                            self.assertTrue(any("/references/" in path for path in source))
+                            for path, data in source.items():
+                                if app == "claude" and path.startswith(prefix + "agents/"):
+                                    self.assertNotIn(path, names)
+                                else:
+                                    self.assertEqual(inner.read(path), data)
+                            self.assertEqual(
+                                inner.read("LICENSE"), (self.repository / "LICENSE").read_bytes()
+                            )
+                            manifests = (
+                                (".claude-plugin/plugin.json",) if app == "claude"
+                                else (".codex-plugin/plugin.json", "plugin.json")
+                            )
+                            for name in manifests:
+                                self.assertEqual(
+                                    json.loads(inner.read(name))["name"],
+                                    "coding-agent-%s-%s" % (skill, locale),
+                                )
+                            front = inner.read(prefix + "SKILL.md").split(b"---", 2)[1]
+                            self.assertEqual(
+                                b"disable-model-invocation: true" in front,
+                                skill not in ("change-design", "project-analysis"),
+                            )
+
+    def test_app_bundle_rejects_a_skill_missing_from_its_list(self) -> None:
+        members = tuple(
+            (".agents/skills/%s/%s" % (skill, name), b"x")
+            for skill in (*PACKAGE_RELEASE.SKILLS, "new-skill")
+            for name in ("SKILL.md", "references/a.md")
+        )
+        for app in ("chatgpt", "claude"):
+            with self.subTest(app=app), self.assertRaisesRegex(
+                PACKAGE_RELEASE.ReleaseError, "app bundle skills differ .*new-skill"
+            ):
+                PACKAGE_RELEASE._app_skill_files(members, app)
+
+    def test_app_bundle_validation_rejects_a_changed_license(self) -> None:
+        artifacts = self.build()
+        for app in ("chatgpt", "claude"):
+            data = artifacts.files["coding-agent-skills-%s-en-v%s.zip" % (app, SOURCE_VERSION)]
+            members = self.locale_members(artifacts, "en")
+            license_data = (self.repository / "LICENSE").read_bytes()
+            PACKAGE_RELEASE._validate_app_bundle(data, members, app, license_data)
+            with self.subTest(app=app), self.assertRaisesRegex(
+                PACKAGE_RELEASE.ReleaseError, "content differs: LICENSE"
+            ):
+                PACKAGE_RELEASE._validate_app_bundle(data, members, app, license_data + b"x")
 
     def test_app_archive_rejects_duplicate_members(self) -> None:
         archive = PACKAGE_RELEASE._zip_bytes((("README.md", b"safe"), ("README.md", b"other")))
@@ -160,7 +200,7 @@ class PackageReleaseTests(unittest.TestCase):
     def test_app_skill_rejects_unknown_frontmatter(self) -> None:
         data = b"---\nname: bugfix\ndescription: test\nunknown: value\n---\nBody\n"
         with self.assertRaisesRegex(PACKAGE_RELEASE.ReleaseError, "unexpected skill front matter"):
-            PACKAGE_RELEASE._app_skill_frontmatter(data, "bugfix")
+            PACKAGE_RELEASE._app_skill_description(data, "bugfix")
 
     def test_artifact_members_use_posix_relative_path_order(self) -> None:
         output = self.temp_root / "exported"

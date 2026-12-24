@@ -170,14 +170,6 @@ locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 
 
 ## 5. Release와 consumer 검증
 
-앱용 asset은 complete locale마다 ChatGPT·Claude 묶음 ZIP을 하나씩 만듭니다.
-묶음을 푼 뒤 원하는 개별 skill ZIP을 등록합니다. source의 skill 본문과 reference는
-공유하며 Claude 업로드본에서는 CLI 전용 front matter를 제외합니다. 앱의 자동 호출
-차단·개별 등록 및 동기화 동작은 실제 대상 앱에서 확인하기 전까지 보장하지 않습니다.
-release manifest schema 3과 `SHA256SUMS`가 앱 ZIP도 포함합니다. 현재 installer는
-같은 release의 것을 사용하고, base-aware adopt는 과거 schema 1·2도 읽습니다.
-
-
 release candidate는 clean exact source commit에서 package하고 tag·manifest·draft
 asset provenance를 대조한 뒤, draft와 byte가 같은 asset을 loopback release
 root로 제공해 공개 전에 latest·exact 설치, export와 adopt를 확인합니다.
@@ -235,6 +227,20 @@ source 변경을 적용 프로젝트에 이관할 때는 기록된 이전 revisi
   Origin에 남은 과거 tag도 release 근거로 쓰지 않습니다.
 - stack된 MR은 부모를 merge한 뒤 target branch를 `main`으로 옮기고, 새 target에
   부모 외의 변경이 있으면 head를 갱신해 필수 CI를 다시 받습니다.
+
+### 앱용 skill ZIP
+
+release에는 complete locale마다 ChatGPT·Claude 묶음 ZIP이 하나씩 있습니다(D-042).
+묶음을 푼 뒤 그 안의 skill ZIP을 앱에 하나씩 등록합니다. 두 앱의 ZIP 모두 plugin
+형식이고 `SKILL.md`는 source와 같습니다. Claude용은 `agents/openai.yaml`만 뺍니다.
+
+- skill을 더하거나 빼면 `scripts/package_release.py`의 `SKILLS`도 고칩니다. 다르면
+  packaging이 실패합니다.
+- candidate 검증은 ZIP의 내용과 checksum만 확인합니다. 앱 등록과 호출 제한은 대상
+  앱에서 직접 확인하고, 확인하지 않은 앱은 지원한다고 적지 않습니다.
+- 앱에 등록한 skill은 저장소와 자동으로 맞춰지지 않습니다. skill이 바뀐 release를
+  공개한 뒤에는 새 ZIP으로 다시 등록하고 이전 등록본을 제거합니다. root 작업도 등록한
+  skill을 쓰므로(§1) 등록본과 `locales/ko/`의 skill이 같은지 확인합니다.
 
 ## 6. 릴리스 노트 소유권
 
