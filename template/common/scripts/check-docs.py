@@ -379,6 +379,8 @@ def check_relative_links(errors: List[str], notes: List[str]) -> None:
     for md in md_files(errors):
         scanned += 1
         text = read_text(md)
+        if md in NON_UTF8_FILES:  # Garbled text would add misleading errors.
+            continue
         searchable = markdown_searchable_text(text, mask_inline_code=True)
         destinations = markdown_link_destinations(searchable)
         destinations.extend(markdown_reference_destinations(text))
@@ -1902,6 +1904,8 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
 
     for md in md_files(errors):
         text = read_text(md)
+        if md in NON_UTF8_FILES:  # Garbled text would add misleading errors.
+            continue
         searchable = markdown_searchable_text(text)
         searchable_without_inline_code = markdown_searchable_text(
             text, mask_inline_code=True

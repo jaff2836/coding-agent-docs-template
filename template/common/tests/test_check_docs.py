@@ -80,7 +80,9 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            legacy = "# 문서\n\n[없음](./MISSING.md)\n".encode("cp949")
+            write(root, "docs/가이드.md", "# Guide\n")
+            write(root, "docs/other.md", "[x](./MISSING.md)\n")
+            legacy = "# 문서\n\n[가이드](./가이드.md)\n".encode("cp949")
             (root / "docs/legacy.md").write_bytes(legacy)
             config = ".agents/skills/bugfix/agents/openai.yaml"
             (root / config).write_bytes(b"\xff\xfe" + (root / config).read_bytes())
@@ -94,7 +96,8 @@ class CheckDocsTests(unittest.TestCase):
             errors = stderr.getvalue().splitlines()
             self.assertIn("docs/legacy.md is not UTF-8 text (first invalid byte at offset 2)", errors)
             self.assertIn("%s is not UTF-8 text (first invalid byte at offset 0)" % config, errors)
-            self.assertTrue(any("docs/legacy.md: ./MISSING.md" in line for line in errors), errors)
+            self.assertTrue(any("docs/other.md: ./MISSING.md" in line for line in errors), errors)
+            self.assertEqual(sum("docs/legacy.md" in line for line in errors), 1, errors)
 
     def test_fallback_reference_is_required_and_copies_match(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -73,7 +73,7 @@
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
-- [x] **T-108 UTF-8이 아닌 파일의 검사기 오류** — 배포 문서 검사기가 CP949처럼 UTF-8이 아닌 문서를 만나면 파일 이름 없이 `UnicodeDecodeError` traceback으로 멈췄습니다. 이제 해당 파일마다 이름과 위치를 오류로 보고하고 나머지 검사를 계속합니다. 2026-12-24 bugfix 분석의 B-003입니다. branch `claude/t108-non-utf8-files`의 MR로 통합합니다. 공개는 다음 release입니다.
+- [x] **T-108 UTF-8이 아닌 파일의 검사기 오류** — 배포 문서 검사기가 CP949처럼 UTF-8이 아닌 문서를 만나면 파일 이름 없이 `UnicodeDecodeError` traceback으로 멈췄습니다. 이제 해당 파일마다 이름과 위치를 오류로 보고하고 다른 파일의 검사를 계속합니다. 2026-12-24 bugfix 분석의 B-003입니다. branch `claude/t108-non-utf8-files`의 MR로 통합합니다. 공개는 다음 release입니다.
 - [x] **T-103~T-107 검사기 범위 확장** — D-043, [변경 문서](./changes/2026-12-13-checker-scope/01-CHANGE.md). 배포 문서 검사기의 절 참조·inline destination·HTML 주석·블록 구조 판정과 maintainer 검사기의 인용 블록·locale 범위를 고쳤습니다. 목록 marker 규칙(R-010의 일부)은 구현하지 않았고 사용자 확인을 기다립니다. 통합: T-103 !46, T-104 !47, T-105 !48, T-107 !49, T-106 !50. T-103~T-106의 공개는 다음 release이고 T-107은 release가 필요 없습니다.
 - [x] **T-101 release 검증 공백 두 건(B-1·B-2)** — `scripts/verify_release.py`의 candidate 검증이 prerelease로 표시된 draft를 거부하고, 공백 검사(`git diff --check`)를 commit 전체에 적용합니다. 통합: MR !45. release가 필요 없습니다.
 - [x] **T-098 Grok Build(옛 Cursor) 사실 갱신** — Cursor 문서가 `docs.grok.com`의 Grok Build 문서로 바뀐 것(2026-12-09 확인)에 맞춰 en·ko `TEMPLATE_GUIDE.md`·`DOCS_GUIDE.md`·`tools/BUGBOT.md`와 root README·`AGENTS.md`·PROJECT의 Cursor 서술을 고쳤습니다. 이름 외에 Bugbot의 링크 읽기, Terminal UI(`grok`)의 skill 경로, `argument-hint`, 호환용 `.claude/skills/` 읽기를 반영했고 `.cursor/` 경로와 `DESIGN.md`는 그대로 뒀습니다. GitLab MR !43은 리뷰 라운드 1라운드(prview 승인 0건, 부분 결과)로 통과해 2026-12-09 `main` `468f608`로 merge했고, 같은 날 GitHub `main`을 그 commit으로 fast-forward해 두 `main`이 같음을 확인했습니다. 공개는 다음 release입니다.
