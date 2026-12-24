@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Optional, Sequence
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 INSTALLER_ASSET = "installer.py"
 MANIFEST_ASSET = "release-manifest.json"
 SUMS_ASSET = "SHA256SUMS"
@@ -379,6 +379,13 @@ def _parsed_json(data: bytes, description: str) -> Any:
 def _validated_manifest(manifest: Any) -> Mapping[str, Any]:
     if not isinstance(manifest, dict):
         raise InstallerError("release manifest must be an object")
+    if "schema_version" in manifest and (
+        type(manifest["schema_version"]) is not int or manifest["schema_version"] != SCHEMA_VERSION
+    ):
+        raise InstallerError(
+            "unsupported release manifest schema_version; download and run "
+            "installer.py from the same release version"
+        )
     if set(manifest) != {
         "schema_version",
         "version",
@@ -386,13 +393,9 @@ def _validated_manifest(manifest: Any) -> Mapping[str, Any]:
         "repository",
         "locales",
         "installer",
+        "app_bundles",
     }:
         raise InstallerError("release manifest has unexpected top-level keys")
-    if manifest["schema_version"] != SCHEMA_VERSION:
-        raise InstallerError(
-            "unsupported release manifest schema_version; download and run "
-            "installer.py from the same release version"
-        )
     version = manifest["version"]
     if not isinstance(version, str) or SEMVER_RE.fullmatch(version) is None:
         raise InstallerError("release manifest version must be full SemVer")
@@ -409,7 +412,31 @@ def _validated_manifest(manifest: Any) -> Mapping[str, Any]:
         if LOCALE_KEY_RE.fullmatch(tag) is None:
             raise InstallerError("unsupported locale tag in release manifest: %s" % tag)
         _validated_locale_record(tag, record, manifest["version"])
+    _validated_app_bundles(manifest)
     return manifest
+
+
+def _validated_app_bundles(manifest: Mapping[str, Any]) -> None:
+    bundles = manifest["app_bundles"]
+    if not isinstance(bundles, dict) or set(bundles) != set(manifest["locales"]):
+        raise InstallerError("app bundle locales differ from release locales")
+    for tag, apps in bundles.items():
+        if not isinstance(apps, dict) or set(apps) != {"chatgpt", "claude"}:
+            raise InstallerError("app bundle platforms are invalid: %s" % tag)
+        for app, record in apps.items():
+            if not isinstance(record, dict) or set(record) != {"asset", "sha256", "bytes"}:
+                raise InstallerError("app bundle record is invalid: %s %s" % (tag, app))
+            expected = "coding-agent-skills-%s-%s-v%s.zip" % (app, tag, manifest["version"])
+            if record["asset"] != expected:
+                raise InstallerError("app bundle asset name is invalid: %s" % expected)
+            if not isinstance(record["sha256"], str) or SHA256_RE.fullmatch(record["sha256"]) is None:
+                raise InstallerError("app bundle sha256 is invalid")
+            if isinstance(record["bytes"], bool) or not isinstance(record["bytes"], int) or not 1 <= record["bytes"] <= ARCHIVE_MAX_BYTES:
+                raise InstallerError("app bundle size is invalid")
+
+
+def _app_bundle_records(manifest: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    return [record for apps in manifest.get("app_bundles", {}).values() for record in apps.values()]
 
 
 def _validated_installer_record(record: Any) -> None:
@@ -456,21 +483,7 @@ def _validated_locale_record(tag: str, record: Any, version: str) -> None:
     paths = [member["path"] for member in members]
     if len(set(paths)) != len(paths):
         raise InstallerError("locale %s declares duplicate member paths" % tag)
-    if len({path.lower() for path in paths}) != len(paths):
-        raise InstallerError("locale %s declares case-fold colliding member paths" % tag)
-    for path in paths:
-        _validated_member_path(path)
-    folded_paths = {path.lower(): path for path in paths}
-    for path in paths:
-        parts = PurePosixPath(path).parts
-        for length in range(1, len(parts)):
-            parent = "/".join(parts[:length])
-            conflicting = folded_paths.get(parent.lower())
-            if conflicting is not None:
-                raise InstallerError(
-                    "locale %s declares member path prefix conflict: %s and %s"
-                    % (tag, conflicting, path)
-                )
+    _reject_colliding_member_paths(paths, "locale %s" % tag)
 
 
 def _validated_member_record(tag: str, member: Any) -> None:
@@ -504,13 +517,15 @@ def _validated_member_record(tag: str, member: Any) -> None:
 
 
 def _validated_base_manifest(manifest: Any) -> Mapping[str, Any]:
-    """Validate only the two historical schemas accepted for base comparison.
+    """Validate a release accepted for base comparison; schemas 1 and 2 are historical.
 
     This parser must not be used by current release verification. Its exact-key
     handling is intentionally isolated so historical compatibility cannot loosen
     the running installer's self-binding contract.
     """
 
+    if isinstance(manifest, dict) and manifest.get("schema_version") == 3:
+        return _validated_manifest(manifest)
     if not isinstance(manifest, dict) or set(manifest) != {
         "schema_version",
         "version",
@@ -602,21 +617,7 @@ def _validated_base_locale_record(
     paths = [member["path"] for member in members]
     if len(set(paths)) != len(paths):
         raise InstallerError("base locale %s declares duplicate member paths" % tag)
-    if len({path.casefold() for path in paths}) != len(paths):
-        raise InstallerError("base locale %s declares case-fold colliding member paths" % tag)
-    for path in paths:
-        _validated_member_path(path)
-    folded_paths = {path.casefold(): path for path in paths}
-    for path in paths:
-        parts = PurePosixPath(path).parts
-        for length in range(1, len(parts)):
-            parent = "/".join(parts[:length])
-            conflicting = folded_paths.get(parent.casefold())
-            if conflicting is not None:
-                raise InstallerError(
-                    "base locale %s declares member path prefix conflict: %s and %s"
-                    % (tag, conflicting, path)
-                )
+    _reject_colliding_member_paths(paths, "base locale %s" % tag)
 
 
 def _validated_base_member_record(tag: str, member: Any, schema_version: int) -> None:
@@ -649,6 +650,26 @@ def _validated_base_member_record(tag: str, member: Any, schema_version: int) ->
             "base locale %s member timestamp must be %s"
             % (tag, ARCHIVE_TIMESTAMP_TEXT)
         )
+
+
+def _reject_colliding_member_paths(paths: Sequence[str], label: str) -> None:
+    """Apply one case-folding rule to current and historical release inventories."""
+
+    if len({path.casefold() for path in paths}) != len(paths):
+        raise InstallerError("%s declares case-fold colliding member paths" % label)
+    for path in paths:
+        _validated_member_path(path)
+    folded_paths = {path.casefold(): path for path in paths}
+    for path in paths:
+        parts = PurePosixPath(path).parts
+        for length in range(1, len(parts)):
+            parent = "/".join(parts[:length])
+            conflicting = folded_paths.get(parent.casefold())
+            if conflicting is not None:
+                raise InstallerError(
+                    "%s declares member path prefix conflict: %s and %s"
+                    % (label, conflicting, path)
+                )
 
 
 def _validated_member_path(path: str) -> PurePosixPath:
@@ -734,6 +755,7 @@ def _verified_manifest(
         )
     expected_assets = {MANIFEST_ASSET, INSTALLER_ASSET}
     expected_assets.update(record["asset"] for record in manifest["locales"].values())
+    expected_assets.update(record["asset"] for record in _app_bundle_records(manifest))
     if set(sums) != expected_assets:
         missing = sorted(expected_assets - set(sums))
         unexpected = sorted(set(sums) - expected_assets)
@@ -748,6 +770,9 @@ def _verified_manifest(
             raise InstallerError(
                 "SHA256SUMS and the release manifest disagree about locale %s" % tag
             )
+    for record in _app_bundle_records(manifest):
+        if sums[record["asset"]] != record["sha256"]:
+            raise InstallerError("SHA256SUMS and release manifest disagree about app bundle")
     return manifest
 
 
@@ -786,6 +811,7 @@ def _verified_base_release(
     expected_assets.update(
         record["asset"] for record in manifest["locales"].values()
     )
+    expected_assets.update(record["asset"] for record in _app_bundle_records(manifest))
     if set(sums) != expected_assets:
         missing = sorted(expected_assets - set(sums))
         unexpected = sorted(set(sums) - expected_assets)
@@ -803,6 +829,10 @@ def _verified_base_release(
             raise InstallerError(
                 "base SHA256SUMS and release manifest disagree about locale %s" % tag
             )
+
+    for record in _app_bundle_records(manifest):
+        if sums[record["asset"]] != record["sha256"]:
+            raise InstallerError("base SHA256SUMS and manifest disagree about app bundle")
 
     installer_data = _fetch(
         _asset_url(release_url, version, INSTALLER_ASSET), MANIFEST_MAX_BYTES

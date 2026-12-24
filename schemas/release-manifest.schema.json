@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "coding-agent-docs-template release manifest",
-  "description": "Structure of release-manifest.json. installer.py also requires each locale asset name to be coding-agent-docs-template-<locale>-v<version>.zip, rejects member paths that repeat, collide after case folding, or name a parent of another member, and requires SHA256SUMS to list exactly the release assets, with the installer and locale ZIP digests that the manifest declares.",
+  "description": "Structure of release-manifest.json. installer.py also requires each locale asset name to be coding-agent-docs-template-<locale>-v<version>.zip, rejects member paths that repeat, collide after case folding, or name a parent of another member, and requires SHA256SUMS to list exactly the release assets, with the installer and locale ZIP digests that the manifest declares. App bundles bind each locale and app to a release asset; installer.py validates equality of locale sets and exact asset names.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,11 +10,12 @@
     "source_commit",
     "repository",
     "locales",
-    "installer"
+    "installer",
+    "app_bundles"
   ],
   "properties": {
     "schema_version": {
-      "const": 2
+      "const": 3
     },
     "version": {
       "$ref": "#/$defs/semver"
@@ -58,6 +59,33 @@
         "bytes": {
           "$ref": "#/$defs/positiveInteger",
           "maximum": 10485760
+        }
+      }
+    },
+    "app_bundles": {
+      "type": "object",
+      "minProperties": 2,
+      "required": [
+        "en",
+        "ko"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "chatgpt",
+            "claude"
+          ],
+          "properties": {
+            "chatgpt": {
+              "$ref": "#/$defs/appBundle"
+            },
+            "claude": {
+              "$ref": "#/$defs/appBundle"
+            }
+          }
         }
       }
     }
@@ -156,6 +184,28 @@
           "items": {
             "$ref": "#/$defs/member"
           }
+        }
+      }
+    },
+    "appBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "asset": {
+          "type": "string",
+          "pattern": "^coding-agent-skills-(chatgpt|claude)-[A-Za-z0-9-]+-v.+\\.zip$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "$ref": "#/$defs/positiveInteger",
+          "maximum": 67108864
         }
       }
     }
