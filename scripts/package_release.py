@@ -25,7 +25,7 @@ import export_template
 
 ROOT = Path(__file__).resolve().parent.parent
 INSTALLER_PATH = Path("scripts/installer.py")
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 ARCHIVE_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ARCHIVE_TIMESTAMP_TEXT = "1980-01-01T00:00:00Z"
 FILE_MODE = 0o644
@@ -209,6 +209,158 @@ def _zip_bytes(members: tuple[tuple[str, bytes], ...]) -> bytes:
     return output.getvalue()
 
 
+SKILLS = ("bugfix", "change-design", "pr-review", "project-analysis", "refactor", "review-round")
+APP_ICON = (b'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
+            b'<rect width="96" height="96" rx="22" fill="#047857"/>'
+            b'<path d="M25 28h46v40H25z M34 39h28 M34 48h28 M34 57h20" '
+            b'fill="none" stroke="#fff" stroke-width="4"/></svg>\n')
+
+
+def _app_skill_description(data: bytes, skill: str) -> str:
+    """Check the front matter that both apps receive unchanged and return its description."""
+
+    try:
+        text = data.decode("utf-8")
+    except UnicodeError as exc:
+        raise ReleaseError("skill is not UTF-8: %s" % skill) from exc
+    parts = text.split("---\n", 2)
+    if len(parts) != 3 or parts[0]:
+        raise ReleaseError("invalid skill front matter: %s" % skill)
+    fields = {}
+    for line in parts[1].splitlines(keepends=True):
+        match = re.fullmatch(r"([a-z-]+): ([^\n]+)\n", line)
+        if not match or match.group(1) in fields:
+            raise ReleaseError("unsupported skill front matter: %s" % skill)
+        key, value = match.groups()
+        if key not in {"name", "description", "license", "compatibility", "metadata", "allowed-tools", "argument-hint", "disable-model-invocation"}:
+            raise ReleaseError("unexpected skill front matter key: %s" % key)
+        fields[key] = value
+    if fields.get("name") != skill or not fields.get("description"):
+        raise ReleaseError("skill name or description is invalid: %s" % skill)
+    return fields["description"]
+
+
+def _app_skill_files(
+    members: tuple[tuple[str, bytes], ...], app: str
+) -> dict[str, dict[str, bytes]]:
+    """Return each skill's plugin-relative files, read from the shared source folder."""
+
+    skills: dict[str, dict[str, bytes]] = {}
+    for path, data in members:
+        parts = path.split("/", 3)
+        if parts[:2] != [".agents", "skills"] or len(parts) != 4:
+            continue
+        # agents/openai.yaml is Codex metadata that Claude does not read.
+        if app == "claude" and parts[3].startswith("agents/"):
+            continue
+        skills.setdefault(parts[2], {})["skills/%s/%s" % (parts[2], parts[3])] = data
+    if set(skills) != set(SKILLS):
+        raise ReleaseError(
+            "app bundle skills differ from the exported skills: %s"
+            % ", ".join(sorted(set(skills) ^ set(SKILLS)))
+        )
+    for skill, files in skills.items():
+        prefix = "skills/%s/" % skill
+        if prefix + "SKILL.md" not in files or not any(
+            path.startswith(prefix + "references/") for path in files
+        ):
+            raise ReleaseError("skill or reference missing: %s" % skill)
+    return skills
+
+
+def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
+                version: str, repository: str, license_data: bytes) -> bytes:
+    output = {}
+    for skill, files in _app_skill_files(members, app).items():
+        description = _app_skill_description(files["skills/%s/SKILL.md" % skill], skill)
+        homepage = "https://github.com/" + repository
+        base = {"name": "coding-agent-%s-%s" % (skill, locale.lower()), "version": version,
+                "description": description, "author": {"name": "Chae Sangwon"},
+                "homepage": homepage, "repository": homepage, "license": "MIT"}
+        if app == "claude":
+            manifests = {".claude-plugin/plugin.json": base}
+        else:
+            interface = {"displayName": skill, "shortDescription": skill,
+                         "longDescription": description, "developerName": "Chae Sangwon",
+                         "category": "Developer Tools", "capabilities": ["Skills"],
+                         "websiteURL": homepage,
+                         "brandColor": "#047857", "composerIcon": "./assets/icon.svg",
+                         "logo": "./assets/icon.svg"}
+            manifests = {
+                ".codex-plugin/plugin.json": dict(base, skills="./skills/", interface=interface),
+                "plugin.json": dict(base, **{"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+                                             "extensions": {"com.openai": {"interface": interface}}}),
+            }
+            files["assets/icon.svg"] = APP_ICON
+        for path, value in manifests.items():
+            files[path] = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+        files["LICENSE"] = license_data
+        output[skill + ".zip"] = _zip_bytes(tuple(sorted(files.items())))
+    if locale == "ko":
+        readme = ("# 앱용 스킬\n\n이 ZIP을 풀고 그 안의 원하는 스킬 ZIP을 앱에 각각 등록하세요. 이 묶음 ZIP을 그대로 올리지 마세요. "
+                  "같은 스킬을 이미 등록했다면 이전 것을 앱에서 제거하세요. 등록한 뒤 앱에서 스킬이 보이는지, "
+                  "스킬이 `references/` 파일을 읽는지 확인하세요.\n\n"
+                  "스킬 파일은 CLI용과 같습니다. 앱이 명시적 호출 제한을 강제하는지는 확인되지 않았고, "
+                  "자연어 지침만으로는 자동 실행을 막을 수 없습니다. 리뷰 게시 등 외부 변경에 주의하세요. "
+                  "저장소·도구 접근이 없으면 해당 작업을 중단하세요.\n")
+    else:
+        readme = ("# App skills\n\nExtract this archive and upload the individual skill ZIPs you need; do not upload this bundle itself. "
+                  "If the same skill is already registered, remove the old one in the app. After registration, check that the app "
+                  "lists the skill and that the skill reads its `references/` files.\n\n"
+                  "The skill files match the CLI copies. Whether apps enforce explicit invocation is unconfirmed, and "
+                  "natural-language instructions cannot prevent automatic invocation; take care with external actions such as "
+                  "posting reviews. Stop when repository or tool access is unavailable.\n")
+    if app == "chatgpt":
+        readme += ("\nChatGPT: 웹 Admin console → Plugins → Add → Upload plugin. 권한이 필요할 수 있습니다. 확인한 범위: 2026-12-11에 개인 계정의 Plugin Creator로 같은 형식의 시험본을 비공개 등록했습니다. 이 메뉴 경로와 대화에서의 동작은 확인하지 않았습니다.\n" if locale == "ko" else
+                   "\nChatGPT: web Admin console → Plugins → Add → Upload plugin; upload permission may be required. Verified so far: test builds in this format were registered privately on 2026-12-11 with Plugin Creator on a personal account. This menu path and behavior in chats are unverified.\n")
+        readme += "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt\n"
+    else:
+        readme += ("\nClaude: claude.ai/plugins → Add → Upload plugin. 실행 기능과 업로드 권한을 확인하세요. 계정 설정에 따라 Claude Code에 동기화될 수 있습니다. 확인한 범위: `claude plugin validate`의 형식 검사까지입니다. 앱 등록과 앱에서의 동작은 확인하지 않았습니다.\n" if locale == "ko" else
+                   "\nClaude: claude.ai/plugins → Add → Upload plugin; check code execution and upload permissions. The skill may sync to Claude Code depending on account settings. Verified so far: the format check of `claude plugin validate`. Registration and behavior in the app are unverified.\n")
+        readme += "https://support.claude.com/en/articles/12512180-use-skills-in-claude\n"
+    output["README.md"] = readme.encode("utf-8")
+    return _zip_bytes(tuple(sorted(output.items())))
+
+
+def _verified_zip(data: bytes, expected: set[str]) -> dict[str, bytes]:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos = archive.infolist()
+            names = [info.filename for info in infos]
+            if len(names) != len(set(names)) or set(names) != expected:
+                raise ReleaseError("app archive member inventory differs")
+            result = {}
+            for info in infos:
+                if (info.compress_type != zipfile.ZIP_STORED or info.date_time != ARCHIVE_TIMESTAMP
+                        or info.external_attr >> 16 != (stat.S_IFREG | FILE_MODE)
+                        or info.file_size > 64 * 1024 * 1024):
+                    raise ReleaseError("app archive member metadata is invalid: %s" % info.filename)
+                result[info.filename] = archive.read(info)
+            return result
+    except (zipfile.BadZipFile, OSError, RuntimeError) as exc:
+        raise ReleaseError("invalid app archive: %s" % exc) from exc
+
+
+def _validate_app_bundle(data: bytes, members: tuple[tuple[str, bytes], ...], app: str,
+                         license_data: bytes) -> None:
+    outer = _verified_zip(data, {"README.md", *(skill + ".zip" for skill in SKILLS)})
+    if not outer["README.md"]:
+        raise ReleaseError("app bundle README is empty")
+    manifests = {
+        "claude": {".claude-plugin/plugin.json"},
+        "chatgpt": {"plugin.json", ".codex-plugin/plugin.json"},
+    }[app]
+    extra = manifests | ({"assets/icon.svg"} if app == "chatgpt" else set())
+    for skill, source in _app_skill_files(members, app).items():
+        expected = dict(source, LICENSE=license_data)
+        inner = _verified_zip(outer[skill + ".zip"], set(expected) | extra)
+        for name, contents in expected.items():
+            if inner[name] != contents:
+                raise ReleaseError("app archive content differs: %s" % name)
+        if len({json.loads(inner[name])["name"] for name in manifests}) != 1:
+            raise ReleaseError("app plugin manifests disagree: %s" % skill)
+
+
 def _member_records(
     members: tuple[tuple[str, bytes], ...], policies: Mapping[str, str]
 ) -> list[dict[str, Any]]:
@@ -250,6 +402,11 @@ def build_release_artifacts(
 
     files: dict[str, bytes] = {}
     locale_records: dict[str, Any] = {}
+    app_records: dict[str, Any] = {}
+    license_path = repository_root / "LICENSE"
+    if license_path.is_symlink() or not license_path.is_file():
+        raise ReleaseError("project LICENSE must be a regular file")
+    license_data = license_path.read_bytes()
     with tempfile.TemporaryDirectory(prefix="template-package-") as temporary:
         temporary_root = Path(temporary)
         for locale in complete:
@@ -273,6 +430,13 @@ def build_release_artifacts(
             )
             if tuple(path for path, _ in members) != expected:
                 raise ReleaseError("exported member inventory differs for %s" % locale)
+            app_records[locale] = {}
+            for app in ("chatgpt", "claude"):
+                bundle = _app_bundle(members, locale, app, version, repository, license_data)
+                _validate_app_bundle(bundle, members, app, license_data)
+                bundle_name = "coding-agent-skills-%s-%s-v%s.zip" % (app, locale, version)
+                files[bundle_name] = bundle
+                app_records[locale][app] = {"asset": bundle_name, "sha256": _sha256(bundle), "bytes": len(bundle)}
             archive = _zip_bytes(members)
             asset = "coding-agent-docs-template-%s-v%s.zip" % (locale, version)
             files[asset] = archive
@@ -292,6 +456,7 @@ def build_release_artifacts(
         "source_commit": source_commit,
         "repository": repository,
         "locales": locale_records,
+        "app_bundles": app_records,
         "installer": {
             "asset": "installer.py",
             "sha256": _sha256(installer_data),

@@ -33,7 +33,8 @@
 
 ## In Progress
 
-- [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. branch `claude/t102-skill-references`. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. 공개는 다음 release입니다.
+- [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). MR !44입니다. Claude 앱 등록 시험과 release 공개가 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
+- [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. 공개는 다음 release입니다.
 
 ## Next
 
@@ -55,7 +56,6 @@
 
 | 순서 | PR 단위 | 작업 | 선행조건·통합 경계 |
 | --- | --- | --- | --- |
-| 53 | T-099 skill 앱 등록용 패키지 release(후순위) | 2026-12-09 사용자 입력. ChatGPT 앱은 `tmp/codex-plugins-ko/`의 형식(`.codex-plugin/plugin.json`, 범용 `plugin.json`, LICENSE, 아이콘, skill 폴더)이 필요하고 등록을 확인했습니다. Claude 앱은 아카이브에 `.claude-plugin/plugin.json` 또는 최상위 `SKILL.md`가 있어야 하고, zip 하나에 `SKILL.md`가 여럿 있으면 하나만 읽는 것으로 보입니다(사용자 확인). 그래서 skill 폴더를 묶은 zip 하나를 내고, 사용자가 풀어서 원하는 skill을 하나씩 등록하도록 안내합니다. Grok Build는 하위 agent 조사(2026-12-09, 미검증)로는 zip 업로드가 문서에 없고, 공개 marketplace(공개 Git 저장소를 제출해 수동 리뷰)나 팀 marketplace(Teams·Enterprise, 저장소 import)로 등록하며, Agent Plugins 표준(root `plugin.json`, `skills/<name>/SKILL.md`)이나 `.cursor-plugin/plugin.json` 형식을 받습니다. `tmp/`의 범용 `plugin.json`이 같은 표준 schema를 씁니다. OMP는 웹 서비스가 없어 제외합니다 | release 형식 변경(manifest schema, packager, `SHA256SUMS`, 두 OS의 candidate·published 검증)이라 설계를 먼저 합니다 |
 | 54 | T-100 installer `--harness` 하네스 선택(후순위, 설계만) | 2026-12-09 사용자 제안. `install`·`adopt`에 `--harness all\|claude\|codex\|grok\|omp`(`all` 외에는 쉼표로 여러 개)를 두고 해당 하네스 관련 파일만 설치합니다. Cursor 값은 `grok`이고, 한국어 문서에서는 harness를 '하네스'로 씁니다 | `--skills`와 축을 나눔(도구 선택과 프로젝트 skill 여부), `claude`만 고를 때 `.agents` 원본이 없어지는 검사기 규칙(D-034), 업그레이드 때 같은 값을 다시 주는 것, adoption plan의 `excluded` 이유 |
 
 ## Cancelled
