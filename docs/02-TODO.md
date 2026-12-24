@@ -8,14 +8,14 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-09 (KST)
+- **Last reviewed:** 2026-12-24 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [MAINTAINER §5](./MAINTAINER.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
 ## Current Milestone
 
 - **Name:** 없음
-- **Status:** `v6.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-089, T-091~T-094, T-095)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
+- **Status:** `v6.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-089, T-091~T-094, T-095)이 끝났습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. `v6.0.0` 뒤의 미공개 payload 변경은 T-097(D-040), T-098, T-103~T-106(D-043)이며 다음 release에서 공개합니다. 다음 마일스톤은 사용자와 정합니다.
 
 ## 운영 규칙
 
@@ -33,8 +33,7 @@
 
 ## In Progress
 
-- [ ] **T-098 Grok Build(옛 Cursor) 사실 갱신** — 2026-12-09 사용자 결정("갱신하자", "별도로 진행"). Cursor 문서는 `docs.grok.com`의 Grok Build 문서로 바뀌었습니다(rules·hooks·bugbot·skills 문서 308 리다이렉트, 2026-12-09 확인). 하위 agent가 payload의 Cursor 언급을 공식 문서와 하나씩 대조했고, 영향이 큰 세 주장은 받은 문서 원문으로 다시 확인했습니다. en·ko `TEMPLATE_GUIDE.md`(skill 트리 주석, Bugbot 복사 단계·표, 지침 파일, CODEOWNERS에 `.grok/`, Bugbot 설명, skill 경로, 명시 호출 키, `argument-hint`), `DOCS_GUIDE.md` 지도, `tools/BUGBOT.md`, root `README.md`·`README.ko.md`·`AGENTS.md`·PROJECT 목적을 고쳤습니다. 바뀐 사실: Bugbot은 PR 리뷰에서 `.cursor/BUGBOT.md`가 링크한 `.md`·`.mdc`도 읽음(템플릿은 링크 없이 복제를 유지), Terminal UI(`grok`)는 프로젝트 `.agents/skills/`를 읽지 않음, Grok Build는 호환용으로 `.claude/skills/`도 읽음, Terminal UI는 `argument-hint`를 씀. `.cursor/` 경로는 모두 유효해 바꾸지 않았고, `DESIGN.md`(D-033 hash 고정)는 고칠 곳이 없었습니다. "옛 Cursor"라는 표기는 리다이렉트에서 추론한 것이며 공식 개명 문구는 찾지 못했습니다. branch `claude/t098-grok-build`(MR !42 head 위, target `main`). 공개는 다음 release입니다.
-- [ ] **T-097 응답 언어 규칙 확장** — D-040, [변경 문서](./changes/2026-12-09-response-language/01-CHANGE.md) R-001. 2026-12-09 사용자 결정입니다. en·ko payload와 root `AGENTS.md`의 Communication 첫 항목에 적용 범위(다른 언어의 tool 출력·코드·인용 문서, 여러 번의 요약 뒤)와 요약문의 언어를 더했습니다. GitLab MR !42(Linux·Windows CI 성공, prview 의견 0건·부분 결과)는 2026-12-09 `main` `ab70009`로 merge했습니다. 남은 일: GitHub `main` fast-forward. 도구별 복사용 양식(R-002~R-005)은 고려 단계로 보류하고, 사용자 개인 설정 시험 결과를 본 뒤 다시 정합니다. 공개는 다음 release입니다.
+- [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. branch `claude/t102-skill-references`. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. 공개는 다음 release입니다.
 
 ## Next
 
@@ -73,6 +72,10 @@
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-103~T-107 검사기 범위 확장** — D-043, [변경 문서](./changes/2026-12-13-checker-scope/01-CHANGE.md). 배포 문서 검사기의 절 참조·inline destination·HTML 주석·블록 구조 판정과 maintainer 검사기의 인용 블록·locale 범위를 고쳤습니다. 목록 marker 규칙(R-010의 일부)은 구현하지 않았고 사용자 확인을 기다립니다. 통합: T-103 !46, T-104 !47, T-105 !48, T-107 !49, T-106 !50. T-103~T-106의 공개는 다음 release이고 T-107은 release가 필요 없습니다.
+- [x] **T-101 release 검증 공백 두 건(B-1·B-2)** — `scripts/verify_release.py`의 candidate 검증이 prerelease로 표시된 draft를 거부하고, 공백 검사(`git diff --check`)를 commit 전체에 적용합니다. 통합: MR !45. release가 필요 없습니다.
+- [x] **T-098 Grok Build(옛 Cursor) 사실 갱신** — Cursor 문서가 `docs.grok.com`의 Grok Build 문서로 바뀐 것(2026-12-09 확인)에 맞춰 en·ko `TEMPLATE_GUIDE.md`·`DOCS_GUIDE.md`·`tools/BUGBOT.md`와 root README·`AGENTS.md`·PROJECT의 Cursor 서술을 고쳤습니다. 이름 외에 Bugbot의 링크 읽기, Terminal UI(`grok`)의 skill 경로, `argument-hint`, 호환용 `.claude/skills/` 읽기를 반영했고 `.cursor/` 경로와 `DESIGN.md`는 그대로 뒀습니다. GitLab MR !43은 리뷰 라운드 1라운드(prview 승인 0건, 부분 결과)로 통과해 2026-12-09 `main` `468f608`로 merge했고, 같은 날 GitHub `main`을 그 commit으로 fast-forward해 두 `main`이 같음을 확인했습니다. 공개는 다음 release입니다.
+- [x] **T-097 응답 언어 규칙 확장** — D-040, [변경 문서](./changes/2026-12-09-response-language/01-CHANGE.md) R-001. en·ko payload와 root `AGENTS.md`의 Communication 첫 항목에 적용 범위(다른 언어의 tool 출력·코드·인용 문서, 여러 번의 요약 뒤)와 요약문의 언어를 더했습니다. 도구별 양식(R-002~R-005)은 보류이며 사용자 개인 설정(Claude Code·Codex의 매 턴 hook) 시험 결과를 본 뒤 다시 정합니다. GitLab MR !42는 2026-12-09 `main` `ab70009`로 merge했고, GitHub `main`은 같은 날 MR !43의 `468f608`까지 fast-forward해 이 commit을 포함합니다. 공개는 다음 release입니다.
 - [x] **T-096 root 자기 적용(`--skills none`)** — D-039, [변경 문서](./changes/2026-12-09-root-self-adoption/01-CHANGE.md) R-001~R-007. root가 ko locale을 `--skills none`으로 적용하고 root skill 사본과 도구 전용 파일을 지웠으며, 무인자 `scripts/check-docs.py`가 root `docs/template/`과 ko source를 대조합니다. GitLab MR !41(prview 승인, Linux·Windows CI 성공)은 2026-12-09 `main` `c496cf4`로 merge했고, 같은 날 GitHub `main`을 그 commit으로 fast-forward해 두 `main`이 같음을 확인했습니다.
 - [x] **T-095 `v6.0.0` release** — 준비는 MR !39(merge `9aca2c4`)로 통합됐고, 판 번호 `v6.0.0`(major)은 사용자가 "전부 승인."으로 정했습니다. 2026-12-08(KST 15:44) 사용자가 exact source `9aca2c4`에 annotated tag를 만들고 draft를 immutable Latest로 공개했습니다. candidate(`--base-version 5.0.0`)와 로컬 clean clone, Buildkite Linux Build #301·Windows Build #320의 published 검증(`--base-version 5.0.0`)이 모두 통과했습니다. 준비에서 T-090(skill 사본 검사 설명)도 고쳤습니다. 공개 기록에서 root README의 「3. 템플릿 적용」에 installer 옵션 표를 더하고, 도구 파일이 기본 설치에 없다는 것을 반영했습니다. 통합: 이 변경의 MR.
 - [x] **T-093 `LICENSE` 검사와 도구 파일 양식(B-2)** — D-037, [변경 문서](./changes/2026-12-07-design-gate-followup-and-long-term-design/01-CHANGE.md) R-016~R-020, R-024. 배포 `check-docs.py`가 루트 `LICENSE`가 템플릿 고지 그대로면 경고하고 저장소 루트나 `docs/` 바로 아래에 다른 라이선스 파일이 함께 있으면 실패하게 했고(GitLab MR !36, `main` `a105f47`), en·ko `.cursor/BUGBOT.md`·`.omp/WATCHDOG.md`를 `docs/template/tools/`의 `copy` 양식으로 옮겨 `decide` 정책 경로를 `LICENSE`만 남겼습니다(MR !37, `main` `d887d0d`). T-092 MR의 인계 두 건도 고쳤고, MIT 고지 보존과 도구 파일의 업그레이드 안내는 사용자가 고른 (a)를 따랐습니다. GitHub `main`은 두 MR 모두 non-force fast-forward했습니다. 공개는 다음 release입니다.

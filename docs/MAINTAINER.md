@@ -10,7 +10,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-09
+- **Last reviewed:** 2026-12-24
 - **Review cadence:** source·artifact 경계, 배포 계약 또는 maintainer 문서 체계 변경 시
 
 ## 1. Source와 artifact 구조
@@ -119,8 +119,8 @@ placeholder를 확인합니다. 검색 선언·rg/grep 명령의 정본은
 해당 locale의 Bash·동일 shell 실행 순서를 따릅니다. DOCS_GUIDE는 지울 수 없는
 문서라 TEMPLATE_GUIDE를 지운 적용 저장소에도 선언과 명령이 남습니다.
 source locale 검사는 이 선언·참조·sentinel과 root 안내의 정본 위임을 확인합니다.
-이 절의 코드 블록에는 위 세 source 검사 명령과 `#` 주석만 둘 수 있고, 코드 블록
-밖에도 locale 검색식에 걸리는 어휘를 옮겨 적지 않습니다. 검색 도구와 관계없이
+이 절의 코드 블록에는 위 세 source 검사 명령과 `#` 주석만 둘 수 있고(인용 블록 안의
+코드 블록도 같습니다), 코드 블록 밖에도 locale 검색식에 걸리는 어휘를 옮겨 적지 않습니다. 검색 도구와 관계없이
 적용됩니다.
 locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 변경 양식의
 설명·복사용 placeholder는 걸리지 않고, 프로젝트 기록 `docs/TEMPLATE_RECORD.md`의
@@ -182,7 +182,9 @@ release candidate는 clean exact source commit에서 package하고 tag·manifest
 asset provenance를 대조한 뒤, draft와 byte가 같은 asset을 loopback release
 root로 제공해 공개 전에 latest·exact 설치, export와 adopt를 확인합니다.
 `--base-version`에 직전 release를 주면 그 공개 asset도 같은 root로 제공해
-base-aware adopt까지 확인합니다. 공개 후에는 published verifier로 immutable
+base-aware adopt까지 확인합니다. candidate는 draft가 prerelease로 표시되지 않았는지도
+확인하고, source gate의 `git diff --check`는 commit 전체를 빈 tree와 비교합니다
+(T-101). 공개 후에는 published verifier로 immutable
 asset, latest·exact 설치, export와 지원 locale 경로를 확인합니다. published
 검증은 Linux와 native Windows에서 모두 실행하며, 둘 다 Buildkite
 `coding-agent-docs-template-linux-ci`·`coding-agent-docs-template-windows-ci`의

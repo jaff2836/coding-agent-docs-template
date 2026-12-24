@@ -88,7 +88,7 @@ class LocaleFixtureTests(unittest.TestCase):
     def test_skill_entry_rejects_more_than_7500_utf8_bytes(self) -> None:
         for adapter in (".agents", ".claude"):
             path = self.path("locales/en/%s/skills/change-design/SKILL.md" % adapter)
-            path.write_text(path.read_text(encoding="utf-8") + "\n" + "a" * 7501 + "\n", encoding="utf-8")
+            path.write_text(path.read_text(encoding="utf-8") + "\n" + "a" * 7501 + "\n", encoding="utf-8", newline="\n")
         self.assert_error("SKILL.md exceeds 7500 bytes")
 
     def test_skill_entry_byte_limit_accepts_7500_and_rejects_multibyte_overflow(self) -> None:
@@ -98,13 +98,13 @@ class LocaleFixtureTests(unittest.TestCase):
         exact = original + "x" * (7500 - len(original.encode("utf-8")))
         self.assertEqual(len(exact.encode("utf-8")), 7500)
         for path in paths:
-            path.write_text(exact, encoding="utf-8")
+            path.write_text(exact, encoding="utf-8", newline="\n")
         self.assertFalse(any("SKILL.md exceeds 7500 bytes" in error for error in self.errors()))
         for path in paths:
-            path.write_text(exact + "x", encoding="utf-8")
+            path.write_text(exact + "x", encoding="utf-8", newline="\n")
         self.assert_error("SKILL.md exceeds 7500 bytes (7501)")
         for path in paths:
-            path.write_text(exact + "가", encoding="utf-8")
+            path.write_text(exact + "가", encoding="utf-8", newline="\n")
         self.assert_error("SKILL.md exceeds 7500 bytes (7503)")
 
     def test_fallback_references_are_in_inventory_and_match(self) -> None:
@@ -116,41 +116,68 @@ class LocaleFixtureTests(unittest.TestCase):
                 self.assertIn(left, manifest["artifact"]["localized_paths"])
                 self.assertIn(right, manifest["artifact"]["localized_paths"])
                 target = self.path("locales/en/" + right)
-                target.write_text(target.read_text(encoding="utf-8") + "drift\n", encoding="utf-8")
+                target.write_text(target.read_text(encoding="utf-8") + "drift\n", encoding="utf-8", newline="\n")
                 self.assert_error("skill reference pair differs for %s" % skill)
 
     def test_reference_link_must_name_the_bundled_file(self) -> None:
         for adapter in (".agents", ".claude"):
             path = self.path("locales/en/%s/skills/pr-review/SKILL.md" % adapter)
             content = path.read_text(encoding="utf-8")
-            path.write_text(content.replace("references/review-method.md", "../review-method.md"), encoding="utf-8")
-        self.assert_error("missing reference link: review-method.md")
+            path.write_text(content.replace("references/review-method.md", "../review-method.md"), encoding="utf-8", newline="\n")
+        self.assert_error("missing reference link: references/review-method.md")
 
     def test_extra_reference_link_cannot_escape_skill(self) -> None:
         for adapter in (".agents", ".claude"):
             path = self.path("locales/en/%s/skills/pr-review/SKILL.md" % adapter)
-            path.write_text(path.read_text(encoding="utf-8") + "\n[extra](../outside.md)\n", encoding="utf-8")
-        self.assert_error("unexpected skill reference link: ../outside.md")
+            path.write_text(path.read_text(encoding="utf-8") + "\n[extra](../outside.md)\n", encoding="utf-8", newline="\n")
+        self.assert_error("links outside its bundled skill files: ../outside.md")
 
     def test_shared_section_in_reference_cannot_drift(self) -> None:
         for adapter in (".agents", ".claude"):
             path = self.path("locales/en/%s/skills/refactor/references/analysis.md" % adapter)
             content = path.read_text(encoding="utf-8")
             self.assertIn("<!-- template-skill-shared:baseline-checks -->", content)
-            path.write_text(content.replace("<!-- template-skill-shared:baseline-checks -->", "<!-- template-skill-shared:baseline-checks -->\n\nChanged rule."), encoding="utf-8")
+            path.write_text(content.replace("<!-- template-skill-shared:baseline-checks -->", "<!-- template-skill-shared:baseline-checks -->\n\nChanged rule."), encoding="utf-8", newline="\n")
         self.assert_error("shared skill section baseline-checks differs")
 
     def test_reference_document_cannot_link_outside_its_skill(self) -> None:
         for adapter in (".agents", ".claude"):
             path = self.path("locales/en/%s/skills/pr-review/references/review-method.md" % adapter)
-            path.write_text(path.read_text(encoding="utf-8") + "\n[escape](../../outside.md)\n", encoding="utf-8")
-        self.assert_error("reference link escapes skill directory: ../../outside.md")
+            path.write_text(path.read_text(encoding="utf-8") + "\n[escape](../../outside.md)\n", encoding="utf-8", newline="\n")
+        self.assert_error("links outside its bundled skill files: ../../outside.md")
 
     def test_skill_reference_link_cannot_be_absolute(self) -> None:
         for adapter in (".agents", ".claude"):
             path = self.path("locales/en/%s/skills/pr-review/SKILL.md" % adapter)
-            path.write_text(path.read_text(encoding="utf-8") + "\n[escape](/tmp/outside.md)\n", encoding="utf-8")
-        self.assert_error("absolute skill reference link: /tmp/outside.md")
+            path.write_text(path.read_text(encoding="utf-8") + "\n[escape](/tmp/outside.md)\n", encoding="utf-8", newline="\n")
+        self.assert_error("absolute skill link: /tmp/outside.md")
+
+    def test_skill_link_boundary_covers_other_markdown_link_forms(self) -> None:
+        path = self.path("locales/en/.agents/skills/pr-review/references/review-method.md")
+        original = path.read_text(encoding="utf-8")
+        for link, needle in (
+            ("[x][out]\n\n[out]: ../../outside.md", "bundled skill files: ../../outside.md"),
+            ("[x](<../../outside.md>)", "bundled skill files: ../../outside.md"),
+            ("[x](%2e%2e/%2e%2e/outside.md)", "bundled skill files: %2e%2e/%2e%2e/outside.md"),
+            ("[x][out]\n\n[out]: C:/outside.md", "absolute skill link: C:/outside.md"),
+        ):
+            with self.subTest(link=link):
+                path.write_text(original + "\n" + link + "\n", encoding="utf-8", newline="\n")
+                self.assert_error(needle)
+        path.write_text(
+            original + "\n`[x](../../outside.md)` [y](https://example.com/a.md) [z](#top)\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        self.assertFalse(any("skill link:" in e or "bundled skill files" in e for e in self.errors()))
+
+    def test_artifact_checker_reference_pairs_match_the_inventory(self) -> None:
+        paths = [
+            path for path in self.load_manifest()["artifact"]["localized_paths"]
+            if "/skills/" in path and "/references/" in path
+        ]
+        pairs = CHECK_LOCALES._artifact_doc_checker().skill_reference_pairs()
+        self.assertEqual(sorted(path for pair in pairs for path in pair), sorted(paths))
 
     def search_pattern(self, tag: str) -> str:
         text = self.path("locales/%s/docs/template/DOCS_GUIDE.md" % tag).read_text(encoding="utf-8")
@@ -420,6 +447,66 @@ class LocaleFixtureTests(unittest.TestCase):
                 self.assert_error("maintainer guide must not define an independent placeholder search")
         path.write_text(original + "\nrg 또는 grep의 정본은 locale 가이드입니다.\n", encoding="utf-8", newline="\n")
         self.assertEqual(self.errors(), [])
+
+    def test_root_guide_cannot_hide_a_search_in_a_blockquote_fence(self) -> None:
+        # Blockquote markers hid the fence from the code check while the
+        # vocabulary check already skipped the lines as code.
+        path = self.path("docs/MAINTAINER.md")
+        original = path.read_text(encoding="utf-8")
+        for snippet in (
+            "> ```sh\n> rg 'YYYY-MM-DD|Customize for the project' .\n> ```\n",
+            "> ```bash\n> template_placeholder_pattern='YYYY-MM-DD'\n> ```\n",
+            "> > ```sh\n> > grep -rnE 'YYYY-MM-DD' .\n> > ```\n",
+            "> ```sh\n> rg 'YYYY-MM-DD' .\n\nQuote ended without closing the fence.\n",
+        ):
+            with self.subTest(snippet=snippet):
+                path.write_text(original.replace("## 4. ", snippet + "\n## 4. ", 1),
+                                encoding="utf-8", newline="\n")
+                self.assert_error("maintainer guide must not define an independent placeholder search")
+        allowed = "> ```sh\n> python3 scripts/check-docs.py\n> ```\n"
+        path.write_text(original.replace("## 4. ", allowed + "\n## 4. ", 1),
+                        encoding="utf-8", newline="\n")
+        self.assertEqual(self.errors(), [])
+
+    def test_fenced_code_blocks_follow_blockquote_depth(self) -> None:
+        blocks = CHECK_LOCALES._fenced_code_blocks(
+            "```sh\na\n```\n> ```bash\n> b\n> ```\n> > ```\n> > c\n> d\n"
+        )
+        # The deeper fence ends when the quote gets shallower, before `> d`.
+        self.assertEqual(blocks, [("sh", "a"), ("bash", "b"), ("", "c")])
+
+    def add_third_locale(self) -> None:
+        shutil.copytree(self.path("locales/en"), self.path("locales/ja"))
+        manifest = self.load_manifest()
+        manifest["locales"]["ja"] = dict(
+            manifest["locales"]["en"], status="experimental", source_root="locales/ja"
+        )
+        self.write_manifest(manifest)
+
+    def test_a_manifest_locale_without_registered_sentinels_is_reported(self) -> None:
+        self.add_third_locale()
+        self.assert_error("locale ja has no placeholder search sentinels registered")
+
+    def test_a_registered_third_locale_is_checked_like_en_and_ko(self) -> None:
+        self.add_third_locale()
+        sentinels = dict(CHECK_LOCALES.PLACEHOLDER_SEARCH_SENTINELS)
+        sentinels["ja"] = sentinels["en"]
+        with mock.patch.object(CHECK_LOCALES, "PLACEHOLDER_SEARCH_SENTINELS", sentinels):
+            errors = self.errors()
+            self.assertFalse(
+                any("no placeholder search sentinels registered" in error for error in errors)
+            )
+            # The root guide must delegate to the new locale's guide as well.
+            self.assert_error("maintainer search section must delegate to ../locales/ja/", errors)
+            guide = self.path("locales/ja/docs/template/DOCS_GUIDE.md")
+            text = guide.read_text(encoding="utf-8")
+            declaration = next(
+                line for line in text.splitlines() if "template_placeholder_pattern=" in line
+            )
+            guide.write_text(text.replace(declaration, "", 1), encoding="utf-8", newline="\n")
+            self.assert_error(
+                "ja:docs/template/DOCS_GUIDE.md must declare template_placeholder_pattern"
+            )
 
     def test_root_search_gate_does_not_skip_a_missing_or_non_file_guide(self) -> None:
         path = self.path("docs/MAINTAINER.md")
@@ -1089,7 +1176,7 @@ class LocaleFixtureTests(unittest.TestCase):
                 original = paths[0].read_text(encoding="utf-8")
                 self.assertEqual(original.count(old), 1)
                 for path in paths:
-                    path.write_text(original.replace(old, new), encoding="utf-8")
+                    path.write_text(original.replace(old, new), encoding="utf-8", newline="\n")
                 errors = self.errors()
                 self.assert_error(
                     "en shared skill section %s differs: bugfix != %s"
@@ -1100,7 +1187,7 @@ class LocaleFixtureTests(unittest.TestCase):
                     any("skill pair differs" in error for error in errors), errors
                 )
                 for path in paths:
-                    path.write_text(original, encoding="utf-8")
+                    path.write_text(original, encoding="utf-8", newline="\n")
         self.assertEqual(self.errors(), [])
 
     def test_shared_skill_section_marker_must_be_registered_and_placed(self) -> None:
@@ -1413,6 +1500,7 @@ class LocaleFixtureTests(unittest.TestCase):
                     self.path(relative).write_text(
                         originals[relative].replace("§1", replacement, 1),
                         encoding="utf-8",
+                        newline="\n",
                     )
                 self.assert_error("missing skill token(s): §1")
         self.assertTrue(CHECK_LOCALES._contains_observable_token("§1은 범위", "§1"))
@@ -1421,7 +1509,7 @@ class LocaleFixtureTests(unittest.TestCase):
         for relative in relatives:
             self.path(relative).write_text(
                 originals[relative].replace("docs/template/DESIGN.md", "docs/template/OTHER.md")
-                + "\n```\ndocs/template/DESIGN.md\n```\n", encoding="utf-8"
+                + "\n```\ndocs/template/DESIGN.md\n```\n", encoding="utf-8", newline="\n"
             )
         self.assert_error("is missing canonical project path")
 

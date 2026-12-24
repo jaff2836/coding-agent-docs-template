@@ -3,6 +3,9 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import os
+import re
+import subprocess
 import tempfile
 import time
 import unittest
@@ -103,7 +106,34 @@ class CheckDocsTests(unittest.TestCase):
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_skill_copies(errors, [])
-            self.assertTrue(any("escapes skill directory" in error for error in errors), errors)
+            self.assertTrue(any("symlink or junction" in error for error in errors), errors)
+
+    def test_reference_folder_cannot_be_a_junction_to_the_other_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, ".claude/skills/change-design/SKILL.md", "# Design\n")
+            source = root / ".agents/skills/change-design/references"
+            link = root / ".claude/skills/change-design/references"
+            if os.name == "nt":
+                subprocess.run(
+                    ["cmd", "/c", "mklink", "/J", str(link), str(source)],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                )
+            else:
+                self.symlink_or_skip(link, source, target_is_directory=True)
+            errors = []
+            # A junction is not a symlink, so the check must not rely on is_symlink.
+            with patch.object(CHECK_DOCS, "ROOT", root), patch.object(
+                Path, "is_symlink", return_value=False
+            ):
+                CHECK_DOCS.check_skill_copies(errors, [])
+            self.assertIn(
+                "Skill reference must not be reached through a symlink or junction: "
+                ".claude/skills/change-design/references/fallback.md",
+                errors,
+            )
 
     def test_installed_copy_cannot_omit_its_reference(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -950,9 +980,11 @@ Translated guidance
             self.assertNotIn("LAZY.md", report)
 
     def test_backticks_inside_comments_do_not_pair_with_code_spans(self) -> None:
+        # Inline comments: the second one stays open across the paragraph's
+        # lines, and none of the backticks inside them pairs with another.
         text = (
-            "<!-- ` --> <!-- `\n"
-            "## 9. Commented decoy\n"
+            "x <!-- ` --> y <!-- `\n"
+            "cont `\n"
             "-->\n"
             "## 1. Visible heading\n"
         )
@@ -962,24 +994,57 @@ Translated guidance
         )
         self.assertEqual(
             CHECK_DOCS.markdown_searchable_text(text),
-            " " * 17 + "\n" + " " * 21 + "\n" + " " * 3 + "\n"
+            "x " + " " * 10 + " y " + " " * 6 + "\n" + " " * 6 + "\n" + " " * 3 + "\n"
             + "## 1. Visible heading\n",
         )
 
-        code_span_across_lines = "`code\n<!-- still code`\n## 1. Visible\n"
+        # A code span that crosses lines hides an opener that does not start a
+        # line; one that starts a line is an HTML block, which ends the paragraph.
+        code_span_across_lines = "`code\ny <!-- still code`\n## 1. Visible\n"
         self.assertEqual(
             CHECK_DOCS.markdown_line_context(code_span_across_lines),
             ((True, True), (True, True), (True, True)),
         )
 
+    def test_line_context_and_masking_agree_on_a_comment_in_a_list_item(self) -> None:
+        # A lazy underline does not end the item's paragraph, so the comment goes
+        # on to `-->`; an underline at the content column ends it first. Both scans
+        # must decide alike, or filters that read the line context see marker
+        # and heading lines that the masked text hides.
+        text = "- a <!-- c\n--\nd -->\n## 1. Visible heading\n"
+        self.assertEqual(
+            CHECK_DOCS.markdown_line_context(text),
+            ((True, True), (True, False), (True, False), (True, True)),
+        )
+        self.assertEqual(
+            CHECK_DOCS.markdown_line_context("- a <!-- c\n  --\nd -->\n"),
+            ((True, True),) * 3,
+        )
+        for source in (
+            "- a <!-- c\n--\nd -->\n",
+            "- a <!-- c\n  --\nd -->\n",
+            "- a <!-- c\n=\nd -->\n",
+            "1. a <!-- c\n  --\nd -->\n",
+            "1. a <!-- c\n   --\nd -->\n",
+            "> - a <!-- c\n> --\n> d -->\n",
+            "> - a <!-- c\n>   --\n> d -->\n",
+            "a <!-- c\n--\nd -->\n",
+        ):
+            with self.subTest(source=source):
+                contexts = CHECK_DOCS.markdown_line_context(source)
+                masked = CHECK_DOCS.markdown_searchable_text(source).splitlines()
+                for original, context, line in zip(source.splitlines(), contexts, masked):
+                    if not context[1] and original.strip():
+                        self.assertFalse(line.strip(), original)
+
     def test_comment_opener_search_masks_each_code_span_once(self) -> None:
         lines = 200
-        text = "<!-- `note` --> `code` prose\n" * lines
+        text = "x <!-- `note` --> `code` prose\n" * lines
         with patch.object(
             CHECK_DOCS, "mask_text_range", wraps=CHECK_DOCS.mask_text_range
         ) as mask_text_range:
             searchable = CHECK_DOCS.markdown_searchable_text(text)
-        self.assertEqual(searchable, (" " * 15 + " `code` prose\n") * lines)
+        self.assertEqual(searchable, ("x " + " " * 15 + " `code` prose\n") * lines)
         # Comments are masked once each; code spans are paired, not re-masked.
         self.assertLessEqual(mask_text_range.call_count, 2 * lines)
 
@@ -1505,6 +1570,103 @@ Translated guidance
             self.assertTrue(errors)
             self.assertIn("§1.2.99", "\n".join(errors))
 
+    def section_errors(self, source: str, target: str = "# Target\n## 1. One\n## 2. Two\n"):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/TARGET.md", target)
+            write(root, "docs/SOURCE.md", source)
+            errors, notes = [], []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_section_refs(errors, notes)
+            return "\n".join(errors), "\n".join(notes)
+
+    def test_every_section_in_a_joined_reference_is_checked(self) -> None:
+        # The first number was always checked; later ones were skipped or cut short.
+        for joined in (
+            "§1·§99", "§1 and §99", "§1, §99", "§1, §2, and §99", "§1–§99",
+            "§1-§99", "§1 to §99", "§1·§2·§99",
+        ):
+            with self.subTest(joined=joined):
+                errors, _ = self.section_errors("[t](./TARGET.md) %s\n" % joined)
+                self.assertIn("TARGET.md §99 (section does not exist", errors)
+        errors, _ = self.section_errors(
+            "[t](./TARGET.md) §1·§2.1.7\n", "# T\n## 1. One\n## 2.1 Sub\n"
+        )
+        self.assertIn("§2.1.7", errors)
+
+    def test_joined_section_reference_with_valid_sections_passes_and_counts_each(self) -> None:
+        errors, notes = self.section_errors(
+            "[t](./TARGET.md) §1·§2, `TARGET.md` §1 and §2, TARGET.md §1–§2\n"
+        )
+        self.assertEqual(errors, "")
+        self.assertIn("checked 6", notes)
+
+    def test_section_connectors_do_not_swallow_prose(self) -> None:
+        # A connector continues a reference only when the next item has its own `§`.
+        errors, notes = self.section_errors(
+            "[t](./TARGET.md) §1 and the rest, §1, then 99, §2 to the end, §1-based, §2 or §99\n"
+        )
+        self.assertEqual(errors, "")
+        self.assertIn("checked 1", notes)
+
+    def test_connector_spacing_follows_the_documented_forms(self) -> None:
+        # `and`/`to`: one space each side; a comma: one space after, none before;
+        # `·` and a dash: at most one space each side.
+        for joined in ("§1, §99", "§1 and §99", "§1 to §99", "§1 · §99", "§1 – §99", "§1·§99"):
+            with self.subTest(joined=joined):
+                errors, _ = self.section_errors("[t](./TARGET.md) %s\n" % joined)
+                self.assertIn("§99 (section does not exist", errors)
+        for joined in ("§1 , §99", "§1,  §99", "§1  and §99", "§1 and  §99"):
+            with self.subTest(joined=joined):
+                errors, _ = self.section_errors("[t](./TARGET.md) %s\n" % joined)
+                self.assertEqual(errors, "")
+
+    def test_path_in_a_longer_code_span_is_not_a_section_reference(self) -> None:
+        # Only a code span that is exactly the path counts; example text that
+        # quotes one inside a longer span does not.
+        for source in (
+            "`` example `TARGET.md` §1 and §99 ``\n",
+            "```md\n`TARGET.md` §99\n```\n",
+            "`` `TARGET.md` §99 ``\n",
+        ):
+            with self.subTest(source=source):
+                errors, _ = self.section_errors(source)
+                self.assertEqual(errors, "")
+        errors, _ = self.section_errors("see `TARGET.md` §1 and §99\n")
+        self.assertIn("§99 (section does not exist", errors)
+
+    def test_path_in_a_code_span_with_several_backticks_is_a_reference(self) -> None:
+        # A code span that is exactly the path counts whatever its delimiter
+        # length; delimiters of different lengths do not make a span.
+        for source in (
+            "``TARGET.md`` §99\n",
+            "see ```TARGET.md``` §1 and §99\n",
+        ):
+            with self.subTest(source=source):
+                errors, _ = self.section_errors(source)
+                self.assertIn("§99 (section does not exist", errors)
+        errors, _ = self.section_errors("``TARGET.md` §99\n")
+        self.assertEqual(errors, "")
+
+    def test_joined_section_reference_stops_before_the_next_reference(self) -> None:
+        # Masked inline code is blank, so a connector must not reach over it:
+        # `OTHER.md` §9 belongs to OTHER.md, not to TARGET.md.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/TARGET.md", "# T\n## 1. One\n")
+            write(root, "docs/OTHER.md", "# O\n## 9. Nine\n")
+            for source in (
+                "[t](./TARGET.md) §1, `OTHER.md` §9\n",
+                "[t](./TARGET.md) §1 and `OTHER.md` §9\n",
+                "TARGET.md §1, `OTHER.md` §9\n",
+                "TARGET.md §1 <!-- x --> §9\n",
+            ):
+                write(root, "docs/SOURCE.md", source)
+                errors, notes = [], []
+                with patch.object(CHECK_DOCS, "ROOT", root):
+                    CHECK_DOCS.check_section_refs(errors, notes)
+                self.assertEqual(errors, [], source)
+
     def test_missing_explicit_section_path_is_an_error(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1566,6 +1728,260 @@ Translated guidance
             self.assertIn("MISSING-SPLIT.md", report)
             self.assertNotIn("NOT-A-LINK.md", report)
 
+    def test_unbalanced_destination_parenthesis_does_not_hide_later_links(self) -> None:
+        # The failed destination scan used to resume at its stopping point,
+        # which skipped every link and section reference after it.
+        for source, missing in (
+            ("[a](https://en.wikipedia.org/wiki/Foo_(bar\n\nMore [b](./MISSING-B.md).\n",
+             "MISSING-B.md"),
+            ("[a](x([b](./MISSING-C.md)\n", "MISSING-C.md"),
+        ):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write(root, "docs/SOURCE.md", source)
+                errors = []
+                with patch.object(CHECK_DOCS, "ROOT", root):
+                    CHECK_DOCS.check_relative_links(errors, [])
+                self.assertIn(missing, "\n".join(errors))
+
+    def test_destination_with_a_space_inside_parentheses_is_not_a_link(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/SOURCE.md", "[x](a(b c).md)\n")
+            errors, notes = [], []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, notes)
+            self.assertEqual(errors, [])
+            self.assertIn("checked 0 links", "\n".join(notes))
+
+    def test_angle_destination_ends_at_an_unescaped_opening_bracket(self) -> None:
+        # CommonMark: `<...>` holds no unescaped `<`, so `[a](<x<y>)` is not a link.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/SOURCE.md", "[a](<x<y>) [b](<./MISSING-D.md>)\n")
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, [])
+            report = "\n".join(errors)
+        self.assertNotIn("x<y", report)
+        self.assertIn("MISSING-D.md", report)
+
+    def test_unbalanced_destinations_are_scanned_in_linear_time(self) -> None:
+        for text in ("[a](b" * 12000, "[a](<" * 12000):
+            started = time.monotonic()
+            self.assertEqual(CHECK_DOCS.markdown_inline_links(text), [])
+            self.assertLess(time.monotonic() - started, 5)
+
+    def link_report(self, source: str) -> str:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "docs/SOURCE.md", source)
+            errors = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_relative_links(errors, [])
+            return "\n".join(errors)
+
+    def report_names(self, source: str) -> set:
+        return set(re.findall(r"(?:MISSING|HIDDEN)-\w+", self.link_report(source)))
+
+    def test_lazy_continuation_keeps_its_list_item_open(self) -> None:
+        # `lazy` continues the item's paragraph, so the item stays open and the
+        # line after the blank is a paragraph in it, not indented code.
+        self.assertEqual(
+            self.report_names("- item\nlazy\n\n    [x](./MISSING-A.md)\n"),
+            {"MISSING-A"},
+        )
+        # With no lazy line the same line is code.
+        self.assertEqual(
+            self.report_names("- item\n\n\n        [x](./HIDDEN-B.md)\n"), set()
+        )
+
+    def test_an_indented_line_right_after_a_block_end_is_code(self) -> None:
+        # Nothing is left to continue after a fence, an HTML block or a comment.
+        for source in (
+            "```\ncode\n```\n    [x](./HIDDEN-1.md)\n",
+            "~~~\ncode\n~~~\n    [x](./HIDDEN-2.md)\n",
+            "<pre>\nx\n</pre>\n    [x](./HIDDEN-3.md)\n",
+            "<!-- c -->\n    [x](./HIDDEN-4.md)\n",
+            # A container that ends takes its unclosed fence or HTML block with it.
+            "> ```\n> code\n    [x](./HIDDEN-6.md)\n",
+            "> <pre>\n> x\n    [x](./HIDDEN-7.md)\n",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), set())
+        # Paragraph text is continued instead.
+        self.assertEqual(
+            self.report_names("text\n    [x](./MISSING-5.md)\n"), {"MISSING-5"}
+        )
+
+    def test_a_definition_cannot_interrupt_a_paragraph(self) -> None:
+        for source, names in (
+            ("text\n[a]: ./HIDDEN-1.md\n\n[a]\n", set()),
+            ("> text\n[a]: ./HIDDEN-2.md\n\n[a]\n", set()),
+            ("- text\n  [a]: ./HIDDEN-3.md\n", set()),
+            ("text\n\n[a]: ./MISSING-4.md\n", {"MISSING-4"}),
+            ("[a]: ./MISSING-5.md\n[b]: ./MISSING-6.md\n", {"MISSING-5", "MISSING-6"}),
+            # A blockquote start ends the paragraph, so the definition opens one.
+            ("text\n> [a]: ./MISSING-7.md\n", {"MISSING-7"}),
+            ("- [a]: ./MISSING-8.md\n", {"MISSING-8"}),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
+    def test_a_line_masked_to_blank_still_belongs_to_its_paragraph(self) -> None:
+        # Inline code and a comment inside a paragraph are masked to blanks, but
+        # the line is still paragraph text, so a definition after it stays text.
+        # A comment that starts a line is an HTML block, so a definition after it
+        # is a definition.
+        for source, names in (
+            ("Intro\n`TARGET`\n[a]: ./HIDDEN-1.md\n\n[a]\n", set()),
+            ("text `a\nb`\n[a]: ./HIDDEN-2.md\n\n[a]\n", set()),
+            ("text <!--\nc\n-->\n[a]: ./HIDDEN-3.md\n\n[a]\n", set()),
+            ("Intro\n<!-- c -->\n[a]: ./MISSING-4.md\n\n[a]\n", {"MISSING-4"}),
+            ("Intro\n<!-- c\nd -->\n[a]: ./MISSING-5.md\n\n[a]\n", {"MISSING-5"}),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
+    def test_a_lone_tag_line_does_not_open_a_paragraph(self) -> None:
+        # `<b>` alone on a line starts an HTML block, not a paragraph. A container
+        # ends it, and the definition after it is a definition; after paragraph
+        # text the same tag continues the paragraph and the definition stays text.
+        for source, names in (
+            ("> <b>\n[a]: ./MISSING-1.md\n", {"MISSING-1"}),
+            ("- <b>\n[a]: ./MISSING-2.md\n", {"MISSING-2"}),
+            ("<br />\n\n[a]: ./MISSING-3.md\n", {"MISSING-3"}),
+            ("text\n<b>\n[a]: ./HIDDEN-4.md\n", set()),
+            ("<b> text\n[a]: ./HIDDEN-5.md\n", set()),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
+    def test_block_starts_end_the_paragraph_a_code_span_lives_in(self) -> None:
+        # A fence, a heading, an HTML block or a comment that starts a line
+        # closes the paragraph, so a backtick before it never pairs with one after.
+        for source in (
+            "`a\n```\ncode\n```\nb` [x](./MISSING-1.md)\n",
+            "`a\n<div>\n\nb` [x](./MISSING-2.md)\n",
+            "`a\n===\nb [x](./MISSING-3.md)` z\n",
+            "`a\n<!-- c -->\n\nb` [x](./MISSING-4.md)\n",
+            "`a\n--\nb [x](./MISSING-5.md)` z\n",
+            "`a\n-\nb [x](./MISSING-6.md)` z\n",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(
+                    self.report_names(source), {re.search(r"MISSING-\d", source).group()}
+                )
+
+    def test_a_lazy_line_is_not_a_setext_underline(self) -> None:
+        # An underline must sit in its paragraph's own container; without the `>`
+        # it is lazy text. A thematic break still interrupts and ends the quote.
+        for source, names in (
+            ("> `a\n===\nb [x](./HIDDEN-1.md)` z\n", set()),
+            ("> `a\n--\nb [x](./HIDDEN-2.md)` z\n", set()),
+            ("> `a\n---\nb [x](./MISSING-3.md)` z\n", {"MISSING-3"}),
+            ("> `a\n> ===\nb [x](./MISSING-4.md)` z\n", {"MISSING-4"}),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), names)
+
+    def test_an_underline_less_indented_than_its_item_is_a_lazy_line(self) -> None:
+        # Inside a list item an underline belongs to the item only when it is
+        # indented to the item's content column; less is lazy text and ends
+        # nothing, so the code span or comment goes on and hides the link. Markers
+        # nested on one line count as the first marker only.
+        for source in (
+            "- `a\n--\nb [x](./HIDDEN-1.md)` z\n",
+            "- `a\n=\nb [x](./HIDDEN-2.md)` z\n",
+            "- `a\n --\nb [x](./HIDDEN-3.md)` z\n",
+            "1. `a\n  --\nb [x](./HIDDEN-4.md)` z\n",
+            "> - `a\n> --\n> b [x](./HIDDEN-6.md)` z\n",
+            "- a <!-- c [x](./HIDDEN-7.md)\n--\nd -->\n",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), set())
+        # At the content column it is an underline, and a bare `-` starts a
+        # sibling item, so the paragraph ends and the link is read.
+        for source, name in (
+            ("- `a\n  --\nb [x](./MISSING-8.md)` z\n", "MISSING-8"),
+            ("1. `a\n   --\nb [x](./MISSING-9.md)` z\n", "MISSING-9"),
+            ("- - `a\n    --\nb [x](./MISSING-10.md)` z\n", "MISSING-10"),
+            ("- `a\n-\nb [x](./MISSING-11.md)` z\n", "MISSING-11"),
+            ("> - `a\n>   --\n> b [x](./MISSING-12.md)` z\n", "MISSING-12"),
+            ("- a <!-- c [x](./MISSING-13.md)\n  --\nd -->\n", "MISSING-13"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.report_names(source), {name})
+
+    def test_a_comment_that_starts_a_line_ends_an_open_code_span(self) -> None:
+        # `<!--` at the start of a line is an HTML block that interrupts the
+        # paragraph, so it hides the rest of the document when never closed.
+        self.assertEqual(
+            self.report_names("`code\n<!-- still code`\n[x](./HIDDEN-1.md)\n"), set()
+        )
+        self.assertEqual(
+            self.report_names("`code\n<!-- still code`\n-->\n[x](./MISSING-2.md)\n"),
+            {"MISSING-2"},
+        )
+        # Not at the start of a line, a code span still hides the opener.
+        self.assertEqual(
+            self.report_names("x `code\ny <!-- still code`\n[x](./MISSING-3.md)\n"),
+            {"MISSING-3"},
+        )
+
+    def test_unclosed_inline_comment_does_not_hide_the_rest(self) -> None:
+        # `<!--` inside a paragraph is a comment only if `-->` closes it there.
+        for source, missing in (
+            ("Write <!-- to open a comment.\n\n[x](./MISSING-1.md)\n", "MISSING-1.md"),
+            ("Write <!-- open\n# Heading\n\n[x](./MISSING-2.md)\n", "MISSING-2.md"),
+            ("A <!--> B\n\n[x](./MISSING-3.md)\n", "MISSING-3.md"),
+            ("A <!---> B [x](./MISSING-4.md)\n", "MISSING-4.md"),
+        ):
+            with self.subTest(source=source):
+                self.assertIn(missing, self.link_report(source))
+
+    def test_inline_comment_hides_links_until_its_closing_marker(self) -> None:
+        report = self.link_report(
+            "Text <!-- start\n[x](./HIDDEN.md)\nend --> [y](./MISSING-Y.md)\n"
+        )
+        self.assertNotIn("HIDDEN.md", report)
+        self.assertIn("MISSING-Y.md", report)
+
+    def test_comment_block_in_a_container_ends_with_the_container(self) -> None:
+        for source, hidden, missing in (
+            ("> <!-- never closed\n> [h](./HIDDEN-Q.md)\n\n[x](./MISSING-Q.md)\n",
+             "HIDDEN-Q.md", "MISSING-Q.md"),
+            ("- <!-- never closed\n  [h](./HIDDEN-L.md)\n\n[x](./MISSING-L.md)\n",
+             "HIDDEN-L.md", "MISSING-L.md"),
+            ("<!--\n[h](./HIDDEN-B.md)\n\n[h2](./HIDDEN-B2.md)\n-->\n[x](./MISSING-B.md)\n",
+             "HIDDEN-B", "MISSING-B.md"),
+        ):
+            with self.subTest(source=source):
+                report = self.link_report(source)
+                self.assertNotIn(hidden, report)
+                self.assertIn(missing, report)
+
+    def test_unclosed_comment_openers_are_scanned_in_linear_time(self) -> None:
+        # Every opener finds the same closer past the paragraph's end; the
+        # paragraph is walked once, not once per opener.
+        text = "text <!--\n" * 12000 + "\n-->\n"
+        started = time.monotonic()
+        searchable = CHECK_DOCS.markdown_searchable_text(text)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(searchable, text)
+
+    def test_a_line_that_starts_with_a_comment_is_one_html_block(self) -> None:
+        # The line holding `-->` belongs to the block, so nothing after it is a link.
+        report = self.link_report(
+            "<!-- c --> [l](./HIDDEN-1.md)\n\n"
+            "> <!-- c --> [l](./HIDDEN-2.md)\n\n"
+            "- <!-- c --> [l](./HIDDEN-3.md)\n\n"
+            "<!--\nnote\n--> [l](./HIDDEN-4.md)\n\n"
+            "text <!-- c --> [l](./MISSING-INLINE.md)\n"
+        )
+        self.assertNotIn("HIDDEN", report)
+        self.assertIn("MISSING-INLINE.md", report)
+
     def test_root_relative_urls_are_not_file_links(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1610,8 +2026,8 @@ Translated guidance
             write(
                 root,
                 "docs/SOURCE.md",
-                "[prose]: ./NOT-A-DEFINITION.md trailing prose\n"
-                "[glued]: <./NOT-A-DEFINITION-2.md>trailing\n"
+                "[prose]: ./NOT-A-DEFINITION.md trailing prose\n\n"
+                "[glued]: <./NOT-A-DEFINITION-2.md>trailing\n\n"
                 "[title]: ./MISSING-TITLE.md \"Title\"\n"
                 "[angle]: <./MISSING-ANGLE.md> 'Title'\n"
                 "[paren]: ./MISSING-PAREN.md (Title)  \n",
@@ -1631,7 +2047,7 @@ Translated guidance
             write(
                 root,
                 "docs/SOURCE.md",
-                "[escaped\\]: ./NOT-A-DEFINITION.md\n"
+                "[escaped\\]: ./NOT-A-DEFINITION.md\n\n"
                 "[backslash\\\\]: ./MISSING-BACKSLASH.md\n",
             )
 

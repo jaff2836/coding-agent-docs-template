@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -247,10 +248,48 @@ class VerifyReleaseTests(unittest.TestCase):
                     github_remote="github",
                 )
 
+    def test_candidate_draft_must_not_be_a_prerelease(self) -> None:
+        # A prerelease draft publishes as an immutable prerelease that never becomes Latest.
+        tag = "v%s" % VERSION
+        for prerelease in (True, None):
+            with self.subTest(prerelease=prerelease), self.assertRaisesRegex(
+                VERIFY_RELEASE.VerificationError, "prerelease"
+            ):
+                VERIFY_RELEASE._require_release_shape(
+                    {"tag_name": tag, "draft": True, "immutable": False, "prerelease": prerelease},
+                    tag=tag,
+                    draft=True,
+                    immutable=False,
+                )
+
+    def test_local_gates_check_whitespace_in_the_whole_commit(self) -> None:
+        # The checkout must be clean, so the gate has to inspect committed content.
+        run_git = VERIFY_RELEASE._command
+
+        def git_only(arguments, *, cwd, input=None):
+            if str(arguments[0]) != "git":
+                return b""
+            extra = {} if input is None else {"input": input}
+            return run_git(arguments, cwd=cwd, **extra)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            git = ["git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid"]
+            subprocess.run(git + ["init", "-q"], cwd=root, check=True)
+            (root / "doc.md").write_bytes(b"trailing space \n")
+            subprocess.run(git + ["add", "doc.md"], cwd=root, check=True)
+            subprocess.run(git + ["commit", "-q", "-m", "fixture"], cwd=root, check=True)
+            head = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            with patch.object(VERIFY_RELEASE, "_command", side_effect=git_only), \
+                    self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "doc.md"):
+                VERIFY_RELEASE._run_local_gates(root, head)
+
     def test_release_shape_separates_draft_and_immutable_publication(self) -> None:
         tag = "v%s" % VERSION
         VERIFY_RELEASE._require_release_shape(
-            {"tag_name": tag, "draft": True, "immutable": False},
+            {"tag_name": tag, "draft": True, "immutable": False, "prerelease": False},
             tag=tag,
             draft=True,
             immutable=False,
@@ -357,6 +396,7 @@ class VerifyReleaseTests(unittest.TestCase):
             "tag_name": "v%s" % VERSION,
             "draft": True,
             "immutable": False,
+            "prerelease": False,
         }
         with patch.object(VERIFY_RELEASE, "_run_local_gates") as gates, patch.object(
             VERIFY_RELEASE, "_build_reproducible_assets", return_value=artifacts
@@ -395,7 +435,9 @@ class VerifyReleaseTests(unittest.TestCase):
         artifacts = PACKAGE_RELEASE.ReleaseArtifacts(
             files={"asset": b"current"}, manifest={"version": VERSION}
         )
-        metadata = {"tag_name": "v%s" % VERSION, "draft": True, "immutable": False}
+        metadata = {
+            "tag_name": "v%s" % VERSION, "draft": True, "immutable": False, "prerelease": False
+        }
         downloads = {"v%s" % VERSION: {"asset": b"current"}, "v2.0.0": {"asset": b"base"}}
         served: list[bytes] = []
 
@@ -468,7 +510,9 @@ class VerifyReleaseTests(unittest.TestCase):
         artifacts = PACKAGE_RELEASE.ReleaseArtifacts(
             files={"asset": b"current"}, manifest={"version": VERSION}
         )
-        draft = {"tag_name": "v%s" % VERSION, "draft": True, "immutable": False}
+        draft = {
+            "tag_name": "v%s" % VERSION, "draft": True, "immutable": False, "prerelease": False
+        }
         for base_metadata, message in (
             ({"tag_name": "v2.0.0", "draft": True, "immutable": False}, "draft state"),
             (

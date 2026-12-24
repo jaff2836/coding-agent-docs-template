@@ -1442,18 +1442,6 @@ def _relative_link_target_sequence(text: str) -> Tuple[str, ...]:
     return tuple(targets)
 
 
-def _absolute_file_link_targets(text: str) -> Tuple[str, ...]:
-    visible = _structural_markdown_text(text)
-    targets = []
-    for line, (outside_fence, _) in zip(visible.splitlines(), _markdown_line_context(visible)):
-        if outside_fence:
-            targets.extend(
-                target for target in LINK_TARGET_RE.findall(line)
-                if target.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:[\\/]", target)
-            )
-    return tuple(targets)
-
-
 def _check_structural_parity(
     manifest: Mapping[str, Any],
     texts: Mapping[Tuple[str, str], str],
@@ -1626,27 +1614,59 @@ def _replacement_section(text: str) -> Optional[str]:
 
 
 def _fenced_code_blocks(text: str) -> List[Tuple[str, str]]:
+    """Return ``(language, code)`` per fenced block, also inside blockquotes.
+
+    A fence keeps the blockquote depth it opened at: its code lines and its
+    closing line lose that many markers, and leaving the blockquote closes it.
+    """
+
     blocks = []
     fence = None
+    fence_depth = 0
     language = ""
     lines: List[str] = []
     for line in _mask_html_comments(text).splitlines():
+        depth, content = _strip_blockquote_markers(line)
+        if fence is not None and depth < fence_depth:
+            blocks.append((language, "\n".join(lines)))
+            fence = None
         if fence is None:
-            match = FENCE_LINE_RE.fullmatch(line)
+            match = FENCE_LINE_RE.fullmatch(content)
             if match is not None:
                 fence = match.group(1)
+                fence_depth = depth
                 language = match.group(2).strip()
                 lines = []
-        elif re.fullmatch(
-            r"[ ]{0,3}" + re.escape(fence[0]) + "{%d,}[ \t]*" % len(fence), line
+            continue
+        _, inner = _strip_blockquote_markers(line, fence_depth)
+        if re.fullmatch(
+            r"[ ]{0,3}" + re.escape(fence[0]) + "{%d,}[ \t]*" % len(fence), inner
         ):
             blocks.append((language, "\n".join(lines)))
             fence = None
         else:
-            lines.append(line)
+            lines.append(inner)
     if fence is not None:
         blocks.append((language, "\n".join(lines)))
     return blocks
+
+
+def _check_search_sentinel_registration(
+    manifest: Mapping[str, Any], errors: List[str]
+) -> None:
+    """Every manifest locale needs registered sentinels, or its checks are skipped.
+
+    The declaration check and the root delegation check walk the registered
+    locales only, so a locale missing here would pass them unexamined.
+    """
+
+    for tag in manifest["locales"]:
+        if tag not in PLACEHOLDER_SEARCH_SENTINELS:
+            errors.append(
+                "locale %s has no placeholder search sentinels registered in "
+                "PLACEHOLDER_SEARCH_SENTINELS, so its search declaration and the "
+                "root delegation are not checked" % tag
+            )
 
 
 def _check_placeholder_searches(
@@ -1820,18 +1840,22 @@ def _artifact_doc_checker() -> Any:
     return module
 
 
-def _check_deletable_references(label: str, relative: str, text: str, errors: List[str]) -> None:
-    """Reject links and section citations that break when an adopter deletes a file."""
+def _artifact_link_destinations(checker: Any, text: str) -> List[str]:
+    """Read inline, angle-bracket and reference-style links as the artifact checker does."""
 
-    base = PurePosixPath(relative).parent
-    # Inline, angle-bracket and reference-style links, decoded the same way the
-    # artifact checker reads them after an adopter deletes the target.
-    checker = _artifact_doc_checker()
     destinations = checker.markdown_link_destinations(
         checker.markdown_searchable_text(text, mask_inline_code=True)
     )
     destinations.extend(checker.markdown_reference_destinations(text))
-    for destination in destinations:
+    return destinations
+
+
+def _check_deletable_references(label: str, relative: str, text: str, errors: List[str]) -> None:
+    """Reject links and section citations that break when an adopter deletes a file."""
+
+    base = PurePosixPath(relative).parent
+    checker = _artifact_doc_checker()
+    for destination in _artifact_link_destinations(checker, text):
         target = checker.local_link_path(destination)
         if target is None:
             continue
@@ -1970,52 +1994,72 @@ def _read_implicit_invocation_policy(text: str) -> Optional[bool]:
     return values[0] if len(values) == 1 else None
 
 
+def _check_skill_references(
+    manifest: Mapping[str, Any],
+    texts: Mapping[Tuple[str, str], str],
+    errors: List[str],
+) -> None:
+    """Keep each skill folder self-contained, paired and linked from its SKILL.md."""
+
+    bundles: Dict[str, Dict[str, List[str]]] = {".agents": {}, ".claude": {}}
+    for path in manifest["artifact"]["localized_paths"]:
+        parts = PurePosixPath(path).parts
+        if parts[0] in bundles and parts[1:2] == ("skills",) and path.endswith(".md"):
+            bundles[parts[0]].setdefault(parts[2], []).append("/".join(parts[3:]))
+    checker = _artifact_doc_checker()
+    for skill_id in sorted(set(bundles[".agents"]) | set(bundles[".claude"])):
+        names = sorted(bundles[".agents"].get(skill_id, []))
+        if names != sorted(bundles[".claude"].get(skill_id, [])):
+            errors.append("skill reference inventory differs between tools: %s" % skill_id)
+            continue
+        for tag in manifest["locales"]:
+            for name in names:
+                paths = [
+                    "%s/skills/%s/%s" % (adapter, skill_id, name) for adapter in bundles
+                ]
+                if name != "SKILL.md" and texts.get((tag, paths[0])) != texts.get(
+                    (tag, paths[1])
+                ):
+                    errors.append(
+                        "%s skill reference pair differs for %s: %s"
+                        % (tag, skill_id, name)
+                    )
+                for path in paths:
+                    text = texts.get((tag, path))
+                    if text is None:
+                        continue
+                    linked = set()
+                    for destination in _artifact_link_destinations(checker, text):
+                        if re.match(r"(?:[A-Za-z]:)?[\\/]", destination):
+                            errors.append(
+                                "%s:%s absolute skill link: %s" % (tag, path, destination)
+                            )
+                            continue
+                        target = checker.local_link_path(destination)
+                        if target is None:
+                            continue
+                        resolved = posixpath.normpath(
+                            posixpath.join(posixpath.dirname(name), target)
+                        )
+                        linked.add(resolved)
+                        if resolved not in names:
+                            errors.append(
+                                "%s:%s links outside its bundled skill files: %s"
+                                % (tag, path, destination)
+                            )
+                    if name == "SKILL.md":
+                        for missing in sorted(set(names) - {name} - linked):
+                            errors.append(
+                                "%s:%s missing reference link: %s" % (tag, path, missing)
+                            )
+
+
 def _check_skills(
     manifest: Mapping[str, Any],
     texts: Mapping[Tuple[str, str], str],
     errors: List[str],
 ) -> None:
-    references = (("change-design", "fallback.md"), ("review-round", "fallback.md"),
-                  ("pr-review", "review-method.md"), ("pr-review", "report-and-publish.md"),
-                  ("bugfix", "analysis.md"), ("bugfix", "report.md"),
-                  ("refactor", "analysis.md"), ("refactor", "proposal.md"),
-                  ("project-analysis", "analysis.md"), ("project-analysis", "report.md"),
-                  ("bugfix", "workflow.md"), ("refactor", "workflow.md"),
-                  ("project-analysis", "workflow.md"), ("pr-review", "workflow.md"))
-    for tag in manifest["locales"]:
-        for skill_id in sorted({skill for skill, _ in references}):
-            allowed = {"references/" + name for skill, name in references if skill == skill_id}
-            for adapter in (".agents", ".claude"):
-                source = "%s/skills/%s/SKILL.md" % (adapter, skill_id)
-                body = texts.get((tag, source), "")
-                for target in _absolute_file_link_targets(body):
-                    errors.append("%s:%s absolute skill reference link: %s" % (tag, source, target))
-                for target in _relative_link_target_sequence(body):
-                    if target not in allowed:
-                        errors.append("%s:%s unexpected skill reference link: %s" % (tag, source, target))
-    for skill_id, name in references:
-        left = ".agents/skills/%s/references/%s" % (skill_id, name)
-        right = ".claude/skills/%s/references/%s" % (skill_id, name)
-        for path in (left, right):
-            if path not in manifest["artifact"]["localized_paths"]:
-                errors.append("skill reference missing from inventory: %s" % path)
-        for tag in manifest["locales"]:
-            if (tag, left) in texts and (tag, right) in texts:
-                if texts[(tag, left)] != texts[(tag, right)]:
-                    errors.append("%s skill reference pair differs for %s" % (tag, skill_id))
-            for adapter in (".agents", ".claude"):
-                source = "%s/skills/%s/SKILL.md" % (adapter, skill_id)
-                body = texts.get((tag, source), "")
-                if "references/" + name not in _relative_link_target_sequence(body):
-                    errors.append("%s:%s missing reference link: %s" % (tag, source, name))
-                reference_path = "%s/skills/%s/references/%s" % (adapter, skill_id, name)
-                reference = texts.get((tag, reference_path), "")
-                for target in _absolute_file_link_targets(reference):
-                    errors.append("%s:%s absolute skill reference link: %s" % (tag, reference_path, target))
-                for target in _relative_link_target_sequence(reference):
-                    resolved = posixpath.normpath(posixpath.join("references", target))
-                    if resolved == ".." or resolved.startswith("../"):
-                        errors.append("%s:%s reference link escapes skill directory: %s" % (tag, reference_path, target))
+    _check_skill_references(manifest, texts, errors)
     for contract in manifest["contracts"]["skills"]:
         paths = contract["paths"]
         if len(paths) != 2:
@@ -2515,6 +2559,7 @@ def check_locales(root: Path = ROOT, require_stable: bool = False) -> List[str]:
     _check_markers(manifest, texts, errors)
     _check_commands(manifest, texts, errors)
     _check_template_folder(manifest, texts, errors)
+    _check_search_sentinel_registration(manifest, errors)
     patterns = _check_placeholder_searches(texts, errors)
     _check_root_search_delegation(root, patterns, errors)
     _check_skills(manifest, texts, errors)
