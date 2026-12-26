@@ -71,7 +71,7 @@ python3 installer.py adopt --version latest --locale en --repo-root /path/to/exi
 
 | Option | Value | Description |
 | --- | --- | --- |
-| `--version` | `latest` or an exact SemVer such as `6.0.0` | Release to adopt |
+| `--version` | `latest` or an exact SemVer such as `7.0.0` | Release to adopt |
 | `--locale` | `en`, `ko` | Locale of the artifact; `list-locales` shows the locales of a release |
 | `--repo-root` | Path to the existing project | Project to compare against; never modified |
 | `--output` | Path to an empty directory | Where `artifact/` and `adoption-plan.json` go; must be outside the project |
@@ -89,7 +89,7 @@ python3 installer.py install --version latest --locale en --repo-root /path/to/n
 
 | Option | Value | Description |
 | --- | --- | --- |
-| `--version` | `latest` or an exact SemVer such as `6.0.0` | Release to install |
+| `--version` | `latest` or an exact SemVer such as `7.0.0` | Release to install |
 | `--locale` | `en`, `ko` | Locale to install; `list-locales` shows the locales of a release |
 | `--repo-root` | A new path or an empty directory | Where the files are written |
 | `--skills` | `all` (default), `agents`, `none` | Optional. `agents` does not install `.claude/skills/`, and `none` installs neither skill path |
@@ -107,7 +107,7 @@ python3 installer.py export --version latest --locale en --output /path/to/empty
 
 | Option | Value | Description |
 | --- | --- | --- |
-| `--version` | `latest` or an exact SemVer such as `6.0.0` | Release to export |
+| `--version` | `latest` or an exact SemVer such as `7.0.0` | Release to export |
 | `--locale` | `en`, `ko` | Locale to export; `list-locales` shows the locales of a release |
 | `--output` | Path to an empty directory | Where the files are written |
 | `--release-url` | GitHub Releases root | Optional. Defaults to `https://github.com/jaff2836/coding-agent-docs-template/releases` |
@@ -168,6 +168,10 @@ Structure and adoption checklists: [English Template Guide](./locales/en/docs/te
 - **`pr-review`:** when explicitly invoked, reviews the named PR statically and publishes the review on that PR.
 
 Codex, OMP, and the Grok Build Agents Window load the `.agents/skills/` copies; Claude Code loads the byte-identical `.claude/skills/` copies. The Grok Build Terminal UI (`grok`) does not read a project `.agents/skills/`. If you register the same skills in your tools (an app, a plugin, or a personal skill folder), pass `--skills agents` to `install` to leave out `.claude/skills/`, or `--skills none` to leave out both paths; the default `all` keeps both. With `adopt`, the same value moves those paths to `excluded` in `adoption-plan.json`, but `artifact/` still contains every skill and the installer does not delete skill files already in the project, so leave those paths out when you merge. Record the value in `docs/TEMPLATE_RECORD.md` and pass it again when you upgrade.
+
+## Registering skills in apps (optional)
+
+From `v7.0.0`, [GitHub Releases](https://github.com/jaff2836/coding-agent-docs-template/releases) has a ZIP bundle per app and locale for registering the skills one by one in the ChatGPT and Claude apps (`coding-agent-skills-<app>-<locale>-v<version>.zip`, where `<app>` is `chatgpt` or `claude`). Follow the `README.md` inside the bundle. These are not files to install in a repository. In the apps, only registration was checked; behavior in chats and the limit on automatic invocation are unverified. Registered skills are not updated by a new release.
 
 ## Release notes
 

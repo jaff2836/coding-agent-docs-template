@@ -8,7 +8,7 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 
 Each version's "Details for adopting repositories" lists what changed and what to verify when a repository that adopted the template moves to that version. Versions before `v2.0.0` have only these details. In the details, "this document", "this guide", and section numbers without a document name (such as §2) refer to the artifact's `docs/template/TEMPLATE_GUIDE.md` (`docs/TEMPLATE_GUIDE.md` before `v4.0.0`). Old filenames and section numbers describe the structure at that time and are not steps to follow at current paths. The template repository preserves versions with Git tags (`v1.1`, `v1.2`, and so on), so inspect the source with a command such as `git diff v1.1 v1.2`. `v1.7.1` and the versions before `v1.1` have no tag.
 
-## v7.0.0 (unpublished candidate) — Skill `references/` split, wider document checks, skill ZIPs for apps
+## [v7.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v7.0.0) — Skill `references/` split, wider document checks, skill ZIPs for apps
 
 - The detailed procedures of the six skills moved from `SKILL.md` to `references/` in the same folder. Invocation names, procedures, and permission limits are the same. This is a major release because a skill must now be copied as a whole folder and the release manifest `schema_version` changes to 3.
 - `scripts/check-docs.py` now reports broken links and section references that it used to miss. The check can fail after the upgrade even if you did not change any document.

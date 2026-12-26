@@ -14,8 +14,8 @@
 
 ## Current Milestone
 
-- **Name:** `v7.0.0` — 미공개 payload 변경 공개 (T-097~T-099, T-102~T-106, T-108, T-111)
-- **Status:** In Progress — `v6.0.0` 뒤 GitLab `main`에 통합된 payload 변경 T-097(D-040), T-098, T-099(D-042), T-102(D-041), T-103~T-106(D-043), T-108을 T-111 `v7.0.0`으로 공개합니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다.
+- **Name:** 없음
+- **Status:** `v7.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-097~T-099, T-102~T-106, T-108, T-111)이 끝났습니다. T-099·T-102의 앱 대화와 실제 PR host 시험은 남아 In Progress에 둡니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
 
 ## 운영 규칙
 
@@ -33,16 +33,12 @@
 
 ## In Progress
 
-- [ ] **T-111 `v7.0.0` release** — 2026-12-24 사용자가 "7.0.0 release 준비하자."로 시작했고 판 번호도 정했습니다. branch `claude/v7.0.0-release-prep`으로 준비합니다.
-  - 바꾼 것: root `CHANGELOG.md`·`CHANGELOG.ko.md`에 `v7.0.0` 미공개 후보 항목, en·ko locale `TEMPLATE_GUIDE.md`의 변경 이력 절을 `v7.0.0` 항목만으로 바꿈(새 major), en·ko와 root 안내 문서의 `Template version` 7.0.0.
-  - 업그레이드 안내는 공개된 `v6.0.0` installer로 만든 en·ko 설치본(`--skills` `all`·`agents`·`none`)에 이 branch로 만든 artifact를 적힌 순서대로 반영해 확인했습니다. 여섯 조합 모두 `check-docs.py`가 `LICENSE` 경고만 내고 통과하고 배포 테스트 119개가 통과했습니다. `SKILL.md`만 바꾸면 검사가 실패하고 `v6.0.0` installer는 이 판을 거부하는 것도 확인했습니다.
-  - 남은 일: 준비 MR의 리뷰·필수 CI·통합, clean clone에서 package와 candidate 검증(`--base-version 6.0.0`), 사용자의 tag·draft·공개, Linux·Windows published 검증과 공개 기록입니다. tag와 공개는 사용자가 합니다.
-- [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. 앱 대화에서의 동작 시험과 release 공개가 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
-- [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. 공개는 다음 release입니다.
+- [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. `v7.0.0`에서 공개했습니다(T-111). 앱 대화에서의 동작 시험이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
+- [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. `v7.0.0`에서 공개했습니다(T-111).
 
 ## Next
 
-T-111 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증, 사용자의 공개, published 검증과 공개 기록 순서로 진행합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+진행 중인 release는 없습니다. T-099·T-102의 남은 시험은 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -78,6 +74,7 @@ T-111 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증, �
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-111 `v7.0.0` release** — 준비는 MR !53(merge `db1660b`)과 !54(merge `9aea4a5`)로 통합됐고, 판 번호 `v7.0.0`(major)은 2026-12-24 사용자가 정했습니다. 사용자가 exact source `9aea4a5b1ff9fb76bd9f9473619118c35a88099e`에 annotated tag를 만들고 draft를 2026-12-27 KST 00:47에 immutable Latest로 공개했습니다(asset 9개). candidate(`--base-version 6.0.0`, 같은 source의 전체 테스트·문서 검사·locale 검사 포함)와 로컬 clean clone, Buildkite Linux Build #355·Windows Build #374의 published 검증(`--base-version 6.0.0`)이 모두 통과했습니다. 준비 중의 업그레이드 안내 수동 적용 확인(en·ko × `--skills` 세 값)은 commit 전 작업 트리로 만든 artifact로 해 head SHA가 없습니다. 공개 기록에서 root README에 앱 등록 안내를 더했습니다. 통합: 이 변경의 MR.
 - [x] **T-108 UTF-8이 아닌 파일의 검사기 오류** — 배포 문서 검사기가 CP949처럼 UTF-8이 아닌 문서를 만나면 파일 이름 없이 `UnicodeDecodeError` traceback으로 멈췄습니다. 이제 해당 파일마다 이름과 위치를 오류로 보고하고 다른 파일의 검사를 계속합니다. 2026-12-24 bugfix 분석의 B-003입니다. 통합: MR !52. 공개는 다음 release입니다.
 - [x] **T-103~T-107 검사기 범위 확장** — D-043, [변경 문서](./changes/2026-12-13-checker-scope/01-CHANGE.md). 배포 문서 검사기의 절 참조·inline destination·HTML 주석·블록 구조 판정과 maintainer 검사기의 인용 블록·locale 범위를 고쳤습니다. 목록 marker 규칙(R-010의 일부)은 구현하지 않았고 사용자 확인을 기다립니다. 통합: T-103 !46, T-104 !47, T-105 !48, T-107 !49, T-106 !50. T-103~T-106의 공개는 다음 release이고 T-107은 release가 필요 없습니다.
 - [x] **T-101 release 검증 공백 두 건(B-1·B-2)** — `scripts/verify_release.py`의 candidate 검증이 prerelease로 표시된 draft를 거부하고, 공백 검사(`git diff --check`)를 commit 전체에 적용합니다. 통합: MR !45. release가 필요 없습니다.

@@ -7,7 +7,7 @@
 ## Metadata
 
 - **Project:** coding-agent-docs-template
-- **Status:** Active — immutable Latest `v6.0.0` 공개와 Linux·Windows published 검증 완료
+- **Status:** Active — immutable Latest `v7.0.0` 공개와 Linux·Windows published 검증 완료
 - **Owner:** Chae Sangwon
 - **Last reviewed:** 2026-12-24
 - **Review cadence:** 아키텍처·범위 변경 시 또는 마일스톤 종료 시
@@ -25,7 +25,7 @@ Claude, Codex, Grok Build(옛 Cursor)와 OMP가 같은 문서·설계·리뷰 �
 
 ### Current State
 
-- 공개 release 기준은 [immutable GitHub Release `v6.0.0`](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v6.0.0)(2026-12-08 KST 공개, Latest)이며 annotated tag의 exact source는 `9aca2c4e5b21425459758d4358b380308233f94c`입니다. 공개·published 검증 시 GitLab·GitHub `main`도 같은 commit이었습니다. 공개 전 candidate가 draft byte를 loopback release root로 제공해 같은 installer 경로와 `v5.0.0` base-aware upgrade를 먼저 실행했습니다(T-058). published 검증은 로컬 clean clone과 Buildkite `coding-agent-docs-template-linux-ci` Build #301, `coding-agent-docs-template-windows-ci` Build #320으로 `published --base-version 5.0.0`을 통과했습니다(T-095). `v3.3.1`은 Linux published 검증을 하지 못했습니다(T-076). `v3.3.0` tag는 판 번호를 올리기 전 commit에 잘못 만들어져 release가 없고 그대로 남아 있습니다(T-076). 이전 release는 그대로 유지되며 exact version에 맞는 자기 installer로만 설치할 수 있습니다.
+- 공개 release 기준은 [immutable GitHub Release `v7.0.0`](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v7.0.0)(2026-12-27 KST 공개, Latest)이며 annotated tag의 exact source는 `9aea4a5b1ff9fb76bd9f9473619118c35a88099e`입니다. 공개·published 검증 시 GitLab·GitHub `main`도 같은 commit이었습니다. 공개 전 candidate가 draft byte를 loopback release root로 제공해 같은 installer 경로와 `v6.0.0` base-aware upgrade를 먼저 실행했습니다(T-058). published 검증은 로컬 clean clone과 Buildkite `coding-agent-docs-template-linux-ci` Build #355, `coding-agent-docs-template-windows-ci` Build #374로 `published --base-version 6.0.0`을 통과했습니다(T-111). `v3.3.1`은 Linux published 검증을 하지 못했습니다(T-076). `v3.3.0` tag는 판 번호를 올리기 전 commit에 잘못 만들어져 release가 없고 그대로 남아 있습니다(T-076). 이전 release는 그대로 유지되며 exact version에 맞는 자기 installer로만 설치할 수 있습니다.
 - W-001의 root 유지관리 영역과 `template/common/`·`locales/ko/` payload source 분리는 Origin PR #3 merge commit `2a735eb182662afa69ee2c6d67f4f03d09e56d38`에 통합됐습니다.
 - W-002의 `locales/en`·locale별 skill S2 계약과 W-003 locale/artifact 검사는 각각 Origin PR #4·#5에 통합됐습니다. `en`·`ko` source는 모두 `complete`입니다.
 - W-004 exporter·packager는 Origin PR #6 merge commit `f60ae97`, W-005 비파괴 installer는 PR #7 merge commit `9d4637d`, W-006 적용 문서는 PR #8 merge commit `60638ed`에 통합됐습니다.
@@ -55,9 +55,9 @@ Claude, Codex, Grok Build(옛 Cursor)와 OMP가 같은 문서·설계·리뷰 �
 - D-037의 선택형 파일 양식화는 T-092 B-1(GitLab MR !34, `main` `dccff71`)과 T-093 B-2(`LICENSE` 검사 MR !36 `a105f47`, 도구 파일 양식 MR !37 `d887d0d`)로 source에 통합됐고 `v6.0.0`에서 공개했습니다(T-095). 검사기, root skill 사본, root `docs/template/`의 장기 설계 양식, root `docs/10-EXTENSION.md` 제거와 root `.cursor/BUGBOT.md`의 대조 대상 변경은 통합으로 바로 적용됐습니다.
 - D-038의 T-094 `design_gate` 값 방향 뒤집기(GitLab MR !35)는 source에 통합됐고(`main` `e5160c3`) `v6.0.0`에서 공개했습니다(T-095). root `REVIEW_ROUND.md`와 root skill 사본은 통합으로 바로 적용됐습니다.
 - D-039의 T-096 root 자기 적용(GitLab MR !41, `main` `c496cf4`)은 root·maintainer 변경이라 통합으로 바로 적용됐습니다. root가 ko locale을 `--skills none`으로 적용하고 root skill 사본과 도구 전용 파일(`.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`)을 지우며, artifact와 release는 바뀌지 않습니다.
-- D-040의 T-097 응답 언어 규칙 확장(GitLab MR !42, `main` `ab70009`)은 source에 통합됐고 T-111 `v7.0.0`으로 공개합니다. root `AGENTS.md`는 통합으로 바로 적용됐습니다. T-098 Grok Build 서술 갱신(MR !43, `main` `468f608`)도 같은 판으로 공개합니다.
-- D-041의 T-102 skill reference 분리(GitLab MR !51, `main` `b7d3970`)와 D-042의 T-099 앱 등록용 skill ZIP·release manifest schema 3(MR !44, `main` `ae133a0`)은 source에 통합됐고 T-111 `v7.0.0`으로 공개합니다. 앱에서는 등록까지만 확인했고 대화에서의 동작은 미확인입니다.
-- D-043의 T-103~T-106 배포 문서 검사기 범위 확장(GitLab MR !46·!47·!48·!50, `main` `ce77ae9`)과 T-108 UTF-8이 아닌 파일의 오류 처리(MR !52, `main` `27619d8`)는 source에 통합됐고 T-111 `v7.0.0`으로 공개합니다. T-101(MR !45)과 T-107(MR !49)은 maintainer 도구라 통합으로 바로 적용됐습니다.
+- D-040의 T-097 응답 언어 규칙 확장(GitLab MR !42, `main` `ab70009`)은 source에 통합됐고 `v7.0.0`에서 공개했습니다(T-111). root `AGENTS.md`는 통합으로 바로 적용됐습니다. T-098 Grok Build 서술 갱신(MR !43, `main` `468f608`)도 같은 판으로 공개했습니다.
+- D-041의 T-102 skill reference 분리(GitLab MR !51, `main` `b7d3970`)와 D-042의 T-099 앱 등록용 skill ZIP·release manifest schema 3(MR !44, `main` `ae133a0`)은 source에 통합됐고 `v7.0.0`에서 공개했습니다(T-111). 앱에서는 등록까지만 확인했고 대화에서의 동작은 미확인입니다.
+- D-043의 T-103~T-106 배포 문서 검사기 범위 확장(GitLab MR !46·!47·!48·!50, `main` `ce77ae9`)과 T-108 UTF-8이 아닌 파일의 오류 처리(MR !52, `main` `27619d8`)는 source에 통합됐고 `v7.0.0`에서 공개했습니다(T-111). T-101(MR !45)과 T-107(MR !49)은 maintainer 도구라 통합으로 바로 적용됐습니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.

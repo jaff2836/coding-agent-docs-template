@@ -12,9 +12,16 @@
 - [x] W-002: 공통 source에서 앱별 변환과 결정적 내부·외부 ZIP 생성. 입력·출력 inventory, front matter 보존 및 실패 경로 테스트.
 - [x] W-003: schema 3, checksums, installer의 현재·기존 base 검증 및 candidate/published 검사 확장. schema 1·2 호환과 악성·누락 입력의 assertion red-green.
 - [x] W-004: EN·KO 사용·위험 안내, 개별 등록과 앱별 제한 기록. 로컬 설치 계약 변경 여부 확인.
-- [ ] W-005: 전체 테스트, source 및 locale 검사, 재현성·24개 내부 ZIP 검사, Linux·Windows candidate/published 검증. 실제 실행 불가한 OS는 미검증으로 기록.
+- [x] W-005: 전체 테스트, source 및 locale 검사, 재현성·24개 내부 ZIP 검사, Linux·Windows candidate/published 검증. 실제 실행 불가한 OS는 미검증으로 기록.
 - [ ] W-006: 권한 있는 비공개 앱 계정에서 생성 산출물 업로드·reference·개별 등록/제거·명시/일반 호출 실험. 실제 외부 게시·merge 없이 수행하고 결과를 기록. 앱별 제한으로 완료 불가하면 지원 주장에 반영.
-- [ ] W-007: 통합 후 별도 release 절차와 사용자 승인에 따라 공개하고 원격 asset 상태를 검증한다.
+- [x] W-007: 통합 후 별도 release 절차와 사용자 승인에 따라 공개하고 원격 asset 상태를 검증한다.
+
+## 2026-12-27 release 공개
+
+- `v7.0.0`을 exact source `9aea4a5b1ff9fb76bd9f9473619118c35a88099e`로 공개했다(T-111). asset 9개에 앱 묶음 네 개가 있다.
+- 검증: candidate(`--base-version 6.0.0`)는 Linux에서 통과했고, 그 source gate가 전체 테스트·문서 검사·locale 검사를 같은 commit에서 실행했으며 package를 두 번 만들어 byte가 같은지 확인했다. published 검증은 로컬 Linux와 Buildkite Linux #355·Windows #374에서 통과했다. candidate는 Windows에서 실행하지 않았다.
+- Claude 앱 등록의 식별자: 2026-12-24에 등록한 시험본 `change-design.zip`의 sha256은 `75aa6fe5f8506c86dedfdbe961ea325912d64c00f1dab1f193edafcdd9135e4d`다. 그 등록이 Claude Code에 동기화된 `coding-agent-change-design-ko`의 `SKILL.md`·`references/fallback.md`·`LICENSE`는 `v7.0.0` ZIP과 byte 단위로 같고, `.claude-plugin/plugin.json`은 `version`만 다르다(`6.0.0`과 `7.0.0`). `v7.0.0` ZIP 자체는 앱에 등록하지 않았다.
+- 남은 것은 W-006(앱 대화의 reference 로딩, 호출, 개별 토글)이다.
 
 ## 2026-12-24 결과
 
