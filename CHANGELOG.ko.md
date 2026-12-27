@@ -8,7 +8,7 @@
 
 각 판의 「적용 저장소용 상세」는 템플릿을 적용한 저장소가 그 판으로 올릴 때 바뀐 것과 확인할 것입니다. `v2.0.0` 이전 판은 이 상세만 있습니다. 상세에서 '이 문서'와 문서 이름이 없는 절 번호(§2 등)는 artifact의 `docs/template/TEMPLATE_GUIDE.md`(`v4.0.0` 전에는 `docs/TEMPLATE_GUIDE.md`)를 가리킵니다. 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다. 템플릿 저장소는 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로 원문은 `git diff v1.1 v1.2`처럼 봅니다. `v1.1` 이전 판과 `v1.7.1`은 tag가 없습니다.
 
-## v7.0.0 (미공개 후보) — skill `references/` 분리, 문서 검사기의 검사 범위 확대, 앱 등록용 skill ZIP
+## [v7.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v7.0.0) — skill `references/` 분리, 문서 검사기의 검사 범위 확대, 앱 등록용 skill ZIP
 
 - skill 여섯 개의 상세 절차를 `SKILL.md`에서 같은 폴더의 `references/`로 옮겼습니다. 호출 이름, 절차와 권한 범위는 같습니다. skill은 이제 폴더 전체를 복사해야 하고 release manifest의 `schema_version`이 3으로 바뀌므로 major입니다.
 - `scripts/check-docs.py`가 전에 놓치던 깨진 링크와 절 참조를 보고합니다. 문서를 고치지 않아도 업그레이드 뒤 검사가 실패할 수 있습니다.

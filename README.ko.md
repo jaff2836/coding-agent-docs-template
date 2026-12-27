@@ -71,7 +71,7 @@ python3 installer.py adopt --version latest --locale ko --repo-root /path/to/exi
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
-| `--version` | `latest` 또는 `6.0.0` 같은 정확한 SemVer | 적용할 release |
+| `--version` | `latest` 또는 `7.0.0` 같은 정확한 SemVer | 적용할 release |
 | `--locale` | `en`, `ko` | artifact의 locale. release의 locale은 `list-locales`로 확인 |
 | `--repo-root` | 기존 프로젝트 경로 | 비교할 프로젝트. 고치지 않음 |
 | `--output` | 빈 디렉터리 경로 | `artifact/`와 `adoption-plan.json`을 쓸 곳. 프로젝트 밖이어야 함 |
@@ -89,7 +89,7 @@ python3 installer.py install --version latest --locale ko --repo-root /path/to/n
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
-| `--version` | `latest` 또는 `6.0.0` 같은 정확한 SemVer | 설치할 release |
+| `--version` | `latest` 또는 `7.0.0` 같은 정확한 SemVer | 설치할 release |
 | `--locale` | `en`, `ko` | 설치할 locale. release의 locale은 `list-locales`로 확인 |
 | `--repo-root` | 새 경로 또는 빈 디렉터리 | 파일을 쓸 곳 |
 | `--skills` | `all`(기본값), `agents`, `none` | 선택. `agents`는 `.claude/skills/`를, `none`은 두 skill 경로를 모두 설치하지 않음 |
@@ -107,7 +107,7 @@ python3 installer.py export --version latest --locale ko --output /path/to/empty
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
-| `--version` | `latest` 또는 `6.0.0` 같은 정확한 SemVer | 내보낼 release |
+| `--version` | `latest` 또는 `7.0.0` 같은 정확한 SemVer | 내보낼 release |
 | `--locale` | `en`, `ko` | 내보낼 locale. release의 locale은 `list-locales`로 확인 |
 | `--output` | 빈 디렉터리 경로 | 파일을 쓸 곳 |
 | `--release-url` | GitHub Releases root | 선택. 기본값 `https://github.com/jaff2836/coding-agent-docs-template/releases` |
@@ -168,6 +168,10 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 - **`pr-review`:** 명시적으로 호출하면 지정한 PR을 정적으로 리뷰하고 그 PR에 리뷰를 게시합니다.
 
 Codex·OMP·Grok Build Agents Window는 `.agents/skills/`, Claude Code는 byte-identical한 `.claude/skills/` 복제본을 읽습니다. Grok Build Terminal UI(`grok`)는 프로젝트 `.agents/skills/`를 읽지 않습니다. 같은 skill을 도구(앱, plugin, 개인 skill 폴더)에 등록해 쓰면 `install`에 `--skills agents`를 줘 `.claude/skills/`를 빼거나 `--skills none`으로 두 경로를 모두 뺍니다. 기본값 `all`은 둘 다 둡니다. `adopt`에 같은 값을 주면 그 경로가 `adoption-plan.json`의 `excluded`로 옮겨집니다. 다만 `artifact/`에는 언제나 전체 skill이 들어 있고 설치기는 프로젝트에 이미 있는 skill 파일을 지우지 않으므로, 병합할 때 그 경로를 빼고 옮깁니다. 고른 값은 `docs/TEMPLATE_RECORD.md`에 적고 업그레이드에서 다시 줍니다.
+
+## 앱에 스킬 등록 (선택)
+
+`v7.0.0`부터 [GitHub Releases](https://github.com/jaff2836/coding-agent-docs-template/releases)에 ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP 묶음이 앱과 locale별로 있습니다(`coding-agent-skills-<앱>-<locale>-v<버전>.zip`, `<앱>`은 `chatgpt` 또는 `claude`). 받은 묶음 안의 `README.md`를 따르세요. 저장소에 설치하는 파일이 아닙니다. 앱에서 확인한 것은 등록뿐이며 대화에서의 동작과 자동 호출 제한은 확인하지 않았습니다. 등록한 스킬은 새 release로 자동 갱신되지 않습니다.
 
 ## 릴리스 노트
 
