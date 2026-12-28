@@ -40,6 +40,12 @@
 
 진행 중인 release는 없습니다. T-099·T-102의 남은 시험은 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
+아래 세 항목은 [설계 문서 스킬 개편과 선택 스킬](./changes/2026-12-28-design-skills/02-SPEC.md)을 구현합니다. 상세 상태는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md)이 소유합니다.
+
+- [ ] **T-112 `design-docs` 스킬과 설계 절차 문서** — D-044. `change-design`과 `docs/template/DESIGN.md`의 이름을 바꾸고 새 설계 초안을 범위에 더합니다. 경로가 바뀌어 다음 release는 major입니다.
+- [ ] **T-113 선택 스킬 배포와 `visual-design`** — D-045. 저장소에 설치하지 않고 앱용 ZIP으로만 배포하는 스킬 구분을 만들고 그래픽 디자인 스킬을 더합니다. 선행조건: T-112의 이름 변경.
+- [ ] **T-114 `game-quality` 편입** — D-045. 계정에만 있는 스킬을 en·ko source로 옮깁니다. 선행조건: T-113.
+
 ## Blocked
 
 - [ ] **T-043 community locale 설계 (보류)** — 2026-10-08 사용자 결정으로 보류합니다.

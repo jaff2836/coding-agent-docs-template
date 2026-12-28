@@ -1,0 +1,69 @@
+# 변경 실행 계획: 설계 문서 스킬 개편과 선택 스킬
+
+## Metadata
+
+- **Change ID:** 2026-12-28-design-skills
+- **Spec:** [02-SPEC.md](./02-SPEC.md) (Accepted)
+- **Global task:** [02-TODO.md](../../02-TODO.md)의 T-112, T-113, T-114
+- **Owner:** Chae Sangwon
+- **Baseline:** `main` `49853ea`
+- **Integration target:** GitLab `main`
+- **Scope:** 스킬 payload, `docs/template/`, `optional-skills/`, 검사기, packager와 관련 테스트
+
+## 1. 구현 순서와 의존성
+
+W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 행동 변경을 따로 리뷰합니다. W-005는 W-004가 만든 선택 스킬 검사와 packaging을 씁니다. 공개 release는 모두 통합한 뒤 별도 작업으로 등록합니다.
+
+## 2. 작업 체크리스트
+
+- [x] **W-001 레퍼런스 링크 모음**
+  - 범위·변경 파일: `docs/VISUAL_REFERENCES.md`
+  - 대응 요구사항·상위 완료 조건: SPEC §3.4
+  - 선행조건: 없음
+  - 검증 방법: 문서 검사, 링크 응답 확인
+  - 결과·근거: §3
+- [ ] **W-002 이름 변경** (T-112)
+  - 범위·변경 파일: en·ko 스킬 폴더, 절차 문서, 이를 가리키는 payload·root 문서, manifest, 두 검사기, packager, 테스트
+  - 대응 요구사항·상위 완료 조건: R-001, R-003, R-005
+  - 선행조건: SPEC 승인
+  - 검증 방법: 전체 테스트, locale·문서 검사, artifact 안의 옛 이름 검색
+  - 결과·근거:
+- [ ] **W-003 새 설계 절차** (T-112)
+  - 범위·변경 파일: 절차 문서 §1~§3, `design-docs` 본문과 대체 절차, `AGENTS.md`, fixture와 정본 hash
+  - 대응 요구사항·상위 완료 조건: R-002, R-003, R-004
+  - 선행조건: W-002
+  - 검증 방법: fixture red-green, 새 설계·변경·승인된 구현 세 상황의 행동 시험
+  - 결과·근거:
+- [ ] **W-004 선택 스킬 배포와 `visual-design`** (T-113)
+  - 범위·변경 파일: `optional-skills/`, `scripts/check_locales.py`, `scripts/check-docs.py`, `scripts/package_release.py`, 테스트, README와 MAINTAINER
+  - 대응 요구사항·상위 완료 조건: R-006~R-010
+  - 선행조건: W-002
+  - 검증 방법: 검사 규칙 red-green, 재현 가능한 packaging, `claude plugin validate`, 방향·진단·기록 행동 시험
+  - 결과·근거:
+- [ ] **W-005 `game-quality` 편입** (T-114)
+  - 범위·변경 파일: `optional-skills/<locale>/game-quality/`, fixture, 묶음 README
+  - 대응 요구사항·상위 완료 조건: R-011
+  - 선행조건: W-004
+  - 검증 방법: 등록된 판과 절차 대조, 레퍼런스 출처 재확인, 행동 시험
+  - 결과·근거:
+- [ ] **W-006 업그레이드 확인**
+  - 범위·변경 파일: `v7.0.0` 적용 저장소의 시험 사본, `TEMPLATE_GUIDE.md`의 업그레이드 절차
+  - 대응 요구사항·상위 완료 조건: SPEC §5
+  - 선행조건: W-002, W-003
+  - 검증 방법: SPEC §5의 순서를 수행한 뒤 문서 검사
+  - 결과·근거:
+
+## 3. 검증 기록
+
+| 대상 작업·요구사항 | 확인한 revision 또는 작업 트리 범위 | 실행한 검사 | 결과·남은 한계 |
+|---|---|---|---|
+| SPEC §5 호환성 표 | `49853ea`의 ko artifact 임시 사본 | 문서 이름을 바꾼 뒤 artifact 검사기 실행 | 표와 같음. 스킬 폴더 이름 변경은 시험하지 않음 |
+| W-001 | 2026-12-28 작업 트리 | 링크 30개 HTTP 요청 | 26개 200. Dribbble(202), Design Spells·designmd.supply·TypeUI(429)는 자동 요청이 제한돼 이 검사로 확인하지 못함. 내용 확인의 한계는 레퍼런스 문서 §6 |
+
+## 4. 변경·재검증 기록
+
+- 2026-12-28: 초안 작성.
+
+## 5. 인계
+
+- 다음 작업은 W-002입니다.
