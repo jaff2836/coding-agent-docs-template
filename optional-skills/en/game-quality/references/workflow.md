@@ -21,12 +21,12 @@ For each item, use the document if there is one; otherwise check the code and da
 | Structure and decisions already agreed | The Target Architecture section (unless it has a line starting with `**Status:** Proposed`) and the Transition Plan section of `docs/00-PROJECT.md`, `Accepted` decisions in its Decisions section, its design document index, and long-term design documents (`docs/designs/`, formerly `docs/10-EXTENSION.md`) whose Status is `Accepted` | Design document, existing design documents or ADRs, structure and design decisions confirmed in code comments |
 | Not yet agreed | The Open Questions section of `docs/00-PROJECT.md`, a Target Architecture section that has a line starting with `**Status:** Proposed`, `Proposed` decisions in its Decisions section, and long-term design documents whose Status is not `Accepted`, `Rejected`, or `Superseded` | None |
 | Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md`, and long-term design documents whose Status is `Rejected` or `Superseded` | Rejections and deferrals confirmed in documents or comments |
-| What is planned | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md` | Roadmap or content plan, and `TODO`, `FIXME`, and `HACK` comments that affect the structure |
+| What is planned | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md`, and, when present, the phases of long-term design documents whose Status is `Accepted` that their execution source (a TODO item or change-specific PLAN) does not mark as completed or cancelled | Roadmap or content plan, and `TODO`, `FIXME`, and `HACK` comments that affect the structure |
 | Changes in progress | Change folders under `docs/changes/` that are not completed or cancelled | None |
 | Quality gates | `docs/CI.md` | Lint, typecheck, test, and build criteria already configured in the project |
 
 - Do not run commands that still contain a `{{...}}` placeholder or are `N/A`; record them as "not configured".
-- Do not count Completed or Cancelled items in `docs/02-TODO.md`, `docs/template/changes/`, or placeholder examples such as `T-001` and `D-001` as plans or decisions.
+- Do not count Completed or Cancelled items in `docs/02-TODO.md`, the copy templates under `docs/template/`, or placeholder examples such as `T-001` and `D-001` as plans or decisions.
 - Find document sections by heading name. If the number differs but the name matches, use that section.
 
 ## 2. Analysis Baseline
