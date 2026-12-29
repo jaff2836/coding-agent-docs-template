@@ -4,7 +4,8 @@ Adjust the weight of the shared axes to the genre. This prevents the mistake of 
 
 - Read every row that applies. For a deck-building roguelike, read both board and card games and roguelikes. If no row fits, pick the closest and say why. If rows disagree, follow the one that lists it under "Look at more".
 - The table lists conventions. If this game departs from one on purpose, follow the game's intent; if the intent is unclear, add it to the questions chapter.
-- Do not lower the score when something under "Look at less" is weak or missing. Check what is under "Caution" during the diagnosis, and reflect any problem in the score.
+- Do not lower the score because something under "Look at less" is missing or simple. If something that exists actually gets in the way of play, reflect it in the score whichever column it is in.
+- "Caution" lists problems that are easy to miss in this genre, so always check them during the diagnosis.
 - If the game does not need the axis, write `not applicable`.
 
 ## 1. Genre Table

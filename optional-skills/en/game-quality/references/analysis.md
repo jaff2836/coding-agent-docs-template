@@ -126,8 +126,8 @@ Present two or three candidate target structures. One of them must be **"keep th
 - **4:** Polished down to the details, with few weaknesses
 - **5:** Good enough to be an example in this genre, with evidence from people playing it
 - **Not applicable:** The game does not need this axis. Write the reason in place of a score.
-- **Not built:** The game needs this axis but none of it has been made yet. Write this in place of a score and put what is missing under "Biggest gap". If it is unclear whether it was left out on purpose, add it to the questions chapter.
-- **Unverified:** All or part of it exists, but there is no material or environment to judge it. Do not replace this with a low score.
+- **Not built:** The game needs this axis, and you confirmed that none of it has been made. Write this in place of a score and put what is missing under "Biggest gap". If it is unclear whether it was left out on purpose, add it to the questions chapter.
+- **Unverified:** Every other case where the evidence is not enough for a score, including no material or environment to judge it and not knowing whether it has been made. Do not replace this with a low score.
 
 **Limits of each method.** Assert only what the method used can tell.
 
