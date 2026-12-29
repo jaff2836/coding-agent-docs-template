@@ -18,7 +18,7 @@
 | 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements(그 절에 `**Status:** Proposed`로 시작하는 줄이 있으면 제외) | 세이브 데이터 형식, 네트워크 프로토콜, 리플레이·락스텝 결정론, 모드·스크립트 API, 리더보드 규칙, 플랫폼 인증 요구사항 |
 | 불변조건 | `docs/REVIEW.md`의 Project-specific Invariants 절 | 깨지면 세이브 손상·진행 불가·치트 가능·동기화 붕괴를 일으키는 핵심 규칙을 코드에서 확인 |
 | 하지 않기로 한 것 | `docs/00-PROJECT.md`의 Non-goals 절 | 기획서·`README.md`에 명시된 비목표 |
-| 이미 합의된 구조와 결정 | `docs/00-PROJECT.md`의 Target Architecture 절(`**Status:** Proposed`로 시작하는 줄이 있으면 제외), Transition Plan 절, Decisions 절에서 `Accepted`인 결정, 설계 문서 인덱스 절, Status가 `Accepted`인 장기 설계 문서(`docs/designs/`, 옛 경로 `docs/10-EXTENSION.md`) | 기획서, 기존 설계 문서·ADR, 코드 주석에서 확인되는 구조·디자인 결정 |
+| 이미 합의된 구조와 결정 | `docs/00-PROJECT.md`의 Target Architecture 절(`**Status:** Proposed`로 시작하는 줄이 있으면 제외), Transition Plan 절, Decisions 절에서 `Accepted`인 결정, 설계 문서 인덱스 절, Status가 `Accepted`인 장기 설계 문서 | 기획서, 기존 설계 문서·ADR, 코드 주석에서 확인되는 구조·디자인 결정 |
 | 아직 합의되지 않은 것 | `docs/00-PROJECT.md`의 Open Questions 절, `**Status:** Proposed`로 시작하는 줄이 있는 Target Architecture 절, Decisions 절에서 `Proposed`인 결정, Status가 `Accepted`·`Rejected`·`Superseded`가 아닌 장기 설계 문서 | 없음 |
 | 기각·보류된 방향 | `docs/00-PROJECT.md`의 Rejected or Deferred Ideas 절, Status가 `Rejected`·`Superseded`인 장기 설계 문서 | 문서·주석에서 확인되는 기각·보류 이력 |
 | 앞으로 하려는 것 | `docs/02-TODO.md`의 In Progress·Next·Blocked·Backlog, 있으면 Status가 `Accepted`인 장기 설계 문서의 단계 가운데 실행 정본(TODO 항목이나 변경별 PLAN)이 완료·취소로 표시하지 않은 단계 | 로드맵·콘텐츠 계획 문서, 구조에 영향을 주는 `TODO`·`FIXME`·`HACK` 주석 |
@@ -27,6 +27,7 @@
 
 - `{{...}}` placeholder가 남았거나 `N/A`인 명령은 실행하지 않고 "미설정"으로 기록합니다.
 - `docs/02-TODO.md`의 Completed·Cancelled 항목, `docs/template/` 아래의 복사용 양식, 자리 표시용 `T-001`·`D-001` 같은 예시는 계획이나 결정으로 세지 않습니다.
+- 장기 설계 문서는 PROJECT의 설계 문서 인덱스 절이 장기 설계로 연결한 문서, `docs/designs/` 아래의 문서, 옛 경로 `docs/10-EXTENSION.md`입니다. 인덱스에 있어도 합의 여부는 문서의 Status로 가립니다.
 - 문서의 절은 헤딩 이름으로 찾습니다. 번호가 달라졌어도 이름이 같은 절을 씁니다.
 
 ## 2. 분석 기준
