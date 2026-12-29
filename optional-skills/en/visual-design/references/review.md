@@ -56,7 +56,7 @@ Use [the details](craft.md) as well when looking at values for typography, Korea
 **Charts** (when it applies)
 
 - Does the chart type fit the question it answers (comparison, trend, composition, distribution)?
-- Can people tell what they are looking at from the title, units, and labels alone? Do bars start at a zero baseline?
+- Can people tell what they are looking at from the title, units, and labels alone? When bar length compares amounts, does the baseline start at zero? When the two ends are the values, as in a Gantt chart or a range bar, are they placed correctly?
 - Are series distinguished by more than color?
 
 **Motion**
