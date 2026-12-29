@@ -13,7 +13,7 @@ The root [README.md](../../README.md) contains project usage instructions for th
 | Document | Responsibility | When to Read |
 |---|---|---|
 | [00-PROJECT.md](../00-PROJECT.md) | Product overview, current structure, base design, decisions, and design index | Relevant sections when judging product context, structure, or contracts |
-| [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) | Process for confirming intent, specifying, planning execution, and reaching user agreement | Design-scope change or explicit invocation |
+| [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) | Process for confirming intent, specifying, planning execution, and reaching user agreement | New product design, design-scope change, or explicit invocation |
 | [02-TODO.md](../02-TODO.md) | Project-wide changes, priorities, dependencies, and integration results | When selecting, starting, or handing off relevant work |
 | [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) | Applied template source, revision, release status, and adoption details | When adopting or upgrading the template |
 | `docs/designs/<name>.md` or an existing design document (optional) | Contracts, phase dependencies, and completion criteria of a long-term design (extension or structural transition) shared by multiple changes. The template is [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md) | Relevant work in a project with a long-term design |

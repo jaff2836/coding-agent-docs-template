@@ -253,7 +253,8 @@
         "fixture_ids": [
           "design-docs-minimal-artifact",
           "design-docs-requires-approval",
-          "design-docs-reuses-accepted-spec"
+          "design-docs-reuses-accepted-spec",
+          "design-docs-draft-until-agreement"
         ]
       },
       {

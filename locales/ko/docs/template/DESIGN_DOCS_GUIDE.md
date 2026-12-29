@@ -1,4 +1,4 @@
-# 변경 설계 절차
+# 설계 절차
 
 > 이 문서는 설계를 만드는 공통 절차입니다. 제품 기준은 [00-PROJECT.md](../00-PROJECT.md), 전역 작업은 [02-TODO.md](../02-TODO.md), 문서별 소유권과 브랜치 운영은 [DOCS_GUIDE.md](./DOCS_GUIDE.md)에 있습니다.
 
@@ -9,8 +9,9 @@
 
 ## 1. 적용 조건
 
-다음 변경에 적용합니다.
+다음 설계와 변경에 적용합니다.
 
+- 새 제품이나 프로젝트의 기본 설계를 처음 씀. PROJECT가 없거나 양식 그대로이고, 같은 역할의 다른 설계 문서도 없는 경우입니다
 - 구조·기술 스택·공개 계약·데이터 스키마를 변경하거나 마이그레이션이 필요함
 - 합리적인 대안이 둘 이상이며 트레이드오프 판단이 필요함
 - 새 기능·사용자 동작 변경의 요구가 모호하거나, 여러 세션에 걸쳐 의도와 요구사항을 보존해야 함
@@ -32,6 +33,7 @@
 | 변경 | 산출물 |
 |---|---|
 | 명확하고 작은 작업 | 전역 TODO 항목 또는 작업 보고. 설계 절차 대상이 아니면 새 설계 파일을 만들지 않음 |
+| 새 제품·프로젝트의 기본 설계 | [00-PROJECT.md](../00-PROJECT.md). 변경 폴더를 만들지 않음. 구현 작업은 합의한 뒤 전역 TODO |
 | 일반적인 설계 변경 | `docs/changes/<변경-ID>/01-CHANGE.md` 한 파일에 Intent·Spec 절, 구현 계획은 전역 TODO |
 | 여러 세션·구성요소·계약에 걸치는 변경 | 변경 폴더의 `01-INTENT.md`와 `02-SPEC.md`; 상세 실행 계획이 필요하면 `03-PLAN.md` |
 | 여러 변경이 계약과 단계별 완료 조건을 공유하는 설계 | `docs/designs/<이름>.md`(양식 `docs/template/LONG-TERM-DESIGN.md`). 단계 구현은 전역 TODO 또는 변경별 PLAN |
@@ -45,7 +47,17 @@
 
 결정이 리뷰 판정에 영향을 주면 [REVIEW.md](../REVIEW.md) §6 Project-specific Invariants 또는 §9 Accepted Deferrals를 갱신하고, `.cursor/BUGBOT.md`가 있으면 그 복제본도 함께 갱신합니다. 기존 commit 권한 규칙은 그대로 적용됩니다.
 
+### 새 제품 설계의 초안
+
+- PROJECT에 이미 합의한 설계가 있으면 새 제품 설계로 다루지 않고 장기 설계나 변경으로 진행합니다.
+- 합의 전에는 PROJECT의 Metadata Status를 `Draft`로, 결정을 `Proposed`와 미승인으로 둡니다.
+- 아직 만들지 않은 구조는 PROJECT의 Target Architecture 절에 적고, 그 절의 첫 줄에 `**Status:** Proposed — 미합의 초안`을 적습니다. PROJECT §5에는 코드와 배포에서 확인한 구조만 적고, 구현이 없으면 없다고 적습니다.
+- 사용자가 말하지 않은 대상 사용자·목표·수치를 사실처럼 채우지 않습니다. 가정은 가정으로 표시하고, 답이 필요한 것은 PROJECT §11에 적습니다.
+- 합의하면 합의한 결정을 `Accepted`로 바꾸고 승인 근거를 적습니다. Target Architecture 절에는 합의한 구조만 남기고 첫 줄의 표시를 지운 다음, Metadata Status를 `Active`로 바꿉니다. 합의하지 않은 내용은 `Proposed` 결정이나 PROJECT §11로 옮깁니다.
+
 ## 3. 단계
+
+새 제품 설계에도 같은 단계를 씁니다. 의도는 PROJECT §1~§4, 요구사항은 PROJECT §2의 측정 가능한 목표, 대안과 선택 이유는 PROJECT §8, 설계는 PROJECT의 Target Architecture 절, 단계와 위험은 Delivery Strategy·Risks 절에 적습니다. 요구사항이 많으면 Target Architecture 절 아래에 식별자를 붙인 표로 둡니다.
 
 ### 3.1 의도 확인 — Intent
 

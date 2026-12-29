@@ -40,14 +40,14 @@ Treat commands that still contain a `{{...}}` placeholder as unconfigured and do
 
 - Records project goals, scope, architecture, constraints, and decision rationale.
 - Read the relevant sections for work that requires structural changes, technology stack changes, or important trade-off decisions.
-- Update it only when a decision has been agreed with the user or the actual implementation or support scope has changed. Keep the base product design and existing design index together, and do not duplicate detailed work status.
+- Update it only when a decision has been agreed with the user, the actual implementation or support scope has changed, or you are drafting a new product design under the design process below. Keep the base product design and existing design index together, and do not duplicate detailed work status.
 - Keep rejected, deferred, and proposed states distinct from current decisions.
 
-### [`docs/template/DESIGN_DOCS_GUIDE.md`](./docs/template/DESIGN_DOCS_GUIDE.md) — Change Design Process
+### [`docs/template/DESIGN_DOCS_GUIDE.md`](./docs/template/DESIGN_DOCS_GUIDE.md) — Design Process
 
-- Read and apply it before implementation for changes involving structure, the technology stack, public contracts, data schemas, migrations, or trade-offs, or for feature changes whose requirements are ambiguous or whose intent must persist across sessions.
+- Read and apply it before implementation for the first base design of a new product, for changes involving structure, the technology stack, public contracts, data schemas, migrations, or trade-offs, or for feature changes whose requirements are ambiguous or whose intent must persist across sessions.
 - Do not apply it to a bug fix whose cause is not structural, a change contained within one module that does not alter an external contract, or implementation of an already `Accepted` design. Do not expand a small user request into this process.
-- Deliverables are a change-specific INTENT and SPEC (or a combined document) proportionate to the work or, for a design that multiple changes share, one long-term design document, a PLAN when needed, the PROJECT §8 decision index, and a global TODO item. For implementation of an approved phase, refer to the parent design and supplement only the execution plan. Do not change code before reaching agreement with the user; scope already approved in an earlier conversation may proceed without renewed approval.
+- Write a new product design in PROJECT as `Draft`, without a change folder. Other deliverables are a change-specific INTENT and SPEC (or a combined document) proportionate to the work or, for a design that multiple changes share, one long-term design document, a PLAN when needed, the PROJECT §8 decision index, and a global TODO item. For implementation of an approved phase, refer to the parent design and supplement only the execution plan. Do not change code before reaching agreement with the user; scope already approved in an earlier conversation may proceed without renewed approval.
 
 ### [`docs/02-TODO.md`](./docs/02-TODO.md) — Execution Status
 

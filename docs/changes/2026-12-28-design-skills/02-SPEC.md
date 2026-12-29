@@ -17,7 +17,7 @@
 | R-001 | 설계 스킬의 이름은 `design-docs` | 새 artifact 설치 | 두 도구 폴더에 `design-docs`만 있고 `change-design`은 없음 | manifest·artifact 검사 |
 | R-002 | 새 설계, 장기 설계, 변경 설계를 구분 | 새 제품 설계 요청 | PROJECT 초안을 쓰고 변경 폴더를 만들지 않음 | 행동 시험 |
 | R-003 | 기존 변경 설계 절차 유지 | 승인된 설계의 구현, 작은 변경 | 재승인을 요구하지 않고 최소 산출물만 작성 | 기존 fixture, 행동 시험 |
-| R-004 | 합의 전 설계를 현재 제품으로 적지 않음 | 새 설계 초안 | 문서 `Draft`, 결정 `Proposed`, 구현 전 구조는 PROJECT §6 | 새 fixture, 행동 시험 |
+| R-004 | 합의 전 설계를 현재 제품으로 적지 않음 | 새 설계 초안 | 문서 `Draft`, 결정 `Proposed`, 구현 전 구조는 PROJECT의 Target Architecture 절에 미합의 표시와 함께 | 새 fixture, 행동 시험 |
 | R-005 | 설계 절차 문서의 새 이름 | 새 artifact 설치 | `docs/template/DESIGN_DOCS_GUIDE.md`가 있고 artifact 안에 옛 경로 참조가 없음 | 문서 검사, 문자열 검사 |
 | R-006 | 선택 스킬은 저장소에 설치되지 않음 | `install`·`adopt`, `--skills all` | 대상과 adoption plan에 `visual-design`·`game-quality`가 없음 | installer 테스트 |
 | R-007 | 선택 스킬을 앱용 묶음에 포함 | release package | 앱·locale별 묶음 네 개에 선택 스킬 ZIP 두 개가 더해지고 README가 기본·선택을 구분 | package 테스트 |
@@ -50,7 +50,7 @@ D-030은 `design-doc`을 "메뉴에서 `design`과 붙어 나옴"이라는 이�
 | 여러 변경이 공유하는 설계 | `docs/designs/<이름>.md` | 기존 절차 유지 |
 | 기존 설계의 변경 | `docs/changes/<변경-ID>/` | 기존 절차 유지 |
 
-- 새 설계의 초안은 PROJECT의 Status를 `Draft`로, 결정을 `Proposed`로 둡니다. 아직 만들지 않은 구조는 §6 Target Architecture에 적고 §5에는 구현이 없다고 적습니다. 합의한 뒤 상태를 바꿉니다.
+- 새 설계의 초안은 PROJECT의 Status를 `Draft`로, 결정을 `Proposed`로 둡니다. 아직 만들지 않은 구조는 Target Architecture 절에 적고 §5에는 구현이 없다고 적습니다. 그 절은 미합의 항목을 금지하므로, 새 제품 설계의 초안만 예외로 두고 합의할 때까지 절의 첫 줄에 `Proposed` 표시를 둡니다. 합의한 뒤 상태를 바꿉니다.
 - PROJECT에 이미 합의된 설계가 있으면 새 설계로 다루지 않고 장기 설계나 변경으로 진행합니다.
 - 절차 문서가 없는 저장소에서는 `references/fallback.md`를 따릅니다. 새 설계의 위치는 기존 설계 문서가 있는 곳이나 사용자와 합의한 경로입니다.
 - 모델 호출은 지금처럼 허용합니다. 정본은 절차 문서이고 스킬은 어댑터입니다.
@@ -144,3 +144,4 @@ D-030은 `design-doc`을 "메뉴에서 `design`과 붙어 나옴"이라는 이�
 
 - 2026-12-28: 초안 작성.
 - 2026-12-29: 사용자 의견에 따라 `visual-design`의 진단 결과를 보고서 파일로 남기도록 바꾸고, 명시 호출 전용을 합의된 내용으로 옮김. 전체 승인.
+- 2026-12-29: 구현 중 PROJECT 양식의 미합의 항목 금지와 부딪혀 §3.1에 초안 표시를 더함. 합의한 요구사항은 그대로임.

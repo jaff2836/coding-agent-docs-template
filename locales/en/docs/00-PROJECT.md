@@ -73,7 +73,7 @@ Describe public contracts, data models, error handling, major trust boundaries, 
 
 ## 6. Target Architecture
 
-Record the target structure that has been agreed but is not yet fully implemented. **Do not put items here that are only proposed and have not been agreed.** Keep unagreed items in §11 Open Questions or §12 Rejected or Deferred Ideas, and move them into this table only after a decision is made. A reader of this table will assume that every item in it has already been decided.
+Record the target structure that has been agreed but is not yet fully implemented. **Do not put items here that are only proposed and have not been agreed.** Keep unagreed items in §11 Open Questions or §12 Rejected or Deferred Ideas, and move them into this table only after a decision is made. A reader of this table will assume that every item in it has already been decided. The only exception is the draft of a new product design written under [DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) §2, which keeps a `Proposed` marker as the first line of this section until it is agreed.
 
 ### Target Components
 

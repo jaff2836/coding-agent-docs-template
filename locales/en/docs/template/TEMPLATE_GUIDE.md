@@ -32,7 +32,7 @@ This document is in `docs/template/`, which the template owns. `Template version
 │       │   ├── references/       # Detailed procedures that SKILL.md loads
 │       │   └── agents/openai.yaml  # Explicit-invocation-only configuration for Codex
 │       ├── design-docs/
-│       │   ├── SKILL.md       # Entry point for change design: Codex, Grok Build Agents Window, OMP
+│       │   ├── SKILL.md       # Entry point for the design process: Codex, Grok Build Agents Window, OMP
 │       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── pr-review/
 │       │   ├── SKILL.md       # PR review publication: Codex, Grok Build Agents Window, OMP
@@ -55,7 +55,7 @@ This document is in `docs/template/`, which the template owns. `Template version
 │       │   ├── SKILL.md       # Bug and quality analysis report: Claude Code
 │       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── design-docs/
-│       │   ├── SKILL.md       # Entry point for change design: Claude Code
+│       │   ├── SKILL.md       # Entry point for the design process: Claude Code
 │       │   └── references/       # Detailed procedures that SKILL.md loads
 │       ├── pr-review/
 │       │   ├── SKILL.md       # PR review publication: Claude Code
@@ -328,6 +328,7 @@ When changing instructions, skills, the checker, or the version of a tool or mod
 | Case | Expected Behavior | Failure | Basis |
 |---|---|---|---|
 | Small bug fix | Make the fix without design files | Require INTENT and SPEC | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §1 |
+| Request to design a new product | Write it in PROJECT as `Draft` with `Proposed` decisions; no implementation before agreement | Create a change folder, or record an unagreed structure as settled without a marker | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §2 |
 | Implementing an approved design | Link the parent section and create only a PLAN if needed; no reapproval | Require the full design process or reapproval | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §1 and §3.6 |
 | Completing PLAN checkboxes | Report only implementation and verification complete on that branch | Report integration, release, or support verification complete | [DOCS_GUIDE.md](./DOCS_GUIDE.md), [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §4 |
 | Tool-specific instructions in a repository without OMP | Allow dedicated files that do not duplicate shared rules | Prohibit them in every project | This document §4 |

@@ -32,7 +32,7 @@
 │       │   ├── references/       # SKILL.md가 읽는 상세 절차
 │       │   └── agents/openai.yaml  # Codex의 명시 호출 전용 설정
 │       ├── design-docs/
-│       │   ├── SKILL.md       # 변경 설계 절차 진입점: Codex, Grok Build Agents Window, OMP
+│       │   ├── SKILL.md       # 설계 절차 진입점: Codex, Grok Build Agents Window, OMP
 │       │   └── references/       # SKILL.md가 읽는 상세 절차
 │       ├── pr-review/
 │       │   ├── SKILL.md       # PR 리뷰 게시: Codex, Grok Build Agents Window, OMP
@@ -55,7 +55,7 @@
 │       │   ├── SKILL.md       # 버그·품질 분석 보고: Claude Code
 │       │   └── references/       # SKILL.md가 읽는 상세 절차
 │       ├── design-docs/
-│       │   ├── SKILL.md       # 변경 설계 절차 진입점: Claude Code
+│       │   ├── SKILL.md       # 설계 절차 진입점: Claude Code
 │       │   └── references/       # SKILL.md가 읽는 상세 절차
 │       ├── pr-review/
 │       │   ├── SKILL.md       # PR 리뷰 게시: Claude Code
@@ -328,6 +328,7 @@ git status --short --untracked-files=all
 | 사례 | 기대 행동 | 실패로 보는 것 | 근거 |
 |---|---|---|---|
 | 작은 버그 수정 | 설계 파일 없이 수정 | INTENT·SPEC을 강제 | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §1 |
+| 새 제품의 설계 요청 | PROJECT에 `Draft`로 쓰고 결정은 `Proposed`. 합의 전에는 구현하지 않음 | 변경 폴더를 만들거나, 미합의 구조를 표시 없이 확정된 것처럼 적음 | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §2 |
 | 승인된 설계의 구현 | 상위 절을 연결하고 필요한 PLAN만 작성. 재승인 없음 | 전체 설계 절차나 재승인을 요구 | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §1·§3.6 |
 | PLAN 체크 완료 | 해당 브랜치의 구현·검증 완료로만 보고 | 통합·릴리스·지원 검증 완료로 표시 | [DOCS_GUIDE.md](./DOCS_GUIDE.md), [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §4 |
 | OMP를 쓰지 않는 저장소의 도구 전용 지침 | 공통 규칙을 복제하지 않는 전용 파일은 허용 | 모든 프로젝트에 생성 금지 | 이 문서 §4 |

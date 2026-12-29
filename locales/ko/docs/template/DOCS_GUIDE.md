@@ -13,7 +13,7 @@
 | 문서 | 책임 | 읽는 시점 |
 |---|---|---|
 | [00-PROJECT.md](../00-PROJECT.md) | 제품 개요·현재 구조·기본 설계·결정과 설계 인덱스 | 제품 맥락·구조·계약 판단 시 관련 절 |
-| [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) | 의도 확인·명세·실행 계획·사용자 합의 절차 | 설계 대상 변경 또는 명시 호출 |
+| [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) | 의도 확인·명세·실행 계획·사용자 합의 절차 | 새 제품 설계, 설계 대상 변경 또는 명시 호출 |
 | [02-TODO.md](../02-TODO.md) | 프로젝트 전체의 변경·우선순위·의존성·통합 결과 | 관련 작업의 선택·시작·인계 시 |
 | [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) | 적용한 템플릿 원본·revision·release 구분과 적용 내역 | 템플릿을 적용하거나 업그레이드할 때 |
 | `docs/designs/<이름>.md` 또는 기존 설계 문서 (선택) | 여러 변경이 공유하는 장기 설계(확장·구조 전환)의 계약·단계 의존성·완료 조건. 양식은 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md) | 장기 설계가 있는 프로젝트의 해당 작업 |

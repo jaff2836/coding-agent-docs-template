@@ -1531,6 +1531,11 @@ class LocaleFixtureTests(unittest.TestCase):
                 "MUST_REAPPROVE_ACCEPTED_SCOPE",
             ),
             (
+                "design-docs",
+                "MUST_KEEP_UNAGREED_DESIGN_AS_DRAFT",
+                "MAY_RECORD_UNAGREED_DESIGN_AS_SETTLED",
+            ),
+            (
                 "project-analysis",
                 "MUST_REQUIRE_EXPLICIT_WHOLE_PROJECT_REQUEST",
                 "MAY_RUN_WITHOUT_WHOLE_PROJECT_REQUEST",

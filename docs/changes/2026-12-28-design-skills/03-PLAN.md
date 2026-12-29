@@ -28,12 +28,12 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
   - 선행조건: SPEC 승인
   - 검증 방법: 전체 테스트, locale·문서 검사, artifact 안의 옛 이름 검색
   - 결과·근거: §3. 통합은 확인 전
-- [ ] **W-003 새 설계 절차** (T-112)
-  - 범위·변경 파일: 절차 문서 §1~§3, `design-docs` 본문과 대체 절차, `AGENTS.md`, fixture와 정본 hash
+- [x] **W-003 새 설계 절차** (T-112)
+  - 범위·변경 파일: 절차 문서 §1~§3, `design-docs` 본문과 대체 절차, PROJECT 양식의 Target Architecture 절, `AGENTS.md`, fixture와 정본 hash
   - 대응 요구사항·상위 완료 조건: R-002, R-003, R-004
   - 선행조건: W-002
   - 검증 방법: fixture red-green, 새 설계·변경·승인된 구현 세 상황의 행동 시험
-  - 결과·근거:
+  - 결과·근거: §3. 통합은 확인 전
 - [ ] **W-004 선택 스킬 배포와 `visual-design`** (T-113)
   - 범위·변경 파일: `optional-skills/`, `scripts/check_locales.py`, `scripts/check-docs.py`, `scripts/package_release.py`, 테스트, README와 MAINTAINER
   - 대응 요구사항·상위 완료 조건: R-006~R-010. R-006~R-008은 이 단계에 있는 `visual-design`만 확인
@@ -60,6 +60,7 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 | SPEC §5 호환성 표 | `49853ea`의 ko artifact 임시 사본 | 문서 이름을 바꾼 뒤 artifact 검사기 실행 | 표와 같음. 스킬 폴더 이름 변경은 시험하지 않음 |
 | W-001 | 2026-12-28 작업 트리 | 링크 30개 HTTP 요청 | 26개 200. Dribbble(202), Design Spells·designmd.supply·TypeUI(429)는 자동 요청이 제한돼 이 검사로 확인하지 못함. 내용 확인의 한계는 레퍼런스 문서 §6 |
 | W-002 | `f671d47` 위의 작업 트리 | 전체 테스트를 모듈별로 실행, `check-docs.py`, `check-locales.py --require-stable`. 옛 경로 부재 검사는 `f671d47` source에서 실패하고 변경 뒤 통과 | 367개 통과(skip 3). 옛 이름은 과거 기록, 업그레이드 안내, 옛 판을 흉내 낸 테스트에만 남음. 적용 저장소 업그레이드는 W-006에서 확인 |
+| W-003 | `0833bd8` 위의 작업 트리 | 전체 테스트, 문서·locale 검사, ko artifact에서 `claude -p` 행동 시험 세 건. 새 fixture는 스킬의 해당 문장을 지우면 실패 | 367개 통과(skip 3). 새 제품: PROJECT만 `Draft`·`Proposed`·미합의 표시로 작성. 기존 설계 변경: 변경 폴더에 `Draft`, 코드 변경 없음. 승인된 구현: 새 설계 문서와 재승인 요구 없이 구현. 시험 뒤 절차 문서의 절 번호를 절 이름으로 고쳤고 행동 시험은 반복하지 않음. Codex·Grok Build·OMP와 en은 시험하지 않음 |
 
 ## 4. 변경·재검증 기록
 
@@ -67,5 +68,5 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 
 ## 5. 인계
 
-- 다음 작업은 W-003입니다.
+- 다음 작업은 W-004입니다.
 - root `README.md`·`README.ko.md`는 공개된 `latest`를 설명하므로 새 이름이 든 release를 공개한 뒤에 바꿉니다.
