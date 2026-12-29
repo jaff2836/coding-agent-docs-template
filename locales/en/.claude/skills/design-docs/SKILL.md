@@ -1,6 +1,6 @@
 ---
 name: design-docs
-description: Write and agree on design documents: the draft design of a new product, a long-term design that multiple changes share, or a change to an existing design. Use for changes involving structure, the technology stack, public contracts, schemas, migrations, or trade-offs between alternatives, and for feature changes whose requirements are ambiguous or whose intent must be preserved across sessions. Use minimal documentation for small changes, and do not repeat the full procedure when implementing an approved design. Apply when explicitly invoked. Not for visual design such as screens, color, or motion.
+description: Write and agree on design documents for a new product, for a long-term design that multiple changes share, or for a change to an existing design. Use for changes involving structure, the technology stack, public contracts, schemas, migrations, or trade-offs between alternatives, and for feature changes whose requirements are ambiguous or whose intent must be preserved across sessions. Use minimal documentation for small changes, and do not repeat the full procedure when implementing an approved design. Apply when explicitly invoked. Not for visual design such as screens, color, or motion.
 argument-hint: "[product or change to design]"
 ---
 

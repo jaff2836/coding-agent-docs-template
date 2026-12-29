@@ -84,8 +84,9 @@ python3 scripts/check-locales.py --require-stable
 
 `scripts/check-docs.py`의 **무인자 실행**이 maintainer source 검사입니다.
 root `CHANGELOG.md`에서 현재 version 이력을 확인하고, 이 파일과 번역본
-`CHANGELOG.ko.md`의 이력 안에 있는 절 번호 참조는 대조하지 않습니다. top-level `locales/`와
-`template/`은 재귀 문서 탐색에서 제외합니다. `docs/locales/` 같은 중첩 경로는
+`CHANGELOG.ko.md`의 이력 안에 있는 절 번호 참조는 대조하지 않습니다. top-level `locales/`,
+`template/`, `optional-skills/`는 재귀 문서 탐색에서 제외하므로, locale source와 선택
+스킬은 `scripts/check-locales.py`로 확인합니다. `docs/locales/` 같은 중첩 경로는
 제외하지 않습니다. 별도로 root `docs/template/`과 `locales/ko/docs/template/`의 파일
 목록과 byte가 같은지 확인하며(D-039), 한쪽에만 있는 파일, 읽기 실패, 저장소 밖 경로와
 내용 차이는 실패로 진단합니다. root에는 번들 skill이 없으므로 artifact 검사기는

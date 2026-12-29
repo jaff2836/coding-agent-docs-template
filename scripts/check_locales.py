@@ -184,7 +184,12 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
         "skill_tokens": ("Draft", "Proposed"),
         "skill_project_paths": ("docs/00-PROJECT.md",),
         "document": "docs/00-PROJECT.md",
-        "document_tokens": ("Draft", "Proposed"),
+        # The link appears only in the Target Architecture exception.
+        "document_tokens": (
+            "Draft",
+            "Proposed",
+            "[DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) §2",
+        ),
     },
     "project-analysis-explicit-only": {
         "skill_id": "project-analysis",
@@ -343,9 +348,14 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
 # Skills that ship only in the app bundles. Their source is
 # optional-skills/<locale>/<skill>/, outside the artifact inventory, so the
 # installer and the artifact checker never see them. All of them are
-# explicit-invocation only. Each fixture maps to its assertion and the tokens
+# explicit-invocation only. Each skill consists of SKILL.md, the policy file and
+# the references listed here. Each fixture maps to its assertion and the tokens
 # that SKILL.md must show.
 OPTIONAL_SKILLS_ROOT = "optional-skills"
+OPTIONAL_SKILL_POLICY = "policy:\n  allow_implicit_invocation: false\n"
+OPTIONAL_SKILL_REFERENCES: Mapping[str, Tuple[str, ...]] = {
+    "visual-design": ("design-md.md", "direction.md", "review.md"),
+}
 OPTIONAL_SKILLS: Mapping[str, Mapping[str, Tuple[str, Tuple[str, ...]]]] = {
     "visual-design": {
         "visual-design-explicit-only": (
@@ -394,8 +404,8 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
 SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     "design-docs": {
         "docs/template/DESIGN_DOCS_GUIDE.md": {
-            "en": "f1a2968249ca91bd6007edd2e1c232934c6cea4f34210e1f2cc4c8c1ee15db89",
-            "ko": "56e891360954a883a5a1966f54280da5a5c17d50d9b15604843d594e957dc560",
+            "en": "2d2636d4f0543da2c07cef5d77d2ffdfc269eab0dbbd9fccfa5b7e9097621875",
+            "ko": "7e414584b34a00e45216bcc62bec30bbd25fb193417cec6d506e64e72add61cb",
         },
     },
     "review-round": {
@@ -1981,6 +1991,27 @@ def _frontmatter_fields(text: str) -> Optional[Dict[str, List[str]]]:
     return dict(fields)
 
 
+def _unparsable_frontmatter_fields(fields: Mapping[str, Sequence[str]]) -> List[str]:
+    """Return field names whose one-line value a YAML parser would reject.
+
+    ``claude plugin validate`` accepts such a file, but YAML loaders fail on it.
+    """
+
+    invalid = []
+    for name, values in fields.items():
+        for value in values:
+            value = value.strip()
+            if value.startswith(('"', "'")):
+                valid = re.fullmatch(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'", value)
+            else:
+                valid = not re.search(r":(?:\s|$)", value) and not re.match(
+                    r"[\[\]{},&*!|>%@`#]|[-?:](?:\s|$)", value
+                )
+            if not valid:
+                invalid.append(name)
+    return invalid
+
+
 def _plain_frontmatter_name(value: str) -> Optional[str]:
     match = re.fullmatch(
         r"[ \t]*([a-z][a-z0-9-]*)(?:[ \t]+#.*)?[ \t]*", value
@@ -2172,6 +2203,8 @@ def _check_skill_body(
     if fields is None:
         errors.append("%s has invalid YAML front matter" % label)
         return
+    for field in _unparsable_frontmatter_fields(fields):
+        errors.append("%s front matter %s is not a valid YAML scalar" % (label, field))
     names = fields.get("name", [])
     if len(names) != 1 or _plain_frontmatter_name(names[0]) != skill_id:
         errors.append(
@@ -2466,39 +2499,53 @@ def _check_skill_assertions(
             )
 
 
+def optional_skill_paths() -> Tuple[str, ...]:
+    """Return every file that each optional-skills/<locale>/ folder holds."""
+
+    return tuple(
+        sorted(
+            "%s/%s" % (skill_id, name)
+            for skill_id in OPTIONAL_SKILLS
+            for name in (
+                "SKILL.md",
+                "agents/openai.yaml",
+                *("references/" + path for path in OPTIONAL_SKILL_REFERENCES[skill_id]),
+            )
+        )
+    )
+
+
 def _check_optional_skills(
     root: Path, manifest: Mapping[str, Any], errors: List[str]
 ) -> None:
     """Check the skills that ship only in the app bundles."""
 
-    tags = tuple(manifest["locales"])
-    files: Dict[str, Set[str]] = {}
+    # A malformed tag is already reported and must not become part of a path.
+    tags = tuple(tag for tag in manifest["locales"] if BCP47_RE.fullmatch(tag))
+    paths = optional_skill_paths()
     texts: Dict[Tuple[str, str], str] = {}
     for tag in tags:
         source = root / OPTIONAL_SKILLS_ROOT / tag
         label = "optional skills %s" % tag
-        files[tag] = _collect_source_files(root, source, label, errors)
-        for relative in sorted(files[tag]):
+        files = _collect_source_files(root, source, label, errors)
+        _compare_inventory(label, set(paths), files, errors)
+        for relative in sorted(files & set(paths)):
             text = _check_utf8_lf_file(source / relative, label, errors)
             if text is not None:
                 texts[(tag, relative)] = text
-    # Every locale has to offer the same files, whichever locale lacks one.
-    paths = sorted(set().union(*files.values()))
-    for tag in tags:
-        _compare_inventory("optional skills %s" % tag, set(paths), files[tag], errors)
-    for path in paths:
-        if path.split("/", 1)[0] not in OPTIONAL_SKILLS:
-            errors.append("optional skill is not registered: %s" % path)
     top_level = root / OPTIONAL_SKILLS_ROOT
     if top_level.is_dir():
         for entry in sorted(top_level.iterdir()):
-            if entry.name not in tags:
+            if entry.name not in manifest["locales"]:
                 errors.append(
                     "undeclared optional skill entry: %s/%s"
                     % (OPTIONAL_SKILLS_ROOT, entry.name)
                 )
     _check_structural_parity(
-        {"locales": manifest["locales"], "artifact": {"localized_paths": paths}},
+        {
+            "locales": {tag: manifest["locales"][tag] for tag in tags},
+            "artifact": {"localized_paths": paths},
+        },
         texts,
         errors,
     )
@@ -2506,28 +2553,23 @@ def _check_optional_skills(
     checker = _artifact_doc_checker()
     for skill_id, fixtures in OPTIONAL_SKILLS.items():
         prefix = skill_id + "/"
+        documents = [
+            path[len(prefix) :]
+            for path in paths
+            if path.startswith(prefix) and path.endswith(".md")
+        ]
         for tag in tags:
             label = "%s:%s/%s" % (tag, OPTIONAL_SKILLS_ROOT, skill_id)
-            names = sorted(
-                path[len(prefix) :] for path in files[tag] if path.startswith(prefix)
-            )
-            documents = [name for name in names if name.endswith(".md")]
-            for name in names:
-                if not re.fullmatch(
-                    r"SKILL\.md|references/[^/]+\.md|agents/openai\.yaml", name
-                ):
-                    errors.append("%s has unexpected file: %s" % (label, name))
             for name in documents:
                 text = texts.get((tag, prefix + name))
                 if text is not None:
                     _check_skill_links(
                         checker, "%s/%s" % (label, name), name, documents, text, errors
                     )
-            policy = texts.get((tag, prefix + "agents/openai.yaml"))
-            if policy is None or _read_implicit_invocation_policy(policy) is not False:
+            if texts.get((tag, prefix + "agents/openai.yaml")) != OPTIONAL_SKILL_POLICY:
                 errors.append(
-                    "%s/agents/openai.yaml must set policy.allow_implicit_invocation "
-                    "to one unquoted false boolean" % label
+                    "%s/agents/openai.yaml must contain only "
+                    "policy.allow_implicit_invocation: false" % label
                 )
             text = texts.get((tag, prefix + "SKILL.md"))
             if text is None:

@@ -26,6 +26,8 @@ import export_template
 ROOT = Path(__file__).resolve().parent.parent
 INSTALLER_PATH = Path("scripts/installer.py")
 SCHEMA_VERSION = 3
+# Same limit as ARCHIVE_MAX_BYTES in installer.py.
+ARCHIVE_MAX_BYTES = 64 * 1024 * 1024
 ARCHIVE_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ARCHIVE_TIMESTAMP_TEXT = "1980-01-01T00:00:00Z"
 FILE_MODE = 0o644
@@ -247,14 +249,9 @@ def _optional_skill_members(
     """Read the app-only skills as members laid out like the artifact's skills."""
 
     source = repository_root / check_locales.OPTIONAL_SKILLS_ROOT / locale
-    errors: list[str] = []
-    paths = check_locales._collect_source_files(
-        repository_root, source, "optional skills %s" % locale, errors
-    )
-    if errors:
-        raise ReleaseError("optional skill source is invalid: %s" % "; ".join(errors))
     return tuple(
-        (".agents/skills/" + path, (source / path).read_bytes()) for path in sorted(paths)
+        (".agents/skills/" + path, (source / path).read_bytes())
+        for path in check_locales.optional_skill_paths()
     )
 
 
@@ -317,7 +314,7 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
     if locale == "ko":
         readme = ("# 앱용 스킬\n\n이 ZIP을 풀고 그 안의 원하는 스킬 ZIP을 앱에 각각 등록하세요. 이 묶음 ZIP을 그대로 올리지 마세요. "
                   "같은 스킬을 이미 등록했다면 이전 것을 앱에서 제거하세요. `design-docs`는 `change-design`의 새 이름이므로 "
-                  "`design-docs`를 등록한 뒤 이전 `change-design`을 제거하세요. 등록한 뒤 앱에서 스킬이 보이는지, "
+                  "`design-docs`를 등록한 뒤 이전 `change-design`을 제거하세요. 새 스킬은 `docs/template/DESIGN_DOCS_GUIDE.md`를 읽으므로, `docs/template/DESIGN.md`를 쓰는 이전 판 저장소가 남아 있으면 먼저 그 저장소를 새 판으로 올리세요. 등록한 뒤 앱에서 스킬이 보이는지, "
                   "스킬이 `references/` 파일을 읽는지 확인하세요.\n\n"
                   "기본 스킬의 파일은 CLI용과 같습니다. 앱이 명시적 호출 제한을 강제하는지는 확인되지 않았고, "
                   "자연어 지침만으로는 자동 실행을 막을 수 없습니다. 리뷰 게시 등 외부 변경에 주의하세요. "
@@ -325,7 +322,7 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
     else:
         readme = ("# App skills\n\nExtract this archive and upload the individual skill ZIPs you need; do not upload this bundle itself. "
                   "If the same skill is already registered, remove the old one in the app. `design-docs` is the new name of `change-design`, "
-                  "so register `design-docs` and then remove the old `change-design`. After registration, check that the app "
+                  "so register `design-docs` and then remove the old `change-design`. The new skill reads `docs/template/DESIGN_DOCS_GUIDE.md`, so if a repository still uses `docs/template/DESIGN.md` from an earlier version, upgrade that repository first. After registration, check that the app "
                   "lists the skill and that the skill reads its `references/` files.\n\n"
                   "The files of the bundled skills match the CLI copies. Whether apps enforce explicit invocation is unconfirmed, and "
                   "natural-language instructions cannot prevent automatic invocation; take care with external actions such as "
@@ -371,7 +368,7 @@ def _verified_zip(data: bytes, expected: set[str]) -> dict[str, bytes]:
             for info in infos:
                 if (info.compress_type != zipfile.ZIP_STORED or info.date_time != ARCHIVE_TIMESTAMP
                         or info.external_attr >> 16 != (stat.S_IFREG | FILE_MODE)
-                        or info.file_size > 64 * 1024 * 1024):
+                        or info.file_size > ARCHIVE_MAX_BYTES):
                     raise ReleaseError("app archive member metadata is invalid: %s" % info.filename)
                 result[info.filename] = archive.read(info)
             return result
@@ -381,6 +378,9 @@ def _verified_zip(data: bytes, expected: set[str]) -> dict[str, bytes]:
 
 def _validate_app_bundle(data: bytes, members: tuple[tuple[str, bytes], ...], app: str,
                          license_data: bytes) -> None:
+    # installer.py refuses a release whose app bundle is larger than this.
+    if len(data) > ARCHIVE_MAX_BYTES:
+        raise ReleaseError("app bundle is too large to install: %d bytes" % len(data))
     outer = _verified_zip(data, {"README.md", *(skill + ".zip" for skill in APP_SKILLS)})
     if not outer["README.md"]:
         raise ReleaseError("app bundle README is empty")

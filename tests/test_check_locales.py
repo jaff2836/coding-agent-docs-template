@@ -1778,10 +1778,24 @@ class LocaleFixtureTests(unittest.TestCase):
 
             return change
 
+        def removed_in_every_locale() -> None:
+            for tag in ("en", "ko"):
+                folder = base / tag / "visual-design"
+                (folder / "references/review.md").unlink()
+                path = folder / "SKILL.md"
+                path.write_text(
+                    path.read_text(encoding="utf-8").replace("references/review.md", "references/direction.md"),
+                    encoding="utf-8",
+                    newline="\n",
+                )
+
         cases = (
             (review.unlink, "optional skills ko is missing source file"),
-            (added("ko/visual-design/notes.txt"), "has unexpected file: notes.txt"),
-            (added("ko/new-skill/SKILL.md"), "optional skill is not registered"),
+            (removed_in_every_locale, "optional skills ko is missing source file: visual-design/references/review.md"),
+            (added("ko/visual-design/notes.txt"), "has unexpected source file: visual-design/notes.txt"),
+            (added("ko/visual-design/references/Review.md"), "has unexpected source file: visual-design/references/Review.md"),
+            (added("ko/visual-design/references/CLAUDE.local.md"), "has unexpected source file: visual-design/references/CLAUDE.local.md"),
+            (added("ko/new-skill/SKILL.md"), "has unexpected source file: new-skill/SKILL.md"),
             (added("fr/visual-design/SKILL.md"), "undeclared optional skill entry"),
             (
                 replaced(skill, "disable-model-invocation: true", "disable-model-invocation: false"),
@@ -1789,8 +1803,13 @@ class LocaleFixtureTests(unittest.TestCase):
             ),
             (
                 replaced(policy, "allow_implicit_invocation: false", "allow_implicit_invocation: true"),
-                "must set policy.allow_implicit_invocation",
+                "must contain only policy.allow_implicit_invocation: false",
             ),
+            (
+                replaced(policy, "invocation: false\n", "invocation: false\ninterface: [\n"),
+                "must contain only policy.allow_implicit_invocation: false",
+            ),
+            (replaced(skill, "description: ", "description: a: "), "front matter description is not a valid YAML scalar"),
             (replaced(skill, "references/review.md", "references/missing.md"), "links outside its bundled skill files"),
             (replaced(skill, "references/review.md", "references/direction.md"), "missing reference link: references/review.md"),
             (replaced(skill, fixture, ""), "must appear exactly once"),
@@ -1808,6 +1827,47 @@ class LocaleFixtureTests(unittest.TestCase):
                 self.assert_error(message)
             shutil.rmtree(base)
             shutil.copytree(pristine, base)
+
+    def test_skill_front_matter_values_must_be_valid_yaml(self) -> None:
+        pair = [
+            self.path("locales/en/%s/skills/design-docs/SKILL.md" % adapter)
+            for adapter in (".agents", ".claude")
+        ]
+        original = pair[0].read_text(encoding="utf-8")
+        line = re.search(r"^description: .+$", original, re.MULTILINE).group(0)
+        for value, valid in (
+            ("Write documents: a draft", False),
+            ("[draft] documents", False),
+            ('"Write documents', False),
+            ('"Write documents: a draft"', True),
+            ("Write documents at 10:30", True),
+        ):
+            with self.subTest(value=value):
+                for path in pair:
+                    path.write_text(
+                        original.replace(line, "description: " + value),
+                        encoding="utf-8",
+                        newline="\n",
+                    )
+                if valid:
+                    self.assertEqual(self.errors(), [])
+                else:
+                    self.assert_error("front matter description is not a valid YAML scalar")
+
+    def test_malformed_locale_tag_is_not_used_as_an_optional_skill_path(self) -> None:
+        manifest = self.load_manifest()
+        manifest["locales"]["/outside"] = dict(manifest["locales"]["ko"])
+        self.write_manifest(manifest)
+        self.assert_error("locale tag '/outside' is outside the supported")
+
+    def test_new_product_draft_exception_is_required(self) -> None:
+        path = self.path("locales/ko/docs/00-PROJECT.md")
+        text = path.read_text(encoding="utf-8")
+        exception = re.search(r" 예외는 \[DESIGN_DOCS_GUIDE\.md\][^\n]+", text)
+        path.write_text(
+            text.replace(exception.group(0), ""), encoding="utf-8", newline="\n"
+        )
+        self.assert_error("design-docs-draft-until-agreement canonical document is missing")
 
     def test_status_rules_and_stable_release_gate_are_separate(self) -> None:
         manifest = self.load_manifest()

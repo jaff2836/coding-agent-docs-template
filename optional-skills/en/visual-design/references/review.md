@@ -6,7 +6,7 @@ Review existing screens and leave a single `visual-design-report.md`. Do not edi
 
 - Record the branch, the commit, and whether there are uncommitted changes. Outside a Git repository, record the path and the time of the review.
 - Decide which screens to review. With none specified, pick three to five screens from the most used flow and list the ones left out.
-- If there is a root `DESIGN.md` or design system document, review against its rules. When a rule and the code differ, do not assume which one is right; report the difference as a problem.
+- If there is a root `DESIGN.md` or design system document, check what it is for first. Use only its visual rules, such as color, type, spacing, and components, as the baseline. Leave out a document with another purpose, such as a system design, and say so in the report. When a visual rule and the code differ, do not assume which one is right; report the difference as a problem.
 
 ## 2. How to Check
 
@@ -53,9 +53,11 @@ Review the web against WCAG 2.2 AA. For apps and games, follow the platform guid
 - Contrast of at least 3:1 for graphics needed to operate the screen, such as button edges and icons
 - No information conveyed by color alone
 - Usable with a keyboard alone, with a visible focus and an order that matches the layout
-- Targets of at least 24×24 CSS px, or the spacing the standard allows. Around 44px is recommended on touch screens
-- Content and functions remain when text is enlarged to 200% or the width is reduced to 320 CSS px
-- Nothing flashes more than three times a second, and content that moves by itself for more than five seconds can be stopped
+- Targets of at least 24×24 CSS px, except when they have enough spacing, when another control on the same page meets the size, when they are links inside a sentence, when the browser sets their size, or when that presentation is essential (2.5.8). Around 44px is recommended on touch screens
+- Content and functions remain when text is enlarged to 200%, except captions and images of text (1.4.4)
+- Content that scrolls vertically keeps its content and functions at a width of 320 CSS px without horizontal scrolling, except for parts that need a two-dimensional layout for use or meaning, such as maps, diagrams, data tables, and game screens (1.4.10)
+- Nothing flashes more than three times a second, or the flash stays below the general and red flash thresholds (2.3.1). If you could not measure the thresholds, report it as unverified, not as a failure
+- Moving content that starts by itself, lasts more than five seconds, and appears alongside other content can be paused, stopped, or hidden. Content that updates by itself can be paused, stopped, or hidden, or its update frequency changed, even when it takes less than five seconds. Both have an exception when it is essential to the activity (2.2.2)
 
 **Game UI** (when it applies)
 

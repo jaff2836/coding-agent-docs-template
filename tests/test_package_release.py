@@ -17,6 +17,7 @@ from unittest.mock import patch
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 import export_template as EXPORT_TEMPLATE  # noqa: E402
+import installer as INSTALLER  # noqa: E402
 import package_release as PACKAGE_RELEASE  # noqa: E402
 
 
@@ -166,7 +167,7 @@ class PackageReleaseTests(unittest.TestCase):
                     )
                     self.assertRegex(
                         outer.read("README.md").decode("utf-8"),
-                        r"`design-docs`[^.]*`change-design`",
+                        r"`design-docs`[^.]*`change-design`[\s\S]*DESIGN_DOCS_GUIDE\.md`[\s\S]*`docs/template/DESIGN\.md`",
                     )
                     readme = outer.read("README.md").decode("utf-8")
                     for skill in APP_SKILLS:
@@ -227,6 +228,13 @@ class PackageReleaseTests(unittest.TestCase):
                 PACKAGE_RELEASE.ReleaseError, "app bundle skills differ .*new-skill"
             ):
                 PACKAGE_RELEASE._app_skill_files(members, app)
+
+    def test_app_bundle_larger_than_the_installer_limit_is_rejected(self) -> None:
+        self.assertEqual(PACKAGE_RELEASE.ARCHIVE_MAX_BYTES, INSTALLER.ARCHIVE_MAX_BYTES)
+        with patch.object(PACKAGE_RELEASE, "ARCHIVE_MAX_BYTES", 100_000), self.assertRaisesRegex(
+            PACKAGE_RELEASE.ReleaseError, "app bundle is too large to install"
+        ):
+            self.build()
 
     def test_app_bundle_validation_rejects_a_changed_license(self) -> None:
         artifacts = self.build()
