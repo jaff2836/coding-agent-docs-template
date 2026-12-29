@@ -11,7 +11,7 @@
 
 Apply this process to the following designs and changes.
 
-- Writing the first base design of a new product or project, or continuing its draft before agreement: PROJECT is missing, is still the unfilled template, or still carries the not-agreed marker from §2 "Draft of a New Product Design", and no other design document has the same role
+- Writing the first base design of a new product or project, or continuing its draft before agreement: neither PROJECT nor another design document with the same role holds an agreed design. A PROJECT whose product description was filled in while adopting the template but that records neither an implemented structure nor an agreed target structure, and a draft that still carries the not-agreed marker from §2 "Draft of a New Product Design", do not count as an agreed design; a PROJECT that records a structure already implemented does
 - A change to structure, technology stack, public contracts, or data schemas, or one that requires a migration
 - A change with at least two reasonable alternatives that requires a trade-off decision
 - A new feature or user behavior change whose requirements are ambiguous, or whose intent and requirements must be preserved across multiple sessions
