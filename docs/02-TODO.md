@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-29 (KST)
+- **Last reviewed:** 2026-12-30 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [MAINTAINER §5](./MAINTAINER.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -35,12 +35,11 @@
 
 - [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. `v7.0.0`에서 공개했습니다(T-111). 앱 대화에서의 동작 시험이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
 - [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. `v7.0.0`에서 공개했습니다(T-111).
-- [ ] **T-116 `visual-design` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.4. 글자·색·모션의 시작값(`craft.md`), 방향 정하기와 진단 점검 항목, 용도별 대표 링크를 더합니다. 범위, 작업 세 가지, fixture는 그대로입니다. 통합: MR !64. 작업·검증 상태는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) W-008이 소유합니다.
-- [ ] **T-117 인계된 소규모 문제 4건** — `game-quality` 레퍼런스 상태와 확인 범위의 구분, WATCHDOG 양식의 선택 절 번호 참조, `bugfix`·`refactor`의 결과 파일 이름 충돌과 분석용 worktree의 Git LFS 내려받기. MR은 T-116과 같습니다. 완료 조건: 네 문제를 en·ko와 `.agents`·`.claude` 사본(WATCHDOG는 root `docs/template/`의 ko 사본 포함)에 반영하고, 전체 테스트와 문서·locale 검사를 통과해 `main`에 통합합니다. 검증(MR !64 작업 트리): 테스트 374개 통과(skip 3), 문서·locale 검사 통과, `bugfix`·`refactor`의 `.agents`·`.claude` 사본 동일, git-lfs 3.6.1의 임시 저장소에서 `GIT_LFS_SKIP_SMUDGE=1`로 만든 worktree가 pointer를 유지함을 재현. 바뀐 스킬의 행동 시험은 하지 않았습니다.
+- [ ] **T-116 `visual-design` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.4. 글자·색·모션의 시작값(`craft.md`), 방향 정하기와 진단 점검 항목, 용도별 대표 링크를 더합니다. 범위, 작업 세 가지, fixture는 그대로입니다. 통합: MR !64. 작업·검증 상태는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) W-008이 소유합니다. `main`에 통합했고 행동 시험이 남아 있습니다.
 
 ## Next
 
-진행 중인 release는 없습니다. T-112~T-115는 `main`에 통합됐고 공개하지 않았습니다. 공개 release는 판 번호를 사용자와 정한 뒤 등록합니다(경로가 바뀌어 major). T-099·T-102의 남은 시험은 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+진행 중인 release는 없습니다. T-112~T-117의 변경은 `main`에 통합됐고 공개하지 않았습니다(T-116은 행동 시험이 남아 있습니다). 공개 release는 판 번호를 사용자와 정한 뒤 등록합니다(경로가 바뀌어 major). T-099·T-102의 남은 시험은 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -61,6 +60,7 @@
 | 54 | T-100 installer `--harness` 하네스 선택(후순위, 설계만) | 2026-12-09 사용자 제안. `install`·`adopt`에 `--harness all\|claude\|codex\|grok\|omp`(`all` 외에는 쉼표로 여러 개)를 두고 해당 하네스 관련 파일만 설치합니다. Cursor 값은 `grok`이고, 한국어 문서에서는 harness를 '하네스'로 씁니다 | `--skills`와 축을 나눔(도구 선택과 프로젝트 skill 여부), `claude`만 고를 때 `.agents` 원본이 없어지는 검사기 규칙(D-034), 업그레이드 때 같은 값을 다시 주는 것, adoption plan의 `excluded` 이유 |
 | 55 | T-109 installer·packager 오류 처리와 검사기 성능(후순위) | 2026-12-24 bugfix 분석의 P3 두 건. (1) 깨진 HTTP 응답에서 installer가 `BadStatusLine`·`IncompleteRead` traceback을 내고, 쓸 수 없는 output 경로에서 exporter가 `FileNotFoundError` traceback을 냅니다. installer·exporter·packager의 `tempfile.mkdtemp` 호출이 오류 처리 밖에 있습니다. (2) 배포 문서 검사기는 닫히지 않은 backtick 묶음이 늘면 시간이 급격히 늡니다(200·400·800개에서 0.17·1.30·8.44초) | 없음 |
 | 56 | T-110 문서 검사기에 남은 Markdown 해석 차이(후순위) | D-043 작업과 리뷰에서 나왔고 등록하지 않았던 항목입니다. 배포 검사기: (1) 목록 marker가 문단을 끊는 규칙(`2.`, 4칸 이상 들여쓴 marker, [변경 문서](./changes/2026-12-13-checker-scope/01-CHANGE.md) §2.2), (2) 한 줄에 겹친 marker, (3) 일부 목록·lazy 구조에서 줄 시작 주석을 놓치는 것(합성 입력 약 19.8만 개 중 3개), (4) 목록 항목 안의 탭으로 들여쓴 setext 밑줄, (5) HTML block type 7과 정의 바로 뒤의 들여쓴 줄, (6) `docs/REVIEW.md`가 UTF-8이 아니면 인코딩 오류에 더해 불변조건 불일치도 보고하는 것. 유지관리 검사기: (7) `scripts/check_locales.py`의 절 참조 검사가 한 겹 backtick 경로만 인식하는 것 | (1)은 검사 범위를 정하는 일이라 설계와 사용자 결정이 먼저입니다. 나머지는 실제 문서에서 판정이 틀린 사례가 나오면 진행합니다. (7)만 하면 release가 필요 없습니다 |
+| 57 | T-118 MR !64 리뷰에서 넘긴 항목(후순위) | 2026-12-30 리뷰 라운드(임계값 P0·P1 0건, head `67b6d35`)에서 고치지 않았습니다. `bugfix`·`refactor` 항목(`4598458639/1`, P2·blocking, confidence 0.84, 유효): 분석용 worktree 절차가 Git LFS 사용 여부를 어느 ref로 판단할지 적지 않아, 분석 대상 ref에만 LFS가 있으면 객체를 내려받을 수 있습니다. 완료 조건: en·ko의 `.agents`·`.claude` 사본이 변수를 항상 주거나 대상 ref를 기준으로 판단하게 적고 검사를 통과합니다. 선택 스킬 항목의 상세와 완료 조건은 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) §5에 있습니다 | 없음 |
 
 ## Cancelled
 
@@ -76,6 +76,7 @@
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-117 인계된 소규모 문제 4건** — `game-quality` 레퍼런스 확인 범위, WATCHDOG 양식의 절 참조, `bugfix`·`refactor`의 결과 파일 이름 충돌과 Git LFS worktree를 고쳤습니다. 통합: MR !64(검사한 head `67b6d35`). 행동 시험은 하지 않았고, 리뷰에서 넘긴 항목은 T-118입니다. 공개 전입니다.
 - [x] **T-115 `game-quality` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.5. 규칙·시스템 축, 장르별 기준, 검증의 한계, 출처를 확인한 게임 사례를 더했습니다. 통합: MR !62. 공개 전입니다.
 - [x] **T-114 `game-quality` 편입** — D-045. 계정에만 있던 스킬을 en·ko source로 옮기고 절차를 `references/`로 나눴습니다. 통합: MR !61. 공개 전입니다.
 - [x] **T-113 선택 스킬 배포와 `visual-design`** — D-045. 저장소에 설치하지 않고 앱용 ZIP으로만 배포하는 스킬 구분을 만들고 그래픽 디자인 스킬을 더했습니다. 통합: MR !60. 공개 전입니다.
