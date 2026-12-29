@@ -15,12 +15,12 @@ For each item, use the document if there is one; otherwise check the code and da
 | Performance targets and measurements | Performance budget document | Target FPS, resolution, and platform, existing profiler captures, benchmark scenes |
 | Player evidence | Playtest records, telemetry, review and feedback summaries | Only what the user provides. Otherwise "unverified" |
 | Check commands | Commands in `AGENTS.md` | Lint, typecheck, test, and build commands defined in configuration files, scripts, and CI settings, and the engine's headless test command |
-| External contracts to keep | The Constraints section of `docs/00-PROJECT.md`, External Boundaries and Contracts and Core Design in the Current Architecture section, Compatibility Requirements in the Target Architecture section | Save data format, network protocol, replay and lockstep determinism, mod and script APIs, leaderboard rules, platform certification requirements |
+| External contracts to keep | The Constraints section of `docs/00-PROJECT.md`, External Boundaries and Contracts and Core Design in the Current Architecture section, Compatibility Requirements in the Target Architecture section (unless its first line carries a `Proposed` marker) | Save data format, network protocol, replay and lockstep determinism, mod and script APIs, leaderboard rules, platform certification requirements |
 | Invariants | The Project-specific Invariants section of `docs/REVIEW.md` | Core rules confirmed in code whose violation corrupts saves, blocks progress, enables cheating, or breaks synchronization |
 | Things decided against | The Non-goals section of `docs/00-PROJECT.md` | Non-goals stated in the design document or `README.md` |
-| Structure and decisions already agreed | The Target Architecture section (unless its first line carries a `Proposed` marker) and the Transition Plan section of `docs/00-PROJECT.md`, `Accepted` decisions in its Decisions section, its design document index, and long-term design documents (`docs/designs/`, formerly `docs/10-EXTENSION.md`) | Design document, existing design documents or ADRs, structure and design decisions confirmed in code comments |
-| Not yet agreed | The Open Questions section of `docs/00-PROJECT.md`, a Target Architecture section whose first line carries a `Proposed` marker, `Proposed` decisions in its Decisions section | None |
-| Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md` | Rejections and deferrals confirmed in documents or comments |
+| Structure and decisions already agreed | The Target Architecture section (unless its first line carries a `Proposed` marker) and the Transition Plan section of `docs/00-PROJECT.md`, `Accepted` decisions in its Decisions section, its design document index, and long-term design documents (`docs/designs/`, formerly `docs/10-EXTENSION.md`) whose Status is `Accepted` | Design document, existing design documents or ADRs, structure and design decisions confirmed in code comments |
+| Not yet agreed | The Open Questions section of `docs/00-PROJECT.md`, a Target Architecture section whose first line carries a `Proposed` marker, `Proposed` decisions in its Decisions section, and long-term design documents whose Status is not `Accepted`, `Rejected`, or `Superseded` | None |
+| Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md`, and long-term design documents whose Status is `Rejected` or `Superseded` | Rejections and deferrals confirmed in documents or comments |
 | What is planned | In Progress, Next, Blocked, and Backlog in `docs/02-TODO.md` | Roadmap or content plan, and `TODO`, `FIXME`, and `HACK` comments that affect the structure |
 | Changes in progress | Change folders under `docs/changes/` that are not completed or cancelled | None |
 | Quality gates | `docs/CI.md` | Lint, typecheck, test, and build criteria already configured in the project |
@@ -33,16 +33,16 @@ For each item, use the document if there is one; otherwise check the code and da
 
 ### 2.1 Choosing the Baseline
 
-1. If the arguments name a baseline, follow it. Examples: "the current working tree", a specific branch, tag, or commit, "planning stage".
-2. If none is named and the Git repository has `docs/02-TODO.md`, use the **integration target**. That is the ref named by `Integration target` in the document's Metadata; if the value is empty or still a placeholder, it is the remote's default branch (`refs/remotes/<remote>/HEAD`). If neither settles a ref, go to 3.
-3. If there is a repository, use the **current working tree**.
-4. If there is no repository or practically no game code, use the **planning stage** (§2.4).
+1. If the arguments name a baseline, follow it. For "the current working tree", follow §2.3; for "planning stage", follow §2.4; for a specific branch, tag, or commit, put that ref in place of the integration target and follow §2.2.
+2. If none is named and there is practically no game code, use the **planning stage** (§2.4). If the current directory has no code but the integration target in 3 does, follow 3.
+3. If none is named and the Git repository has `docs/02-TODO.md`, use the **integration target**. That is the ref named by `Integration target` in the document's Metadata; if the value is empty or still a placeholder, it is the remote's default branch (`refs/remotes/<remote>/HEAD`). If neither settles a ref, go to 4.
+4. Otherwise, use the **current working tree**, whether or not it is a Git repository.
 
 Before starting the analysis, state the baseline (path, ref, and commit, or the list of planning materials) and the proposal path in one line.
 
 ### 2.2 Integration Target Baseline
 
-1. If the integration target is a remote ref, fetch only that remote with `git fetch <remote>`. If it fails, use the local ref as it is and record the failure in the proposal.
+1. If the integration target is a remote ref, fetch only that remote with `git fetch <remote>`. `SKILL.md` §2 allows this fetch as an exception to its ban on external calls. If it fails, use the local ref as it is and record the failure in the proposal.
 2. Create an analysis worktree with `git worktree add --detach <path> <ref>`. Do not create a branch. The path is `<repository folder name>-game-quality-<YYYYMMDD-HHMM>` in the parent of the current working tree's top folder.
 3. If that path already exists, do not delete it; stop and report.
 4. Do all later reading and commands inside that worktree. Uncommitted changes in the original working tree are not analyzed.

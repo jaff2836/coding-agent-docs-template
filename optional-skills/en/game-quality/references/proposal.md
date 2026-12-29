@@ -2,7 +2,7 @@
 
 ## 1. Location and Name
 
-If the top folder of the analysis baseline has `docs/`, write `docs/game-quality-rfc.md`; otherwise write `game-quality-rfc.md` at the top. With the integration target as the baseline, write it inside the analysis worktree; with the planning stage as the baseline, write it in the current directory. If a file with that name exists, do not overwrite it; append `-<YYYYMMDD-HHMM>` to the name. If that name exists too, append `-2`, `-3`, and so on until the name is free.
+If the top folder of the analysis baseline has `docs/`, write `docs/game-quality-rfc.md`; otherwise write `game-quality-rfc.md` at the top. With the integration target or a named ref as the baseline, write it inside the analysis worktree; with the planning stage as the baseline, write it in the current directory. If a file with that name exists, do not overwrite it; append `-<YYYYMMDD-HHMM>` to the name. If that name exists too, append `-2`, `-3`, and so on until the name is free.
 
 ## 2. Body
 
@@ -11,7 +11,7 @@ Write the proposal in English in the format below. Under the first line, state t
 ````markdown
 ## 1. Summary
 - Main conclusion (first paragraph): the three changes that would improve this game most
-- Analysis baseline: path, kind (integration target / current working tree / planning stage), ref and commit hash, whether uncommitted changes are included, fetch result, and the list of materials for the planning stage
+- Analysis baseline: path, kind (integration target / named ref / current working tree / planning stage), ref and commit hash, whether uncommitted changes are included, fetch result, and the list of materials for the planning stage
 - Summary of the recommendation, expected size (number of phases and affected modules), the biggest risk, the most promising idea
 
 ## 2. Game Identity
