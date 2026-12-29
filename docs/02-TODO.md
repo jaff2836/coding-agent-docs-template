@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-24 (KST)
+- **Last reviewed:** 2026-12-29 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [MAINTAINER §5](./MAINTAINER.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -38,14 +38,7 @@
 
 ## Next
 
-진행 중인 release는 없습니다. T-099·T-102의 남은 시험은 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
-
-아래 네 항목은 [설계 문서 스킬 개편과 선택 스킬](./changes/2026-12-28-design-skills/02-SPEC.md)을 구현합니다. 상세 상태는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md)이 소유합니다.
-
-- [ ] **T-112 `design-docs` 스킬과 설계 절차 문서** — D-044. `change-design`과 `docs/template/DESIGN.md`의 이름을 바꾸고 새 설계 초안을 범위에 더합니다. 경로가 바뀌어 다음 release는 major입니다.
-- [ ] **T-113 선택 스킬 배포와 `visual-design`** — D-045. 저장소에 설치하지 않고 앱용 ZIP으로만 배포하는 스킬 구분을 만들고 그래픽 디자인 스킬을 더합니다. 선행조건: T-112의 이름 변경.
-- [ ] **T-114 `game-quality` 편입** — D-045. 계정에만 있는 스킬을 en·ko source로 옮깁니다. 선행조건: T-113.
-- [ ] **T-115 `game-quality` 보강** — D-045. 규칙·시스템 축, 장르별 기준, 검증의 한계, 출처를 확인한 게임 사례를 더합니다. 선행조건: T-114.
+진행 중인 release는 없습니다. T-112~T-115는 `main`에 통합됐고 공개하지 않았습니다. 공개 release는 판 번호를 사용자와 정한 뒤 등록합니다(경로가 바뀌어 major). T-099·T-102의 남은 시험은 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -81,6 +74,10 @@
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
+- [x] **T-115 `game-quality` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.5. 규칙·시스템 축, 장르별 기준, 검증의 한계, 출처를 확인한 게임 사례를 더했습니다. 통합: MR !62. 공개 전입니다.
+- [x] **T-114 `game-quality` 편입** — D-045. 계정에만 있던 스킬을 en·ko source로 옮기고 절차를 `references/`로 나눴습니다. 통합: MR !61. 공개 전입니다.
+- [x] **T-113 선택 스킬 배포와 `visual-design`** — D-045. 저장소에 설치하지 않고 앱용 ZIP으로만 배포하는 스킬 구분을 만들고 그래픽 디자인 스킬을 더했습니다. 통합: MR !60. 공개 전입니다.
+- [x] **T-112 `design-docs` 스킬과 설계 절차 문서** — D-044. `change-design`과 `docs/template/DESIGN.md`의 이름을 바꾸고 새 설계 초안을 범위에 더했습니다. 통합: 설계 MR !57, 이름 변경 MR !58, 새 설계 절차 MR !59. 공개 전이며 경로가 바뀌어 다음 release는 major입니다. 상세 검증과 한계는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) §3에 있습니다.
 - [x] **T-111 `v7.0.0` release** — 준비는 MR !53(merge `db1660b`)과 !54(merge `9aea4a5`)로 통합됐고, 판 번호 `v7.0.0`(major)은 2026-12-24 사용자가 정했습니다. 사용자가 exact source `9aea4a5b1ff9fb76bd9f9473619118c35a88099e`에 annotated tag를 만들고 draft를 2026-12-27 KST 00:47에 immutable Latest로 공개했습니다(asset 9개). candidate(`--base-version 6.0.0`, 같은 source의 전체 테스트·문서 검사·locale 검사 포함)와 로컬 clean clone, Buildkite Linux Build #355·Windows Build #374의 published 검증(`--base-version 6.0.0`)이 모두 통과했습니다. 준비 중의 업그레이드 안내 수동 적용 확인(en·ko × `--skills` 세 값)은 commit 전 작업 트리로 만든 artifact로 해 head SHA가 없습니다. 공개 기록에서 root README에 앱 등록 안내를 더했습니다. 통합: 이 변경의 MR.
 - [x] **T-108 UTF-8이 아닌 파일의 검사기 오류** — 배포 문서 검사기가 CP949처럼 UTF-8이 아닌 문서를 만나면 파일 이름 없이 `UnicodeDecodeError` traceback으로 멈췄습니다. 이제 해당 파일마다 이름과 위치를 오류로 보고하고 다른 파일의 검사를 계속합니다. 2026-12-24 bugfix 분석의 B-003입니다. 통합: MR !52. `v7.0.0`에서 공개했습니다(T-111).
 - [x] **T-103~T-107 검사기 범위 확장** — D-043, [변경 문서](./changes/2026-12-13-checker-scope/01-CHANGE.md). 배포 문서 검사기의 절 참조·inline destination·HTML 주석·블록 구조 판정과 maintainer 검사기의 인용 블록·locale 범위를 고쳤습니다. 목록 marker 규칙(R-010의 일부)은 구현하지 않았고 사용자 확인을 기다립니다. 통합: T-103 !46, T-104 !47, T-105 !48, T-107 !49, T-106 !50. T-103~T-106은 `v7.0.0`에서 공개했고(T-111) T-107은 release가 필요 없습니다.
