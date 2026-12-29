@@ -17,6 +17,7 @@ Every later proposal is filtered by what is settled here.
 - **Pillars:** About three experiences this game must never lose. Use them as a filter for choosing features. For example, id Software used "push forward combat" in DOOM (2016) as the filter for deciding which mechanics belonged in the game.
 - **Core loop:** Describe it per second (one action), per minute (one fight or puzzle), per session (a stage or run), and over the long term (growth, collection).
 - **Target players and setting:** Genre experience (newcomer to expert), platform, input device, expected session length.
+- **Genre:** Choose the matching rows in the [genre criteria](genres.md). The later diagnosis follows the weights in those rows.
 - When documents do not say, infer from the code, data, and first stage, mark it "inference", and add it to the questions chapter.
 - Write three **pillar filter questions**. For example: "Does this proposal push the player further forward?" Under the evidence rule in §8, exclude a proposal that answers "no" to all of them and is not linked to a diagnosed problem, a plan, or a change in progress either.
 
@@ -24,7 +25,7 @@ Every later proposal is filtered by what is settled here.
 
 The goal is not a list of references but to restate "what is good and why" in this game's terms.
 
-1. **Choose.** Mix the following into five to eight references. You may start from the [starting points](sources.md), but prefer finding new ones that fit this game.
+1. **Choose.** Mix the following into five to eight references. You may start from the [starting points](sources.md) or the [design cases](cases.md), but prefer finding new ones that fit this game.
    - Three to five leading works in the same genre or with the same core mechanic
    - One or two works from another genre that deliver the same emotion (tension, exhilaration, discovery, mastery) well
    - One to three examples of technique or presentation that make people ask "can a game do that?"
@@ -44,27 +45,39 @@ The goal is not a list of references but to restate "what is good and why" in th
 
 ## 4. Diagnosis by Quality Axis
 
-Quality is viewed along seven axes.
+Quality is viewed along eight axes. If the rules are broken, deal with that before polishing the presentation.
 
-1. Game feel: input response, acceleration and deceleration of movement and attacks, hit detection, hidden forgiveness
-2. Graphics, VFX, and camera: consistent art direction, readability, hit and damage feedback, camera framing
-3. Sound: SFX coverage and variation, music that responds to state, mixing
-4. Theme and tone: agreement between the core fantasy and the mechanics, art, sound, and text
-5. Performance: frame time, hitches, loading, memory
-6. Difficulty curve and progression: learning order, intensity curve, cost of failure, range of difficulty
-7. UX, onboarding, and accessibility: teaching without text, menus and options, remapping, subtitles, color vision, turning off shake
+1. Rules and systems: core loop, meaningful choices, balance, state transitions, and end conditions
+2. Game feel: input response, acceleration and deceleration of movement and attacks, hit detection, hidden forgiveness
+3. Graphics, VFX, and camera: consistent art direction, readability, hit and damage feedback, camera framing
+4. Sound: SFX coverage and variation, music that responds to state, mixing
+5. Theme and tone: agreement between the core fantasy and the mechanics, art, sound, and text
+6. Performance: frame time, hitches, loading, memory
+7. Difficulty curve and progression: learning order, intensity curve, cost of failure, range of difficulty
+8. UX, onboarding, and accessibility: teaching without text, menus and options, remapping, subtitles, color vision, turning off shake
 
 For each axis, check the items below in code, data, and run results, and keep evidence (`file:line`, or measured values and how they were obtained). At the planning stage, write the risks based on the design document.
 
+- **Rules and systems:** Covered separately in [diagnosing rules and systems](gameplay.md).
 - **Game feel:** The path from input to screen (where input is read, the delay between fixed tick and render frame, unnecessary frame waits), input buffering, coyote time, variable jump height, acceleration curves, corner correction, attack cancel windows, hit stop, knockback, gamepad dead zones, remapping
-- **Graphics, VFX, and camera:** Whether palette and value contrast separate the player, enemies, hazards, and background, silhouette readability, anticipation → action → recovery, squash and stretch, whether every hit, damage, kill, and pickup gives feedback, camera look-ahead, damping, and shake handling, excessive post-processing, UI readability
+- **Graphics, VFX, and camera:** Whether palette and value contrast separate the player, enemies, hazards, and background, silhouette readability, anticipation → action → recovery, squash and stretch, whether every hit, damage, kill, and pickup gives feedback, camera look-ahead, damping, and shake handling, excessive post-processing
+- **Strength of feedback:** Sort events by importance into light (selecting, moving), medium (hitting, picking up), and strong (winning, defeating a boss), and check that the strength of the effects follows that order. If everything is strong, nothing is.
+- **Game UI:** Whether the information needed now is seen first, whether selected, disabled, and dangerous states can be told apart without color, whether menus and play use consistent controls, whether it stays readable when the aspect ratio or distance changes (mobile, TV)
 - **Sound:** Whether every player action and state change makes a sound (coverage table), pitch and volume variation and round robin on repeated playback, limits on simultaneous voices, buses and ducking, whether music responds to game state (exploration, combat, danger, victory), audio latency
 - **Theme and tone:** Whether the core fantasy, mechanics, art, sound, text, and UI tell the same story, and which elements disagree
 - **Performance:** Measurements against the frame budget (about 16.7ms at 60fps, about 8.3ms at 120fps), per-frame allocation and GC in hot loops, draw calls and batching, object pooling, physics steps, asset loading and streaming hitches, shader compilation hitches, loading time, memory. Do not assert anything without measuring.
 - **Difficulty curve and progression:** Covered separately in [difficulty curve](difficulty.md).
 - **UX, onboarding, and accessibility:** Whether it teaches without text (letting the player try something first where failure costs little), whether the cause of failure is visible at once, time until retry, pause and options, key remapping, subtitles, color vision support, turning off screen shake, flashes, and vibration
 
-Summarize the diagnosis as a scorecard from 1 to 5 for each axis and three to eight problems. For each problem, write what the player feels ("I don't know why I died in the third room", "hits feel like punching cotton"), the perceived impact, and the confidence (§7). If the evidence is thin, do not pad the list; write only what you found.
+Summarize the diagnosis as a scorecard from 1 to 5 (§7) for each axis and three to eight problems. For each problem, write what the player feels ("I don't know why I died in the third room", "hits feel like punching cotton"), the perceived impact, and the confidence (§7). If the evidence is thin, do not pad the list; write only what you found.
+
+For games made quickly or with AI, look at these as well. None of them is a defect by itself; report one only when it does not fit the direction of the game.
+
+- A business dashboard look unrelated to the game world: everything in rounded cards, gradients, and glow
+- Buttons of the same size and color regardless of importance
+- UI larger than the play area, and information that appears only on hover
+- Assets with mismatched resolutions and art styles
+- Decorative motion that does not tell the player what happened
 
 This skill diagnoses UI and color by itself and does not require another design skill. If the design rules of the whole product screen need to be set anew, put that in the questions chapter of the proposal.
 
@@ -104,6 +117,29 @@ Present two or three candidate target structures. One of them must be **"keep th
 - **P1:** A defect that affects ordinary play: blocked progress, wrong hit detection or results, a hang, a resource leak, a stuck state machine, or failure to run in the current configuration
 - **P2:** A defect with a narrow effect or rare conditions, or a meaningful robustness gap
 - **P3:** A minor defect worth knowing about with little risk to behavior
+
+**Axis scores.** Give only what the evidence supports. Do not compute a total or an average.
+
+- **1:** Play is often blocked or broken because of this axis
+- **2:** It works, but the inconvenience keeps coming back
+- **3:** It delivers the intended experience with no major problem
+- **4:** Polished down to the details, with few weaknesses
+- **5:** Good enough to be an example in this genre, with evidence from people playing it
+- **Not applicable:** The game does not need this axis. Write the reason in place of a score. Write something not built yet as a gap, and if it is unclear whether it was left out on purpose, add it to the questions chapter.
+- **Unverified:** There is no material or environment to judge it. Do not replace this with a low score.
+
+**Limits of each method.** Assert only what the method used can tell.
+
+| Method | What it can tell | What it cannot tell |
+|---|---|---|
+| Reading code and data | Rules, state transitions, numbers, whether something is implemented | Fun, how it feels |
+| Screenshots | Layout, contrast, consistency of art style | Motion, response speed |
+| Video and frames | Order and length of effects, state changes | Input latency felt in the hands |
+| Autoplay and simulation | Whether a game runs to the end, win rates and distributions for bots | Human strategy and fun |
+| Profiling | Frame time and memory on the measured device | Performance on other devices |
+| Playtests with people | Understanding, fun, frustration | Reactions of players unlike the participants |
+
+Without evidence from people playing, do not assert that a game "is fun" or "feels good". Write "it is likely to feel that way" as an inference, and add the playtest questions that would confirm it.
 
 **Confidence.**
 

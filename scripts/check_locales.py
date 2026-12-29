@@ -356,7 +356,10 @@ OPTIONAL_SKILL_POLICY = "policy:\n  allow_implicit_invocation: false\n"
 OPTIONAL_SKILL_REFERENCES: Mapping[str, Tuple[str, ...]] = {
     "game-quality": (
         "analysis.md",
+        "cases.md",
         "difficulty.md",
+        "gameplay.md",
+        "genres.md",
         "ideas.md",
         "proposal.md",
         "sources.md",
