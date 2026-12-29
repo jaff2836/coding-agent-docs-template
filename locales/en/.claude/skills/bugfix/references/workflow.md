@@ -42,9 +42,9 @@ Before starting the analysis, state the chosen baseline (path, ref, commit) and 
 
 1. When the integration target is a remote ref, fetch only that remote with `git fetch <remote>`. This fetch is the only external call that §2 allows. If the fetch fails, use the ref as it exists locally and record the failed fetch in the output.
 2. Create the analysis worktree with `git worktree add --detach <path> <ref>`. If the repository uses Git LFS, set the environment variable `GIT_LFS_SKIP_SMUDGE=1` for this command so that it does not download LFS files. Then run `git lfs checkout` inside that worktree, which restores only the LFS objects the repository already has and downloads nothing. Do not create a branch. The path is `<repository folder name>-<skill name>-<YYYYMMDD-HHMM>` under the parent of the current working tree's top-level folder; the skill name is the `name` value in the skill's `SKILL.md` front matter.
-3. If that path already exists, do not delete it; stop and report.
+3. If that path already exists, do not delete it; stop and report. If `git worktree add` fails (for example, the LFS filter is configured but `git lfs` cannot run), stop and report instead of analyzing.
 4. Do all later reading and run all later commands inside that worktree. Uncommitted changes in the original working tree are not under analysis.
-5. A new worktree may lack untracked or unfetched files such as a virtual environment, `node_modules`, build output, or Git LFS files. LFS files remain pointer files instead of the content when their objects were never fetched or `git lfs` is not available. Do not install or fetch them; record why something was not run or checked. Do not report a check that failed because of a pointer file as a defect; keep it `Unverified`.
+5. A new worktree may lack untracked or unfetched files such as a virtual environment, `node_modules`, build output, or Git LFS files. LFS files remain pointer files instead of the content when their objects were never fetched or Git LFS is not set up on the machine. Do not install or fetch them; record why something was not run or checked. Do not report a check that failed because of a pointer file as a defect; keep it `Unverified`.
 
 ### 4.3 Current-Working-Tree Baseline
 
