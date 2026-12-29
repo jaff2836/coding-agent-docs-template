@@ -4,7 +4,7 @@
 
 - **Change ID:** 2026-12-28-design-skills
 - **Spec:** [02-SPEC.md](./02-SPEC.md) (Accepted)
-- **Global task:** [02-TODO.md](../../02-TODO.md)의 T-112, T-113, T-114, T-115
+- **Global task:** [02-TODO.md](../../02-TODO.md)의 T-112, T-113, T-114, T-115, T-116
 - **Owner:** Chae Sangwon
 - **Baseline:** `main` `49853ea`
 - **Integration target:** GitLab `main`
@@ -58,6 +58,12 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
   - 선행조건: W-005. 기준은 `main` `e6a679b`
   - 검증 방법: 전체 테스트, 문서·locale 검사, `claude plugin validate`, 레퍼런스와 사례의 출처 대조, 보드게임과 액션 게임 행동 시험
   - 결과·근거: §3. 통합: MR !62
+- [ ] **W-008 `visual-design` 보강** (T-116)
+  - 범위·변경 파일: `optional-skills/<locale>/visual-design/`, `scripts/check_locales.py`의 reference 목록, `docs/VISUAL_REFERENCES.md`
+  - 대응 요구사항·상위 완료 조건: SPEC §3.4. 범위, 작업 세 가지, 쓰는 파일, fixture는 유지
+  - 선행조건: W-004. 기준은 `main` `559eb90`
+  - 검증 방법: 전체 테스트, 문서·locale 검사, 바뀐 방향·진단 절차의 행동 시험
+  - 결과·근거: §3. 정적 검사는 통과했고 행동 시험이 남아 있음. 통합: MR !64
 
 ## 3. 검증 기록
 
@@ -71,6 +77,7 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 | W-005 (R-006~R-008, R-011) | 검사는 `be4577c`(본문을 바꾼 마지막 commit, W-004 branch의 `7833cbf` 포함). 행동 시험은 그보다 앞선 본문 | 전체 테스트, 문서·locale 검사, en·ko 선택 스킬 ZIP의 `claude plugin validate`, 레퍼런스 링크와 서술 대조, 등록된 판과 줄 단위 대조, `claude -p` 행동 시험 다섯 건. reference를 지우거나 링크를 빼면 locale 검사가 실패 | `be4577c`에서 374개 통과(skip 3), 문서·locale·plugin 형식 검사 통과. 이 commit 뒤에는 이 문서만 바뀜. 행동 시험 1~3(ko 코드, 기존 제안서가 있는 en 코드, ko 기획 단계): 제안서 하나만 새로 쓰고 코드를 바꾸지 않았으며, 현재 방향 유지안과 난이도 곡선이 들어가고 이름이 겹친 기존 제안서는 보존됨. 게임 실행 권한이 없어 수치는 손계산. 행동 시험 4~5(분석 기준의 판정 순서를 고친 본문): 기획서만 있는 Git 저장소(ko)는 기획 단계로 판정함. tag를 지정한 요청(en)은 그 commit을 기준으로 분석했으나, 세션이 분석용 worktree에 접근할 권한이 없어 제안서를 원래 폴더에 쓰고 그 사실을 알림. 행동 시험을 하지 않은 수정: Git LFS 내려받기 방지(git-lfs 문서로만 확인), 필러 필터, 미합의 표시의 형식, 계획 출처, 장기 설계 문서의 정의, 앱 README 문구. 등록된 판과 비교해 다섯 assertion은 같음. 의도해서 바꾼 행동은 설계 절차와 장기 설계의 새 경로, 이름이 다시 겹친 제안서의 번호, Status에 따른 설계 문서 구분, 지정한 ref의 분석 방법, 기획 단계의 판정 순서, 기준을 받는 `git fetch` 허용과 위의 수정들임. 앱 등록과 Codex·Grok Build·OMP는 시험하지 않음 |
 | W-006 (SPEC §5) | `v7.0.0` tag에서 만든 en·ko artifact에 프로젝트 문서, 고친 스킬, 추가한 reference, 루트 `DESIGN.md`(ko)를 넣은 임시 사본. 새 payload는 `9d48a73` | `TEMPLATE_GUIDE.md`의 업그레이드 순서를 수행한 뒤 artifact의 문서 검사와 테스트 | 두 언어 모두 통과하고 프로젝트 파일과 고친 내용이 남음. 옛 이름은 업그레이드 안내·이력·검사기 주석에만 남음. 새 release가 없어 `adopt --base-version` report와 `--skills` 일부 제외 상태는 확인하지 못함 |
 | W-007 (R-011, SPEC §3.5) | `e6a679b` 위의 T-115 작업 트리. 행동 시험은 `해당 없음`의 정의와 `difficulty.md`의 문단 순서를 고치기 전 본문 | 전체 테스트, 문서·locale 검사, en·ko `game-quality` ZIP의 `claude plugin validate`, 레퍼런스와 사례의 출처 대조, `claude -p` 행동 시험 두 건. 새 reference를 등록하지 않은 상태에서 locale 검사가 실패 | 374개 통과(skip 3), 문서·locale·plugin 형식 검사 통과. 실제 보드게임 저장소의 사본(ko)과 액션 게임 시험 코드(en) 모두 제안서 하나만 쓰고 코드를 바꾸지 않음. 장르별 기준과 여덟 축을 적용하고 실행하지 않은 축은 `미검증`으로 두었으며, 보드게임은 없는 스테이지 대신 판 수를 축으로 씀. 보드게임 시험이 아직 만들지 않은 소리를 `해당 없음`으로 적어 `미구현` 상태를 나눴고, 리뷰 지적에 따라 장르 표의 덜 볼 것과 주의할 점을 다른 열로 나눔. 두 수정 뒤 전체 테스트와 검사를 다시 통과했고 행동 시험은 반복하지 않음. 시험 세션의 권한 제한으로 게임을 실행하지 못했고 보드게임 시험은 레퍼런스 링크도 다시 열지 못해 그 사실을 제안서에 밝힘. 일부 발표와 논문은 소개, 초록 또는 앞부분만 확인했으며 해당 행에 적음. 앱 등록과 Codex·Grok Build·OMP는 시험하지 않음 |
+| W-008 (SPEC §3.4) | `559eb90` 위의 T-116·T-117 작업 트리(MR !64) | 전체 테스트, `python3 scripts/check-docs.py`, `python3 scripts/check-locales.py --require-stable` | 374개 통과(skip 3), 문서·locale 검사 통과. 바뀐 스킬을 호출하는 행동 시험은 하지 않았고, W-004의 행동 시험은 보강 전 본문의 결과임. 새 링크 일부는 첫 화면이나 목차만 확인했으며 범위는 레퍼런스 문서 §7에 있음. 선택 스킬 ZIP의 `claude plugin validate`는 다시 실행하지 않음 |
 
 ## 4. 변경·재검증 기록
 
@@ -79,5 +86,6 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 ## 5. 인계
 
 - T-112~T-115를 `main`에 통합했고 전역 TODO와 PROJECT를 갱신했습니다. 남은 일은 공개 release이며 아직 등록하지 않았습니다.
+- T-116(W-008)은 MR !64에 있으며 바뀐 방향·진단 절차의 행동 시험이 남아 있습니다.
 - 다음 release는 이름을 바꾼 파일이 있어 major입니다. 공개 뒤 `adopt --base-version` report로 업그레이드를 다시 확인합니다.
 - root `README.md`·`README.ko.md`는 공개된 `latest`를 설명하므로 새 이름이 든 release를 공개한 뒤에 바꿉니다.

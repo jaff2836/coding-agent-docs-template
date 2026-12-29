@@ -35,8 +35,8 @@
 
 - [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. `v7.0.0`에서 공개했습니다(T-111). 앱 대화에서의 동작 시험이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
 - [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. `v7.0.0`에서 공개했습니다(T-111).
-- [ ] **T-116 `visual-design` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.4. 글자·색·모션의 시작값(`craft.md`), 방향 정하기와 진단 점검 항목, 용도별 대표 링크를 더합니다. 범위, 작업 세 가지, fixture는 그대로입니다. 통합: MR !64.
-- [ ] **T-117 인계된 소규모 문제 4건** — `game-quality` 레퍼런스 상태와 확인 범위의 구분, WATCHDOG 양식의 선택 절 번호 참조, `bugfix`·`refactor`의 결과 파일 이름 충돌과 분석용 worktree의 Git LFS 내려받기. MR은 T-116과 같습니다.
+- [ ] **T-116 `visual-design` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.4. 글자·색·모션의 시작값(`craft.md`), 방향 정하기와 진단 점검 항목, 용도별 대표 링크를 더합니다. 범위, 작업 세 가지, fixture는 그대로입니다. 통합: MR !64. 작업·검증 상태는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) W-008이 소유합니다.
+- [ ] **T-117 인계된 소규모 문제 4건** — `game-quality` 레퍼런스 상태와 확인 범위의 구분, WATCHDOG 양식의 선택 절 번호 참조, `bugfix`·`refactor`의 결과 파일 이름 충돌과 분석용 worktree의 Git LFS 내려받기. MR은 T-116과 같습니다. 완료 조건: 네 문제를 en·ko와 `.agents`·`.claude` 사본(WATCHDOG는 root `docs/template/`의 ko 사본 포함)에 반영하고, 전체 테스트와 문서·locale 검사를 통과해 `main`에 통합합니다. 검증(MR !64 작업 트리): 테스트 374개 통과(skip 3), 문서·locale 검사 통과, `bugfix`·`refactor`의 `.agents`·`.claude` 사본 동일, git-lfs 3.6.1의 임시 저장소에서 `GIT_LFS_SKIP_SMUDGE=1`로 만든 worktree가 pointer를 유지함을 재현. 바뀐 스킬의 행동 시험은 하지 않았습니다.
 
 ## Next
 
