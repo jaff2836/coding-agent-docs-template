@@ -1793,7 +1793,7 @@ class LocaleFixtureTests(unittest.TestCase):
             (review.unlink, "optional skills ko is missing source file"),
             (removed_in_every_locale, "optional skills ko is missing source file: visual-design/references/review.md"),
             (added("ko/visual-design/notes.txt"), "has unexpected source file: visual-design/notes.txt"),
-            (added("ko/visual-design/references/Review.md"), "has unexpected source file: visual-design/references/Review.md"),
+            (lambda: review.rename(review.with_name("Review.md")), "has unexpected source file: visual-design/references/Review.md"),
             (added("ko/visual-design/references/CLAUDE.local.md"), "has unexpected source file: visual-design/references/CLAUDE.local.md"),
             (added("ko/new-skill/SKILL.md"), "has unexpected source file: new-skill/SKILL.md"),
             (added("fr/visual-design/SKILL.md"), "undeclared optional skill entry"),

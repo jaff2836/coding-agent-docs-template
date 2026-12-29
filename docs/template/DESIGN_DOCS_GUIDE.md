@@ -51,8 +51,8 @@
 
 - PROJECT에 이미 합의한 설계가 있으면 새 제품 설계로 다루지 않고 장기 설계나 변경으로 진행합니다.
 - 미합의 표시가 남은 초안이 있으면 다른 세션에서 이어 쓸 때도 새 제품 설계로 보고 그 초안을 고칩니다. 변경 폴더를 따로 만들지 않습니다.
-- 합의 전에는 PROJECT의 Metadata Status를 `Draft`로, 결정을 `Proposed`와 미승인으로 둡니다.
-- 아직 만들지 않은 구조는 PROJECT의 Target Architecture 절에 적고, 그 절의 첫 줄에 `**Status:** Proposed — 미합의 초안`을 적습니다. PROJECT §5에는 코드와 배포에서 확인한 구조만 적고, 구현이 없으면 없다고 적습니다.
+- 합의 전에는 PROJECT의 Metadata Status를 `Draft`로, 결정을 `Proposed`와 미승인으로 둡니다. 사용자가 초안의 일부를 골랐어도 설계에 합의하기 전에는 `Proposed`로 두고, 고른 내용과 날짜를 그 결정의 이유에 적습니다.
+- PROJECT에 초안을 처음 쓸 때 Target Architecture 절의 첫 줄에 `**Status:** Proposed — 미합의 초안`을 적습니다. 의도만 적고 구조는 아직 정하지 않았어도 적어야 다음 세션이 초안인 줄 압니다. 아직 만들지 않은 구조는 이 절에 적습니다. PROJECT §5에는 코드와 배포에서 확인한 구조만 적고, 구현이 없으면 없다고 적습니다.
 - 사용자가 말하지 않은 대상 사용자·목표·수치를 사실처럼 채우지 않습니다. 가정은 가정으로 표시하고, 답이 필요한 것은 PROJECT §11에 적습니다.
 - 합의하면 합의한 결정을 `Accepted`로 바꾸고 승인 근거를 적습니다. Target Architecture 절에는 합의한 구조만 남기고 첫 줄의 표시를 지운 다음, Metadata Status를 `Active`로 바꿉니다. 합의하지 않은 내용은 `Proposed` 결정이나 PROJECT §11로 옮깁니다.
 

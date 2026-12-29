@@ -241,7 +241,8 @@ release에는 complete locale마다 ChatGPT·Claude 묶음 ZIP이 하나씩 있�
 - 기본 skill을 더하거나 빼면 `scripts/package_release.py`의 `SKILLS`도 고칩니다. 다르면
   packaging이 실패합니다.
 - 선택 skill은 `scripts/check_locales.py`의 `OPTIONAL_SKILLS`에 이름, fixture ID와
-  assertion을 등록합니다. 모든 locale에 `SKILL.md`, `references/`,
+  assertion을, `OPTIONAL_SKILL_REFERENCES`에 `references/` 파일 이름을 등록합니다. 묶음에는
+  등록한 파일만 들어갑니다. 모든 locale에 `SKILL.md`, `references/`,
   `agents/openai.yaml`이 있어야 하고 명시 호출 전용이어야 합니다. 등록하지 않은
   폴더가 있거나 규칙에 어긋나면 `scripts/check-locales.py`가 실패합니다.
 - candidate 검증은 ZIP의 내용과 checksum만 확인합니다. 앱 등록과 호출 제한은 대상
