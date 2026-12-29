@@ -27,7 +27,7 @@ SOURCE_VERSION = PACKAGE_RELEASE.TEMPLATE_VERSION_RE.search(
 ).group(1)
 
 
-OPTIONAL_SKILLS = ("visual-design",)
+OPTIONAL_SKILLS = ("game-quality", "visual-design")
 APP_SKILLS = (
     "bugfix",
     "design-docs",
