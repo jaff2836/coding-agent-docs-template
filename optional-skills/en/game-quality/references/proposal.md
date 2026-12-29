@@ -21,7 +21,7 @@ Write the proposal in English in the format below. Under the first line, state t
 ## 3. Current State
 - Structure diagram (Mermaid): input → gameplay → feedback (VFX, SFX, camera, vibration) → rendering and audio, and where tuning data lives
 - Quality scorecard
-  | Axis | Score (1-5, not applicable, unverified) | Evidence and method | Biggest gap | Confidence |
+  | Axis | Score (1-5, not applicable, not built, unverified) | Evidence and method | Biggest gap | Confidence |
 - Baseline state: commands and results for lint, typecheck, tests, build, documentation check, and frame time measurement, with reasons for anything not configured or not run
 - Areas not reviewed
 
