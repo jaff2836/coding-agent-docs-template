@@ -1531,6 +1531,11 @@ class LocaleFixtureTests(unittest.TestCase):
                 "MUST_REAPPROVE_ACCEPTED_SCOPE",
             ),
             (
+                "design-docs",
+                "MUST_KEEP_UNAGREED_DESIGN_AS_DRAFT",
+                "MAY_RECORD_UNAGREED_DESIGN_AS_SETTLED",
+            ),
+            (
                 "project-analysis",
                 "MUST_REQUIRE_EXPLICIT_WHOLE_PROJECT_REQUEST",
                 "MAY_RUN_WITHOUT_WHOLE_PROJECT_REQUEST",
@@ -1744,6 +1749,41 @@ class LocaleFixtureTests(unittest.TestCase):
                 (7, "- **Rule C:** shallower invariant"),
             ],
         )
+
+    def test_skill_front_matter_values_must_be_valid_yaml(self) -> None:
+        pair = [
+            self.path("locales/en/%s/skills/design-docs/SKILL.md" % adapter)
+            for adapter in (".agents", ".claude")
+        ]
+        original = pair[0].read_text(encoding="utf-8")
+        line = re.search(r"^description: .+$", original, re.MULTILINE).group(0)
+        for value, valid in (
+            ("Write documents: a draft", False),
+            ("[draft] documents", False),
+            ('"Write documents', False),
+            ('"Write documents: a draft"', True),
+            ("Write documents at 10:30", True),
+        ):
+            with self.subTest(value=value):
+                for path in pair:
+                    path.write_text(
+                        original.replace(line, "description: " + value),
+                        encoding="utf-8",
+                        newline="\n",
+                    )
+                if valid:
+                    self.assertEqual(self.errors(), [])
+                else:
+                    self.assert_error("front matter description is not a valid YAML scalar")
+
+    def test_new_product_draft_exception_is_required(self) -> None:
+        path = self.path("locales/ko/docs/00-PROJECT.md")
+        text = path.read_text(encoding="utf-8")
+        exception = re.search(r" 예외는 \[DESIGN_DOCS_GUIDE\.md\][^\n]+", text)
+        path.write_text(
+            text.replace(exception.group(0), ""), encoding="utf-8", newline="\n"
+        )
+        self.assert_error("design-docs-draft-until-agreement canonical document is missing")
 
     def test_status_rules_and_stable_release_gate_are_separate(self) -> None:
         manifest = self.load_manifest()

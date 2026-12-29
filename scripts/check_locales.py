@@ -175,6 +175,22 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
         "skill_tokens": ("INTENT", "SPEC", "PLAN"),
         "skill_project_paths": ("docs/02-TODO.md",),
     },
+    "design-docs-draft-until-agreement": {
+        "skill_id": "design-docs",
+        "assertion": (
+            "> [template-contract:v1] "
+            "MUST_KEEP_UNAGREED_DESIGN_AS_DRAFT"
+        ),
+        "skill_tokens": ("Draft", "Proposed"),
+        "skill_project_paths": ("docs/00-PROJECT.md",),
+        "document": "docs/00-PROJECT.md",
+        # The link appears only in the Target Architecture exception.
+        "document_tokens": (
+            "Draft",
+            "Proposed",
+            "[DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) §2",
+        ),
+    },
     "project-analysis-explicit-only": {
         "skill_id": "project-analysis",
         "assertion": (
@@ -352,8 +368,8 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
 SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     "design-docs": {
         "docs/template/DESIGN_DOCS_GUIDE.md": {
-            "en": "df4ab85dc832fa2da301d0185fdb1baea44d12ca06fc32cdf27924ad141d2ed5",
-            "ko": "d3c832721621edb401ecdd9ca2844f7479a6ce054344977732c59050b9a19f9e",
+            "en": "ba53445495d4a21a9268b61572fc7bc7c96fb4596141293676002f76adffad2c",
+            "ko": "b9625a83945577ef953b60aa569f785912d7ee5b6b572ad46989113d83f36770",
         },
     },
     "review-round": {
@@ -1939,6 +1955,27 @@ def _frontmatter_fields(text: str) -> Optional[Dict[str, List[str]]]:
     return dict(fields)
 
 
+def _unparsable_frontmatter_fields(fields: Mapping[str, Sequence[str]]) -> List[str]:
+    """Return field names whose one-line value a YAML parser would reject.
+
+    ``claude plugin validate`` accepts such a file, but YAML loaders fail on it.
+    """
+
+    invalid = []
+    for name, values in fields.items():
+        for value in values:
+            value = value.strip()
+            if value.startswith(('"', "'")):
+                valid = re.fullmatch(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'", value)
+            else:
+                valid = not re.search(r":(?:\s|$)", value) and not re.match(
+                    r"[\[\]{},&*!|>%@`#]|[-?:](?:\s|$)", value
+                )
+            if not valid:
+                invalid.append(name)
+    return invalid
+
+
 def _plain_frontmatter_name(value: str) -> Optional[str]:
     match = re.fullmatch(
         r"[ \t]*([a-z][a-z0-9-]*)(?:[ \t]+#.*)?[ \t]*", value
@@ -2106,6 +2143,11 @@ def _check_skills(
                 if fields is None:
                     errors.append("%s:%s has invalid YAML front matter" % (tag, relative))
                     continue
+                for field in _unparsable_frontmatter_fields(fields):
+                    errors.append(
+                        "%s:%s front matter %s is not a valid YAML scalar"
+                        % (tag, relative, field)
+                    )
                 names = fields.get("name", [])
                 if (
                     len(names) != 1

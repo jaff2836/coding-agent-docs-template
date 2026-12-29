@@ -73,7 +73,7 @@
 
 ## 6. Target Architecture
 
-합의되었지만 아직 완전히 구현되지 않은 목표 구조를 기록합니다. **제안만 있고 합의되지 않은 항목은 여기 두지 않습니다.** 미합의 항목은 §11 Open Questions 또는 §12 Rejected or Deferred Ideas에 두고, 결정이 내려진 뒤에만 이 표로 옮깁니다. 이 표만 읽는 사람은 여기 있는 것을 이미 결정된 것으로 읽습니다.
+합의되었지만 아직 완전히 구현되지 않은 목표 구조를 기록합니다. **제안만 있고 합의되지 않은 항목은 여기 두지 않습니다.** 미합의 항목은 §11 Open Questions 또는 §12 Rejected or Deferred Ideas에 두고, 결정이 내려진 뒤에만 이 표로 옮깁니다. 이 표만 읽는 사람은 여기 있는 것을 이미 결정된 것으로 읽습니다. 예외는 [DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) §2에 따라 쓰는 새 제품 설계의 초안뿐이며, 합의할 때까지 이 절의 첫 줄에 `Proposed` 표시를 둡니다.
 
 ### Target Components
 

@@ -1,4 +1,4 @@
-# Change Design Process
+# Design Process
 
 > This document defines the shared process for producing designs. The product baseline is in [00-PROJECT.md](../00-PROJECT.md), global work is in [02-TODO.md](../02-TODO.md), and document ownership and branch operation are in [DOCS_GUIDE.md](./DOCS_GUIDE.md).
 
@@ -9,8 +9,9 @@
 
 ## 1. When to Apply This Process
 
-Apply this process to the following changes.
+Apply this process to the following designs and changes.
 
+- Writing the first base design of a new product or project, or continuing its draft before agreement: there is no product code or deployment yet, and neither PROJECT nor another design document with the same role holds an agreed design. A PROJECT in which only the product description was filled in while adopting the template, and a draft that still carries the not-agreed marker from §2 "Draft of a New Product Design", do not count as an agreed design. A product that is already implemented is not new even if PROJECT does not record its structure; proceed with a change or a long-term design
 - A change to structure, technology stack, public contracts, or data schemas, or one that requires a migration
 - A change with at least two reasonable alternatives that requires a trade-off decision
 - A new feature or user behavior change whose requirements are ambiguous, or whose intent and requirements must be preserved across multiple sessions
@@ -32,6 +33,7 @@ Separate document roles first, then choose the number of files appropriate to th
 | Change | Deliverables |
 |---|---|
 | Clear, small task | Global TODO item or work report. Do not create a new design file when the design process does not apply |
+| Base design of a new product or project | [00-PROJECT.md](../00-PROJECT.md). Do not create a change folder. Implementation work goes in the global TODO after agreement |
 | Typical design change | A single `docs/changes/<change-ID>/01-CHANGE.md` with Intent and Spec sections; implementation plan in the global TODO |
 | Change spanning multiple sessions, components, or contracts | `01-INTENT.md` and `02-SPEC.md` in the change folder; add `03-PLAN.md` when a detailed execution plan is needed |
 | A design in which multiple changes share contracts and phase-specific completion criteria | `docs/designs/<name>.md` (template `docs/template/LONG-TERM-DESIGN.md`). Phase implementation goes in the global TODO or a change-specific PLAN |
@@ -45,7 +47,18 @@ In both formats, link the decision and canonical location from [00-PROJECT.md](.
 
 If a decision affects review judgments, update [REVIEW.md](../REVIEW.md) §6 Project-specific Invariants or §9 Accepted Deferrals, and the corresponding copy in `.cursor/BUGBOT.md` when it exists. Existing commit authority rules still apply.
 
+### Draft of a New Product Design
+
+- If the product is already implemented or PROJECT holds an agreed design, do not treat the work as a new product design; proceed with a long-term design or a change.
+- If a draft still carries the not-agreed marker, treat continuing it in another session as a new product design too, and edit that draft. Do not create a separate change folder.
+- Before agreement, keep the Metadata Status of PROJECT as `Draft` and its decisions as `Proposed` and not approved. Even when the user has chosen part of the draft, keep that decision `Proposed` until the design is agreed, and record the choice and its date in the rationale.
+- When you first write a draft in PROJECT, make `**Status:** Proposed — draft, not agreed` the first line of the Target Architecture section. Add it even when only the intent is written and the structure is still undecided, so that the next session recognizes the draft. Record a structure that does not exist yet in this section. In PROJECT §5, record only the structure confirmed in code and deployment; if nothing is implemented, say so.
+- Do not fill in target users, goals, or figures the user did not state as if they were facts. Mark assumptions as assumptions, and put what needs an answer in PROJECT §11.
+- On agreement, change the agreed decisions to `Accepted` and record the approval evidence. Keep only the agreed structure in the Target Architecture section, remove its first-line marker, and then change the Metadata Status to `Active`. Move what was not agreed to a `Proposed` decision or PROJECT §11.
+
 ## 3. Stages
+
+Use the same stages for a new product design. Record the intent in PROJECT §1–§4, requirements as measurable goals in PROJECT §2, alternatives and the reason for the choice in PROJECT §8, the design in the Target Architecture section of PROJECT, and phases and risks in its Delivery Strategy and Risks sections. When there are many requirements, keep them in a table with identifiers under the Target Architecture section.
 
 ### 3.1 Confirm Intent — Intent
 

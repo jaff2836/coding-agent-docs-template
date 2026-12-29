@@ -43,7 +43,7 @@ root는 ko locale을 `--skills none`으로 자기 적용한 저장소입니다(D
 | [REVIEW_ROUND.md](./REVIEW_ROUND.md) | 명시적으로 시작한 리뷰 라운드 절차 |
 | [CI.md](./CI.md) | runner 불문의 품질 게이트와 연결 확인 |
 | [TEMPLATE_RECORD.md](./TEMPLATE_RECORD.md) | 자기 적용의 기준과 보존·제외 |
-| `docs/template/` | ko artifact의 템플릿 소유 문서. 변경 설계 절차는 [DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) |
+| `docs/template/` | ko artifact의 템플릿 소유 문서. 설계 절차는 [DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) |
 | 이 문서 | source·artifact·배포와 maintainer 문서 운영의 보충 규칙 |
 | [CHANGELOG.md](../CHANGELOG.md) | 공개 완료된 영문 릴리스 이력 |
 | [CHANGELOG.ko.md](../CHANGELOG.ko.md) | 공개 완료된 한국어 릴리스 이력 |
