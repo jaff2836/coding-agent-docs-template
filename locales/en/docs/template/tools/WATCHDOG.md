@@ -15,5 +15,5 @@ This file contains instructions only for the OMP advisor (watchdog model). It is
 ## Do Not Report
 
 - Items covered by `docs/REVIEW.md` §8 Do Not Report
-- Requests to reverse deferred items recorded in §9 Accepted Deferrals and `docs/00-PROJECT.md` §12
+- Requests to reverse deferred items recorded in §9 Accepted Deferrals, or in the Rejected or Deferred Ideas section of `docs/00-PROJECT.md` if it has one
 - Problems the primary agent has already identified and is addressing

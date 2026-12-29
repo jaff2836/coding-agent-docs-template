@@ -41,10 +41,10 @@ Before starting the analysis, state the chosen baseline (path, ref, commit) and 
 ### 4.2 Integration-Target Baseline
 
 1. When the integration target is a remote ref, fetch only that remote with `git fetch <remote>`. This fetch is the only external call that §2 allows. If the fetch fails, use the ref as it exists locally and record the failed fetch in the output.
-2. Create the analysis worktree with `git worktree add --detach <path> <ref>`. Do not create a branch. The path is `<repository folder name>-<skill name>-<YYYYMMDD-HHMM>` under the parent of the current working tree's top-level folder; the skill name is the `name` value in the skill's `SKILL.md` front matter.
+2. Create the analysis worktree with `git worktree add --detach <path> <ref>`. If the repository uses Git LFS, set the environment variable `GIT_LFS_SKIP_SMUDGE=1` for this command so that it does not download LFS files. Do not create a branch. The path is `<repository folder name>-<skill name>-<YYYYMMDD-HHMM>` under the parent of the current working tree's top-level folder; the skill name is the `name` value in the skill's `SKILL.md` front matter.
 3. If that path already exists, do not delete it; stop and report.
 4. Do all later reading and run all later commands inside that worktree. Uncommitted changes in the original working tree are not under analysis.
-5. A new worktree may lack untracked dependencies such as a virtual environment, `node_modules`, or build output. Do not install them; record why a check could not run.
+5. A new worktree may lack untracked or unfetched files such as a virtual environment, `node_modules`, build output, or Git LFS files. LFS files may be pointer files instead of the content. Do not install or fetch them; record why something was not run or checked.
 
 ### 4.3 Current-Working-Tree Baseline
 
@@ -99,7 +99,7 @@ Mark each judgment and finding as one of the following three.
 <!-- template-skill-shared:output-file -->
 
 - When the top-level folder of the baseline has `docs/`, write the file there; otherwise write it at the top level. Use the file name from §1. When an analysis worktree was created, write it inside that worktree.
-- When a file with that name already exists, do not overwrite it; append `-<YYYYMMDD-HHMM>` to the name.
+- When a file with that name already exists, do not overwrite it; append `-<YYYYMMDD-HHMM>` to the name. If that name exists too, append `-2`, `-3`, and so on until the name is free.
 - Write it in English. Keep code identifiers, file paths, configuration keys, commands, and code quotations verbatim.
 - Put the questions that need a decision in the last section and add nothing after it.
 

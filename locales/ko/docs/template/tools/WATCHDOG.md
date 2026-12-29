@@ -15,5 +15,5 @@
 ## 보고하지 않을 것
 
 - `docs/REVIEW.md` §8 Do Not Report에 해당하는 항목
-- §9 Accepted Deferrals와 `docs/00-PROJECT.md` §12에 기록된 보류 항목을 되돌리라는 요구
+- §9 Accepted Deferrals에 기록된 보류 항목이나, `docs/00-PROJECT.md`에 Rejected or Deferred Ideas 절이 있으면 거기에 기록된 보류 항목을 되돌리라는 요구
 - 주 에이전트가 이미 스스로 짚고 처리 중인 문제
