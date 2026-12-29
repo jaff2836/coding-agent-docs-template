@@ -59,7 +59,7 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 |---|---|---|---|
 | SPEC §5 호환성 표 | `49853ea`의 ko artifact 임시 사본 | 문서 이름을 바꾼 뒤 artifact 검사기 실행 | 표와 같음. 스킬 폴더 이름 변경은 시험하지 않음 |
 | W-001 | 2026-12-28 작업 트리 | 링크 30개 HTTP 요청 | 26개 200. Dribbble(202), Design Spells·designmd.supply·TypeUI(429)는 자동 요청이 제한돼 이 검사로 확인하지 못함. 내용 확인의 한계는 레퍼런스 문서 §6 |
-| W-002 | `f671d47` 위의 이름 변경에 리뷰 지적 수정까지 합친 작업 트리 | `python3 -m unittest`로 `tests/` 전체를 모듈별로 나눠 실행, `python3 scripts/check-docs.py`, `python3 scripts/check-locales.py --require-stable`. 옛 문서 경로와 옛 스킬 폴더의 부재 검사는 `f671d47` source에서 각각 실패 | 367개 통과(skip 3), 검사 통과. 이 실행 뒤 바뀐 것은 이 표뿐임. 적용 저장소 업그레이드는 W-006에서 확인 |
+| W-002 | `f671d47` 위의 이름 변경에 리뷰 지적 수정까지 합친 작업 트리 | `python3 -m unittest`로 `tests/` 전체를 모듈별로 나눠 실행, `python3 scripts/check-docs.py`, `python3 scripts/check-locales.py --require-stable`. 옛 문서 경로와 옛 스킬 폴더의 부재 검사는 `f671d47` source에서 각각 실패 | 367개 통과(skip 3), 검사 통과. 이 실행 뒤 바뀐 것은 이 표뿐임. 두 번째 리뷰 지적(새 경로 충돌, 상대 링크, 앱 안내)을 고친 뒤 같은 검사를 다시 실행해 같은 결과를 확인했고, 앱 안내 검사는 옛 안내문에서 실패함. 적용 저장소 업그레이드는 W-006에서 확인 |
 | W-003 | W-002(`14a950e`)를 합친 작업 트리 | 전체 테스트, 문서·locale 검사, ko artifact에서 `claude -p` 행동 시험 세 건. 새 fixture는 스킬의 해당 문장을 지우면 실패 | 367개 통과(skip 3). 새 제품: PROJECT만 `Draft`·`Proposed`·미합의 표시로 작성. 기존 설계 변경: 변경 폴더에 `Draft`, 코드 변경 없음. 승인된 구현: 새 설계 문서와 재승인 요구 없이 구현. 시험 뒤 절차 문서의 절 번호를 절 이름으로 고쳤고 행동 시험은 반복하지 않음. Codex·Grok Build·OMP와 en은 시험하지 않음 |
 
 ## 4. 변경·재검증 기록
