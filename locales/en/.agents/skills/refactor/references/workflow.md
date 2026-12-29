@@ -25,8 +25,8 @@ Handle them the same way as §3.1.
 | Item | When the document exists | When it does not |
 |---|---|---|
 | What is out of scope | The Non-goals section of `docs/00-PROJECT.md` | Non-goals stated in `README.md` and design documents |
-| Agreed structure and decisions | The Target Architecture section, the Transition Plan section, `Accepted` decisions in the Decisions section, and the design document index section of `docs/00-PROJECT.md`, and long-term design documents (§3.1) whose Status is `Accepted` when present | Structural decisions confirmed in `README.md`, existing design documents and ADRs, and code comments |
-| Not yet agreed | The Open Questions section and `Proposed` decisions in the Decisions section of `docs/00-PROJECT.md`, and long-term design documents whose Status is not `Accepted` | None |
+| Agreed structure and decisions | The Target Architecture section (unless its first line carries a `Proposed` marker), the Transition Plan section, `Accepted` decisions in the Decisions section, and the design document index section of `docs/00-PROJECT.md`, and long-term design documents (§3.1) whose Status is `Accepted` when present | Structural decisions confirmed in `README.md`, existing design documents and ADRs, and code comments |
+| Not yet agreed | The Open Questions section, a Target Architecture section whose first line carries a `Proposed` marker, and `Proposed` decisions in the Decisions section of `docs/00-PROJECT.md`, and long-term design documents whose Status is not `Accepted` | None |
 | Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md`, and documents not counted as long-term design documents because their Status is `Rejected` or `Superseded` (§3.1) | Rejection and deferral history confirmed in documents and comments |
 | Changes in progress | Change folders under `docs/changes/` that are neither completed nor cancelled | None |
 | Quality gates | `docs/CI.md` | The lint, type check, test, and build standards the project already has |

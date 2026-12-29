@@ -434,8 +434,8 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
 SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     "design-docs": {
         "docs/template/DESIGN_DOCS_GUIDE.md": {
-            "en": "bedf08460613d135e9f3d20b359a07b8f7ba043a9b104b4d5e9fc8e149558551",
-            "ko": "dc17d8a123327edb3c48399821799a5a7e0a9e1494f81078efa03bd8beb2343c",
+            "en": "51e687f818312620f1feb2d81f6de20e7352e29ec12e7ada5e70395fb2200d26",
+            "ko": "774f97d55bcbe493a866c971afced17fc360b194d5299ebae3b393eddda298a7",
         },
     },
     "review-round": {
