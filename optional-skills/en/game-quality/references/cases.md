@@ -3,7 +3,7 @@
 Use these tables to find a case that resembles a problem and borrow its principle. They do not rank good games.
 
 - Start from a diagnosed problem and read only the matching rows. Do not start from a case and add a feature.
-- "What was confirmed" was checked in the linked pages on 2026-12-29. `primary` means the developers wrote it or answered it themselves, and `secondary` means someone else's analysis or an article relaying what the developers said. Cite design intent only from `primary` rows. For some rows only a video or talk description, or an abstract, was checked, and the row says so. Until you open the original, cite such a row no further than what was checked.
+- "What was confirmed" was checked in the linked pages on 2026-12-29. `primary` means the developers wrote it or answered it themselves, and `secondary` means someone else's analysis or an article relaying what the developers said. Cite design intent only from `primary` rows. For some rows only a video or talk description, or an abstract, was checked, and the row says so. Until you open the original, cite such a row no further than what was checked, and unless you confirmed that the developers or authors wrote that description or abstract themselves, do not use it as evidence of design intent even when the row is `primary`.
 - "Caution" is this skill's own reading. Do not present it as the developers' words in the proposal.
 - For a game not listed here, find a source through the reference research in the [analysis procedure](analysis.md) first.
 
