@@ -1,6 +1,16 @@
 # Designing the Difficulty Curve
 
-The aim is for the player to feel "hard but not unfair, one more try". Design it in this order.
+The aim is for the player to feel "hard but not unfair, one more try".
+
+For **games without stages** (competitive board games, card battles, sports, and so on), change the horizontal axis and apply the same order. Do not invent stages the game does not have.
+
+- Learning curve: what the player newly understands in the first, fifth, and twentieth game
+- Tension curve within one game: the number of choices and how irreversible they are in the opening, middle, and end
+- Opponent curve: levels of AI opponents, or matchmaking by skill
+
+Choose those of the three that this game has, and for steps that do not fit, such as section structure and checkpoints, write "not applicable" with the reason.
+
+Design it in this order.
 
 1. **Break down the challenge.** Separate where this game's difficulty comes from: execution (reaction, accuracy, timing), knowledge (learning patterns and rules), judgment (choosing strategy and resources), endurance (keeping focus), and uncertainty (randomness). The mix differs by genre, and changing the mix makes it a different game.
 2. **Skill chain.** List the skills the player must learn as atoms and decide the order in which they appear (Daniel Cook's skill atoms and skill chains). Introduce each skill alone, where failure costs little, and combine it with others only after it has been learned.

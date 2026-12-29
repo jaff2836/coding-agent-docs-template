@@ -1,6 +1,6 @@
 ---
 name: game-quality
-description: Diagnose a game's feel, difficulty curve, sound, presentation, and performance, research references, and write improvements and ideas as one proposal draft. It does not change code or assets. Do not use it for bug fixes or for adding an effect that is already decided. Run only when the user explicitly invokes it.
+description: Diagnose a game's rules, feel, difficulty curve, sound, presentation, and performance, research references, and write improvements and ideas as one proposal draft. It does not change code or assets. Do not use it for bug fixes or for adding an effect that is already decided. Run only when the user explicitly invokes it.
 argument-hint: "[scope, axes to focus on, analysis baseline, extra instructions]"
 disable-model-invocation: true
 ---
@@ -49,7 +49,7 @@ This skill works from its skill directory alone. It can be used without project 
 Read the reference for each step before starting it. If it cannot be read or the target is not accessible, stop that step and say why.
 
 1. Settle the evidence and baseline with [context and baseline](references/workflow.md), then state the baseline and the proposal path in one line.
-2. Follow the [analysis procedure](references/analysis.md) for the game's identity, references, and quality axes. Reference research may start from the [starting points](references/sources.md).
+2. Follow the [analysis procedure](references/analysis.md) for the game's identity, references, and quality axes. Before looking at the axes, choose the [genre criteria](references/genres.md), and use [rules and systems](references/gameplay.md) for rules and balance. Reference research may start from the [starting points](references/sources.md) and the [design cases](references/cases.md).
 3. Design the [difficulty curve](references/difficulty.md).
 4. Generate [ideas](references/ideas.md) broadly, then filter them.
 5. Return to the analysis procedure for structural alternatives and the delivery plan. One alternative must keep the current direction.

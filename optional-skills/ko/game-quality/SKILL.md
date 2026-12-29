@@ -1,6 +1,6 @@
 ---
 name: game-quality
-description: 게임의 조작감, 난이도 곡선, 사운드, 연출, 성능을 진단하고 레퍼런스를 조사해 개선안과 아이디어를 제안서 초안 하나로 씁니다. 코드와 에셋은 바꾸지 않습니다. 버그 수정이나 정해진 효과를 넣는 요청에는 쓰지 않습니다. 사용자가 명시적으로 호출한 경우에만 실행합니다.
+description: 게임의 규칙, 조작감, 난이도 곡선, 사운드, 연출, 성능을 진단하고 레퍼런스를 조사해 개선안과 아이디어를 제안서 초안 하나로 씁니다. 코드와 에셋은 바꾸지 않습니다. 버그 수정이나 정해진 효과를 넣는 요청에는 쓰지 않습니다. 사용자가 명시적으로 호출한 경우에만 실행합니다.
 argument-hint: "[범위·집중할 축·분석 기준·추가 지시]"
 disable-model-invocation: true
 ---
@@ -49,7 +49,7 @@ disable-model-invocation: true
 각 단계를 시작하기 전에 해당 reference를 읽습니다. 읽을 수 없거나 대상에 접근할 수 없으면 그 단계를 멈추고 이유를 알립니다.
 
 1. [맥락과 분석 기준](references/workflow.md)으로 근거와 기준을 정하고, 기준과 제안서 경로를 한 줄로 알립니다.
-2. [분석 절차](references/analysis.md)에 따라 게임 정체성, 레퍼런스, 품질 축을 분석합니다. 레퍼런스는 [출발점 목록](references/sources.md)에서 시작할 수 있습니다.
+2. [분석 절차](references/analysis.md)에 따라 게임 정체성, 레퍼런스, 품질 축을 분석합니다. 축을 보기 전에 [장르별 기준](references/genres.md)을 고르고, 규칙과 밸런스는 [규칙과 시스템](references/gameplay.md)으로 봅니다. 레퍼런스는 [출발점 목록](references/sources.md)과 [설계 사례](references/cases.md)에서 시작할 수 있습니다.
 3. [난이도 곡선](references/difficulty.md)을 설계합니다.
 4. [아이디어](references/ideas.md)를 넓게 만든 뒤 거릅니다.
 5. 분석 절차로 돌아가 구조 대안과 이행 계획을 세웁니다. 대안 하나는 반드시 현재 방향을 유지하는 안입니다.
