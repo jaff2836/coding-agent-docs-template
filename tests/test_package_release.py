@@ -17,6 +17,7 @@ from unittest.mock import patch
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 import export_template as EXPORT_TEMPLATE  # noqa: E402
+import installer as INSTALLER  # noqa: E402
 import package_release as PACKAGE_RELEASE  # noqa: E402
 
 
@@ -24,6 +25,18 @@ import package_release as PACKAGE_RELEASE  # noqa: E402
 SOURCE_VERSION = PACKAGE_RELEASE.TEMPLATE_VERSION_RE.search(
     (REPOSITORY_ROOT / "locales/en/docs/template/TEMPLATE_GUIDE.md").read_text(encoding="utf-8")
 ).group(1)
+
+
+OPTIONAL_SKILLS = ("visual-design",)
+APP_SKILLS = (
+    "bugfix",
+    "design-docs",
+    "pr-review",
+    "project-analysis",
+    "refactor",
+    "review-round",
+    *OPTIONAL_SKILLS,
+)
 
 
 def _sha256(data: bytes) -> str:
@@ -47,6 +60,11 @@ class PackageReleaseTests(unittest.TestCase):
         shutil.copytree(
             REPOSITORY_ROOT / "template",
             self.repository / "template",
+            ignore=_ignore_generated,
+        )
+        shutil.copytree(
+            REPOSITORY_ROOT / "optional-skills",
+            self.repository / "optional-skills",
             ignore=_ignore_generated,
         )
         self.repository.joinpath("docs").mkdir()
@@ -126,6 +144,14 @@ class PackageReleaseTests(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             return tuple((name, archive.read(name)) for name in archive.namelist())
 
+    def app_members(self, artifacts, locale: str) -> tuple[tuple[str, bytes], ...]:
+        source = REPOSITORY_ROOT / "optional-skills" / locale
+        return self.locale_members(artifacts, locale) + tuple(
+            (".agents/skills/" + path.relative_to(source).as_posix(), path.read_bytes())
+            for path in sorted(source.rglob("*"))
+            if path.is_file()
+        )
+
     def test_app_bundles_cover_skills_and_include_references(self) -> None:
         # The bundles carry the artifact's LICENSE, not the repository's own.
         self.repository.joinpath("LICENSE").write_bytes(b"repository license\n")
@@ -135,18 +161,23 @@ class PackageReleaseTests(unittest.TestCase):
             for app in ("chatgpt", "claude"):
                 record = artifacts.manifest["app_bundles"][locale][app]
                 with zipfile.ZipFile(io.BytesIO(artifacts.files[record["asset"]])) as outer:
-                    self.assertEqual(len(outer.namelist()), 7)
+                    self.assertEqual(
+                        sorted(outer.namelist()),
+                        sorted(["README.md", *(skill + ".zip" for skill in APP_SKILLS)]),
+                    )
                     self.assertRegex(
                         outer.read("README.md").decode("utf-8"),
                         r"`design-docs`[^.]*`change-design`[\s\S]*DESIGN_DOCS_GUIDE\.md`[\s\S]*`docs/template/DESIGN\.md`",
                     )
-                    for skill in ("bugfix", "design-docs", "pr-review", "project-analysis", "refactor", "review-round"):
+                    readme = outer.read("README.md").decode("utf-8")
+                    for skill in APP_SKILLS:
+                        self.assertIn("`%s`" % skill, readme)
                         with zipfile.ZipFile(io.BytesIO(outer.read(skill + ".zip"))) as inner:
                             names = inner.namelist()
                             prefix = "skills/" + skill + "/"
                             source = {
                                 path[len(".agents/"):]: data
-                                for path, data in self.locale_members(artifacts, locale)
+                                for path, data in self.app_members(artifacts, locale)
                                 if path.startswith(".agents/" + prefix)
                             }
                             self.assertTrue(any("/references/" in path for path in source))
@@ -174,10 +205,22 @@ class PackageReleaseTests(unittest.TestCase):
                                 skill not in ("design-docs", "project-analysis"),
                             )
 
+    def test_optional_skills_stay_out_of_the_locale_artifacts(self) -> None:
+        artifacts = self.build()
+        for locale in ("en", "ko"):
+            paths = [path for path, _ in self.locale_members(artifacts, locale)]
+            recorded = [
+                member["path"]
+                for member in artifacts.manifest["locales"][locale]["members"]
+            ]
+            self.assertEqual(sorted(paths), sorted(recorded))
+            for skill in OPTIONAL_SKILLS:
+                self.assertFalse([path for path in paths if skill in path])
+
     def test_app_bundle_rejects_a_skill_missing_from_its_list(self) -> None:
         members = tuple(
             (".agents/skills/%s/%s" % (skill, name), b"x")
-            for skill in (*PACKAGE_RELEASE.SKILLS, "new-skill")
+            for skill in (*PACKAGE_RELEASE.APP_SKILLS, "new-skill")
             for name in ("SKILL.md", "references/a.md")
         )
         for app in ("chatgpt", "claude"):
@@ -186,11 +229,18 @@ class PackageReleaseTests(unittest.TestCase):
             ):
                 PACKAGE_RELEASE._app_skill_files(members, app)
 
+    def test_app_bundle_larger_than_the_installer_limit_is_rejected(self) -> None:
+        self.assertEqual(PACKAGE_RELEASE.ARCHIVE_MAX_BYTES, INSTALLER.ARCHIVE_MAX_BYTES)
+        with patch.object(PACKAGE_RELEASE, "ARCHIVE_MAX_BYTES", 100_000), self.assertRaisesRegex(
+            PACKAGE_RELEASE.ReleaseError, "app bundle is too large to install"
+        ):
+            self.build()
+
     def test_app_bundle_validation_rejects_a_changed_license(self) -> None:
         artifacts = self.build()
         for app in ("chatgpt", "claude"):
             data = artifacts.files["coding-agent-skills-%s-en-v%s.zip" % (app, SOURCE_VERSION)]
-            members = self.locale_members(artifacts, "en")
+            members = self.app_members(artifacts, "en")
             license_data = dict(members)["LICENSE"]
             PACKAGE_RELEASE._validate_app_bundle(data, members, app, license_data)
             with self.subTest(app=app), self.assertRaisesRegex(
@@ -327,6 +377,11 @@ class PackageReleaseTests(unittest.TestCase):
         )
         shutil.copytree(
             REPOSITORY_ROOT / "template", fixture / "template", ignore=_ignore_generated
+        )
+        shutil.copytree(
+            REPOSITORY_ROOT / "optional-skills",
+            fixture / "optional-skills",
+            ignore=_ignore_generated,
         )
         fixture_installer = fixture / "scripts/installer.py"
         fixture_installer.parent.mkdir()

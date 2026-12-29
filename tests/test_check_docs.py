@@ -123,7 +123,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
         )
         run_checks.assert_called_once_with(
             REPOSITORY_ROOT,
-            excluded_top_level=("locales", "template"),
+            excluded_top_level=("locales", "optional-skills", "template"),
             allow_template_license=True,
         )
 
@@ -385,7 +385,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
                 "## History\n<!-- template-section:release-history -->\n\n"
                 "### v1.0.0\n",
             )
-            for tree in ("locales", "template"):
+            for tree in ("locales", "optional-skills", "template"):
                 COMMON_TESTS.write(source, tree + "/BROKEN.md", "[bad](MISSING.md)\n")
             checker = MAINTAINER_CHECKER.CHECK_DOCS
             initial_root = checker.ROOT
@@ -404,7 +404,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
                         self.assertIn("template-section:release-history", stderr)
                     self.assertEqual(checker.ROOT, initial_root)
                     self.assertEqual(checker.EXCLUDED_TOP_LEVEL_NAMES, initial_exclusions)
-            for tree in ("locales", "template"):
+            for tree in ("locales", "optional-skills", "template"):
                 broken = tree + "/BROKEN.md"
                 COMMON_TESTS.write(artifact, broken, "[bad](MISSING.md)\n")
                 result, stdout, stderr = self.run_wrapper(

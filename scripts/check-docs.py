@@ -3,8 +3,10 @@
 
 The distributable checker lives under ``template/common``. A source checkout
 also contains locale and common source directories that are not materialized
-project documentation, so the no-argument maintainer command excludes those
-two top-level trees from recursive Markdown discovery. It also checks the
+project documentation, and ``optional-skills`` holds skills that ship only in
+the app bundles, so the no-argument maintainer command excludes those three
+top-level trees from recursive Markdown discovery. ``scripts/check-locales.py``
+checks the locale sources and the optional skills. This command also checks the
 root template folder and the root review copies against the Korean payload,
 and the root README locale tables against the locale manifest.
 Passing any CLI option delegates unchanged to the artifact checker; in
@@ -287,7 +289,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     # own license, so the artifact warning about it does not apply here.
     return CHECK_DOCS.run_checks(
         REPOSITORY_ROOT,
-        excluded_top_level=("locales", "template"),
+        excluded_top_level=("locales", "optional-skills", "template"),
         allow_template_license=True,
     )
 
