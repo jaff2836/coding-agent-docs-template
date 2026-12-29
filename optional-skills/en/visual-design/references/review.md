@@ -49,15 +49,15 @@ If you can only read code, read the color, size, and spacing values and the bran
 
 Review the web against WCAG 2.2 AA. For apps and games, follow the platform guidelines first and use the values below as a guide.
 
-- Text contrast of at least 4.5:1, and at least 3:1 for large text (24px or more, or about 18.7px or more when bold)
-- Contrast of at least 3:1 for graphics needed to operate the screen, such as button edges and icons
+- Text contrast of at least 4.5:1, and at least 3:1 for large text (24px or more, or about 18.7px or more when bold), except for inactive controls, pure decoration, logos and brand names, text nobody can see, and text in a picture that has other significant content (1.4.3)
+- Contrast of at least 3:1 for the visuals needed to identify a control and its state or to understand the content, except for inactive controls, controls left at the browser's default appearance, and graphics whose presentation is essential (1.4.11)
 - No information conveyed by color alone
 - Usable with a keyboard alone, with a visible focus and an order that matches the layout
 - Targets of at least 24×24 CSS px, except when they have enough spacing, when the same function is available through another control on the same page that meets the size, when they are links inside a sentence, when the browser sets their size, or when that presentation is essential (2.5.8). Around 44px is recommended on touch screens
 - Content and functions remain when text is enlarged to 200%, except captions and images of text (1.4.4)
 - Content that scrolls vertically keeps its content and functions at a width of 320 CSS px without horizontal scrolling, except for parts that need a two-dimensional layout for use or meaning, such as maps, diagrams, data tables, and game screens (1.4.10)
 - Nothing flashes more than three times a second, or the flash stays below the general and red flash thresholds (2.3.1). If you could not measure the thresholds, report it as unverified, not as a failure
-- Moving content that starts by itself, lasts more than five seconds, and appears alongside other content can be paused, stopped, or hidden. Content that updates by itself can be paused, stopped, or hidden, or its update frequency changed, even when it takes less than five seconds. Both have an exception when it is essential to the activity (2.2.2)
+- Moving content that starts by itself, lasts more than five seconds, and appears alongside other content can be paused, stopped, or hidden. Content that starts updating by itself and appears alongside other content can be paused, stopped, or hidden, or its update frequency changed, even when it takes less than five seconds. Both have an exception when it is essential to the activity (2.2.2)
 
 **Game UI** (when it applies)
 
