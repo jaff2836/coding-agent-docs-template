@@ -138,7 +138,7 @@ class PackageReleaseTests(unittest.TestCase):
                     self.assertEqual(len(outer.namelist()), 7)
                     self.assertRegex(
                         outer.read("README.md").decode("utf-8"),
-                        r"`design-docs`[^.]*`change-design`",
+                        r"`design-docs`[^.]*`change-design`[\s\S]*DESIGN_DOCS_GUIDE\.md`[\s\S]*`docs/template/DESIGN\.md`",
                     )
                     for skill in ("bugfix", "design-docs", "pr-review", "project-analysis", "refactor", "review-round"):
                         with zipfile.ZipFile(io.BytesIO(outer.read(skill + ".zip"))) as inner:
