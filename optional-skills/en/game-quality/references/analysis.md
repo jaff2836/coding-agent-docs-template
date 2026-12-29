@@ -18,7 +18,7 @@ Every later proposal is filtered by what is settled here.
 - **Core loop:** Describe it per second (one action), per minute (one fight or puzzle), per session (a stage or run), and over the long term (growth, collection).
 - **Target players and setting:** Genre experience (newcomer to expert), platform, input device, expected session length.
 - When documents do not say, infer from the code, data, and first stage, mark it "inference", and add it to the questions chapter.
-- Write three **pillar filter questions**. For example: "Does this proposal push the player further forward?" Exclude a proposal that answers "no" to all of them, under the evidence rule in §8.
+- Write three **pillar filter questions**. For example: "Does this proposal push the player further forward?" Under the evidence rule in §8, exclude a proposal that answers "no" to all of them and is not linked to a diagnosed problem, a plan, or a change in progress either.
 
 ## 3. Reference Research
 

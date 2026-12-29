@@ -10,7 +10,7 @@
 |---|---|---|
 | 용도·규모·구조 | `AGENTS.md`의 Project Overview, `docs/00-PROJECT.md`의 Context 절 | `README.md`, 디렉터리 구조, 설정 파일(`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `CMakeLists.txt`, `Makefile`, CI 설정 등), 진입점 |
 | 검사 명령 | `AGENTS.md`의 Commands | 설정 파일과 스크립트에 정의된 Lint·Typecheck·Test·Build 명령 |
-| 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements(그 절의 첫 줄에 `Proposed` 표시가 있으면 제외) | 코드에서 확인한 외부 경계(DB, 외부 API, 큐·스케줄러, 파일·객체 스토리지, 인증·권한)와 공개 계약(API 시그니처, CLI 옵션·입출력, 데이터 모델·직렬화 스키마, 오류 처리 규칙, 신뢰 경계, 하위 호환성) |
+| 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements(그 절에 `**Status:** Proposed`로 시작하는 줄이 있으면 제외) | 코드에서 확인한 외부 경계(DB, 외부 API, 큐·스케줄러, 파일·객체 스토리지, 인증·권한)와 공개 계약(API 시그니처, CLI 옵션·입출력, 데이터 모델·직렬화 스키마, 오류 처리 규칙, 신뢰 경계, 하위 호환성) |
 | 불변조건 | `docs/REVIEW.md`의 Project-specific Invariants 절 | 깨지면 데이터 손상·보안 사고·상태 불일치를 일으키는 핵심 규칙을 코드에서 확인 |
 | 앞으로 하려는 것 | `docs/02-TODO.md`의 In Progress·Next·Blocked·Backlog, 있으면 Status가 `Accepted`인 장기 설계 문서의 단계 가운데 실행 정본(TODO 항목이나 변경별 PLAN)이 완료·취소로 표시하지 않은 단계 | 로드맵 문서, 코드의 `TODO`·`FIXME`·`HACK` 주석 |
 
@@ -25,8 +25,8 @@
 | 항목 | 문서가 있을 때 | 문서가 없을 때 |
 |---|---|---|
 | 하지 않기로 한 것 | `docs/00-PROJECT.md`의 Non-goals 절 | `README.md`와 설계 문서에 명시된 비목표 |
-| 이미 합의된 구조와 결정 | `docs/00-PROJECT.md`의 Target Architecture 절(첫 줄에 `Proposed` 표시가 있으면 제외), Transition Plan 절, Decisions 절에서 `Accepted`인 결정, 설계 문서 인덱스 절, 있으면 Status가 `Accepted`인 장기 설계 문서(§3.1) | `README.md`, 기존 설계 문서·ADR, 코드 주석에서 확인되는 구조 결정 |
-| 아직 합의되지 않은 것 | `docs/00-PROJECT.md`의 Open Questions 절, 첫 줄에 `Proposed` 표시가 있는 Target Architecture 절, Decisions 절에서 `Proposed`인 결정, Status가 `Accepted`가 아닌 장기 설계 문서 | 없음 |
+| 이미 합의된 구조와 결정 | `docs/00-PROJECT.md`의 Target Architecture 절(`**Status:** Proposed`로 시작하는 줄이 있으면 제외), Transition Plan 절, Decisions 절에서 `Accepted`인 결정, 설계 문서 인덱스 절, 있으면 Status가 `Accepted`인 장기 설계 문서(§3.1) | `README.md`, 기존 설계 문서·ADR, 코드 주석에서 확인되는 구조 결정 |
+| 아직 합의되지 않은 것 | `docs/00-PROJECT.md`의 Open Questions 절, `**Status:** Proposed`로 시작하는 줄이 있는 Target Architecture 절, Decisions 절에서 `Proposed`인 결정, Status가 `Accepted`가 아닌 장기 설계 문서 | 없음 |
 | 기각·보류된 방향 | `docs/00-PROJECT.md`의 Rejected or Deferred Ideas 절, Status가 `Rejected`·`Superseded`라 장기 설계 문서로 세지 않는 문서(§3.1) | 문서·주석에서 확인되는 기각·보류 이력 |
 | 진행 중인 변경 | `docs/changes/` 아래에서 완료·취소되지 않은 변경 폴더 | 없음 |
 | 품질 게이트 | `docs/CI.md` | 프로젝트에 이미 설정된 린트·타입 검사·테스트·빌드 기준 |

@@ -15,11 +15,11 @@
 | 성능 목표와 측정 | 성능 예산 문서 | 타깃 FPS·해상도·플랫폼, 기존 프로파일 캡처, 벤치마크 씬 |
 | 플레이어 증거 | 플레이테스트 기록, 텔레메트리, 리뷰·피드백 정리 | 사용자가 준 자료만. 없으면 "미확인" |
 | 검사 명령 | `AGENTS.md`의 Commands | 설정 파일과 스크립트, CI 설정에 정의된 Lint·Typecheck·Test·Build 명령, 엔진의 헤드리스 테스트 명령 |
-| 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements(그 절의 첫 줄에 `Proposed` 표시가 있으면 제외) | 세이브 데이터 형식, 네트워크 프로토콜, 리플레이·락스텝 결정론, 모드·스크립트 API, 리더보드 규칙, 플랫폼 인증 요구사항 |
+| 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements(그 절에 `**Status:** Proposed`로 시작하는 줄이 있으면 제외) | 세이브 데이터 형식, 네트워크 프로토콜, 리플레이·락스텝 결정론, 모드·스크립트 API, 리더보드 규칙, 플랫폼 인증 요구사항 |
 | 불변조건 | `docs/REVIEW.md`의 Project-specific Invariants 절 | 깨지면 세이브 손상·진행 불가·치트 가능·동기화 붕괴를 일으키는 핵심 규칙을 코드에서 확인 |
 | 하지 않기로 한 것 | `docs/00-PROJECT.md`의 Non-goals 절 | 기획서·`README.md`에 명시된 비목표 |
-| 이미 합의된 구조와 결정 | `docs/00-PROJECT.md`의 Target Architecture 절(첫 줄에 `Proposed` 표시가 있으면 제외), Transition Plan 절, Decisions 절에서 `Accepted`인 결정, 설계 문서 인덱스 절, Status가 `Accepted`인 장기 설계 문서(`docs/designs/`, 옛 경로 `docs/10-EXTENSION.md`) | 기획서, 기존 설계 문서·ADR, 코드 주석에서 확인되는 구조·디자인 결정 |
-| 아직 합의되지 않은 것 | `docs/00-PROJECT.md`의 Open Questions 절, 첫 줄에 `Proposed` 표시가 있는 Target Architecture 절, Decisions 절에서 `Proposed`인 결정, Status가 `Accepted`·`Rejected`·`Superseded`가 아닌 장기 설계 문서 | 없음 |
+| 이미 합의된 구조와 결정 | `docs/00-PROJECT.md`의 Target Architecture 절(`**Status:** Proposed`로 시작하는 줄이 있으면 제외), Transition Plan 절, Decisions 절에서 `Accepted`인 결정, 설계 문서 인덱스 절, Status가 `Accepted`인 장기 설계 문서(`docs/designs/`, 옛 경로 `docs/10-EXTENSION.md`) | 기획서, 기존 설계 문서·ADR, 코드 주석에서 확인되는 구조·디자인 결정 |
+| 아직 합의되지 않은 것 | `docs/00-PROJECT.md`의 Open Questions 절, `**Status:** Proposed`로 시작하는 줄이 있는 Target Architecture 절, Decisions 절에서 `Proposed`인 결정, Status가 `Accepted`·`Rejected`·`Superseded`가 아닌 장기 설계 문서 | 없음 |
 | 기각·보류된 방향 | `docs/00-PROJECT.md`의 Rejected or Deferred Ideas 절, Status가 `Rejected`·`Superseded`인 장기 설계 문서 | 문서·주석에서 확인되는 기각·보류 이력 |
 | 앞으로 하려는 것 | `docs/02-TODO.md`의 In Progress·Next·Blocked·Backlog | 로드맵·콘텐츠 계획 문서, 구조에 영향을 주는 `TODO`·`FIXME`·`HACK` 주석 |
 | 진행 중인 변경 | `docs/changes/` 아래에서 완료·취소되지 않은 변경 폴더 | 없음 |
@@ -43,10 +43,10 @@
 ### 2.2 통합 대상 기준
 
 1. 통합 대상이 원격 ref이면 그 원격만 `git fetch <원격>`으로 받습니다. `SKILL.md` §2가 막는 외부 서비스 호출 가운데 이 fetch는 허용합니다. 실패하면 로컬에 있는 ref를 그대로 쓰고 fetch 실패를 제안서에 기록합니다.
-2. `git worktree add --detach <경로> <ref>`로 분석용 worktree를 만듭니다. branch는 만들지 않습니다. 경로는 현재 작업 트리 최상위 폴더의 부모 아래 `<저장소 폴더 이름>-game-quality-<YYYYMMDD-HHMM>`입니다.
+2. `git worktree add --detach <경로> <ref>`로 분석용 worktree를 만듭니다. 저장소가 Git LFS를 쓰면 이 명령에 환경 변수 `GIT_LFS_SKIP_SMUDGE=1`을 주어 에셋을 내려받지 않게 합니다. branch는 만들지 않습니다. 경로는 현재 작업 트리 최상위 폴더의 부모 아래 `<저장소 폴더 이름>-game-quality-<YYYYMMDD-HHMM>`입니다.
 3. 같은 경로가 이미 있으면 지우지 말고 멈춰서 보고합니다.
 4. 이후의 읽기와 명령은 모두 그 worktree 안에서 합니다. 원래 작업 트리의 미커밋 변경은 분석 대상이 아닙니다.
-5. 새 worktree에는 가상환경, `node_modules`, 엔진 캐시, 빌드 산출물, Git LFS로 받지 않은 에셋 같은 미추적·미취득 파일이 없을 수 있습니다. 설치하거나 받지 말고 실행·확인하지 못한 이유를 기록합니다.
+5. 새 worktree에는 가상환경, `node_modules`, 엔진 캐시, 빌드 산출물, Git LFS로 받지 않은 에셋 같은 미추적·미취득 파일이 없을 수 있습니다. LFS 에셋은 내용 대신 pointer 파일로 남을 수 있습니다. 설치하거나 받지 말고 실행·확인하지 못한 이유를 기록합니다.
 
 ### 2.3 현재 작업 트리 기준
 
