@@ -27,37 +27,37 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
   - 대응 요구사항·상위 완료 조건: R-001, R-003, R-005
   - 선행조건: SPEC 승인
   - 검증 방법: 전체 테스트, locale·문서 검사, artifact 안의 옛 이름 검색
-  - 결과·근거: §3. 통합은 확인 전
+  - 결과·근거: §3. 통합: MR !58
 - [x] **W-003 새 설계 절차** (T-112)
   - 범위·변경 파일: 절차 문서 §1~§3, `design-docs` 본문과 대체 절차, PROJECT 양식의 Target Architecture 절, `AGENTS.md`, fixture와 정본 hash
   - 대응 요구사항·상위 완료 조건: R-002, R-003, R-004
   - 선행조건: W-002
   - 검증 방법: fixture red-green, 새 설계·변경·승인된 구현 세 상황의 행동 시험
-  - 결과·근거: §3. 통합은 확인 전
+  - 결과·근거: §3. 통합: MR !59
 - [x] **W-004 선택 스킬 배포와 `visual-design`** (T-113)
   - 범위·변경 파일: `optional-skills/`, `scripts/check_locales.py`, `scripts/check-docs.py`, `scripts/package_release.py`, 테스트, README와 MAINTAINER
   - 대응 요구사항·상위 완료 조건: R-006~R-010. R-006~R-008은 이 단계에 있는 `visual-design`만 확인
   - 선행조건: W-002
   - 검증 방법: 검사 규칙 red-green, 재현 가능한 packaging, `claude plugin validate`, 방향·진단·기록 행동 시험
-  - 결과·근거: §3. 통합은 확인 전
+  - 결과·근거: §3. 통합: MR !60
 - [x] **W-005 `game-quality` 편입** (T-114)
   - 범위·변경 파일: `optional-skills/<locale>/game-quality/`, fixture, 묶음 README
   - 대응 요구사항·상위 완료 조건: R-011과, 두 선택 스킬을 함께 넣은 상태의 R-006~R-008
   - 선행조건: W-004
   - 검증 방법: installer·package 테스트에서 두 스킬 확인, 등록된 판과 절차 대조, 레퍼런스 출처 재확인, 행동 시험
-  - 결과·근거: §3. 통합은 확인 전
+  - 결과·근거: §3. 통합: MR !61
 - [x] **W-006 업그레이드 확인**
   - 범위·변경 파일: `v7.0.0` 적용 저장소의 시험 사본, `TEMPLATE_GUIDE.md`의 업그레이드 절차
   - 대응 요구사항·상위 완료 조건: SPEC §5
   - 선행조건: W-002, W-003
   - 검증 방법: SPEC §5의 순서를 수행한 뒤 문서 검사
-  - 결과·근거: §3. 통합은 확인 전
+  - 결과·근거: §3. 통합: MR !61
 - [x] **W-007 `game-quality` 보강** (T-115)
   - 범위·변경 파일: `optional-skills/<locale>/game-quality/`, `scripts/check_locales.py`의 reference 목록
   - 대응 요구사항·상위 완료 조건: R-011, SPEC §3.5
   - 선행조건: W-005. 기준은 `main` `e6a679b`
   - 검증 방법: 전체 테스트, 문서·locale 검사, `claude plugin validate`, 레퍼런스와 사례의 출처 대조, 보드게임과 액션 게임 행동 시험
-  - 결과·근거: §3. 통합은 확인 전
+  - 결과·근거: §3. 통합: MR !62
 
 ## 3. 검증 기록
 
@@ -78,6 +78,6 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 
 ## 5. 인계
 
-- 남은 일은 통합입니다. T-112~T-114를 순서대로 `main`에 합친 뒤 전역 TODO와 PROJECT의 목표 구조 서술을 갱신합니다.
+- T-112~T-115를 `main`에 통합했고 전역 TODO와 PROJECT를 갱신했습니다. 남은 일은 공개 release이며 아직 등록하지 않았습니다.
 - 다음 release는 이름을 바꾼 파일이 있어 major입니다. 공개 뒤 `adopt --base-version` report로 업그레이드를 다시 확인합니다.
 - root `README.md`·`README.ko.md`는 공개된 `latest`를 설명하므로 새 이름이 든 release를 공개한 뒤에 바꿉니다.
