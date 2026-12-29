@@ -8,7 +8,7 @@
 
 - **Status:** Active
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-24 (KST)
+- **Last reviewed:** 2026-12-29 (KST)
 - **Review cadence:** 작업 범위·우선순위·의존성·통합 결과 변경 시
 - **Integration target:** GitLab `main`(MR merge, 2026-10-28 전에는 Origin `main`의 PR merge)과 공개 저장소 `jaff2836/coding-agent-docs-template`의 `main`(같은 merge commit의 non-force fast-forward, [MAINTAINER §5](./MAINTAINER.md)); v1.7.1 payload 기준 `fb7017624ec1ac11cbc6d00df9a8e3916ace5262`
 
@@ -35,6 +35,7 @@
 
 - [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. `v7.0.0`에서 공개했습니다(T-111). 앱 대화에서의 동작 시험이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
 - [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. `v7.0.0`에서 공개했습니다(T-111).
+- [ ] **T-116 `visual-design` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.4. 글자·색·모션의 시작값(`craft.md`), 방향 정하기와 진단 점검 항목, 용도별 대표 링크를 더합니다. 범위, 작업 세 가지, fixture는 그대로입니다.
 
 ## Next
 

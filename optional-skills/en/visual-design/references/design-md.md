@@ -1,6 +1,6 @@
 # DESIGN.md Format
 
-`DESIGN.md` records visual design rules for people and AI to read together. It follows the [open specification from Google](https://github.com/google-labs-code/design.md). The specification version is `alpha`, and the content below was checked on 2026-12-29. The specification may have changed, so if you can browse the web and an item could change the result, check the original again.
+`DESIGN.md` records visual design rules for people and AI to read together. It follows the [open specification from Google](https://github.com/google-labs-code/design.md). The [Stitch guide to DESIGN.md](https://stitch.withgoogle.com/docs/design-md/overview) explains the idea with an example. The specification version is `alpha`, and the content below was checked on 2026-12-29. The specification may have changed, so if you can browse the web and an item could change the result, check the original again.
 
 ## 1. Structure
 
@@ -10,15 +10,15 @@
 
 | Order | Section | What to write |
 |---|---|---|
-| 1 | `Overview` | The product's character, its users, and the impression to give. The basis for decisions no rule covers |
+| 1 | `Overview` | The product's character, its users, the impression and mode of expression, and the accessibility target. The basis for decisions no rule covers |
 | 2 | `Colors` | The role of each color and where not to use it |
 | 3 | `Typography` | Fonts, fallbacks, and the use of each level |
-| 4 | `Layout` | Grid, spacing steps, and changes by screen size |
+| 4 | `Layout` | Grid, spacing steps, content width, and changes by screen size and input method |
 | 5 | `Elevation & Depth` | Whether shadows, borders, or tonal layers show depth |
 | 6 | `Shapes` | Rules for corners and shapes |
 | 7 | `Motion & Micro-interaction` | What moves and what does not, durations, reduced motion |
 | 8 | `Voice & Content Strategy` | Tone, terms, and copy for buttons, empty screens, and errors |
-| 9 | `Components` | Look and states of buttons, inputs, cards, and so on |
+| 9 | `Components` | Look and states of buttons, inputs, cards, and so on, plus the icon family and rules for photos and illustration |
 | 10 | `Do's and Don'ts` | What to always do and what to avoid |
 
 ## 2. Tokens

@@ -1,6 +1,6 @@
 # DESIGN.md 형식
 
-`DESIGN.md`는 시각 디자인 규칙을 사람과 AI가 함께 읽도록 적은 문서입니다. [Google 공개 규격](https://github.com/google-labs-code/design.md)을 따릅니다. 규격 버전은 `alpha`이고 아래 내용은 2026-12-29에 확인했습니다. 규격이 바뀌었을 수 있으므로, 웹을 볼 수 있고 결과가 달라질 만한 항목이면 원문을 다시 확인합니다.
+`DESIGN.md`는 시각 디자인 규칙을 사람과 AI가 함께 읽도록 적은 문서입니다. [Google 공개 규격](https://github.com/google-labs-code/design.md)을 따릅니다. 개념과 예시는 [Stitch의 DESIGN.md 안내](https://stitch.withgoogle.com/docs/design-md/overview)에서 볼 수 있습니다. 규격 버전은 `alpha`이고 아래 내용은 2026-12-29에 확인했습니다. 규격이 바뀌었을 수 있으므로, 웹을 볼 수 있고 결과가 달라질 만한 항목이면 원문을 다시 확인합니다.
 
 ## 1. 구조
 
@@ -10,15 +10,15 @@
 
 | 순서 | 절 | 적을 내용 |
 |---|---|---|
-| 1 | `Overview` | 제품의 성격, 사용자, 주려는 인상. 규칙이 없을 때 판단할 기준 |
+| 1 | `Overview` | 제품의 성격, 사용자, 주려는 인상과 표현 방식, 접근성 목표. 규칙이 없을 때 판단할 기준 |
 | 2 | `Colors` | 색마다 역할과 쓰지 않을 곳 |
 | 3 | `Typography` | 글꼴, 대체 글꼴, 단계별 용도 |
-| 4 | `Layout` | 격자, 간격 단계, 화면 크기별 변화 |
+| 4 | `Layout` | 격자, 간격 단계, 콘텐츠 폭, 화면 크기와 입력 방식별 변화 |
 | 5 | `Elevation & Depth` | 그림자, 테두리, 색층 중 무엇으로 깊이를 나타내는지 |
 | 6 | `Shapes` | 모서리와 모양 규칙 |
 | 7 | `Motion & Micro-interaction` | 움직이는 것과 움직이지 않는 것, 길이, 움직임 줄이기 |
 | 8 | `Voice & Content Strategy` | 말투, 용어, 버튼·빈 화면·오류 문구 |
-| 9 | `Components` | 버튼, 입력, 카드 등의 모양과 상태 |
+| 9 | `Components` | 버튼, 입력, 카드 등의 모양과 상태. 아이콘 계열, 사진·일러스트의 사용 원칙 |
 | 10 | `Do's and Don'ts` | 꼭 지킬 것과 피할 것 |
 
 ## 2. 토큰

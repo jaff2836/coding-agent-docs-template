@@ -35,8 +35,8 @@ This skill works from its skill directory alone. When project documents such as 
 
 | Task | When | Read first | File written |
 |---|---|---|---|
-| Direction (`direction`) | Deciding how a new or reworked screen should look | [Choosing a direction](references/direction.md), [DESIGN.md format](references/design-md.md) | `DESIGN.md`, after agreement |
-| Review (`review`) | Finding problems in existing screens | [Review checklist](references/review.md) | `visual-design-report.md` |
+| Direction (`direction`) | Deciding how a new or reworked screen should look | [Choosing a direction](references/direction.md), [Details](references/craft.md), [DESIGN.md format](references/design-md.md) | `DESIGN.md`, after agreement |
+| Review (`review`) | Finding problems in existing screens | [Review checklist](references/review.md), [Details](references/craft.md) | `visual-design-report.md` |
 | Record (`record`) | Writing down the design rules already in code | [DESIGN.md format](references/design-md.md) | `DESIGN.md` |
 
 If a required reference cannot be read or the target files are not accessible, stop that task and say why.

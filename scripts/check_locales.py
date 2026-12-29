@@ -362,7 +362,7 @@ OPTIONAL_SKILL_REFERENCES: Mapping[str, Tuple[str, ...]] = {
         "sources.md",
         "workflow.md",
     ),
-    "visual-design": ("design-md.md", "direction.md", "review.md"),
+    "visual-design": ("craft.md", "design-md.md", "direction.md", "review.md"),
 }
 OPTIONAL_SKILLS: Mapping[str, Mapping[str, Tuple[str, Tuple[str, ...]]]] = {
     "game-quality": {
