@@ -36,15 +36,15 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
   - 결과·근거:
 - [ ] **W-004 선택 스킬 배포와 `visual-design`** (T-113)
   - 범위·변경 파일: `optional-skills/`, `scripts/check_locales.py`, `scripts/check-docs.py`, `scripts/package_release.py`, 테스트, README와 MAINTAINER
-  - 대응 요구사항·상위 완료 조건: R-006~R-010
+  - 대응 요구사항·상위 완료 조건: R-006~R-010. R-006~R-008은 이 단계에 있는 `visual-design`만 확인
   - 선행조건: W-002
   - 검증 방법: 검사 규칙 red-green, 재현 가능한 packaging, `claude plugin validate`, 방향·진단·기록 행동 시험
   - 결과·근거:
 - [ ] **W-005 `game-quality` 편입** (T-114)
   - 범위·변경 파일: `optional-skills/<locale>/game-quality/`, fixture, 묶음 README
-  - 대응 요구사항·상위 완료 조건: R-011
+  - 대응 요구사항·상위 완료 조건: R-011과, 두 선택 스킬을 함께 넣은 상태의 R-006~R-008
   - 선행조건: W-004
-  - 검증 방법: 등록된 판과 절차 대조, 레퍼런스 출처 재확인, 행동 시험
+  - 검증 방법: installer·package 테스트에서 두 스킬 확인, 등록된 판과 절차 대조, 레퍼런스 출처 재확인, 행동 시험
   - 결과·근거:
 - [ ] **W-006 업그레이드 확인**
   - 범위·변경 파일: `v7.0.0` 적용 저장소의 시험 사본, `TEMPLATE_GUIDE.md`의 업그레이드 절차
