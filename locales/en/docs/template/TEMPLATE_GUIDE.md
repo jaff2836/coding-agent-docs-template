@@ -20,6 +20,7 @@ This document is in `docs/template/`, which the template owns. `Template version
 ├── AGENTS.md                  # Shared project instructions for AI development tools
 ├── CLAUDE.md                  # Reference to @AGENTS.md
 ├── LICENSE                    # MIT license for the template itself; replace with project license or delete
+├── .gitattributes             # Check out only template-shipped files with LF
 ├── .gitignore
 ├── scripts/
 │   └── check-docs.py          # Dependency-free docs checks: links, skill policy, imports, version
@@ -129,6 +130,8 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 
 `adoption-plan.json` uses the `stability: experimental` format; its fields may change in a minor release. To cancel an adoption, delete the output directory.
 
+`adopt` treats CRLF and LF as the same content, so a checkout made with `core.autocrlf=true` (the Git for Windows installer default) is not classified as different because of its line endings. The `*_sha256` fields in the report are hashes of the actual files, so an `identical` entry that differs only in line endings has different hashes, and its `reason` says so. A lone CR, a BOM, and the presence of a final newline still count as differences.
+
 To upgrade a repository that was previously derived from an exact release, pass that older full SemVer as the base. Do not use `latest` for the base, and omit `--base-version` for a first adoption.
 
 ```sh
@@ -166,7 +169,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 You do not have to finish all 13 steps below at once. For agents to work in this repository, steps 1–5, the optional-file decision in step 8, the `LICENSE` decision in §3, the tool-loading check in step 10, and a passing `scripts/check-docs.py` are enough. Steps 6 and 7 (review invariants and review rounds), step 11 (external methodology tools), step 13 (CI), and the matching Checklist items can wait until you first use that feature. If you defer step 6, delete the invariant example, its marker, and the two placeholder lines from [REVIEW.md](../REVIEW.md), and from `.cursor/BUGBOT.md` too if you copied it. Deleting them from only one file makes `scripts/check-docs.py` fail on the invariant list difference. Record the deferred steps in the "Template Adoption Record" section of [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md).
 
-1. In a new project created with `install`, or in a repository merged according to the `adopt` report, record the source location, commit, and release status in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) as described in §5. Confirm that the artifact inventory includes the hidden `.agents/` and `.claude/` entries, `.gitignore`, all four templates under `docs/template/changes/`, and both templates under `docs/template/tools/`. Do not copy the source repository root directly.
+1. In a new project created with `install`, or in a repository merged according to the `adopt` report, record the source location, commit, and release status in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) as described in §5. Confirm that the artifact inventory includes the hidden `.agents/` and `.claude/` entries, `.gitattributes`, `.gitignore`, all four templates under `docs/template/changes/`, and both templates under `docs/template/tools/`. Do not copy the source repository root directly.
 2. The root [README.md](../../README.md) is already the project template in the selected locale. Fill in the project name, description, requirements, installation, execution and verification instructions, security guidance, and license.
    Decide separately whether the project needs a root `CHANGELOG.md`. Preserve an existing format and follow [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md); the template does not create or overwrite that file.
 3. Adapt the project information and commands in [AGENTS.md](../../AGENTS.md) to the actual repository. Confirm that they agree with the README's execution instructions.
@@ -186,6 +189,16 @@ For an existing project, do not run `install` directly into its tree. Compare th
 The official locales are `en` and `ko`. For another language, use the English artifact as a starting point and intentionally change the Communication policy in [AGENTS.md](../../AGENTS.md) and the project-owned documents. Do not present this manual adaptation as an officially supported locale or as having passed locale-parity verification.
 
 If merging an existing `REVIEW.md` changes section numbers, or if you remove optional sections from [00-PROJECT.md](../00-PROJECT.md), update section-number references in [REVIEW_ROUND.md](../REVIEW_ROUND.md), [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md), and the copied `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md` to match the actual headings. If this means you edit a document in `docs/template/`, record it under "Changes to template-owned files" in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) so it is reapplied at the next upgrade. Repositories that already have a large design document should read [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §6 first. Preserve existing documents by default; merge them only when the user requests it, preserving their evidence and references.
+
+### Line Endings and `.gitattributes`
+
+The `.gitattributes` in the artifact marks each template-shipped file as `text eol=lf`. These files are checked out with LF whatever `core.autocrlf` is set to, and the project's other files are unaffected. `README.md`, `LICENSE`, and `.gitignore`, which a project usually owns already, are not listed. Lines for skills left out with `--skills` are harmless.
+
+Check the following when applying it to an existing repository.
+
+- If the project already has a `.gitattributes`, append the template lines **at the end of the file**. Later rules win, so lines placed before a rule such as `* text eol=crlf` have no effect.
+- Working files that are already CRLF do not change when you add `.gitattributes`, or when you run `git checkout -- <file>`. `adopt` classification is unaffected, so you can leave them. To convert them to LF, commit first, delete only the files to convert, then run `git checkout -- <file>`.
+- Files committed with CRLF (`i/crlf` in `git ls-files --eol`) show up as modified once the rules are added. Run `git add --renormalize <file>` and make a separate commit that changes only line endings.
 
 ### Migrating to the Numbered System
 

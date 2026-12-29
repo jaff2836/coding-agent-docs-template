@@ -20,6 +20,7 @@
 ├── AGENTS.md                  # AI 개발 도구의 공통 프로젝트 지침
 ├── CLAUDE.md                  # @AGENTS.md 참조
 ├── LICENSE                    # 템플릿 자체의 MIT 라이선스. 프로젝트 라이선스로 교체하거나 삭제
+├── .gitattributes             # 템플릿이 배포한 파일만 LF로 checkout
 ├── .gitignore
 ├── scripts/
 │   └── check-docs.py          # 의존성 없는 문서 검사: 링크·스킬 정책·import·버전
@@ -129,6 +130,8 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 
 `adoption-plan.json`은 `stability: experimental` 형식이며 minor release에서 필드가 바뀔 수 있습니다. 적용을 취소하려면 output 디렉터리를 삭제합니다.
 
+`adopt`는 CRLF와 LF의 차이를 같은 내용으로 봅니다. 그래서 `core.autocrlf=true`(Git for Windows 설치 기본값)로 checkout한 저장소에서도 줄 끝 때문에 다르게 분류하지 않습니다. report의 `*_sha256`은 실제 파일의 hash라, 줄 끝만 다른 `identical` 항목은 hash가 서로 다르고 `reason`에 그 사실이 적힙니다. 홀로 있는 CR, BOM, 마지막 줄바꿈의 유무는 차이로 봅니다.
+
 과거 exact release에서 유래한 저장소를 업그레이드하려면 그 이전 full SemVer를 base로 지정합니다. base에는 `latest`를 쓸 수 없으며 최초 adoption에서는 `--base-version`을 생략합니다.
 
 ```sh
@@ -166,7 +169,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 아래 13단계를 한 번에 끝낼 필요는 없습니다. agent가 이 저장소에서 일하려면 1~5단계, 8단계의 선택 파일 결정, §3의 `LICENSE` 결정, 10단계의 도구 로딩 확인과 `scripts/check-docs.py` 통과면 됩니다. 6·7단계(리뷰 불변조건·리뷰 라운드), 11단계(외부 방법론 도구), 13단계(CI)와 Checklist의 해당 항목은 그 기능을 처음 쓸 때 해도 됩니다. 6단계를 미루면 [REVIEW.md](../REVIEW.md)와, 복사해 둔 `.cursor/BUGBOT.md`가 있으면 그 파일에서도 불변조건 예시와 marker, placeholder 두 줄을 함께 지웁니다. 한쪽만 지우면 `scripts/check-docs.py`가 불변조건 목록 차이로 실패합니다. 미룬 단계는 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 적용 기록」에 적습니다.
 
-1. `install`한 새 프로젝트 또는 `adopt` report에 따라 병합한 저장소에서 §5에 따라 원본 위치·commit과 release 구분을 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 기록합니다. 숨김 항목인 `.agents/`, `.claude/`와 `.gitignore`, `docs/template/changes/`의 네 양식과 `docs/template/tools/`의 두 양식도 artifact inventory에 포함되었는지 확인하세요. source 저장소 root를 직접 복사하지 마세요.
+1. `install`한 새 프로젝트 또는 `adopt` report에 따라 병합한 저장소에서 §5에 따라 원본 위치·commit과 release 구분을 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 기록합니다. 숨김 항목인 `.agents/`, `.claude/`, `.gitattributes`와 `.gitignore`, `docs/template/changes/`의 네 양식과 `docs/template/tools/`의 두 양식도 artifact inventory에 포함되었는지 확인하세요. source 저장소 root를 직접 복사하지 마세요.
 2. 루트 [README.md](../../README.md)는 이미 선택한 locale의 적용 프로젝트 양식입니다. 프로젝트 이름, 설명, 요구사항, 설치·실행·검증 방법, 보안 안내 및 라이선스를 작성합니다.
    프로젝트에 root `CHANGELOG.md`가 필요한지는 별도로 결정합니다. 기존 형식을 보존하고 [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)를 따르며, 템플릿은 그 파일을 만들거나 덮어쓰지 않습니다.
 3. [AGENTS.md](../../AGENTS.md)의 프로젝트 정보와 명령을 실제 저장소에 맞게 작성합니다. README의 실행 방법과 서로 일치하도록 확인하세요.
@@ -186,6 +189,16 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 공식 locale은 `en`과 `ko`입니다. 다른 언어가 필요하면 영어 artifact를 출발점으로 사용하고 [AGENTS.md](../../AGENTS.md)의 Communication 정책과 프로젝트 소유 문서를 원하는 언어로 수정할 수 있습니다. 이 수동 변경을 공식 locale 지원이나 locale parity 검증으로 표시하지 마세요.
 
 기존 `REVIEW.md`와 병합해 절 번호가 바뀌거나 [00-PROJECT.md](../00-PROJECT.md)의 조건부 절을 삭제하면, 절 번호로 참조하는 [REVIEW_ROUND.md](../REVIEW_ROUND.md), [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md), 복사해 둔 `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`의 참조도 실제 헤딩에 맞게 고치세요. 그래서 `docs/template/`의 문서를 고쳤다면 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 남겨 다음 업그레이드에서 다시 적용합니다. 도입 전부터 큰 설계 문서가 있는 저장소는 [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §6을 먼저 읽으세요. 기존 문서는 기본적으로 유지하고 사용자가 통합을 요청한 경우에만 근거와 참조를 보존해 병합합니다.
+
+### 줄 끝과 `.gitattributes`
+
+artifact의 `.gitattributes`는 템플릿이 배포한 파일을 하나씩 `text eol=lf`로 지정합니다. 이 파일들은 `core.autocrlf` 설정과 상관없이 LF로 checkout되고, 프로젝트의 다른 파일은 그대로입니다. 프로젝트가 원래 갖고 있던 `README.md`·`LICENSE`·`.gitignore`는 목록에 없습니다. `--skills`로 뺀 skill의 줄이 남아도 영향은 없습니다.
+
+기존 저장소에 적용할 때는 다음을 확인합니다.
+
+- 프로젝트에 `.gitattributes`가 이미 있으면 템플릿 줄을 **파일 끝에** 붙입니다. 뒤에 있는 규칙이 이기므로, `* text eol=crlf` 같은 규칙보다 앞에 두면 적용되지 않습니다.
+- 이미 CRLF인 작업 파일은 `.gitattributes`를 더해도, `git checkout -- <파일>`을 실행해도 바뀌지 않습니다. `adopt` 분류에는 영향이 없으므로 그대로 둬도 됩니다. LF로 바꾸려면 먼저 commit하고, 바꿀 파일만 지운 뒤 `git checkout -- <파일>`을 실행합니다.
+- 저장소에 CRLF로 commit한 파일(`git ls-files --eol`의 `i/crlf`)은 규칙을 더하면 수정된 것으로 나타납니다. `git add --renormalize <파일>`로 줄 끝만 바꾸는 commit을 따로 만듭니다.
 
 ### 번호 체계로 이관하기
 

@@ -70,6 +70,7 @@ ADOPTION_REASONS = {
     ("decision", "absent"): "Adopt this file only if the project explicitly decides to use it.",
     ("decision", "file"): "The project must decide whether to keep its file, adopt the artifact version, or remove it.",
 }
+LINE_ENDING_REASON = "The target file matches the artifact; only the line endings differ."
 # Project-scope skill folders that --skills leaves out. Prefixes, not skill
 # names, so a skill added to the bundle follows the same choice.
 SKILL_SELECTIONS = ("all", "agents", "none")
@@ -1286,7 +1287,7 @@ def adoption_plan(
     for member in sorted(record["members"], key=lambda item: item["path"]):
         name = member["path"]
         policy = member["policy"]
-        state, target_sha256 = _adoption_target(
+        state, target_sha256, target_compared = _adoption_target(
             root, _validated_member_path(name), listings
         )
         artifact_sha256 = _sha256(members[name])
@@ -1295,7 +1296,12 @@ def adoption_plan(
                 _excluded_entry(name, state, target_sha256, artifact_sha256)
             )
             continue
-        status = _adoption_status(policy, state, target_sha256, artifact_sha256)
+        status = _adoption_status(
+            policy, state, target_compared, _compared_sha256(members[name])
+        )
+        reason = _adoption_reason(status, policy, state)
+        if status == "identical" and target_sha256 != artifact_sha256:
+            reason = LINE_ENDING_REASON
         entries.append(
             {
                 "path": name,
@@ -1304,7 +1310,7 @@ def adoption_plan(
                 "target": state,
                 "artifact_sha256": artifact_sha256,
                 "target_sha256": target_sha256,
-                "reason": _adoption_reason(status, policy, state),
+                "reason": reason,
             }
         )
     summary = {status: 0 for status in ADOPTION_STATUSES}
@@ -1346,18 +1352,24 @@ def upgrade_adoption_plan(
     entries = []
     excluded = []
     for name in sorted(set(base_records) | set(current_records)):
-        state, target_sha256 = _adoption_target(
+        state, target_sha256, target_compared = _adoption_target(
             root, _validated_member_path(name), listings
         )
         base_sha256 = _sha256(base_members[name]) if name in base_members else None
         artifact_sha256 = _sha256(members[name]) if name in members else None
+        artifact_compared = (
+            _compared_sha256(members[name]) if name in members else None
+        )
         if _skill_excluded(name, skills):
             entry = _excluded_entry(name, state, target_sha256, artifact_sha256)
             entry["base_sha256"] = base_sha256
             excluded.append(entry)
             continue
         upgrade_status = _upgrade_status(
-            state, base_sha256, artifact_sha256, target_sha256
+            state,
+            _compared_sha256(base_members[name]) if name in base_members else None,
+            artifact_compared,
+            target_compared,
         )
         current_member = current_records.get(name)
         if current_member is None:
@@ -1371,9 +1383,11 @@ def upgrade_adoption_plan(
         else:
             policy = current_member["policy"]
             status = _adoption_status(
-                policy, state, target_sha256, artifact_sha256
+                policy, state, target_compared, artifact_compared
             )
             reason = _adoption_reason(status, policy, state)
+            if status == "identical" and target_sha256 != artifact_sha256:
+                reason = LINE_ENDING_REASON
         entries.append(
             {
                 "path": name,
@@ -1448,8 +1462,12 @@ def _adoption_target(
     root: Path,
     path: PurePosixPath,
     listings: dict[Path, Optional[tuple[str, ...]]],
-) -> tuple[str, Optional[str]]:
-    """Return the target state and file hash using only list, lstat and read calls."""
+) -> tuple[str, Optional[str], Optional[str]]:
+    """Return the target state, file hash and compared hash, writing nothing.
+
+    Only list, lstat and read calls touch the target. The compared hash is the
+    one ``_compared_sha256`` gives for the same bytes.
+    """
 
     current = root
     parts = path.parts
@@ -1462,38 +1480,55 @@ def _adoption_target(
                 listings[current] = None
         names = listings[current]
         if names is None:
-            return "unreadable", None
+            return "unreadable", None, None
         if segment not in names:
             folded = segment.casefold()
             if any(name.casefold() == folded for name in names):
-                return "case-variant", None
-            return "absent", None
+                return "case-variant", None, None
+            return "absent", None, None
         current = current / segment
         try:
             mode = current.lstat().st_mode
         except OSError:
-            return "unreadable", None
+            return "unreadable", None, None
         try:
             link_kind = _link_kind(current, mode)
         except InstallerError:
-            return "unreadable", None
+            return "unreadable", None, None
         if link_kind:
-            return (link_kind if last else "parent-" + link_kind), None
+            return (link_kind if last else "parent-" + link_kind), None, None
         if not last:
             if not stat.S_ISDIR(mode):
-                return "parent-not-directory", None
+                return "parent-not-directory", None, None
             continue
         if not stat.S_ISREG(mode):
-            return "special", None
+            return "special", None, None
         digest = hashlib.sha256()
+        compared = hashlib.sha256()
+        held = b""
         try:
             with open(current, "rb") as handle:
                 for chunk in iter(lambda: handle.read(65536), b""):
                     digest.update(chunk)
+                    # A CR that ends one read may pair with an LF in the next.
+                    chunk = held + chunk
+                    held = b"\r" if chunk.endswith(b"\r") else b""
+                    compared.update(_lf(chunk[: len(chunk) - len(held)]))
         except OSError:
-            return "unreadable", None
-        return "file", digest.hexdigest()
+            return "unreadable", None, None
+        compared.update(held)
+        return "file", digest.hexdigest(), compared.hexdigest()
     raise InstallerError("artifact member path is empty")
+
+
+def _lf(data: bytes) -> bytes:
+    return data.replace(b"\r\n", b"\n")
+
+
+def _compared_sha256(data: bytes) -> str:
+    """Hash *data* the way adoption compares it: CRLF counts as LF (D-046)."""
+
+    return _sha256(_lf(data))
 
 
 def _adoption_status(
