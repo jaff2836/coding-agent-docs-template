@@ -184,7 +184,12 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
         "skill_tokens": ("Draft", "Proposed"),
         "skill_project_paths": ("docs/00-PROJECT.md",),
         "document": "docs/00-PROJECT.md",
-        "document_tokens": ("Draft", "Proposed"),
+        # The link appears only in the Target Architecture exception.
+        "document_tokens": (
+            "Draft",
+            "Proposed",
+            "[DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) §2",
+        ),
     },
     "project-analysis-explicit-only": {
         "skill_id": "project-analysis",
@@ -363,8 +368,8 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
 SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
     "design-docs": {
         "docs/template/DESIGN_DOCS_GUIDE.md": {
-            "en": "f1a2968249ca91bd6007edd2e1c232934c6cea4f34210e1f2cc4c8c1ee15db89",
-            "ko": "56e891360954a883a5a1966f54280da5a5c17d50d9b15604843d594e957dc560",
+            "en": "2d2636d4f0543da2c07cef5d77d2ffdfc269eab0dbbd9fccfa5b7e9097621875",
+            "ko": "7e414584b34a00e45216bcc62bec30bbd25fb193417cec6d506e64e72add61cb",
         },
     },
     "review-round": {
@@ -1950,6 +1955,27 @@ def _frontmatter_fields(text: str) -> Optional[Dict[str, List[str]]]:
     return dict(fields)
 
 
+def _unparsable_frontmatter_fields(fields: Mapping[str, Sequence[str]]) -> List[str]:
+    """Return field names whose one-line value a YAML parser would reject.
+
+    ``claude plugin validate`` accepts such a file, but YAML loaders fail on it.
+    """
+
+    invalid = []
+    for name, values in fields.items():
+        for value in values:
+            value = value.strip()
+            if value.startswith(('"', "'")):
+                valid = re.fullmatch(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'", value)
+            else:
+                valid = not re.search(r":(?:\s|$)", value) and not re.match(
+                    r"[\[\]{},&*!|>%@`#]|[-?:](?:\s|$)", value
+                )
+            if not valid:
+                invalid.append(name)
+    return invalid
+
+
 def _plain_frontmatter_name(value: str) -> Optional[str]:
     match = re.fullmatch(
         r"[ \t]*([a-z][a-z0-9-]*)(?:[ \t]+#.*)?[ \t]*", value
@@ -2117,6 +2143,11 @@ def _check_skills(
                 if fields is None:
                     errors.append("%s:%s has invalid YAML front matter" % (tag, relative))
                     continue
+                for field in _unparsable_frontmatter_fields(fields):
+                    errors.append(
+                        "%s:%s front matter %s is not a valid YAML scalar"
+                        % (tag, relative, field)
+                    )
                 names = fields.get("name", [])
                 if (
                     len(names) != 1

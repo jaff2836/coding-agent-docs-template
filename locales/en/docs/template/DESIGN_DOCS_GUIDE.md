@@ -11,7 +11,7 @@
 
 Apply this process to the following designs and changes.
 
-- The first base design of a new product or project: PROJECT is missing or still the unfilled template, and no other design document has the same role
+- Writing the first base design of a new product or project, or continuing its draft before agreement: PROJECT is missing, is still the unfilled template, or still carries the not-agreed marker from §2 "Draft of a New Product Design", and no other design document has the same role
 - A change to structure, technology stack, public contracts, or data schemas, or one that requires a migration
 - A change with at least two reasonable alternatives that requires a trade-off decision
 - A new feature or user behavior change whose requirements are ambiguous, or whose intent and requirements must be preserved across multiple sessions
@@ -50,6 +50,7 @@ If a decision affects review judgments, update [REVIEW.md](../REVIEW.md) §6 Pro
 ### Draft of a New Product Design
 
 - If PROJECT already holds an agreed design, do not treat the work as a new product design; proceed with a long-term design or a change.
+- If a draft still carries the not-agreed marker, treat continuing it in another session as a new product design too, and edit that draft. Do not create a separate change folder.
 - Before agreement, keep the Metadata Status of PROJECT as `Draft` and its decisions as `Proposed` and not approved.
 - Record a structure that does not exist yet in the Target Architecture section of PROJECT, and make `**Status:** Proposed — draft, not agreed` the first line of that section. In PROJECT §5, record only the structure confirmed in code and deployment; if nothing is implemented, say so.
 - Do not fill in target users, goals, or figures the user did not state as if they were facts. Mark assumptions as assumptions, and put what needs an answer in PROJECT §11.
