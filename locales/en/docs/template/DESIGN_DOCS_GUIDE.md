@@ -51,8 +51,8 @@ If a decision affects review judgments, update [REVIEW.md](../REVIEW.md) §6 Pro
 
 - If PROJECT already holds an agreed design, do not treat the work as a new product design; proceed with a long-term design or a change.
 - If a draft still carries the not-agreed marker, treat continuing it in another session as a new product design too, and edit that draft. Do not create a separate change folder.
-- Before agreement, keep the Metadata Status of PROJECT as `Draft` and its decisions as `Proposed` and not approved.
-- Record a structure that does not exist yet in the Target Architecture section of PROJECT, and make `**Status:** Proposed — draft, not agreed` the first line of that section. In PROJECT §5, record only the structure confirmed in code and deployment; if nothing is implemented, say so.
+- Before agreement, keep the Metadata Status of PROJECT as `Draft` and its decisions as `Proposed` and not approved. Even when the user has chosen part of the draft, keep that decision `Proposed` until the design is agreed, and record the choice and its date in the rationale.
+- When you first write a draft in PROJECT, make `**Status:** Proposed — draft, not agreed` the first line of the Target Architecture section. Add it even when only the intent is written and the structure is still undecided, so that the next session recognizes the draft. Record a structure that does not exist yet in this section. In PROJECT §5, record only the structure confirmed in code and deployment; if nothing is implemented, say so.
 - Do not fill in target users, goals, or figures the user did not state as if they were facts. Mark assumptions as assumptions, and put what needs an answer in PROJECT §11.
 - On agreement, change the agreed decisions to `Accepted` and record the approval evidence. Keep only the agreed structure in the Target Architecture section, remove its first-line marker, and then change the Metadata Status to `Active`. Move what was not agreed to a `Proposed` decision or PROJECT §11.
 
