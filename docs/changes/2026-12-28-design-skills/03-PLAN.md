@@ -59,7 +59,7 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 |---|---|---|---|
 | SPEC §5 호환성 표 | `49853ea`의 ko artifact 임시 사본 | 문서 이름을 바꾼 뒤 artifact 검사기 실행 | 표와 같음. 스킬 폴더 이름 변경은 시험하지 않음 |
 | W-001 | 2026-12-28 작업 트리 | 링크 30개 HTTP 요청 | 26개 200. Dribbble(202), Design Spells·designmd.supply·TypeUI(429)는 자동 요청이 제한돼 이 검사로 확인하지 못함. 내용 확인의 한계는 레퍼런스 문서 §6 |
-| W-002 | `f671d47` 위의 작업 트리 | 전체 테스트를 모듈별로 실행, `check-docs.py`, `check-locales.py --require-stable`. 옛 경로 부재 검사는 `f671d47` source에서 실패하고 변경 뒤 통과 | 367개 통과(skip 3). 옛 이름은 과거 기록, 업그레이드 안내, 옛 판을 흉내 낸 테스트에만 남음. 적용 저장소 업그레이드는 W-006에서 확인 |
+| W-002 | `f671d47` 위의 이름 변경에 리뷰 지적 수정까지 합친 작업 트리 | `python3 -m unittest`로 `tests/` 전체를 모듈별로 나눠 실행, `python3 scripts/check-docs.py`, `python3 scripts/check-locales.py --require-stable`. 옛 문서 경로와 옛 스킬 폴더의 부재 검사는 `f671d47` source에서 각각 실패 | 367개 통과(skip 3), 검사 통과. 이 실행 뒤 바뀐 것은 이 표뿐임. 적용 저장소 업그레이드는 W-006에서 확인 |
 
 ## 4. 변경·재검증 기록
 

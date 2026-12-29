@@ -342,7 +342,11 @@ git status --short --untracked-files=all
 - 그 결과를 적용 저장소의 파일과 대조합니다(`git diff --no-index <템플릿 파일> <적용 파일>`). 프로젝트가 의도적으로 바꾼 부분까지 되돌리지 마세요. 이력에 없는 차이는 템플릿 쪽 누락인지 프로젝트의 의도적 변경인지 구분합니다.
 - `docs/template/`은 새 artifact 판으로 바꾸고, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정만 다시 적용합니다. 같은 문서의 source·revision·release는 새 복사 기준으로 고치고 이전 값은 「이전 기준」에 남깁니다. 같은 판 안의 다른 commit을 반영해도 revision은 갱신합니다. 프로젝트 소유 문서에 일부만 반영했다면 적용·제외한 항목과 이유를 같은 문서의 「템플릿 적용 기록」에 남겨 해당 SHA 전체를 적용한 것으로 오해하지 않게 합니다. `CHANGELOG.md`가 있으면 새 기준과 반영 항목을 요약합니다.
 - 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 줄바꿈 같은 차이만으로도 나오므로 내용을 확인합니다. 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다. 예전 판의 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 바뀌었습니다. 그 도구를 쓰고 있으면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 아직 채우지 않은 것이므로 8단계대로 채웁니다.
-- 예전 판의 `docs/template/DESIGN.md`는 `docs/template/DESIGN_DOCS_GUIDE.md`로, `change-design` 스킬은 `design-docs`로 이름이 바뀌었습니다. 새 판의 스킬·검사기·테스트와 `docs/template/`을 함께 반영하고, 옛 파일과 옛 스킬 폴더에 있던 프로젝트 수정을 옮깁니다. 이어서 프로젝트 문서의 옛 경로 링크와 `DESIGN.md §2` 같은 절 참조, 옛 호출 이름을 고친 다음 옛 파일과 옛 스킬 폴더를 지웁니다. 끝난 변경 기록도 링크와 절 참조는 고칩니다. 루트에 다른 `DESIGN.md`가 있으면 경로 없이 적은 옛 절 참조가 그 문서를 가리키는 것으로 검사됩니다.
+- 예전 판의 `docs/template/DESIGN.md`는 `docs/template/DESIGN_DOCS_GUIDE.md`로, `change-design` 스킬은 `design-docs`로 이름이 바뀌었습니다. 다음 순서로 옮깁니다.
+  1. 프로젝트가 쓰는 스킬·검사기·테스트와 `docs/template/`을 새 판으로 함께 반영합니다. `--skills`나 적용 기록으로 제외한 경로는 계속 제외합니다.
+  2. 옛 파일과 옛 스킬 폴더를 적용한 판의 원본과 비교합니다. installer report는 템플릿에 없는 파일을 보여 주지 않으므로 폴더 내용을 직접 확인합니다. 프로젝트가 고친 내용은 새 위치로 옮기고, 프로젝트가 만든 파일은 보존합니다.
+  3. 프로젝트 문서의 옛 경로 링크, `DESIGN.md §2` 같은 절 참조, 옛 호출 이름을 검색해 고칩니다. 끝난 변경 기록도 링크와 절 참조는 고칩니다. 확장자 없이 적은 옛 절 참조(`DESIGN` 뒤에 절 번호)는 검사기가 보고하지 않습니다. 루트에 다른 `DESIGN.md`가 있으면 경로 없이 적은 옛 절 참조가 그 문서를 가리키는 것으로 검사됩니다.
+  4. 이관이 끝난 템플릿 파일만 지우고, 폴더가 비면 폴더도 지웁니다. 같은 이름이라도 프로젝트가 따로 만든 스킬은 지우지 않습니다.
 
 ## 6. 템플릿 변경 이력
 
