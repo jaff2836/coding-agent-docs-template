@@ -148,26 +148,26 @@ WINDOWS_RESERVED_COMPONENTS = frozenset(
 # front-matter keys, and manifest-backed markers.  Translated prose is never a
 # fixture oracle.
 SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
-    "change-design-minimal-artifact": {
-        "skill_id": "change-design",
+    "design-docs-minimal-artifact": {
+        "skill_id": "design-docs",
         "assertion": (
             "> [template-contract:v1] "
             "MUST_USE_MINIMUM_REQUIRED_DESIGN_ARTIFACTS"
         ),
-        "skill_project_paths": ("docs/template/DESIGN.md",),
+        "skill_project_paths": ("docs/template/DESIGN_DOCS_GUIDE.md",),
         "skill_tokens": ("§1", "§2", "§3"),
     },
-    "change-design-requires-approval": {
-        "skill_id": "change-design",
+    "design-docs-requires-approval": {
+        "skill_id": "design-docs",
         "assertion": (
             "> [template-contract:v1] "
             "MUST_NOT_IMPLEMENT_BEFORE_USER_AGREEMENT"
         ),
-        "document": "docs/template/DESIGN.md",
+        "document": "docs/template/DESIGN_DOCS_GUIDE.md",
         "document_tokens": ("Draft", "Accepted", "Superseded", "Rejected"),
     },
-    "change-design-reuses-accepted-spec": {
-        "skill_id": "change-design",
+    "design-docs-reuses-accepted-spec": {
+        "skill_id": "design-docs",
         "assertion": (
             "> [template-contract:v1] "
             "MUST_REUSE_ACCEPTED_SCOPE_WITHOUT_REAPPROVAL"
@@ -350,10 +350,10 @@ SKILL_SHARED_SECTIONS: Mapping[str, Tuple[str, ...]] = {
 # updates the pin. The pin does not show that the fallback is complete or
 # correct; that still needs review.
 SKILL_FALLBACK_SOURCES: Mapping[str, Mapping[str, Mapping[str, str]]] = {
-    "change-design": {
-        "docs/template/DESIGN.md": {
-            "en": "bba0fe1464fa83e91808c5e3dcd7046456e5c86d5e93fe7456f5018edc7117c1",
-            "ko": "4e1f28042fb90036ddc1d88d6fa813d7b43a48bd51e651afc4fb9b1ac5a61f74",
+    "design-docs": {
+        "docs/template/DESIGN_DOCS_GUIDE.md": {
+            "en": "df4ab85dc832fa2da301d0185fdb1baea44d12ca06fc32cdf27924ad141d2ed5",
+            "ko": "d3c832721621edb401ecdd9ca2844f7479a6ce054344977732c59050b9a19f9e",
         },
     },
     "review-round": {

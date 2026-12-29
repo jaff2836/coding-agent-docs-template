@@ -48,7 +48,7 @@ python -m unittest discover -s tests -p 'test_check_docs.py' -v
 - [Documentation Guide](./docs/template/DOCS_GUIDE.md): 문서 체계, source of truth 및 템플릿 완료 체크리스트
 - [Changelog Guide](./docs/template/CHANGELOG_GUIDE.md): 선택형 프로젝트 릴리스 노트의 경계와 관리 규칙
 - [00-PROJECT.md](./docs/00-PROJECT.md): 제품 개요·기본 설계·현재/목표 구조·결정·설계 인덱스
-- [DESIGN.md](./docs/template/DESIGN.md): 구조·계약을 바꾸는 변경의 구현 전 설계 절차
+- [DESIGN_DOCS_GUIDE.md](./docs/template/DESIGN_DOCS_GUIDE.md): 구조·계약을 바꾸는 변경의 구현 전 설계 절차
 - [02-TODO.md](./docs/02-TODO.md): 프로젝트 전체의 변경·우선순위·의존성과 통합 결과
 - [LONG-TERM-DESIGN.md](./docs/template/LONG-TERM-DESIGN.md): 여러 변경이 공유하는 장기 설계(확장·구조 전환)의 복사용 양식. 쓸 때 `docs/designs/<이름>.md`로 복사합니다
 - [TEMPLATE_RECORD.md](./docs/TEMPLATE_RECORD.md): 적용한 템플릿 원본·revision·release 구분과 적용 내역

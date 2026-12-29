@@ -209,7 +209,7 @@ def _zip_bytes(members: tuple[tuple[str, bytes], ...]) -> bytes:
     return output.getvalue()
 
 
-SKILLS = ("bugfix", "change-design", "pr-review", "project-analysis", "refactor", "review-round")
+SKILLS = ("bugfix", "design-docs", "pr-review", "project-analysis", "refactor", "review-round")
 APP_ICON = (b'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
             b'<rect width="96" height="96" rx="22" fill="#047857"/>'
             b'<path d="M25 28h46v40H25z M34 39h28 M34 48h28 M34 57h20" '
@@ -298,14 +298,16 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
         output[skill + ".zip"] = _zip_bytes(tuple(sorted(files.items())))
     if locale == "ko":
         readme = ("# 앱용 스킬\n\n이 ZIP을 풀고 그 안의 원하는 스킬 ZIP을 앱에 각각 등록하세요. 이 묶음 ZIP을 그대로 올리지 마세요. "
-                  "같은 스킬을 이미 등록했다면 이전 것을 앱에서 제거하세요. 등록한 뒤 앱에서 스킬이 보이는지, "
+                  "같은 스킬을 이미 등록했다면 이전 것을 앱에서 제거하세요. `design-docs`는 `change-design`의 새 이름이므로 "
+                  "`design-docs`를 등록한 뒤 이전 `change-design`을 제거하세요. 새 스킬은 `docs/template/DESIGN_DOCS_GUIDE.md`를 읽으므로, `docs/template/DESIGN.md`를 쓰는 이전 판 저장소가 남아 있으면 먼저 그 저장소를 새 판으로 올리세요. 등록한 뒤 앱에서 스킬이 보이는지, "
                   "스킬이 `references/` 파일을 읽는지 확인하세요.\n\n"
                   "스킬 파일은 CLI용과 같습니다. 앱이 명시적 호출 제한을 강제하는지는 확인되지 않았고, "
                   "자연어 지침만으로는 자동 실행을 막을 수 없습니다. 리뷰 게시 등 외부 변경에 주의하세요. "
                   "저장소·도구 접근이 없으면 해당 작업을 중단하세요.\n")
     else:
         readme = ("# App skills\n\nExtract this archive and upload the individual skill ZIPs you need; do not upload this bundle itself. "
-                  "If the same skill is already registered, remove the old one in the app. After registration, check that the app "
+                  "If the same skill is already registered, remove the old one in the app. `design-docs` is the new name of `change-design`, "
+                  "so register `design-docs` and then remove the old `change-design`. The new skill reads `docs/template/DESIGN_DOCS_GUIDE.md`, so if a repository still uses `docs/template/DESIGN.md` from an earlier version, upgrade that repository first. After registration, check that the app "
                   "lists the skill and that the skill reads its `references/` files.\n\n"
                   "The skill files match the CLI copies. Whether apps enforce explicit invocation is unconfirmed, and "
                   "natural-language instructions cannot prevent automatic invocation; take care with external actions such as "

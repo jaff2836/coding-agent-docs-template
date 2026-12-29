@@ -1,6 +1,6 @@
-## DESIGN.md가 없을 때
+## DESIGN_DOCS_GUIDE.md가 없을 때
 
-`docs/template/DESIGN.md`의 절차를 이 절에 줄여 옮겼습니다. 다른 절차 문서 없이 이 절로 진행합니다. 저장소에 프로젝트 기준 문서(예: `docs/00-PROJECT.md`), 작업 목록(예: `docs/02-TODO.md`), 리뷰 정책(예: `docs/REVIEW.md`)이 있으면 맥락과 기록 위치로 쓰고, 없으면 그 부분을 건너뜁니다.
+`docs/template/DESIGN_DOCS_GUIDE.md`의 절차를 이 절에 줄여 옮겼습니다. 다른 절차 문서 없이 이 절로 진행합니다. 저장소에 프로젝트 기준 문서(예: `docs/00-PROJECT.md`), 작업 목록(예: `docs/02-TODO.md`), 리뷰 정책(예: `docs/REVIEW.md`)이 있으면 맥락과 기록 위치로 쓰고, 없으면 그 부분을 건너뜁니다.
 
 **적용 조건.** 다음 변경에 씁니다.
 

@@ -52,7 +52,7 @@ Propose, without creating files, what must be updated together before implementa
 - Effect on the invariants
 - Where the approved design goes and why: whether an overlapping long-term design document and the long-term design template exist, whether the migration stages split into separate changes, and the location chosen from that
 - Where each chapter of this proposal moves
-- In a repository with `docs/template/DESIGN.md`: drafts of the `docs/00-PROJECT.md` sections and `docs/02-TODO.md` items that need updating. When the approved design goes into a change document, also a candidate change ID (`<UTC date>-<slug>`) and form (combined `01-CHANGE.md` or separate INTENT, SPEC, and PLAN)
+- In a repository with `docs/template/DESIGN_DOCS_GUIDE.md`: drafts of the `docs/00-PROJECT.md` sections and `docs/02-TODO.md` items that need updating. When the approved design goes into a change document, also a candidate change ID (`<UTC date>-<slug>`) and form (combined `01-CHANGE.md` or separate INTENT, SPEC, and PLAN)
 
 ## 10. Questions That Need a Decision
 What the user must answer before work can proceed, such as whether a design is intended or whether to introduce a new dependency

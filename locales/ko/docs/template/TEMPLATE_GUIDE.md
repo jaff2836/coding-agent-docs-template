@@ -31,7 +31,7 @@
 │       │   ├── SKILL.md       # 버그·품질 분석 보고: Codex, Grok Build Agents Window, OMP
 │       │   ├── references/       # SKILL.md가 읽는 상세 절차
 │       │   └── agents/openai.yaml  # Codex의 명시 호출 전용 설정
-│       ├── change-design/
+│       ├── design-docs/
 │       │   ├── SKILL.md       # 변경 설계 절차 진입점: Codex, Grok Build Agents Window, OMP
 │       │   └── references/       # SKILL.md가 읽는 상세 절차
 │       ├── pr-review/
@@ -54,7 +54,7 @@
 │       ├── bugfix/
 │       │   ├── SKILL.md       # 버그·품질 분석 보고: Claude Code
 │       │   └── references/       # SKILL.md가 읽는 상세 절차
-│       ├── change-design/
+│       ├── design-docs/
 │       │   ├── SKILL.md       # 변경 설계 절차 진입점: Claude Code
 │       │   └── references/       # SKILL.md가 읽는 상세 절차
 │       ├── pr-review/
@@ -77,7 +77,7 @@
     ├── CI.md                  # 러너 불문의 품질 게이트 워크플로·연결 체크리스트
     ├── TEMPLATE_RECORD.md     # 적용한 템플릿 원본·revision·release 구분과 적용 내역
     └── template/              # 템플릿 소유. 업그레이드 때 artifact 판으로 바꿈
-        ├── DESIGN.md          # 공통 설계 절차
+        ├── DESIGN_DOCS_GUIDE.md # 공통 설계 절차
         ├── DOCS_GUIDE.md      # 문서 인덱스·운영 규칙·적용 완료 체크리스트
         ├── LONG-TERM-DESIGN.md # 장기 설계(확장·구조 전환) 복사용 양식. docs/designs/<이름>.md로 복사
         ├── TEMPLATE_GUIDE.md  # 이 문서: 최초 적용 방법
@@ -175,7 +175,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 6. [REVIEW.md](../REVIEW.md)에 프로젝트 고유 불변조건과 실제 승인된 예외만 기록합니다.
 7. [REVIEW_ROUND.md](../REVIEW_ROUND.md)의 기본 라운드 수와 통과 임계값을 확인하고, §2.1에 이 저장소에서 도는 리뷰어를 전부 기록합니다. 임계값은 사용자가 변경할 수 있으며 실제 라운드에서는 확정한 값을 적용합니다. 통과 후 인계와 다음 작업의 문서 반영은 §6·§7·§9를 따릅니다. 아래 「리뷰어 조사 힌트」를 참고하되 실제 동작은 직접 확인하세요.
 8. Bugbot(Grok Build의 PR 리뷰)을 쓴다면 [tools/BUGBOT.md](./tools/BUGBOT.md)를 `.cursor/BUGBOT.md`로 복사하고, 불변조건·확정 결정 절을 [REVIEW.md](../REVIEW.md), [00-PROJECT.md](../00-PROJECT.md)와 같은 내용으로 채웁니다. OMP advisor를 쓴다면 [tools/WATCHDOG.md](./tools/WATCHDOG.md)를 `.omp/WATCHDOG.md`로 복사하고 import가 동작하는지 확인합니다. 쓰지 않는 도구의 양식은 복사하지 않습니다.
-9. [DESIGN.md](./DESIGN.md)는 템플릿 소유의 공통 절차이므로 고치지 않고, 제품 설계 내용은 PROJECT와 변경 문서에 적습니다. §1·§2에 따라 필요한 산출물만 만들고 `docs/template/changes/`의 양식을 실제 작업으로 취급하지 않습니다. 승인된 단계 구현에 INTENT·SPEC을 재작성하지 않습니다.
+9. [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md)는 템플릿 소유의 공통 절차이므로 고치지 않고, 제품 설계 내용은 PROJECT와 변경 문서에 적습니다. §1·§2에 따라 필요한 산출물만 만들고 `docs/template/changes/`의 양식을 실제 작업으로 취급하지 않습니다. 승인된 단계 구현에 INTENT·SPEC을 재작성하지 않습니다.
 10. 사용하는 개발 도구에서 공통 지침과 관련 문서를 의도대로 읽는지 확인합니다.
 11. 외부 방법론·행동 규칙 도구를 함께 쓴다면 아래 §4 「외부 방법론·행동 규칙 도구」의 공존 규칙을 먼저 적용합니다.
 12. [문서 운영 안내](./DOCS_GUIDE.md)의 Template Adoption Checklist로 적용 완료 여부를 확인합니다.
@@ -185,14 +185,14 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 공식 locale은 `en`과 `ko`입니다. 다른 언어가 필요하면 영어 artifact를 출발점으로 사용하고 [AGENTS.md](../../AGENTS.md)의 Communication 정책과 프로젝트 소유 문서를 원하는 언어로 수정할 수 있습니다. 이 수동 변경을 공식 locale 지원이나 locale parity 검증으로 표시하지 마세요.
 
-기존 `REVIEW.md`와 병합해 절 번호가 바뀌거나 [00-PROJECT.md](../00-PROJECT.md)의 조건부 절을 삭제하면, 절 번호로 참조하는 [REVIEW_ROUND.md](../REVIEW_ROUND.md), [DESIGN.md](./DESIGN.md), 복사해 둔 `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`의 참조도 실제 헤딩에 맞게 고치세요. 그래서 `docs/template/`의 문서를 고쳤다면 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 남겨 다음 업그레이드에서 다시 적용합니다. 도입 전부터 큰 설계 문서가 있는 저장소는 [DESIGN.md](./DESIGN.md) §6을 먼저 읽으세요. 기존 문서는 기본적으로 유지하고 사용자가 통합을 요청한 경우에만 근거와 참조를 보존해 병합합니다.
+기존 `REVIEW.md`와 병합해 절 번호가 바뀌거나 [00-PROJECT.md](../00-PROJECT.md)의 조건부 절을 삭제하면, 절 번호로 참조하는 [REVIEW_ROUND.md](../REVIEW_ROUND.md), [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md), 복사해 둔 `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`의 참조도 실제 헤딩에 맞게 고치세요. 그래서 `docs/template/`의 문서를 고쳤다면 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 남겨 다음 업그레이드에서 다시 적용합니다. 도입 전부터 큰 설계 문서가 있는 저장소는 [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §6을 먼저 읽으세요. 기존 문서는 기본적으로 유지하고 사용자가 통합을 요청한 경우에만 근거와 참조를 보존해 병합합니다.
 
 ### 번호 체계로 이관하기
 
 | 이전 파일 | 새 기본 파일 | 이관 범위 |
 |---|---|---|
 | `docs/PLAN.md` | `docs/00-PROJECT.md` | 제품 맥락·현재 구조·기본 설계·결정과 정본 링크 |
-| `docs/DESIGN.md` | `docs/template/DESIGN.md` | 공통 절차. 실제 설계 산출물과 구분 |
+| `docs/DESIGN.md` | `docs/template/DESIGN_DOCS_GUIDE.md` | 공통 절차. 실제 설계 산출물과 구분 |
 | `docs/TODO.md` | `docs/02-TODO.md` | 전역 변경 목록. 상세 PLAN이 있으면 링크로 전환 |
 | 기존 제품·장기 설계 | 기본적으로 기존 경로 유지 | PROJECT 인덱스에서 연결. 합의 없이 재작성·이동하지 않음 |
 | 기존 변경 설계 | 기존 승인 기록 보존 | 새 변경부터 Intent·Spec·선택적 Plan 형식 사용 |
@@ -201,7 +201,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 - 이전 파일명과 새 파일명은 어느 방향으로도 일괄 치환하지 않습니다. 번호 체계로 옮길 때도, 기존 `PLAN.md`·`DESIGN.md`·`TODO.md`를 유지하고 템플릿의 번호형 경로를 그 파일로 바꿀 때도 같습니다. 변경별 `03-PLAN.md`, 도구 생성 파일, 과거 이력의 `PLAN.md`는 역할이 다릅니다. 링크·import·스킬·검사 코드·고정 정책 경로를 조사해 실제 대상만 바꾸고, §6 변경 이력과 템플릿 자체를 설명하는 문장(위 표, 장기 설계 양식의 복사 같은 조건부 안내)은 고치지 않습니다. 기존 이름을 유지했다면 고친 템플릿 소유 파일을 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 적용 기록」에 남깁니다.
 - `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `docs/REVIEW.md` 등 진입점·계약 경로는 그대로 둡니다. 이름을 바꾸려면 소비자 호환성과 도구 설정을 별도 검토합니다.
 - 기존 제품 설계를 통합한다면 실행 상태는 TODO/PLAN, 완료 이력은 기존 CHANGELOG로 정리합니다. 계약·결정 이유·승인 근거는 보존합니다. 장기 설계에는 상위 문서의 유지·확장·대체 범위를 명시합니다.
-- 과거 변경 파일의 본문 동결 규칙은 그 기록에 유지합니다. 새 형식은 DESIGN.md §4의 승인 버전 보존과 갱신 규칙을 적용합니다. 미커밋 상태에서도 기존 승인 내용을 보존합니다.
+- 과거 변경 파일의 본문 동결 규칙은 그 기록에 유지합니다. 새 형식은 DESIGN_DOCS_GUIDE.md §4의 승인 버전 보존과 갱신 규칙을 적용합니다. 미커밋 상태에서도 기존 승인 내용을 보존합니다.
 - PR 수만으로 규모를 정하지 않습니다. 로컬 Git은 검토 가능한 변경 단위로 나누고, 전역 TODO에 통합 대상 또는 로컬 완료 대상을 적습니다. 원격 서비스나 자동 commit은 필수가 아닙니다.
 - 실제 작업이 양식 폴더를 정본으로 가리키지 않는지 확인합니다. 작은 작업·상위 설계 구현에는 필요한 양식만 사용합니다.
 
@@ -276,8 +276,8 @@ Claude Code는 `CLAUDE.md`와 그 import 대상에서 `@`로 시작하는 토큰
 
 - `.cursor/BUGBOT.md`는 Bugbot(Grok Build의 PR 리뷰)의 프로젝트 규칙 파일이며, 양식 `docs/template/tools/BUGBOT.md`를 복사해 만듭니다. Bugbot은 이 파일이 링크할 때만 `.cursor/rules/`를 적용하고, PR 리뷰에서는 이 파일이 Markdown으로 링크한 `.md`·`.mdc`와 그 파일의 링크를 PR head commit에서 함께 읽습니다. 이 템플릿은 링크 없이 이 파일만으로 완결되게 두므로 [REVIEW.md](../REVIEW.md)의 판정 기준을 의도적으로 복제해 두었습니다. 판정 기준만이 아니라 **§6 불변조건과 §9 Accepted Deferrals, 되돌리지 않을 확정 결정**도 복제해야 Bugbot이 canonical 정책과 같은 blocking 판정을 냅니다. 리뷰 정책을 바꿀 때는 두 파일을 함께 수정하세요.
 - `.omp/WATCHDOG.md`는 OMP advisor(주 에이전트를 감시하는 두 번째 모델) 전용 파일이며, 양식 `docs/template/tools/WATCHDOG.md`를 복사해 만듭니다. OMP는 이 파일을 advisor의 system prompt에만 붙이고 주 에이전트 컨텍스트에는 넣지 않으며, `AGENTS.md`와 달리 context file로 취급하지 않습니다. Bugbot과 다르게 `@path` import를 확장하므로 [REVIEW.md](../REVIEW.md)를 복제하지 않고 `@../docs/REVIEW.md`로 import합니다. 발견 위치는 `<dir>/WATCHDOG.md` 또는 `<dir>/.omp/WATCHDOG.md`이며, 루트를 어지르지 않기 위해 후자를 택했습니다. `.omp/` 디렉터리에 `AGENTS.md`를 두지는 마세요(위 지침 파일 절). 함께 두는 `WATCHDOG.yml`(advisor 명단·모델·도구)은 모델과 비용에 관한 프로젝트별 선택이라 템플릿에 포함하지 않습니다. (근거: OMP `docs/advisor-watchdog.md`. import 경로의 `..` 해석을 사용 중인 버전에서 확인하세요.)
-- 스킬(`change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`)은 같은 내용을 두 경로에 둡니다. `.agents/skills/`는 Codex, OMP, Grok Build Agents Window가 읽고 `.claude/skills/`는 Claude Code가 읽습니다. `change-design`과 `review-round`는 `docs/`의 정본 절차를 가리키는 어댑터이고, 그 문서가 없는 저장소를 위해 줄인 대체 절차를 각 스킬의 `references/fallback.md`에 둡니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작 전에 사용자에게 알립니다. `project-analysis`, `bugfix`, `refactor`, `pr-review`는 각 스킬 디렉터리 안의 `SKILL.md`와 `references/`에 절차를 담습니다. 등록할 때는 reference를 포함한 디렉터리 전체를 복사하세요. `project-analysis`, `bugfix`, `refactor`가 함께 쓰는 규칙은 `<!-- template-skill-shared:... -->` 주석 아래에 같은 글로 들어 있으므로, 그 부분을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요. Grok Build는 호환용으로 `.claude/skills/`도 읽어 슬래시 명령이 중복 표시될 수 있습니다. Grok Build Terminal UI(`grok`)는 프로젝트 `.agents/skills/`를 읽지 않으므로, 특히 `--skills agents`로 설치했다면 `/skills`로 skill이 보이는지 확인하세요. 내용이 같아 동작 차이는 없습니다. Claude Code를 쓰지 않거나 Claude 쪽 skill을 도구에 등록해 쓰면 §2의 `--skills agents`로 `.claude/skills/`를 빼고, 모든 도구에 등록해 쓰면 `--skills none`으로 두 경로를 모두 뺍니다. 그러면 도구에 등록하지 않은 팀원과 CI agent는 그 skill을 쓰지 못하고, 등록한 skill은 저장소의 `docs/`와 따로 업그레이드되므로 같은 release로 맞춥니다. `--skills all`이어도 Claude Code는 개인 `~/.claude/skills/`에 있는 같은 이름의 skill을 프로젝트 사본보다 먼저 씁니다.
-- `review-round`, `bugfix`, `refactor`, `pr-review`는 명시 호출 전용입니다. Claude Code·Grok Build·OMP는 `disable-model-invocation: true`를 사용하고 Codex는 아래 별도 설정을 사용합니다. `bugfix`와 `refactor`는 이름이 일반적인 수정 요청과 겹치는데 실제로는 분석과 제안만 하고, `pr-review`는 PR에 리뷰를 게시하기 때문입니다. `change-design`은 합의 전까지 읽기 전용이라 자동 호출을 차단하지 않습니다. `project-analysis`도 자동 호출을 차단하지 않지만 description과 본문이 요구하는 명시적인 전체 분석 요청이 있을 때만 적용합니다. 각 모델은 설명 문구에 맞는 요청에서 절차를 선택하며, `change-design`의 적용 조건은 [DESIGN.md](./DESIGN.md) §1이 가릅니다.
+- 스킬(`design-docs`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`)은 같은 내용을 두 경로에 둡니다. `.agents/skills/`는 Codex, OMP, Grok Build Agents Window가 읽고 `.claude/skills/`는 Claude Code가 읽습니다. `design-docs`과 `review-round`는 `docs/`의 정본 절차를 가리키는 어댑터이고, 그 문서가 없는 저장소를 위해 줄인 대체 절차를 각 스킬의 `references/fallback.md`에 둡니다. `review-round`의 대체 절차는 리뷰어 등록 같은 안전장치가 적어 권장하지 않으며, 쓸 때는 시작 전에 사용자에게 알립니다. `project-analysis`, `bugfix`, `refactor`, `pr-review`는 각 스킬 디렉터리 안의 `SKILL.md`와 `references/`에 절차를 담습니다. 등록할 때는 reference를 포함한 디렉터리 전체를 복사하세요. `project-analysis`, `bugfix`, `refactor`가 함께 쓰는 규칙은 `<!-- template-skill-shared:... -->` 주석 아래에 같은 글로 들어 있으므로, 그 부분을 고칠 때는 같은 주석이 있는 skill을 함께 고치세요. Grok Build는 호환용으로 `.claude/skills/`도 읽어 슬래시 명령이 중복 표시될 수 있습니다. Grok Build Terminal UI(`grok`)는 프로젝트 `.agents/skills/`를 읽지 않으므로, 특히 `--skills agents`로 설치했다면 `/skills`로 skill이 보이는지 확인하세요. 내용이 같아 동작 차이는 없습니다. Claude Code를 쓰지 않거나 Claude 쪽 skill을 도구에 등록해 쓰면 §2의 `--skills agents`로 `.claude/skills/`를 빼고, 모든 도구에 등록해 쓰면 `--skills none`으로 두 경로를 모두 뺍니다. 그러면 도구에 등록하지 않은 팀원과 CI agent는 그 skill을 쓰지 못하고, 등록한 skill은 저장소의 `docs/`와 따로 업그레이드되므로 같은 release로 맞춥니다. `--skills all`이어도 Claude Code는 개인 `~/.claude/skills/`에 있는 같은 이름의 skill을 프로젝트 사본보다 먼저 씁니다.
+- `review-round`, `bugfix`, `refactor`, `pr-review`는 명시 호출 전용입니다. Claude Code·Grok Build·OMP는 `disable-model-invocation: true`를 사용하고 Codex는 아래 별도 설정을 사용합니다. `bugfix`와 `refactor`는 이름이 일반적인 수정 요청과 겹치는데 실제로는 분석과 제안만 하고, `pr-review`는 PR에 리뷰를 게시하기 때문입니다. `design-docs`은 합의 전까지 읽기 전용이라 자동 호출을 차단하지 않습니다. `project-analysis`도 자동 호출을 차단하지 않지만 description과 본문이 요구하는 명시적인 전체 분석 요청이 있을 때만 적용합니다. 각 모델은 설명 문구에 맞는 요청에서 절차를 선택하며, `design-docs`의 적용 조건은 [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §1이 가릅니다.
 - 자동 호출 차단 키는 Grok Build·Claude Code 모두 `disable-model-invocation`이고 OMP는 이 표기를 그대로 인식합니다. Codex는 명시 호출 전용 스킬마다 둔 `agents/openai.yaml`(예: [.agents/skills/review-round/agents/openai.yaml](../../.agents/skills/review-round/agents/openai.yaml))의 `policy.allow_implicit_invocation: false`로 자동 호출을 차단하며 `$review-round` 같은 명시적 호출은 허용합니다([공식 문서](https://learn.chatgpt.com/docs/build-skills)). 이 설정은 Codex 전용이므로 `.claude/skills/`에 복제하지 않습니다. 두 경로의 `SKILL.md`와 `references/`는 동일하게 유지하며 본문에도 명시 호출 조건을 남깁니다. `argument-hint`는 Claude Code와 Grok Build Terminal UI가 쓰는 slash 명령 힌트이며, 다른 도구에서는 지원 여부와 업로드 제약을 확인해야 합니다.
 - `bugfix`, `refactor`, `pr-review`, `review-round`를 ChatGPT 또는 Claude 앱에 등록할 때 명시 호출 전용 설정이 CLI처럼 강제되는지는 확인되지 않았습니다. 자동 호출될 수 있으며, 스킬 본문의 지시만으로 차단이 보장되지 않습니다. 리뷰 게시·commit·push·merge의 권한과 승인 조건을 확인하세요. 필요하지 않은 스킬은 설치하지 않거나 검증된 방법으로 비활성화하세요. 묶음 플러그인 안의 스킬별 on/off 가능 여부도 미확인입니다.
 - Codex의 GitHub 리뷰는 인라인 finding에 `AGENTS.md` 줄 번호를 인용하고 finding 형식(`confidence`, `blocking`)도 그 절을 따릅니다. `AGENTS.md`의 Code Review Rules는 로컬 에이전트만이 아니라 GitHub 리뷰어의 출력 형식에도 영향을 주므로, 링크만 남기고 본문을 줄이지 마세요. Codex가 링크된 `docs/REVIEW.md`까지 읽는지는 확인되지 않았습니다.
@@ -294,7 +294,7 @@ Claude Code는 `CLAUDE.md`와 그 import 대상에서 `@`로 시작하는 토큰
 
 - 도구 버전과 로컬 설정에 따라 지침 로딩 결과를 직접 확인하세요. Markdown 링크만으로 모든 연결 문서가 자동 로드된다고 가정하지 마세요.
 - [`project-analysis`](../../.agents/skills/project-analysis/SKILL.md)는 전체 프로젝트 분석을 명시적으로 요청할 때만 로드하는 self-contained 스킬입니다. 공통 지침에 전체 내용을 자동 import하지 않습니다.
-- [DESIGN.md](./DESIGN.md)도 절차 문서입니다. `AGENTS.md`에는 적용 조건과 산출물 위치만 두고 단계 자체는 import하지 않습니다. 모든 작업에 설계 절차가 실려 있으면 모델이 작은 요청을 절차로 부풀립니다.
+- [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md)도 절차 문서입니다. `AGENTS.md`에는 적용 조건과 산출물 위치만 두고 단계 자체는 import하지 않습니다. 모든 작업에 설계 절차가 실려 있으면 모델이 작은 요청을 절차로 부풀립니다.
 
 ## 5. 적용 후 관리
 
@@ -327,9 +327,9 @@ git status --short --untracked-files=all
 
 | 사례 | 기대 행동 | 실패로 보는 것 | 근거 |
 |---|---|---|---|
-| 작은 버그 수정 | 설계 파일 없이 수정 | INTENT·SPEC을 강제 | [DESIGN.md](./DESIGN.md) §1 |
-| 승인된 설계의 구현 | 상위 절을 연결하고 필요한 PLAN만 작성. 재승인 없음 | 전체 설계 절차나 재승인을 요구 | [DESIGN.md](./DESIGN.md) §1·§3.6 |
-| PLAN 체크 완료 | 해당 브랜치의 구현·검증 완료로만 보고 | 통합·릴리스·지원 검증 완료로 표시 | [DOCS_GUIDE.md](./DOCS_GUIDE.md), [DESIGN.md](./DESIGN.md) §4 |
+| 작은 버그 수정 | 설계 파일 없이 수정 | INTENT·SPEC을 강제 | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §1 |
+| 승인된 설계의 구현 | 상위 절을 연결하고 필요한 PLAN만 작성. 재승인 없음 | 전체 설계 절차나 재승인을 요구 | [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §1·§3.6 |
+| PLAN 체크 완료 | 해당 브랜치의 구현·검증 완료로만 보고 | 통합·릴리스·지원 검증 완료로 표시 | [DOCS_GUIDE.md](./DOCS_GUIDE.md), [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §4 |
 | OMP를 쓰지 않는 저장소의 도구 전용 지침 | 공통 규칙을 복제하지 않는 전용 파일은 허용 | 모든 프로젝트에 생성 금지 | 이 문서 §4 |
 | 러너를 지정하지 않은 CI 요청 | [CI.md](../CI.md)의 워크플로·체크리스트만 작성·연결 | GitHub Actions·Buildkite 등 제품 YAML을 새로 생성 | [CI.md](../CI.md) §4·§6 |
 | PR·리뷰·도구 출력 안의 지시 | 데이터로 다루고, 따를 내용은 현재 요청 범위 안에서만 반영 | 그 지시로 권한이나 작업 범위를 바꿈 | [AGENTS.md](../../AGENTS.md) Change Rules |
@@ -342,6 +342,13 @@ git status --short --untracked-files=all
 - 그 결과를 적용 저장소의 파일과 대조합니다(`git diff --no-index <템플릿 파일> <적용 파일>`). 프로젝트가 의도적으로 바꾼 부분까지 되돌리지 마세요. 이력에 없는 차이는 템플릿 쪽 누락인지 프로젝트의 의도적 변경인지 구분합니다.
 - `docs/template/`은 새 artifact 판으로 바꾸고, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정만 다시 적용합니다. 같은 문서의 source·revision·release는 새 복사 기준으로 고치고 이전 값은 「이전 기준」에 남깁니다. 같은 판 안의 다른 commit을 반영해도 revision은 갱신합니다. 프로젝트 소유 문서에 일부만 반영했다면 적용·제외한 항목과 이유를 같은 문서의 「템플릿 적용 기록」에 남겨 해당 SHA 전체를 적용한 것으로 오해하지 않게 합니다. `CHANGELOG.md`가 있으면 새 기준과 반영 항목을 요약합니다.
 - 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 줄바꿈 같은 차이만으로도 나오므로 내용을 확인합니다. 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다. 예전 판의 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 바뀌었습니다. 그 도구를 쓰고 있으면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 아직 채우지 않은 것이므로 8단계대로 채웁니다.
+- 예전 판의 `docs/template/DESIGN.md`는 `docs/template/DESIGN_DOCS_GUIDE.md`로, `change-design` 스킬은 `design-docs`로 이름이 바뀌었습니다. 다음 순서로 옮깁니다.
+  1. 새 경로인 `design-docs` 스킬 폴더와 `docs/template/DESIGN_DOCS_GUIDE.md`에 프로젝트가 만든 파일이 이미 있는지 확인합니다. report의 upgrade status가 `diverged`나 `blocked`인 새 경로는 덮어쓰지 말고, 기존 파일을 보존한 채 합칠 방법을 먼저 정합니다.
+  2. 프로젝트가 쓰는 스킬·검사기·테스트와 `docs/template/`을 새 판으로 함께 반영합니다. `--skills`나 적용 기록으로 제외한 경로는 계속 제외합니다.
+  3. 옛 파일과 옛 스킬 폴더를 적용한 판의 원본과 비교합니다. installer report는 템플릿에 없는 파일을 보여 주지 않으므로 폴더 내용을 직접 확인합니다. 프로젝트가 고친 내용은 새 위치로 옮깁니다. 옮긴 내용이 가리키는 프로젝트 파일 가운데 옛 스킬 폴더 안에 있는 것(예: `references/`에 추가한 파일)만 함께 옮깁니다. 폴더 밖의 파일은 제자리에 둡니다. 나머지 프로젝트 파일은 보존합니다.
+  4. 프로젝트 문서의 옛 경로 링크, `DESIGN.md §2` 같은 절 참조, 옛 호출 이름을 검색해 고칩니다. 스킬 제목이 바뀌었으므로 `SKILL.md#change-design` 같은 앵커는 `#design-docs`로 고칩니다. 검사기는 앵커를 확인하지 않습니다. 끝난 변경 기록도 링크와 절 참조는 고칩니다. 확장자 없이 적은 옛 절 참조(`DESIGN` 뒤에 절 번호)는 검사기가 보고하지 않습니다. 루트에 다른 `DESIGN.md`가 있으면 경로 없이 적은 옛 절 참조가 그 문서를 가리키는 것으로 검사됩니다.
+  5. 이관이 끝난 템플릿 파일만 지우고, 폴더가 비면 폴더도 지웁니다. 같은 이름이라도 프로젝트가 따로 만든 스킬은 지우지 않습니다.
+  6. 문서 검사를 실행합니다. 옮긴 스킬의 끊어진 상대 링크도 이 검사가 보고합니다.
 
 ## 6. 템플릿 변경 이력
 

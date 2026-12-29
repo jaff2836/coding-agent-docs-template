@@ -136,7 +136,11 @@ class PackageReleaseTests(unittest.TestCase):
                 record = artifacts.manifest["app_bundles"][locale][app]
                 with zipfile.ZipFile(io.BytesIO(artifacts.files[record["asset"]])) as outer:
                     self.assertEqual(len(outer.namelist()), 7)
-                    for skill in ("bugfix", "change-design", "pr-review", "project-analysis", "refactor", "review-round"):
+                    self.assertRegex(
+                        outer.read("README.md").decode("utf-8"),
+                        r"`design-docs`[^.]*`change-design`[\s\S]*DESIGN_DOCS_GUIDE\.md`[\s\S]*`docs/template/DESIGN\.md`",
+                    )
+                    for skill in ("bugfix", "design-docs", "pr-review", "project-analysis", "refactor", "review-round"):
                         with zipfile.ZipFile(io.BytesIO(outer.read(skill + ".zip"))) as inner:
                             names = inner.namelist()
                             prefix = "skills/" + skill + "/"
@@ -167,7 +171,7 @@ class PackageReleaseTests(unittest.TestCase):
                             front = inner.read(prefix + "SKILL.md").split(b"---", 2)[1]
                             self.assertEqual(
                                 b"disable-model-invocation: true" in front,
-                                skill not in ("change-design", "project-analysis"),
+                                skill not in ("design-docs", "project-analysis"),
                             )
 
     def test_app_bundle_rejects_a_skill_missing_from_its_list(self) -> None:

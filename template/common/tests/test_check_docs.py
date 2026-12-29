@@ -54,10 +54,10 @@ def write_minimal_artifact(root: Path) -> None:
         "docs/template/DOCS_GUIDE.md",
         "# Documentation Guide\n\n- **Template version:** 1.0.0\n",
     )
-    write(root, ".agents/skills/change-design/SKILL.md", "# Design\n")
+    write(root, ".agents/skills/design-docs/SKILL.md", "# Design\n")
     write(root, ".agents/skills/project-analysis/SKILL.md", "# Analysis\n")
     write(root, ".agents/skills/review-round/SKILL.md", "# Review\n")
-    for name in ("change-design", "review-round"):
+    for name in ("design-docs", "review-round"):
         write(root, ".agents/skills/%s/references/fallback.md" % name, "# Fallback\n")
     for name in ("review-method.md", "report-and-publish.md"):
         write(root, ".agents/skills/pr-review/references/%s" % name, "# Review\n")
@@ -103,15 +103,15 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            relative = ".agents/skills/change-design/references/fallback.md"
-            copy = ".claude/skills/change-design/references/fallback.md"
+            relative = ".agents/skills/design-docs/references/fallback.md"
+            copy = ".claude/skills/design-docs/references/fallback.md"
             (root / relative).unlink()
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_skill_copies(errors, [])
             self.assertIn("Skill files are missing: %s, %s" % (relative, copy), errors)
             write(root, relative, "# Fallback\n")
-            write(root, ".claude/skills/change-design/SKILL.md", "# Design\n")
+            write(root, ".claude/skills/design-docs/SKILL.md", "# Design\n")
             write(root, copy, "# Different\n")
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
@@ -122,7 +122,7 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            ref = root / ".agents/skills/change-design/references/fallback.md"
+            ref = root / ".agents/skills/design-docs/references/fallback.md"
             ref.unlink()
             other = root / ".agents/skills/review-round/references/fallback.md"
             self.symlink_or_skip(ref, other)
@@ -135,9 +135,9 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            write(root, ".claude/skills/change-design/SKILL.md", "# Design\n")
-            source = root / ".agents/skills/change-design/references"
-            link = root / ".claude/skills/change-design/references"
+            write(root, ".claude/skills/design-docs/SKILL.md", "# Design\n")
+            source = root / ".agents/skills/design-docs/references"
+            link = root / ".claude/skills/design-docs/references"
             if os.name == "nt":
                 subprocess.run(
                     ["cmd", "/c", "mklink", "/J", str(link), str(source)],
@@ -154,7 +154,7 @@ class CheckDocsTests(unittest.TestCase):
                 CHECK_DOCS.check_skill_copies(errors, [])
             self.assertIn(
                 "Skill reference must not be reached through a symlink or junction: "
-                ".claude/skills/change-design/references/fallback.md",
+                ".claude/skills/design-docs/references/fallback.md",
                 errors,
             )
 
@@ -162,7 +162,7 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            write(root, ".claude/skills/change-design/SKILL.md", "# Design\n")
+            write(root, ".claude/skills/design-docs/SKILL.md", "# Design\n")
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_skill_copies(errors, [])
@@ -171,7 +171,7 @@ class CheckDocsTests(unittest.TestCase):
     def test_reference_alone_is_not_an_omitted_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            write(root, ".agents/skills/change-design/references/fallback.md", "# Fallback\n")
+            write(root, ".agents/skills/design-docs/references/fallback.md", "# Fallback\n")
             with patch.object(CHECK_DOCS, "ROOT", root):
                 self.assertFalse(CHECK_DOCS.bundled_skills_omitted())
 
@@ -179,7 +179,7 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            write(root, ".claude/skills/change-design/references/fallback.md", "# Fallback\n")
+            write(root, ".claude/skills/design-docs/references/fallback.md", "# Fallback\n")
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_skill_copies(errors, [])
@@ -318,9 +318,9 @@ class CheckDocsTests(unittest.TestCase):
             parent = Path(directory)
             root = parent / "artifact"
             outside = parent / "SKILL.md"
-            write(root, ".agents/skills/change-design/SKILL.md", "# Design\n")
+            write(root, ".agents/skills/design-docs/SKILL.md", "# Design\n")
             outside.write_text("# Design\n", encoding="utf-8")
-            copy = root / ".claude/skills/change-design/SKILL.md"
+            copy = root / ".claude/skills/design-docs/SKILL.md"
             copy.parent.mkdir(parents=True)
             self.symlink_or_skip(copy, outside)
 
@@ -330,8 +330,8 @@ class CheckDocsTests(unittest.TestCase):
                 "SKILL_PAIRS",
                 [
                     (
-                        ".agents/skills/change-design/SKILL.md",
-                        ".claude/skills/change-design/SKILL.md",
+                        ".agents/skills/design-docs/SKILL.md",
+                        ".claude/skills/design-docs/SKILL.md",
                     )
                 ],
             ):
@@ -1172,22 +1172,22 @@ Translated guidance
     def test_template_folder_short_names_are_checked(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            write(root, "docs/template/DESIGN.md", "# Design\n## 3. Plan\n")
+            write(root, "docs/template/DESIGN_DOCS_GUIDE.md", "# Design\n## 3. Plan\n")
             write(root, "docs/template/changes/02-SPEC.md", "# Spec form\n## 1. Form\n")
-            write(root, "docs/SOURCE.md", "DESIGN §3, DESIGN.md §3\n")
+            write(root, "docs/SOURCE.md", "DESIGN_DOCS_GUIDE §3, DESIGN_DOCS_GUIDE.md §3\n")
             errors, notes = [], []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_section_refs(errors, notes)
             self.assertEqual(errors, [])
             self.assertIn("checked 2", "\n".join(notes))
 
-            write(root, "docs/SOURCE.md", "DESIGN §9 and SPEC §7\n")
+            write(root, "docs/SOURCE.md", "DESIGN_DOCS_GUIDE §9 and SPEC §7\n")
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_section_refs(errors, [])
-            # DESIGN resolves into docs/template/; the SPEC copy template does not.
+            # DESIGN_DOCS_GUIDE resolves into docs/template/; the SPEC copy template does not.
             self.assertEqual(len(errors), 2, errors)
-            self.assertIn("DESIGN §9 (section does not exist in docs/template/DESIGN.md)", errors[1])
+            self.assertIn("DESIGN_DOCS_GUIDE §9 (section does not exist in docs/template/DESIGN_DOCS_GUIDE.md)", errors[1])
 
     def test_numbered_file_name_resolves_only_to_that_exact_name(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -1210,7 +1210,7 @@ Translated guidance
     def test_change_forms_link_correctly_from_both_locations(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ("00-PROJECT.md", "02-TODO.md", "REVIEW_ROUND.md", "template/DESIGN.md"):
+            for name in ("00-PROJECT.md", "02-TODO.md", "REVIEW_ROUND.md", "template/DESIGN_DOCS_GUIDE.md"):
                 write(root, "docs/" + name, "# Placeholder\n")
             for name in ("01-CHANGE.md", "01-INTENT.md", "02-SPEC.md", "03-PLAN.md"):
                 text = change_form_source(name).read_text(encoding="utf-8")
@@ -2404,7 +2404,7 @@ Translated guidance
             change = docs / "changes/example"
             change.mkdir(parents=True)
             (docs / "template").mkdir()
-            for name in ("00-PROJECT.md", "template/DESIGN.md", "02-TODO.md"):
+            for name in ("00-PROJECT.md", "template/DESIGN_DOCS_GUIDE.md", "02-TODO.md"):
                 (docs / name).write_text("# Placeholder\n", encoding="utf-8")
             (change / "01-CHANGE.md").write_text(
                 combined_form_source().read_text(encoding="utf-8"),
@@ -2473,9 +2473,9 @@ Translated guidance
             write(
                 root,
                 "AGENTS.md",
-                "# Project\n\n[design](./.agents/skills/change-design/SKILL.md)\n",
+                "# Project\n\n[design](./.agents/skills/design-docs/SKILL.md)\n",
             )
-            (root / ".agents/skills/change-design/SKILL.md").unlink()
+            (root / ".agents/skills/design-docs/SKILL.md").unlink()
 
             stdout = io.StringIO()
             stderr = io.StringIO()
@@ -2483,11 +2483,11 @@ Translated guidance
                 result = CHECK_DOCS.run_checks(root)
             self.assertEqual(result, 1)
             self.assertIn(
-                "Skill files are missing: .agents/skills/change-design/SKILL.md",
+                "Skill files are missing: .agents/skills/design-docs/SKILL.md",
                 stderr.getvalue(),
             )
             self.assertIn(
-                "AGENTS.md: ./.agents/skills/change-design/SKILL.md", stderr.getvalue()
+                "AGENTS.md: ./.agents/skills/design-docs/SKILL.md", stderr.getvalue()
             )
             self.assertNotIn("Bundled skills omitted", stdout.getvalue())
 

@@ -1,6 +1,6 @@
-## Without DESIGN.md
+## Without DESIGN_DOCS_GUIDE.md
 
-This section condenses the procedure in `docs/template/DESIGN.md`. Follow this section without any other procedure document. If the repository has a project baseline (for example `docs/00-PROJECT.md`), a task list (for example `docs/02-TODO.md`), or a review policy (for example `docs/REVIEW.md`), use it for context and as the place to record; otherwise skip that part.
+This section condenses the procedure in `docs/template/DESIGN_DOCS_GUIDE.md`. Follow this section without any other procedure document. If the repository has a project baseline (for example `docs/00-PROJECT.md`), a task list (for example `docs/02-TODO.md`), or a review policy (for example `docs/REVIEW.md`), use it for context and as the place to record; otherwise skip that part.
 
 **When to apply.** Use it for these changes:
 

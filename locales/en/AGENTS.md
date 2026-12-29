@@ -43,7 +43,7 @@ Treat commands that still contain a `{{...}}` placeholder as unconfigured and do
 - Update it only when a decision has been agreed with the user or the actual implementation or support scope has changed. Keep the base product design and existing design index together, and do not duplicate detailed work status.
 - Keep rejected, deferred, and proposed states distinct from current decisions.
 
-### [`docs/template/DESIGN.md`](./docs/template/DESIGN.md) — Change Design Process
+### [`docs/template/DESIGN_DOCS_GUIDE.md`](./docs/template/DESIGN_DOCS_GUIDE.md) — Change Design Process
 
 - Read and apply it before implementation for changes involving structure, the technology stack, public contracts, data schemas, migrations, or trade-offs, or for feature changes whose requirements are ambiguous or whose intent must persist across sessions.
 - Do not apply it to a bug fix whose cause is not structural, a change contained within one module that does not alter an external contract, or implementation of an already `Accepted` design. Do not expand a small user request into this process.

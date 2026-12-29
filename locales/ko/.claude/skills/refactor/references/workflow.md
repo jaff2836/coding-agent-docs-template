@@ -30,7 +30,7 @@
 | 기각·보류된 방향 | `docs/00-PROJECT.md`의 Rejected or Deferred Ideas 절, Status가 `Rejected`·`Superseded`라 장기 설계 문서로 세지 않는 문서(§3.1) | 문서·주석에서 확인되는 기각·보류 이력 |
 | 진행 중인 변경 | `docs/changes/` 아래에서 완료·취소되지 않은 변경 폴더 | 없음 |
 | 품질 게이트 | `docs/CI.md` | 프로젝트에 이미 설정된 린트·타입 검사·테스트·빌드 기준 |
-| 승인된 설계를 둘 곳 | 설계 절차 `docs/template/DESIGN.md`, 장기 설계 양식 `docs/template/LONG-TERM-DESIGN.md`, 변경 양식 `docs/template/changes/` | 저장소가 설계 문서를 두는 곳. 그런 곳도 없으면 없음 |
+| 승인된 설계를 둘 곳 | 설계 절차 `docs/template/DESIGN_DOCS_GUIDE.md`, 장기 설계 양식 `docs/template/LONG-TERM-DESIGN.md`, 변경 양식 `docs/template/changes/` | 저장소가 설계 문서를 두는 곳. 그런 곳도 없으면 없음 |
 
 이 표의 문서가 있는지는 스킬 설치 경로가 아니라 분석 기준의 저장소 루트에서 확인합니다. 장기 설계 문서와 양식이 있을 때와 없을 때의 처리는 §9를 따릅니다.
 
@@ -132,7 +132,7 @@ P0와 P1은 발생 조건부터 영향까지 코드 경로를 end-to-end로 추�
 | 0단계 안전망과 단계별 완료 기준의 검사 | 검증 기준 |
 
 - 2장 현재 구조는 `docs/00-PROJECT.md`의 Current Architecture 절 갱신 후보로, 8장의 버그는 작업 목록 후보로 적습니다. 장기 설계 문서로 옮기지 않습니다.
-- `docs/template/DESIGN.md`가 있는 저장소에서는 승인된 범위를 그 문서의 절차(`change-design` 스킬)로 옮겨, 제안서 9장에 적은 위치에 따라 변경 문서나 장기 설계 문서와 결정·작업 항목을 만듭니다. 이 스킬은 그 문서들을 만들거나 고치지 않습니다. `docs/template/DESIGN.md`가 없으면 사용자가 지정한 방식으로 진행합니다.
+- `docs/template/DESIGN_DOCS_GUIDE.md`가 있는 저장소에서는 승인된 범위를 그 문서의 절차(`design-docs` 스킬)로 옮겨, 제안서 9장에 적은 위치에 따라 변경 문서나 장기 설계 문서와 결정·작업 항목을 만듭니다. 이 스킬은 그 문서들을 만들거나 고치지 않습니다. `docs/template/DESIGN_DOCS_GUIDE.md`가 없으면 사용자가 지정한 방식으로 진행합니다.
 - 제안서를 승인 근거로 남기려면 사용자가 보존 위치를 정해야 합니다. §10의 종료 보고가 이 점을 알립니다.
 
 ## 10. 종료 보고

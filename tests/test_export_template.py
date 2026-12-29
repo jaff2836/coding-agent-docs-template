@@ -111,13 +111,13 @@ class ExportTemplateTests(unittest.TestCase):
 
     def test_template_owned_docs_live_under_docs_template(self) -> None:
         moved = (
-            "docs/template/DESIGN.md", "docs/template/DOCS_GUIDE.md",
+            "docs/template/DESIGN_DOCS_GUIDE.md", "docs/template/DOCS_GUIDE.md",
             "docs/template/TEMPLATE_GUIDE.md", "docs/template/CHANGELOG_GUIDE.md",
             "docs/template/changes/01-CHANGE.md", "docs/template/changes/01-INTENT.md",
             "docs/template/changes/02-SPEC.md", "docs/template/changes/03-PLAN.md",
         )
         old = (
-            "docs/01-DESIGN.md", "docs/DOCS_GUIDE.md", "docs/TEMPLATE_GUIDE.md",
+            "docs/01-DESIGN.md", "docs/template/DESIGN.md", "docs/DOCS_GUIDE.md", "docs/TEMPLATE_GUIDE.md",
             "docs/CHANGELOG_GUIDE.md", "docs/changes/_template/01-CHANGE.md",
         )
         for locale in ("en", "ko"):
@@ -129,6 +129,7 @@ class ExportTemplateTests(unittest.TestCase):
                     self.assertIn(relative, members)
                 for relative in old:
                     self.assertNotIn(relative, members)
+                self.assertEqual([path for path in members if "/skills/change-design/" in path], [])
 
     def test_tool_files_are_templates_that_work_once_copied(self) -> None:
         # D-037 R-017: a fresh artifact has no .cursor/ or .omp/; a project that
