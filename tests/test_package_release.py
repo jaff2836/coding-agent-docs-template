@@ -136,6 +136,10 @@ class PackageReleaseTests(unittest.TestCase):
                 record = artifacts.manifest["app_bundles"][locale][app]
                 with zipfile.ZipFile(io.BytesIO(artifacts.files[record["asset"]])) as outer:
                     self.assertEqual(len(outer.namelist()), 7)
+                    self.assertRegex(
+                        outer.read("README.md").decode("utf-8"),
+                        r"`design-docs`[^.]*`change-design`",
+                    )
                     for skill in ("bugfix", "design-docs", "pr-review", "project-analysis", "refactor", "review-round"):
                         with zipfile.ZipFile(io.BytesIO(outer.read(skill + ".zip"))) as inner:
                             names = inner.namelist()
