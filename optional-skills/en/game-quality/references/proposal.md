@@ -26,7 +26,7 @@ Write the proposal in English in the format below. Under the first line, state t
 - Areas not reviewed
 
 ## 4. Reference Board
-| Reference (work or talk) | What it does (behavior, numbers) | Why it works | What to carry over | What not to carry over | Source link | Reference status |
+| Reference (work or talk) | What it does (behavior, numbers) | Why it works | What to carry over | What not to carry over | Source link | Reference status | What was checked |
 
 ## 5. Quality Diagnosis
 For each problem, by axis: description / evidence (`file:line`, measured value and how it was obtained) / what the player feels / perceived impact / confidence
@@ -54,7 +54,7 @@ For each idea:
 - One-line pitch
 - The moment the player first meets it and the expected reaction
 - The pillar or diagnosed problem it connects to
-- Precedent or technical basis (source, reference status) and feasibility (`proven`, `plausible`, `moonshot`)
+- Precedent or technical basis (source, reference status, what was checked) and feasibility (`proven`, `plausible`, `moonshot`)
 - Implementation sketch: systems, data, and engine features needed, and the effect on the frame budget
 - Cost (S/M/L) and risk (performance, accessibility, IP, patents, platform policy)
 - A prototype experiment of one to three days, with success and stopping criteria
