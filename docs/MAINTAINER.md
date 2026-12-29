@@ -19,6 +19,9 @@
   영역이며 artifact에서 제외합니다.
 - `template/common/`은 언어 비의존 payload, `locales/<tag>/`는 BCP 47
   locale별 payload source입니다.
+- `optional-skills/<tag>/<skill>/`은 앱용 ZIP으로만 배포하는 선택 skill의
+  source입니다(D-045). `locales/manifest.json`에 넣지 않으며 installer가 설치하지
+  않습니다.
 - [manifest](../locales/manifest.json)의 닫힌 inventory만 exporter와 packager가
   합성합니다. 생성된 artifact를 직접 고치지 말고 source 또는 manifest를
   수정한 뒤 다시 export합니다.
@@ -234,8 +237,12 @@ release에는 complete locale마다 ChatGPT·Claude 묶음 ZIP이 하나씩 있�
 묶음을 푼 뒤 그 안의 skill ZIP을 앱에 하나씩 등록합니다. 두 앱의 ZIP 모두 plugin
 형식이고 `SKILL.md`는 source와 같습니다. Claude용은 `agents/openai.yaml`만 뺍니다.
 
-- skill을 더하거나 빼면 `scripts/package_release.py`의 `SKILLS`도 고칩니다. 다르면
+- 기본 skill을 더하거나 빼면 `scripts/package_release.py`의 `SKILLS`도 고칩니다. 다르면
   packaging이 실패합니다.
+- 선택 skill은 `scripts/check_locales.py`의 `OPTIONAL_SKILLS`에 이름, fixture ID와
+  assertion을 등록합니다. 모든 locale에 `SKILL.md`, `references/`,
+  `agents/openai.yaml`이 있어야 하고 명시 호출 전용이어야 합니다. 등록하지 않은
+  폴더가 있거나 규칙에 어긋나면 `scripts/check-locales.py`가 실패합니다.
 - candidate 검증은 ZIP의 내용과 checksum만 확인합니다. 앱 등록과 호출 제한은 대상
   앱에서 직접 확인하고, 확인하지 않은 앱은 지원한다고 적지 않습니다.
   확인 범위가 바뀌면 `_app_bundle`이 만드는 `README.md`의 문구도 고칩니다.

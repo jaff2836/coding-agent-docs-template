@@ -37,6 +37,11 @@ class LocaleFixtureTests(unittest.TestCase):
             self.root / "template",
             ignore=_ignore_generated,
         )
+        shutil.copytree(
+            REPOSITORY_ROOT / "optional-skills",
+            self.root / "optional-skills",
+            ignore=_ignore_generated,
+        )
         self.root.joinpath("docs").mkdir()
         shutil.copy2(
             REPOSITORY_ROOT / "docs/MAINTAINER.md",
@@ -1749,6 +1754,60 @@ class LocaleFixtureTests(unittest.TestCase):
                 (7, "- **Rule C:** shallower invariant"),
             ],
         )
+
+    def test_optional_skill_source_rules(self) -> None:
+        base = self.root / "optional-skills"
+        skill = base / "ko/visual-design/SKILL.md"
+        review = base / "ko/visual-design/references/review.md"
+        policy = base / "ko/visual-design/agents/openai.yaml"
+        fixture = "<!-- template-skill-fixture:visual-design-no-brand-copy -->\n"
+
+        def replaced(path: Path, old: str, new: str):
+            def change() -> None:
+                text = path.read_text(encoding="utf-8")
+                self.assertIn(old, text)
+                path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
+
+            return change
+
+        def added(relative: str):
+            def change() -> None:
+                target = base / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("extra\n", encoding="utf-8", newline="\n")
+
+            return change
+
+        cases = (
+            (review.unlink, "optional skills ko is missing source file"),
+            (added("ko/visual-design/notes.txt"), "has unexpected file: notes.txt"),
+            (added("ko/new-skill/SKILL.md"), "optional skill is not registered"),
+            (added("fr/visual-design/SKILL.md"), "undeclared optional skill entry"),
+            (
+                replaced(skill, "disable-model-invocation: true", "disable-model-invocation: false"),
+                "must define one unquoted disable-model-invocation: true",
+            ),
+            (
+                replaced(policy, "allow_implicit_invocation: false", "allow_implicit_invocation: true"),
+                "must set policy.allow_implicit_invocation",
+            ),
+            (replaced(skill, "references/review.md", "references/missing.md"), "links outside its bundled skill files"),
+            (replaced(skill, "references/review.md", "references/direction.md"), "missing reference link: references/review.md"),
+            (replaced(skill, fixture, ""), "must appear exactly once"),
+            (replaced(skill, "MUST_NOT_COPY_BRAND", "MAY_COPY_BRAND"), "stable assertion sequence differs"),
+            (replaced(skill, "`ui_code=on-request`", "`ui_code`"), "is missing skill token(s): ui_code=on-request"),
+            (replaced(skill, "\n## 4. ", "\n" + "x" * 7500 + "\n## 4. "), "exceeds 7500 bytes"),
+            (replaced(review, "## 4. ", "## 9. "), "numbered heading sequence differs"),
+        )
+        self.assertEqual(self.errors(), [])
+        pristine = self.root.parent / "optional-pristine"
+        shutil.copytree(base, pristine)
+        for change, message in cases:
+            with self.subTest(message=message):
+                change()
+                self.assert_error(message)
+            shutil.rmtree(base)
+            shutil.copytree(pristine, base)
 
     def test_status_rules_and_stable_release_gate_are_separate(self) -> None:
         manifest = self.load_manifest()

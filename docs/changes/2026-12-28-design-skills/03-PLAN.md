@@ -34,12 +34,12 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
   - 선행조건: W-002
   - 검증 방법: fixture red-green, 새 설계·변경·승인된 구현 세 상황의 행동 시험
   - 결과·근거: §3. 통합은 확인 전
-- [ ] **W-004 선택 스킬 배포와 `visual-design`** (T-113)
+- [x] **W-004 선택 스킬 배포와 `visual-design`** (T-113)
   - 범위·변경 파일: `optional-skills/`, `scripts/check_locales.py`, `scripts/check-docs.py`, `scripts/package_release.py`, 테스트, README와 MAINTAINER
   - 대응 요구사항·상위 완료 조건: R-006~R-010. R-006~R-008은 이 단계에 있는 `visual-design`만 확인
   - 선행조건: W-002
   - 검증 방법: 검사 규칙 red-green, 재현 가능한 packaging, `claude plugin validate`, 방향·진단·기록 행동 시험
-  - 결과·근거:
+  - 결과·근거: §3. 통합은 확인 전
 - [ ] **W-005 `game-quality` 편입** (T-114)
   - 범위·변경 파일: `optional-skills/<locale>/game-quality/`, fixture, 묶음 README
   - 대응 요구사항·상위 완료 조건: R-011과, 두 선택 스킬을 함께 넣은 상태의 R-006~R-008
@@ -61,6 +61,7 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 | W-001 | 2026-12-28 작업 트리 | 링크 30개 HTTP 요청 | 26개 200. Dribbble(202), Design Spells·designmd.supply·TypeUI(429)는 자동 요청이 제한돼 이 검사로 확인하지 못함. 내용 확인의 한계는 레퍼런스 문서 §6 |
 | W-002 | `f671d47` 위의 이름 변경에 리뷰 지적 수정까지 합친 작업 트리 | `python3 -m unittest`로 `tests/` 전체를 모듈별로 나눠 실행, `python3 scripts/check-docs.py`, `python3 scripts/check-locales.py --require-stable`. 옛 문서 경로와 옛 스킬 폴더의 부재 검사는 `f671d47` source에서 각각 실패 | 367개 통과(skip 3), 검사 통과. 이 실행 뒤 바뀐 것은 이 표뿐임. 두 번째 리뷰 지적(새 경로 충돌, 상대 링크, 앱 안내)을 고친 뒤 같은 검사를 다시 실행해 같은 결과를 확인했고, 앱 안내 검사는 옛 안내문에서 실패함. 적용 저장소 업그레이드는 W-006에서 확인 |
 | W-003 | W-002(`14a950e`)를 합친 작업 트리 | 전체 테스트, 문서·locale 검사, ko artifact에서 `claude -p` 행동 시험 세 건. 새 fixture는 스킬의 해당 문장을 지우면 실패 | 367개 통과(skip 3). 새 제품: PROJECT만 `Draft`·`Proposed`·미합의 표시로 작성. 기존 설계 변경: 변경 폴더에 `Draft`, 코드 변경 없음. 승인된 구현: 새 설계 문서와 재승인 요구 없이 구현. 시험 뒤 절차 문서의 절 번호를 절 이름으로 고쳤고 행동 시험은 반복하지 않음. Codex·Grok Build·OMP와 en은 시험하지 않음 |
+| W-004 (R-006~R-010) | W-003 branch(`3f1fb28`) 위의 작업 트리 | 전체 테스트, 문서·locale 검사, en·ko `visual-design` ZIP의 `claude plugin validate`, ko 스킬의 `claude -p` 행동 시험 네 건(진단, 기록, 방향, 다른 용도의 `DESIGN.md`가 있는 기록). 검사 호출, 묶음 추가, 문서 검사 제외를 각각 빼거나 artifact에 선택 스킬을 섞으면 해당 테스트가 실패 | 370개 통과(skip 3), 문서·locale·plugin 형식 검사 통과. 이 실행 뒤 바뀐 것은 이 칸뿐임. 진단은 보고서 하나만 씀. 기록은 `DESIGN.md`만 씀. 방향은 안 세 개를 제안하고 파일을 쓰지 않았으며 화면 복제 요청을 원리만 쓰는 것으로 바꿈. 시스템 설계용 `DESIGN.md`는 그대로 두고 다른 경로를 물음. 브라우저가 없어 네 건 모두 코드만 확인함. 앱 등록, 개인 스킬 경로 설치, en, Codex·Grok Build·OMP, 공식 `lint`는 시험하지 않음 |
 
 ## 4. 변경·재검증 기록
 
@@ -68,5 +69,5 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 
 ## 5. 인계
 
-- 다음 작업은 W-004입니다.
+- 다음 작업은 W-005입니다.
 - root `README.md`·`README.ko.md`는 공개된 `latest`를 설명하므로 새 이름이 든 release를 공개한 뒤에 바꿉니다.

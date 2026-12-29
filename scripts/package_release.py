@@ -210,6 +210,7 @@ def _zip_bytes(members: tuple[tuple[str, bytes], ...]) -> bytes:
 
 
 SKILLS = ("bugfix", "design-docs", "pr-review", "project-analysis", "refactor", "review-round")
+APP_SKILLS = tuple(sorted((*SKILLS, *check_locales.OPTIONAL_SKILLS)))
 APP_ICON = (b'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
             b'<rect width="96" height="96" rx="22" fill="#047857"/>'
             b'<path d="M25 28h46v40H25z M34 39h28 M34 48h28 M34 57h20" '
@@ -240,6 +241,23 @@ def _app_skill_description(data: bytes, skill: str) -> str:
     return fields["description"]
 
 
+def _optional_skill_members(
+    repository_root: Path, locale: str
+) -> tuple[tuple[str, bytes], ...]:
+    """Read the app-only skills as members laid out like the artifact's skills."""
+
+    source = repository_root / check_locales.OPTIONAL_SKILLS_ROOT / locale
+    errors: list[str] = []
+    paths = check_locales._collect_source_files(
+        repository_root, source, "optional skills %s" % locale, errors
+    )
+    if errors:
+        raise ReleaseError("optional skill source is invalid: %s" % "; ".join(errors))
+    return tuple(
+        (".agents/skills/" + path, (source / path).read_bytes()) for path in sorted(paths)
+    )
+
+
 def _app_skill_files(
     members: tuple[tuple[str, bytes], ...], app: str
 ) -> dict[str, dict[str, bytes]]:
@@ -254,10 +272,10 @@ def _app_skill_files(
         if app == "claude" and parts[3].startswith("agents/"):
             continue
         skills.setdefault(parts[2], {})["skills/%s/%s" % (parts[2], parts[3])] = data
-    if set(skills) != set(SKILLS):
+    if set(skills) != set(APP_SKILLS):
         raise ReleaseError(
-            "app bundle skills differ from the exported skills: %s"
-            % ", ".join(sorted(set(skills) ^ set(SKILLS)))
+            "app bundle skills differ from the source skills: %s"
+            % ", ".join(sorted(set(skills) ^ set(APP_SKILLS)))
         )
     for skill, files in skills.items():
         prefix = "skills/%s/" % skill
@@ -301,7 +319,7 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
                   "같은 스킬을 이미 등록했다면 이전 것을 앱에서 제거하세요. `design-docs`는 `change-design`의 새 이름이므로 "
                   "`design-docs`를 등록한 뒤 이전 `change-design`을 제거하세요. 등록한 뒤 앱에서 스킬이 보이는지, "
                   "스킬이 `references/` 파일을 읽는지 확인하세요.\n\n"
-                  "스킬 파일은 CLI용과 같습니다. 앱이 명시적 호출 제한을 강제하는지는 확인되지 않았고, "
+                  "기본 스킬의 파일은 CLI용과 같습니다. 앱이 명시적 호출 제한을 강제하는지는 확인되지 않았고, "
                   "자연어 지침만으로는 자동 실행을 막을 수 없습니다. 리뷰 게시 등 외부 변경에 주의하세요. "
                   "저장소·도구 접근이 없으면 해당 작업을 중단하세요.\n")
     else:
@@ -309,9 +327,27 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
                   "If the same skill is already registered, remove the old one in the app. `design-docs` is the new name of `change-design`, "
                   "so register `design-docs` and then remove the old `change-design`. After registration, check that the app "
                   "lists the skill and that the skill reads its `references/` files.\n\n"
-                  "The skill files match the CLI copies. Whether apps enforce explicit invocation is unconfirmed, and "
+                  "The files of the bundled skills match the CLI copies. Whether apps enforce explicit invocation is unconfirmed, and "
                   "natural-language instructions cannot prevent automatic invocation; take care with external actions such as "
                   "posting reviews. Stop when repository or tool access is unavailable.\n")
+    bundled = ", ".join("`%s`" % skill for skill in SKILLS)
+    optional = ", ".join("`%s`" % skill for skill in sorted(check_locales.OPTIONAL_SKILLS))
+    tool, folder = (("Claude Code", "~/.claude/skills/") if app == "claude"
+                    else ("Codex", "~/.agents/skills/"))
+    if locale == "ko":
+        readme += ("\n## 들어 있는 스킬\n\n- 기본 스킬: %s. 프로젝트 템플릿에도 들어 있습니다.\n"
+                   "- 선택 스킬: %s. 이 묶음에만 있습니다. 템플릿을 적용하지 않은 저장소에서도 쓸 수 있습니다.\n\n"
+                   "## 등록 방법\n\n"
+                   "앱 대신 %s에서 쓰려면 스킬 ZIP을 풀고 `skills/` 안의 스킬 폴더를 `%s`에 복사하세요. "
+                   "공식 문서(2026-12-29 확인)에 있는 개인 스킬 경로이며, 이 경로로 설치하는 시험은 하지 않았습니다. "
+                   "같은 이름의 폴더가 있으면 덮어쓰기 전에 내용을 확인하세요.\n" % (bundled, optional, tool, folder))
+    else:
+        readme += ("\n## Included skills\n\n- Bundled skills: %s. The project template also contains them.\n"
+                   "- Optional skills: %s. Only this bundle contains them. They also work in repositories that have not adopted the template.\n\n"
+                   "## Registration\n\n"
+                   "To use a skill in %s instead of the app, extract its ZIP and copy the skill folder inside `skills/` to `%s`. "
+                   "This is the personal skill path in the official documentation (checked on 2026-12-29); installing through it has not been tested. "
+                   "If a folder with the same name exists, check its contents before overwriting it.\n" % (bundled, optional, tool, folder))
     if app == "chatgpt":
         readme += ("\nChatGPT: 웹 Admin console → Plugins → Add → Upload plugin. 권한이 필요할 수 있습니다. 확인한 범위: 2026-12-11에 개인 계정의 Plugin Creator로 같은 형식의 시험본을 비공개 등록했습니다. 이 메뉴 경로와 대화에서의 동작은 확인하지 않았습니다.\n" if locale == "ko" else
                    "\nChatGPT: web Admin console → Plugins → Add → Upload plugin; upload permission may be required. Verified so far: test builds in this format were registered privately on 2026-12-11 with Plugin Creator on a personal account. This menu path and behavior in chats are unverified.\n")
@@ -345,7 +381,7 @@ def _verified_zip(data: bytes, expected: set[str]) -> dict[str, bytes]:
 
 def _validate_app_bundle(data: bytes, members: tuple[tuple[str, bytes], ...], app: str,
                          license_data: bytes) -> None:
-    outer = _verified_zip(data, {"README.md", *(skill + ".zip" for skill in SKILLS)})
+    outer = _verified_zip(data, {"README.md", *(skill + ".zip" for skill in APP_SKILLS)})
     if not outer["README.md"]:
         raise ReleaseError("app bundle README is empty")
     manifests = {
@@ -431,10 +467,11 @@ def build_release_artifacts(
             license_data = dict(members).get("LICENSE")
             if license_data is None:
                 raise ReleaseError("app bundles need LICENSE in the %s artifact" % locale)
+            app_members = members + _optional_skill_members(repository_root, locale)
             app_records[locale] = {}
             for app in ("chatgpt", "claude"):
-                bundle = _app_bundle(members, locale, app, version, repository, license_data)
-                _validate_app_bundle(bundle, members, app, license_data)
+                bundle = _app_bundle(app_members, locale, app, version, repository, license_data)
+                _validate_app_bundle(bundle, app_members, app, license_data)
                 bundle_name = "coding-agent-skills-%s-%s-v%s.zip" % (app, locale, version)
                 files[bundle_name] = bundle
                 app_records[locale][app] = {"asset": bundle_name, "sha256": _sha256(bundle), "bytes": len(bundle)}

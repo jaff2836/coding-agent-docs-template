@@ -292,6 +292,11 @@ class ExportTemplateTests(unittest.TestCase):
         shutil.copytree(
             REPOSITORY_ROOT / "template", fixture / "template", ignore=_ignore_generated
         )
+        shutil.copytree(
+            REPOSITORY_ROOT / "optional-skills",
+            fixture / "optional-skills",
+            ignore=_ignore_generated,
+        )
         fixture.joinpath("docs").mkdir()
         shutil.copy2(REPOSITORY_ROOT / "docs/MAINTAINER.md", fixture / "docs/MAINTAINER.md")
         (fixture / "locales/en/README.md").unlink()

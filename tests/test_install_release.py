@@ -947,6 +947,50 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse((self.temp_root() / "install-none/.agents").exists())
         self.assertFalse((self.temp_root() / "install-none/.claude").exists())
 
+    def test_optional_skills_are_not_installed_or_planned(self) -> None:
+        version = PACKAGE_RELEASE.TEMPLATE_VERSION_RE.search(
+            (REPOSITORY_ROOT / "locales/en/docs/template/TEMPLATE_GUIDE.md").read_text(
+                encoding="utf-8"
+            )
+        ).group(1)
+        artifacts = PACKAGE_RELEASE.build_release_artifacts(
+            REPOSITORY_ROOT,
+            version=version,
+            source_commit="a" * 40,
+            repository="jaff2836/coding-agent-docs-template",
+        )
+        server = FakeReleaseServer(
+            {"/releases/%s/%s" % (version, name): data for name, data in artifacts.files.items()}
+        )
+        self.addCleanup(server.close)
+        optional = [
+            path.name for path in (REPOSITORY_ROOT / "optional-skills/ko").iterdir()
+        ]
+        self.assertIn("visual-design", optional)
+        installed = self.temp_root() / "real-install"
+        target = self.temp_root() / "real-target"
+        target.mkdir()
+        output = self.temp_root() / "real-adopt"
+        for arguments in (
+            ("install", "--repo-root", str(installed)),
+            ("adopt", "--repo-root", str(target), "--output", str(output)),
+        ):
+            result = self.run_cli(
+                *arguments, "--release-url", server.base_url, "--version", version,
+                "--locale", "ko", "--skills", "all",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((installed / ".agents/skills/bugfix/SKILL.md").is_file())
+        plan = json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
+        planned = [entry["path"] for entry in plan["paths"] + plan.get("excluded", [])]
+        written = [
+            path.relative_to(root).as_posix()
+            for root in (installed, output)
+            for path in root.rglob("*")
+        ]
+        for skill in optional:
+            self.assertFalse([path for path in planned + written if skill in path])
+
     def test_skills_option_is_validated_before_any_request(self) -> None:
         target = self.temp_root() / "never-created"
         unreachable = "http://127.0.0.1:9/releases"

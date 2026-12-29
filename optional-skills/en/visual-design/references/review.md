@@ -1,0 +1,108 @@
+# Review Checklist
+
+Review existing screens and leave a single `visual-design-report.md`. Do not edit UI code or other documents while reviewing.
+
+## 1. Baseline and Scope
+
+- Record the branch, the commit, and whether there are uncommitted changes. Outside a Git repository, record the path and the time of the review.
+- Decide which screens to review. With none specified, pick three to five screens from the most used flow and list the ones left out.
+- If there is a root `DESIGN.md` or design system document, review against its rules. When a rule and the code differ, do not assume which one is right; report the difference as a problem.
+
+## 2. How to Check
+
+If you can render the screens, check narrow and wide sizes, light and dark themes, and the default, empty, loading, and error states. Record the sizes and states you checked in the report.
+
+If you can only read code, read the color, size, and spacing values and the branches for each state. Contrast can be calculated from color values, but record real overlap, clipping, and the feel of motion as unverified.
+
+## 3. What to Check
+
+**Hierarchy and layout**
+
+- Is the most important content and action seen first? Do several emphasized items drown each other out?
+- Are things that sit close together related, and does spacing follow defined steps?
+- Does the layout hold with long titles, empty lists, and many items?
+
+**Typography**
+
+- Can the steps of size and weight be told apart? Are several nearly equal sizes mixed?
+- Do line length and line height suit reading? Do lines break in awkward places in the supported languages?
+- Does the font cover the supported languages, and does the layout stay still while it loads?
+
+**Color and themes**
+
+- Does each color have one role? Is the accent color also used as decoration, so its meaning blurs?
+- Are there colors written directly in code instead of tokens?
+- Does the dark theme keep contrast and depth instead of only inverting colors?
+
+**States and feedback**
+
+- Are there hover, focus, pressed, disabled, loading, error, and success states?
+- Do errors say where they are and how to fix them? Are actions that are hard to undo set apart?
+
+**Motion**
+
+- Does movement explain a change or a relationship? Is there looping movement that only decorates?
+- Does animation make people wait during frequent actions?
+- Does it follow the reduced motion setting?
+
+**Accessibility**
+
+Review the web against WCAG 2.2 AA. For apps and games, follow the platform guidelines first and use the values below as a guide.
+
+- Text contrast of at least 4.5:1, and at least 3:1 for large text (24px or more, or about 18.7px or more when bold)
+- Contrast of at least 3:1 for graphics needed to operate the screen, such as button edges and icons
+- No information conveyed by color alone
+- Usable with a keyboard alone, with a visible focus and an order that matches the layout
+- Targets of at least 24×24 CSS px, or the spacing the standard allows. Around 44px is recommended on touch screens
+- Content and functions remain when text is enlarged to 200% or the width is reduced to 320 CSS px
+- Nothing flashes more than three times a second, and content that moves by itself for more than five seconds can be stopped
+
+**Game UI** (when it applies)
+
+- Can the HUD be read over bright backgrounds, dark backgrounds, and scenes full of effects?
+- Can text be read at the distance and size of a TV or a handheld? Does it stay within the safe area at the screen edges?
+- Can a gamepad reach every menu, and is the current position clear?
+- Can screen shake, flashing, subtitle size, and color distinctions be changed in the settings?
+
+## 4. Priority
+
+- **High:** A main task cannot be finished, or content cannot be read
+- **Medium:** The task can be finished, but people get lost or make mistakes easily, or an accessibility criterion is not met
+- **Low:** Consistency or finish suffers, with little effect on use
+
+Do not report differences in taste. If you cannot write what happens to the user, leave it out. If you cannot tell whether a design is intentional, move it to the questions.
+
+## 5. Report
+
+**Location:** `docs/visual-design-report.md` if the repository has `docs/`, otherwise `visual-design-report.md` at the root. If a file with that name exists, do not overwrite it; append `-<YYYYMMDD-HHMM>` to the name. If that name exists too, append `-2`, `-3`, and so on until the name is free.
+
+Write it in English. Keep code identifiers, paths, and configuration keys verbatim.
+
+```markdown
+# Visual Design Report
+
+## 1. Summary
+- Main conclusion, number of problems per priority, the one to three to fix first
+
+## 2. Baseline and How It Was Checked
+- Branch, commit, whether there are uncommitted changes
+- Screens reviewed and screens left out
+- How it was checked (rendered or code only), with the sizes, themes, and states covered
+- Criteria applied (`DESIGN.md`, WCAG, and so on)
+
+## 3. What Works
+- What to keep while fixing, and why
+
+## 4. Problems
+In priority order, for each problem:
+- ID, title, priority
+- Location: screen and `file:line`
+- Evidence: what was observed or measured, marked as verified or inferred
+- What happens to the user
+- Fix: the smallest change that works within the existing design
+
+## 5. Not Verified
+- Items and what would be needed to verify them
+
+## 6. Questions That Need a Decision
+```

@@ -287,7 +287,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     # own license, so the artifact warning about it does not apply here.
     return CHECK_DOCS.run_checks(
         REPOSITORY_ROOT,
-        excluded_top_level=("locales", "template"),
+        excluded_top_level=("locales", "optional-skills", "template"),
         allow_template_license=True,
     )
 

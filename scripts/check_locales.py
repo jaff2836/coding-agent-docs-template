@@ -340,6 +340,37 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
     },
 }
 
+# Skills that ship only in the app bundles. Their source is
+# optional-skills/<locale>/<skill>/, outside the artifact inventory, so the
+# installer and the artifact checker never see them. All of them are
+# explicit-invocation only. Each fixture maps to its assertion and the tokens
+# that SKILL.md must show.
+OPTIONAL_SKILLS_ROOT = "optional-skills"
+OPTIONAL_SKILLS: Mapping[str, Mapping[str, Tuple[str, Tuple[str, ...]]]] = {
+    "visual-design": {
+        "visual-design-explicit-only": (
+            "> [template-contract:v1] MUST_REQUIRE_EXPLICIT_USER_INVOCATION",
+            (),
+        ),
+        "visual-design-ui-code-on-request": (
+            "> [template-contract:v1] MUST_NOT_EDIT_UI_CODE_WITHOUT_A_REQUEST",
+            ("ui_code=on-request",),
+        ),
+        "visual-design-review-report-only": (
+            "> [template-contract:v1] MUST_ONLY_WRITE_THE_REPORT_WHEN_REVIEWING",
+            ("task=direction|review|record", "visual-design-report.md"),
+        ),
+        "visual-design-preserve-design-md": (
+            "> [template-contract:v1] MUST_PRESERVE_AN_EXISTING_DESIGN_MD",
+            ("DESIGN.md",),
+        ),
+        "visual-design-no-brand-copy": (
+            "> [template-contract:v1] MUST_NOT_COPY_BRAND_SCREENS_OR_ASSETS",
+            ("reference_use=principles-only",),
+        ),
+    },
+}
+
 # Sections that self-contained skills repeat word for word. A skill has to work
 # when it is the only file loaded, so its rules are copied instead of linked.
 # The text under each marker must be identical in every skill listed for it.
@@ -2037,32 +2068,41 @@ def _check_skill_references(
                     )
                 for path in paths:
                     text = texts.get((tag, path))
-                    if text is None:
-                        continue
-                    linked = set()
-                    for destination in _artifact_link_destinations(checker, text):
-                        if re.match(r"(?:[A-Za-z]:)?[\\/]", destination):
-                            errors.append(
-                                "%s:%s absolute skill link: %s" % (tag, path, destination)
-                            )
-                            continue
-                        target = checker.local_link_path(destination)
-                        if target is None:
-                            continue
-                        resolved = posixpath.normpath(
-                            posixpath.join(posixpath.dirname(name), target)
+                    if text is not None:
+                        _check_skill_links(
+                            checker, "%s:%s" % (tag, path), name, names, text, errors
                         )
-                        linked.add(resolved)
-                        if resolved not in names:
-                            errors.append(
-                                "%s:%s links outside its bundled skill files: %s"
-                                % (tag, path, destination)
-                            )
-                    if name == "SKILL.md":
-                        for missing in sorted(set(names) - {name} - linked):
-                            errors.append(
-                                "%s:%s missing reference link: %s" % (tag, path, missing)
-                            )
+
+
+def _check_skill_links(
+    checker: Any,
+    label: str,
+    name: str,
+    names: Sequence[str],
+    text: str,
+    errors: List[str],
+) -> None:
+    """Require links to stay inside the skill and SKILL.md to reach every file."""
+
+    linked = set()
+    for destination in _artifact_link_destinations(checker, text):
+        if re.match(r"(?:[A-Za-z]:)?[\\/]", destination):
+            errors.append("%s absolute skill link: %s" % (label, destination))
+            continue
+        target = checker.local_link_path(destination)
+        if target is None:
+            continue
+        resolved = posixpath.normpath(
+            posixpath.join(posixpath.dirname(name), target)
+        )
+        linked.add(resolved)
+        if resolved not in names:
+            errors.append(
+                "%s links outside its bundled skill files: %s" % (label, destination)
+            )
+    if name == "SKILL.md":
+        for missing in sorted(set(names) - {name} - linked):
+            errors.append("%s missing reference link: %s" % (label, missing))
 
 
 def _check_skills(
@@ -2098,45 +2138,56 @@ def _check_skills(
                 text = texts.get((tag, relative))
                 if text is None:
                     continue
-                size = len(text.encode("utf-8"))
-                if size > 7500:
-                    errors.append("%s:%s SKILL.md exceeds 7500 bytes (%d)" % (tag, relative, size))
-                visible_marker_count = sum(
-                    1
-                    for line, line_context in zip(
-                        text.splitlines(), _markdown_line_context(text)
-                    )
-                    if line == contract["marker"] and all(line_context)
+                _check_skill_body(
+                    "%s:%s" % (tag, relative),
+                    text,
+                    contract["id"],
+                    contract["marker"],
+                    contract["id"] in EXPLICIT_INVOCATION_SKILL_IDS,
+                    errors,
                 )
-                if visible_marker_count != 1:
-                    errors.append(
-                        "%s:%s must contain skill marker %s exactly once"
-                        % (tag, relative, contract["id"])
-                    )
-                fields = _frontmatter_fields(text)
-                if fields is None:
-                    errors.append("%s:%s has invalid YAML front matter" % (tag, relative))
-                    continue
-                names = fields.get("name", [])
-                if (
-                    len(names) != 1
-                    or _plain_frontmatter_name(names[0]) != contract["id"]
-                ):
-                    errors.append(
-                        "%s:%s front matter name must equal skill id %s exactly once"
-                        % (tag, relative, contract["id"])
-                    )
-                if contract["id"] in EXPLICIT_INVOCATION_SKILL_IDS:
-                    invocation_values = fields.get("disable-model-invocation", [])
-                    if (
-                        len(invocation_values) != 1
-                        or _unquoted_frontmatter_boolean(invocation_values[0]) is not True
-                    ):
-                        errors.append(
-                            "%s:%s must define one unquoted "
-                            "disable-model-invocation: true boolean"
-                            % (tag, relative)
-                        )
+
+
+def _check_skill_body(
+    label: str,
+    text: str,
+    skill_id: str,
+    marker: str,
+    explicit_only: bool,
+    errors: List[str],
+) -> None:
+    size = len(text.encode("utf-8"))
+    if size > 7500:
+        errors.append("%s SKILL.md exceeds 7500 bytes (%d)" % (label, size))
+    visible_marker_count = sum(
+        1
+        for line, line_context in zip(text.splitlines(), _markdown_line_context(text))
+        if line == marker and all(line_context)
+    )
+    if visible_marker_count != 1:
+        errors.append(
+            "%s must contain skill marker %s exactly once" % (label, skill_id)
+        )
+    fields = _frontmatter_fields(text)
+    if fields is None:
+        errors.append("%s has invalid YAML front matter" % label)
+        return
+    names = fields.get("name", [])
+    if len(names) != 1 or _plain_frontmatter_name(names[0]) != skill_id:
+        errors.append(
+            "%s front matter name must equal skill id %s exactly once"
+            % (label, skill_id)
+        )
+    if explicit_only:
+        invocation_values = fields.get("disable-model-invocation", [])
+        if (
+            len(invocation_values) != 1
+            or _unquoted_frontmatter_boolean(invocation_values[0]) is not True
+        ):
+            errors.append(
+                "%s must define one unquoted disable-model-invocation: true boolean"
+                % label
+            )
 
 
 def _skill_shared_marker(section: str) -> str:
@@ -2369,39 +2420,145 @@ def _check_skill_fixture_observables(
             skill_text = texts.get((tag, skill_path))
             if skill_text is None:
                 continue
-            lines = skill_text.splitlines()
-            context = _markdown_line_context(skill_text)
-            actual_assertions = _visible_contract_assertions(skill_text)
-            expected_assertions = [assertion for _, assertion in expected]
-            if actual_assertions != expected_assertions:
+            _check_skill_assertions(tag, contract["id"], skill_text, expected, errors)
+
+
+def _check_skill_assertions(
+    tag: str,
+    skill_id: str,
+    skill_text: str,
+    expected: Sequence[Tuple[str, str]],
+    errors: List[str],
+) -> None:
+    """Require exactly the expected (fixture marker, assertion) pairs in order."""
+
+    lines = skill_text.splitlines()
+    context = _markdown_line_context(skill_text)
+    if _visible_contract_assertions(skill_text) != [
+        assertion for _, assertion in expected
+    ]:
+        errors.append(
+            "%s fixture stable assertion sequence differs for %s" % (tag, skill_id)
+        )
+    for marker, assertion in expected:
+        indexes = [
+            index
+            for index, line in enumerate(lines)
+            if line == marker and all(context[index])
+        ]
+        if len(indexes) != 1:
+            errors.append(
+                "%s fixture marker %s must appear exactly once outside "
+                "fenced code and enclosing HTML comments" % (tag, marker)
+            )
+            continue
+        following = indexes[0] + 1
+        while following < len(lines) and not lines[following].strip():
+            following += 1
+        if (
+            following >= len(lines)
+            or lines[following] != assertion
+            or not all(context[following])
+        ):
+            errors.append(
+                "%s fixture marker %s must be followed by its exact assertion"
+                % (tag, marker)
+            )
+
+
+def _check_optional_skills(
+    root: Path, manifest: Mapping[str, Any], errors: List[str]
+) -> None:
+    """Check the skills that ship only in the app bundles."""
+
+    tags = tuple(manifest["locales"])
+    files: Dict[str, Set[str]] = {}
+    texts: Dict[Tuple[str, str], str] = {}
+    for tag in tags:
+        source = root / OPTIONAL_SKILLS_ROOT / tag
+        label = "optional skills %s" % tag
+        files[tag] = _collect_source_files(root, source, label, errors)
+        for relative in sorted(files[tag]):
+            text = _check_utf8_lf_file(source / relative, label, errors)
+            if text is not None:
+                texts[(tag, relative)] = text
+    # Every locale has to offer the same files, whichever locale lacks one.
+    paths = sorted(set().union(*files.values()))
+    for tag in tags:
+        _compare_inventory("optional skills %s" % tag, set(paths), files[tag], errors)
+    for path in paths:
+        if path.split("/", 1)[0] not in OPTIONAL_SKILLS:
+            errors.append("optional skill is not registered: %s" % path)
+    top_level = root / OPTIONAL_SKILLS_ROOT
+    if top_level.is_dir():
+        for entry in sorted(top_level.iterdir()):
+            if entry.name not in tags:
                 errors.append(
-                    "%s fixture stable assertion sequence differs for %s"
-                    % (tag, contract["id"])
+                    "undeclared optional skill entry: %s/%s"
+                    % (OPTIONAL_SKILLS_ROOT, entry.name)
                 )
-            for marker, assertion in expected:
-                indexes = [
-                    index
-                    for index, line in enumerate(lines)
-                    if line == marker and all(context[index])
-                ]
-                if len(indexes) != 1:
-                    errors.append(
-                        "%s fixture marker %s must appear exactly once outside "
-                        "fenced code and enclosing HTML comments"
-                        % (tag, marker)
-                    )
-                    continue
-                following = indexes[0] + 1
-                while following < len(lines) and not lines[following].strip():
-                    following += 1
-                if (
-                    following >= len(lines)
-                    or lines[following] != assertion
-                    or not all(context[following])
+    _check_structural_parity(
+        {"locales": manifest["locales"], "artifact": {"localized_paths": paths}},
+        texts,
+        errors,
+    )
+
+    checker = _artifact_doc_checker()
+    for skill_id, fixtures in OPTIONAL_SKILLS.items():
+        prefix = skill_id + "/"
+        for tag in tags:
+            label = "%s:%s/%s" % (tag, OPTIONAL_SKILLS_ROOT, skill_id)
+            names = sorted(
+                path[len(prefix) :] for path in files[tag] if path.startswith(prefix)
+            )
+            documents = [name for name in names if name.endswith(".md")]
+            for name in names:
+                if not re.fullmatch(
+                    r"SKILL\.md|references/[^/]+\.md|agents/openai\.yaml", name
                 ):
+                    errors.append("%s has unexpected file: %s" % (label, name))
+            for name in documents:
+                text = texts.get((tag, prefix + name))
+                if text is not None:
+                    _check_skill_links(
+                        checker, "%s/%s" % (label, name), name, documents, text, errors
+                    )
+            policy = texts.get((tag, prefix + "agents/openai.yaml"))
+            if policy is None or _read_implicit_invocation_policy(policy) is not False:
+                errors.append(
+                    "%s/agents/openai.yaml must set policy.allow_implicit_invocation "
+                    "to one unquoted false boolean" % label
+                )
+            text = texts.get((tag, prefix + "SKILL.md"))
+            if text is None:
+                errors.append("%s has no readable SKILL.md" % label)
+                continue
+            _check_skill_body(
+                label + "/SKILL.md",
+                text,
+                skill_id,
+                "<!-- template-skill-contract:%s:v1 -->" % skill_id,
+                True,
+                errors,
+            )
+            _check_skill_assertions(
+                tag,
+                skill_id,
+                text,
+                [
+                    ("<!-- template-skill-fixture:%s -->" % fixture_id, assertion)
+                    for fixture_id, (assertion, _) in fixtures.items()
+                ],
+                errors,
+            )
+            for fixture_id, (_, tokens) in fixtures.items():
+                missing = [
+                    token for token in tokens if not _contains_observable_token(text, token)
+                ]
+                if missing:
                     errors.append(
-                        "%s fixture marker %s must be followed by its exact assertion"
-                        % (tag, marker)
+                        "%s fixture %s is missing skill token(s): %s"
+                        % (tag, fixture_id, ", ".join(missing))
                     )
 
 
@@ -2577,6 +2734,7 @@ def check_locales(root: Path = ROOT, require_stable: bool = False) -> List[str]:
     _check_skill_shared_sections(manifest, texts, errors)
     _check_skill_fallback_sources(manifest, texts, errors)
     _check_skill_fixture_observables(manifest, texts, common_texts, errors)
+    _check_optional_skills(root, manifest, errors)
     _check_invariant_contract(manifest, texts, errors)
     if require_stable:
         errors.extend(stable_release_errors(manifest))
