@@ -35,8 +35,8 @@ disable-model-invocation: true
 
 | 작업 | 이럴 때 | 먼저 읽을 reference | 쓰는 파일 |
 |---|---|---|---|
-| 방향(`direction`) | 새 화면이나 개편의 모습을 정함 | [방향 정하기](references/direction.md), [DESIGN.md 형식](references/design-md.md) | 합의한 뒤 `DESIGN.md` |
-| 진단(`review`) | 기존 화면의 문제를 찾음 | [진단 점검표](references/review.md) | `visual-design-report.md` |
+| 방향(`direction`) | 새 화면이나 개편의 모습을 정함 | [방향 정하기](references/direction.md), [세부 기준](references/craft.md), [DESIGN.md 형식](references/design-md.md) | 합의한 뒤 `DESIGN.md` |
+| 진단(`review`) | 기존 화면의 문제를 찾음 | [진단 점검표](references/review.md), [세부 기준](references/craft.md) | `visual-design-report.md` |
 | 기록(`record`) | 코드에 있는 디자인 규칙을 문서로 정리 | [DESIGN.md 형식](references/design-md.md) | `DESIGN.md` |
 
 필요한 reference를 읽을 수 없거나 대상 파일에 접근할 수 없으면 그 작업을 멈추고 이유를 알립니다.

@@ -10,17 +10,22 @@ Review existing screens and leave a single `visual-design-report.md`. Do not edi
 
 ## 2. How to Check
 
-If you can render the screens, check narrow and wide sizes, light and dark themes, and the default, empty, loading, and error states. Record the sizes and states you checked in the report.
+If you can render the screens, check narrow and wide sizes, light and dark themes, and the default, empty, loading, and error states. With no sizes specified, start with widths of 320, 390, 768, and 1440px. Record the sizes and states you checked in the report.
 
 If you can only read code, read the color, size, and spacing values and the branches for each state. Contrast can be calculated from color values, but record real overlap, clipping, and the feel of motion as unverified.
 
+If the project already has an automated accessibility check (axe and the like), use its results as evidence. Automated checks find only part of the problems, so do not report a criterion as met because they passed.
+
 ## 3. What to Check
+
+Use [the details](craft.md) as well when looking at values for typography, Korean text, color, and motion.
 
 **Hierarchy and layout**
 
 - Is the most important content and action seen first? Do several emphasized items drown each other out?
 - Are things that sit close together related, and does spacing follow defined steps?
 - Does the layout hold with long titles, empty lists, and many items?
+- Are boxes stacked, as in cards inside cards, where spacing would separate things?
 
 **Typography**
 
@@ -34,10 +39,25 @@ If you can only read code, read the color, size, and spacing values and the bran
 - Are there colors written directly in code instead of tokens?
 - Does the dark theme keep contrast and depth instead of only inverting colors?
 
+**Shapes and icons**
+
+- Do corners, borders, and shadows follow defined rules, and do differences in depth match what actually sits on what?
+- Are icon families, stroke weights, or sizes mixed? Is there an icon without text whose meaning cannot be told?
+
 **States and feedback**
 
 - Are there hover, focus, pressed, disabled, loading, error, and success states?
+- On first entry, empty, partly loaded, offline, and no-permission screens, can people tell what to do next?
+- Does the state stay correct after repeated presses or quick switching?
+- Is there information or a control that appears only on hover?
 - Do errors say where they are and how to fix them? Are actions that are hard to undo set apart?
+- Is any choice tricked or obstructed, such as with preselected consent, a hard-to-find cancellation, or unfounded deadline pressure?
+
+**Charts** (when it applies)
+
+- Does the chart type fit the question it answers (comparison, trend, composition, distribution)?
+- Can people tell what they are looking at from the title, units, and labels alone? When bar length compares amounts, does the baseline start at zero? When the two ends are the values, as in a Gantt chart or a range bar, are they placed correctly?
+- Are series distinguished by more than color?
 
 **Motion**
 
@@ -53,6 +73,8 @@ Review the web against WCAG 2.2 AA. For apps and games, follow the platform guid
 - Contrast of at least 3:1 for the visuals needed to identify a control and its state or to understand the content, except for inactive controls, controls left at the browser's default appearance, and graphics whose presentation is essential (1.4.11)
 - No information conveyed by color alone
 - Usable with a keyboard alone, with a visible focus and an order that matches the layout
+- Recommended (ARIA APG patterns): opening a modal dialog or an ARIA `menu` moves focus into it, and closing it returns focus to the opener or to where the task continues. While a modal is open, `Tab` and `Shift+Tab` do not reach the content behind it. A list of navigation links that a button expands may leave focus on the button and be entered with `Tab`. Do not report a departure from a pattern alone as a WCAG failure; judge by whether it works with a keyboard (2.1.1), whether the keyboard alone can close or leave it, with the method explained when it takes more than unmodified `Tab` or arrow keys or another standard exit (2.1.2), whether the focus order preserves meaning and operation (2.4.3), and whether author-created content entirely hides the focused element (2.4.11). Content the user opened does not fail 2.4.11 if the focused element can be revealed without moving focus, and content the user can move is judged at its initial position
+- Inputs have a label or instructions (3.3.2) and an accessible name (4.1.2). The accessible name contains the visible label text (2.5.3). A persistently visible label is a recommendation beyond the criteria; do not rely only on a placeholder that disappears on typing
 - Targets of at least 24×24 CSS px, except when they have enough spacing, when the same function is available through another control on the same page that meets the size, when they are links inside a sentence, when the browser sets their size, or when that presentation is essential (2.5.8). Around 44px is recommended on touch screens
 - Content and functions remain when text is enlarged to 200%, except captions and images of text (1.4.4)
 - Content that scrolls vertically keeps its content and functions at a width of 320 CSS px without horizontal scrolling, except for parts that need a two-dimensional layout for use or meaning, such as maps, diagrams, data tables, and game screens (1.4.10)
@@ -91,6 +113,7 @@ Write it in English. Keep code identifiers, paths, and configuration keys verbat
 - Screens reviewed and screens left out
 - How it was checked (rendered or code only), with the sizes, themes, and states covered
 - Criteria applied (`DESIGN.md`, WCAG, and so on)
+- Result by area: for each group of checks, one of `problem`, `no problem`, `unverified`, or `not applicable`. Use `no problem` only when you checked every applicable item in the group. When you checked only some, write `problem` if you found one and `unverified` otherwise, and name the items you did not check
 
 ## 3. What Works
 - What to keep while fixing, and why
