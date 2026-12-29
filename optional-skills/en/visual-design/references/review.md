@@ -73,7 +73,7 @@ Review the web against WCAG 2.2 AA. For apps and games, follow the platform guid
 - Contrast of at least 3:1 for the visuals needed to identify a control and its state or to understand the content, except for inactive controls, controls left at the browser's default appearance, and graphics whose presentation is essential (1.4.11)
 - No information conveyed by color alone
 - Usable with a keyboard alone, with a visible focus and an order that matches the layout
-- Opening a modal dialog or an ARIA `menu` moves focus into it, and closing it returns focus to the opener or to where the task continues. A list of navigation links that a button expands may leave focus on the button and be entered with `Tab`
+- Opening a modal dialog or an ARIA `menu` moves focus into it, and closing it returns focus to the opener or to where the task continues. While a modal is open, `Tab` and `Shift+Tab` do not reach the content behind it. A list of navigation links that a button expands may leave focus on the button and be entered with `Tab`
 - Inputs have a label or instructions (3.3.2) and an accessible name (4.1.2). The accessible name contains the visible label text (2.5.3). A persistently visible label is a recommendation beyond the criteria; do not rely only on a placeholder that disappears on typing
 - Targets of at least 24×24 CSS px, except when they have enough spacing, when the same function is available through another control on the same page that meets the size, when they are links inside a sentence, when the browser sets their size, or when that presentation is essential (2.5.8). Around 44px is recommended on touch screens
 - Content and functions remain when text is enlarged to 200%, except captions and images of text (1.4.4)
