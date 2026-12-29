@@ -13,7 +13,7 @@ The root [README.md](../../README.md) contains project usage instructions for th
 | Document | Responsibility | When to Read |
 |---|---|---|
 | [00-PROJECT.md](../00-PROJECT.md) | Product overview, current structure, base design, decisions, and design index | Relevant sections when judging product context, structure, or contracts |
-| [DESIGN.md](./DESIGN.md) | Process for confirming intent, specifying, planning execution, and reaching user agreement | Design-scope change or explicit invocation |
+| [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) | Process for confirming intent, specifying, planning execution, and reaching user agreement | Design-scope change or explicit invocation |
 | [02-TODO.md](../02-TODO.md) | Project-wide changes, priorities, dependencies, and integration results | When selecting, starting, or handing off relevant work |
 | [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) | Applied template source, revision, release status, and adoption details | When adopting or upgrading the template |
 | `docs/designs/<name>.md` or an existing design document (optional) | Contracts, phase dependencies, and completion criteria of a long-term design (extension or structural transition) shared by multiple changes. The template is [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md) | Relevant work in a project with a long-term design |
@@ -35,7 +35,7 @@ The [CHANGE](./changes/01-CHANGE.md), [INTENT](./changes/01-INTENT.md), [SPEC](.
 
 ## Template-Owned Folder
 
-The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, and [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)), the change templates, the long-term design template, and the tool file templates (`tools/`) are owned by the template (`copy`). All other documents are owned by the project.
+The guide documents in `docs/template/` (this document, [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md), `TEMPLATE_GUIDE.md`, and [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)), the change templates, the long-term design template, and the tool file templates (`tools/`) are owned by the template (`copy`). All other documents are owned by the project.
 
 - Keep this folder byte-identical to the artifact. An upgrade replaces the files in this folder with the new artifact version; do not put project files in this folder.
 - Two differences are allowed: deleting `TEMPLATE_GUIDE.md`, and the edits recorded under "Changes to template-owned files" in [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md). On upgrade, start each edited file from the artifact version and reapply those edits.
@@ -44,12 +44,12 @@ The guide documents in `docs/template/` (this document, [DESIGN.md](./DESIGN.md)
 
 ## Numbers and File Count
 
-- `00-PROJECT.md` → `02-TODO.md` is the shared discovery order. It does not mean both documents must be read for every task. The design process moved to `docs/template/DESIGN.md`, leaving `01` unused; do not close the numbering gap.
+- `00-PROJECT.md` → `02-TODO.md` is the shared discovery order. It does not mean both documents must be read for every task. The design process moved to `docs/template/DESIGN_DOCS_GUIDE.md`, leaving `01` unused; do not close the numbering gap.
 - Within a change folder, files sort as `01-INTENT.md` → `02-SPEC.md` → optional `03-PLAN.md`. Do not close a numbering gap when an optional file is omitted.
 - Use uppercase names and hyphens for new shared artifacts. Numbers are for sorting and do not represent decision IDs, approval, priority, or versions.
 - Omit language suffixes when operating in a single language. If translations already exist, preserve their language relationships and links.
 - Do not number instruction entry points or fixed policy paths such as `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, or `docs/REVIEW.md`. First check whether code, tools, or tests depend on the path.
-- Use only a TODO item for small tasks. A typical design change may combine Intent and Spec sections in `01-CHANGE.md`. Follow [DESIGN.md](./DESIGN.md) §2 and §4 for split criteria and formats.
+- Use only a TODO item for small tasks. A typical design change may combine Intent and Spec sections in `01-CHANGE.md`. Follow [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §2 and §4 for split criteria and formats.
 - A phase implementing an approved parent design may link that section and create only the necessary PLAN. Do not rewrite intent and specification merely to satisfy a file format.
 - Keep long-term design documents in `docs/designs/<name>.md` without a number. Record the order and relationships between them in the design document index in PROJECT and in each document's `Parent`. If an existing design document serves the same role, link it instead of creating a new file with the same content.
 
@@ -182,7 +182,7 @@ Run this check against the **adopted repository after filling in project values*
 - [ ] Preserved review-round user-defined thresholds, same-head pass, session handoff, and the next task's documentation update rules.
 - [ ] When using an external reviewer, recorded the verified publishing account, publication location, head identification, arrival cadence, no-finding behavior, and the `Rereview request method` (parameter `rereview`) with any same-head rerun method in the registry. A local self-review does not require registration.
 - [ ] Verified that instructions and skills load in the tools being used. Did not assume a Markdown link triggers automatic loading.
-- [ ] Verified byte-identical copies of each `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review` skill and copied the Codex [review-round explicit invocation setting](../../.agents/skills/review-round/agents/openai.yaml) together with the same setting for `bugfix`, `refactor`, and `pr-review`. `policy.allow_implicit_invocation` is the boolean `false`. With `--skills agents` there is no `.claude/skills/` copy; with `--skills none` both paths are absent and the same release's skills are registered in your tools instead.
+- [ ] Verified byte-identical copies of each `design-docs`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review` skill and copied the Codex [review-round explicit invocation setting](../../.agents/skills/review-round/agents/openai.yaml) together with the same setting for `bugfix`, `refactor`, and `pr-review`. `policy.allow_implicit_invocation` is the boolean `false`. With `--skills agents` there is no `.claude/skills/` copy; with `--skills none` both paths are absent and the same release's skills are registered in your tools instead.
 - [ ] When using OMP, verified the `.omp/WATCHDOG.md` import with the version in use.
 - [ ] Verified relative file links, required anchors, and import paths. `scripts/check-docs.py` passes without error. Broken links, divergent skill copies, missing or non-`false` Codex explicit invocation policy, invalid imports, inconsistent invariant lists, invalid section references, and version mismatches fail the check.
 - [ ] Distinguished global `D-` and `T-` IDs from change-local IDs. Did not delete completed or cancelled change folders, and kept the current baseline in PROJECT.

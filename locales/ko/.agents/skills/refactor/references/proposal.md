@@ -52,7 +52,7 @@ ID, 위치(`파일:줄`), 증상과 발생 조건, 근거, 심각도(P0~P3), 근
 - 불변조건에 미치는 영향
 - 승인된 설계를 둘 곳과 근거: 범위가 겹치는 장기 설계 문서와 장기 설계 양식이 있는지, 이행 단계가 서로 다른 변경으로 나뉘는지와 그에 따라 정한 위치
 - 이 제안서의 각 장이 옮겨갈 위치
-- `docs/template/DESIGN.md`가 있는 저장소: 갱신이 필요한 `docs/00-PROJECT.md` 절과 `docs/02-TODO.md` 항목 초안. 승인된 설계를 변경 문서에 두면 변경-ID 후보(`<UTC 날짜>-<slug>`)와 형식(합본형 `01-CHANGE.md` 또는 분리형 INTENT·SPEC·PLAN)도 적습니다
+- `docs/template/DESIGN_DOCS_GUIDE.md`가 있는 저장소: 갱신이 필요한 `docs/00-PROJECT.md` 절과 `docs/02-TODO.md` 항목 초안. 승인된 설계를 변경 문서에 두면 변경-ID 후보(`<UTC 날짜>-<slug>`)와 형식(합본형 `01-CHANGE.md` 또는 분리형 INTENT·SPEC·PLAN)도 적습니다
 
 ## 10. 결정이 필요한 질문
 의도된 설계 여부, 새 의존성 도입처럼 사용자가 답해야 진행할 수 있는 것

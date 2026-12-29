@@ -13,7 +13,7 @@
 | 문서 | 책임 | 읽는 시점 |
 |---|---|---|
 | [00-PROJECT.md](../00-PROJECT.md) | 제품 개요·현재 구조·기본 설계·결정과 설계 인덱스 | 제품 맥락·구조·계약 판단 시 관련 절 |
-| [DESIGN.md](./DESIGN.md) | 의도 확인·명세·실행 계획·사용자 합의 절차 | 설계 대상 변경 또는 명시 호출 |
+| [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) | 의도 확인·명세·실행 계획·사용자 합의 절차 | 설계 대상 변경 또는 명시 호출 |
 | [02-TODO.md](../02-TODO.md) | 프로젝트 전체의 변경·우선순위·의존성·통합 결과 | 관련 작업의 선택·시작·인계 시 |
 | [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md) | 적용한 템플릿 원본·revision·release 구분과 적용 내역 | 템플릿을 적용하거나 업그레이드할 때 |
 | `docs/designs/<이름>.md` 또는 기존 설계 문서 (선택) | 여러 변경이 공유하는 장기 설계(확장·구조 전환)의 계약·단계 의존성·완료 조건. 양식은 [LONG-TERM-DESIGN.md](./LONG-TERM-DESIGN.md) | 장기 설계가 있는 프로젝트의 해당 작업 |
@@ -35,7 +35,7 @@
 
 ## 템플릿 소유 폴더
 
-`docs/template/`의 안내 문서(이 문서, [DESIGN.md](./DESIGN.md), `TEMPLATE_GUIDE.md`, [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md))와 변경 양식, 장기 설계 양식, 도구 파일 양식(`tools/`)은 템플릿이 소유합니다(`copy`). 그 밖의 문서는 프로젝트가 소유합니다.
+`docs/template/`의 안내 문서(이 문서, [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md), `TEMPLATE_GUIDE.md`, [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md))와 변경 양식, 장기 설계 양식, 도구 파일 양식(`tools/`)은 템플릿이 소유합니다(`copy`). 그 밖의 문서는 프로젝트가 소유합니다.
 
 - 이 폴더는 artifact와 byte 단위로 같게 둡니다. 업그레이드는 이 폴더의 파일을 새 artifact 판으로 바꾸는 것이며, 프로젝트 파일을 이 폴더에 두지 않습니다.
 - 허용하는 차이는 두 가지입니다. `TEMPLATE_GUIDE.md`를 지우는 것과, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정입니다. 수정한 파일은 업그레이드 때 artifact 판에서 시작해 그 수정을 다시 적용합니다.
@@ -44,12 +44,12 @@
 
 ## 번호와 파일 수
 
-- `00-PROJECT.md` → `02-TODO.md`는 공통 탐색 순서입니다. 모든 작업에서 두 문서 전체를 읽으라는 뜻이 아닙니다. 설계 절차는 `docs/template/DESIGN.md`로 옮겨 `01`이 비어 있으며, 번호를 당기지 않습니다.
+- `00-PROJECT.md` → `02-TODO.md`는 공통 탐색 순서입니다. 모든 작업에서 두 문서 전체를 읽으라는 뜻이 아닙니다. 설계 절차는 `docs/template/DESIGN_DOCS_GUIDE.md`로 옮겨 `01`이 비어 있으며, 번호를 당기지 않습니다.
 - 변경 폴더 안에서는 `01-INTENT.md` → `02-SPEC.md` → 선택형 `03-PLAN.md`로 정렬합니다. 선택 파일을 생략해도 번호를 당기지 않습니다.
 - 새 공통 산출물은 대문자 이름과 하이픈을 사용합니다. 번호는 정렬용이며 결정 ID·승인·우선순위·버전이 아닙니다.
 - 언어를 하나로 운영하면 언어 접미사를 생략합니다. 기존 번역본이 있으면 언어 관계와 링크를 보존합니다.
 - 지침 진입점·고정 정책 경로(`AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `docs/REVIEW.md` 등)는 번호를 붙이지 않습니다. 코드·도구·테스트가 경로를 사용하는지 먼저 확인합니다.
-- 작은 작업에는 TODO 항목만 사용합니다. 일반 설계 변경은 `01-CHANGE.md`에 Intent·Spec 절을 합칠 수 있습니다. 분리 기준과 형식은 [DESIGN.md](./DESIGN.md) §2·§4를 따릅니다.
+- 작은 작업에는 TODO 항목만 사용합니다. 일반 설계 변경은 `01-CHANGE.md`에 Intent·Spec 절을 합칠 수 있습니다. 분리 기준과 형식은 [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §2·§4를 따릅니다.
 - 승인된 상위 설계의 단계 구현은 그 절을 연결하고 필요한 PLAN만 작성할 수 있습니다. 파일 형식을 맞추기 위해 의도·명세를 재작성하지 않습니다.
 - 장기 설계 문서는 번호 없이 `docs/designs/<이름>.md`에 둡니다. 문서 사이의 순서와 관계는 PROJECT의 설계 문서 인덱스와 각 문서의 `Parent`에 적습니다. 기존 설계 문서가 같은 역할을 하면 그 문서를 연결하고 같은 내용의 새 파일을 만들지 않습니다.
 
@@ -182,7 +182,7 @@ grep -rnE "$template_placeholder_pattern" \
 - [ ] REVIEW_ROUND의 사용자 지정 임계값, 동일 head 통과, 세션 인계와 다음 작업의 문서 반영 규칙을 유지했다.
 - [ ] 외부 리뷰어 사용 시 등록 표에 게시 계정·게시 위치·head 식별·도착 주기·무finding 동작·재요청 방법·같은 head 재실행 방법을 실제 확인해 기록했다. 로컬 self 리뷰에는 등록이 필요 없다.
 - [ ] 사용하는 도구에서 지침과 스킬이 로드되는지 확인했다. Markdown 링크를 자동 로딩으로 간주하지 않는다.
-- [ ] `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`의 두 경로 스킬 본문이 각각 동일하고, Codex의 [review-round 명시 호출 설정](../../.agents/skills/review-round/agents/openai.yaml)과 `bugfix`·`refactor`·`pr-review`의 같은 설정을 함께 복사했다. `policy.allow_implicit_invocation`은 boolean `false`다. `--skills agents`로 설치했다면 `.claude/skills/` 사본이 없고, `--skills none`이면 두 경로가 모두 없는 대신 같은 release의 skill을 도구에 등록했다.
+- [ ] `design-docs`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`의 두 경로 스킬 본문이 각각 동일하고, Codex의 [review-round 명시 호출 설정](../../.agents/skills/review-round/agents/openai.yaml)과 `bugfix`·`refactor`·`pr-review`의 같은 설정을 함께 복사했다. `policy.allow_implicit_invocation`은 boolean `false`다. `--skills agents`로 설치했다면 `.claude/skills/` 사본이 없고, `--skills none`이면 두 경로가 모두 없는 대신 같은 release의 skill을 도구에 등록했다.
 - [ ] OMP 사용 시 `.omp/WATCHDOG.md`의 import를 사용 버전에서 확인했다.
 - [ ] 상대 파일 링크·필요한 앵커·import 경로를 확인했다. `scripts/check-docs.py`가 실패 없이 통과했다. 깨진 링크·다른 스킬 사본·누락되거나 `false`가 아닌 Codex 명시 호출 정책·잘못된 import·불변조건 목록 불일치·절 번호 참조 불일치·버전 불일치는 실패로 끝난다.
 - [ ] 전역 `D-`/`T-`와 변경 내부 ID를 구분했다. 완료·취소 변경 폴더를 삭제하지 않으며 현재 기준은 PROJECT에 둔다.

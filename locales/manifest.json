@@ -32,8 +32,8 @@
       ".agents/skills/bugfix/references/analysis.md",
       ".agents/skills/bugfix/references/report.md",
       ".agents/skills/bugfix/references/workflow.md",
-      ".agents/skills/change-design/SKILL.md",
-      ".agents/skills/change-design/references/fallback.md",
+      ".agents/skills/design-docs/SKILL.md",
+      ".agents/skills/design-docs/references/fallback.md",
       ".agents/skills/pr-review/SKILL.md",
       ".agents/skills/pr-review/references/report-and-publish.md",
       ".agents/skills/pr-review/references/review-method.md",
@@ -52,8 +52,8 @@
       ".claude/skills/bugfix/references/analysis.md",
       ".claude/skills/bugfix/references/report.md",
       ".claude/skills/bugfix/references/workflow.md",
-      ".claude/skills/change-design/SKILL.md",
-      ".claude/skills/change-design/references/fallback.md",
+      ".claude/skills/design-docs/SKILL.md",
+      ".claude/skills/design-docs/references/fallback.md",
       ".claude/skills/pr-review/SKILL.md",
       ".claude/skills/pr-review/references/report-and-publish.md",
       ".claude/skills/pr-review/references/review-method.md",
@@ -77,7 +77,7 @@
       "docs/REVIEW_ROUND.md",
       "docs/TEMPLATE_RECORD.md",
       "docs/template/CHANGELOG_GUIDE.md",
-      "docs/template/DESIGN.md",
+      "docs/template/DESIGN_DOCS_GUIDE.md",
       "docs/template/DOCS_GUIDE.md",
       "docs/template/LONG-TERM-DESIGN.md",
       "docs/template/TEMPLATE_GUIDE.md",
@@ -94,8 +94,8 @@
       ".agents/skills/bugfix/references/analysis.md": "copy",
       ".agents/skills/bugfix/references/report.md": "copy",
       ".agents/skills/bugfix/references/workflow.md": "copy",
-      ".agents/skills/change-design/SKILL.md": "copy",
-      ".agents/skills/change-design/references/fallback.md": "copy",
+      ".agents/skills/design-docs/SKILL.md": "copy",
+      ".agents/skills/design-docs/references/fallback.md": "copy",
       ".agents/skills/pr-review/SKILL.md": "copy",
       ".agents/skills/pr-review/agents/openai.yaml": "copy",
       ".agents/skills/pr-review/references/report-and-publish.md": "copy",
@@ -117,8 +117,8 @@
       ".claude/skills/bugfix/references/analysis.md": "copy",
       ".claude/skills/bugfix/references/report.md": "copy",
       ".claude/skills/bugfix/references/workflow.md": "copy",
-      ".claude/skills/change-design/SKILL.md": "copy",
-      ".claude/skills/change-design/references/fallback.md": "copy",
+      ".claude/skills/design-docs/SKILL.md": "copy",
+      ".claude/skills/design-docs/references/fallback.md": "copy",
       ".claude/skills/pr-review/SKILL.md": "copy",
       ".claude/skills/pr-review/references/report-and-publish.md": "copy",
       ".claude/skills/pr-review/references/review-method.md": "copy",
@@ -145,7 +145,7 @@
       "docs/REVIEW_ROUND.md": "merge",
       "docs/TEMPLATE_RECORD.md": "merge",
       "docs/template/CHANGELOG_GUIDE.md": "copy",
-      "docs/template/DESIGN.md": "copy",
+      "docs/template/DESIGN_DOCS_GUIDE.md": "copy",
       "docs/template/DOCS_GUIDE.md": "copy",
       "docs/template/LONG-TERM-DESIGN.md": "copy",
       "docs/template/TEMPLATE_GUIDE.md": "copy",
@@ -244,16 +244,16 @@
     ],
     "skills": [
       {
-        "id": "change-design",
-        "marker": "<!-- template-skill-contract:change-design:v1 -->",
+        "id": "design-docs",
+        "marker": "<!-- template-skill-contract:design-docs:v1 -->",
         "paths": [
-          ".agents/skills/change-design/SKILL.md",
-          ".claude/skills/change-design/SKILL.md"
+          ".agents/skills/design-docs/SKILL.md",
+          ".claude/skills/design-docs/SKILL.md"
         ],
         "fixture_ids": [
-          "change-design-minimal-artifact",
-          "change-design-requires-approval",
-          "change-design-reuses-accepted-spec"
+          "design-docs-minimal-artifact",
+          "design-docs-requires-approval",
+          "design-docs-reuses-accepted-spec"
         ]
       },
       {

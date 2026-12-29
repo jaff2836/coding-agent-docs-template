@@ -43,7 +43,7 @@ root는 ko locale을 `--skills none`으로 자기 적용한 저장소입니다(D
 | [REVIEW_ROUND.md](./REVIEW_ROUND.md) | 명시적으로 시작한 리뷰 라운드 절차 |
 | [CI.md](./CI.md) | runner 불문의 품질 게이트와 연결 확인 |
 | [TEMPLATE_RECORD.md](./TEMPLATE_RECORD.md) | 자기 적용의 기준과 보존·제외 |
-| `docs/template/` | ko artifact의 템플릿 소유 문서. 변경 설계 절차는 [DESIGN.md](./template/DESIGN.md) |
+| `docs/template/` | ko artifact의 템플릿 소유 문서. 변경 설계 절차는 [DESIGN_DOCS_GUIDE.md](./template/DESIGN_DOCS_GUIDE.md) |
 | 이 문서 | source·artifact·배포와 maintainer 문서 운영의 보충 규칙 |
 | [CHANGELOG.md](../CHANGELOG.md) | 공개 완료된 영문 릴리스 이력 |
 | [CHANGELOG.ko.md](../CHANGELOG.ko.md) | 공개 완료된 한국어 릴리스 이력 |
@@ -145,7 +145,7 @@ locale 검색은 `docs/template/`을 통째로 제외하므로 안내 문서와 
   revision은 release gate에서 검증합니다.
 - 문서 Metadata는 그 문서의 상태·책임만 나타냅니다. 독립적으로 배포되는
   runtime skill에는 프로젝트별 Owner·검토일 placeholder를 넣지 않습니다.
-- `change-design`과 `review-round` skill은 locale의 정본 절차를 가리키는 adapter이고,
+- `design-docs`와 `review-round` skill은 locale의 정본 절차를 가리키는 adapter이고,
   그 문서가 없을 때 쓰는 줄인 대체 절차를 각 skill의 `references/fallback.md`에 둡니다(D-032).
   `scripts/check_locales.py`의 `SKILL_FALLBACK_SOURCES`는 대체 절차를 마지막으로
   대조한 locale 정본의 sha256을 고정하고, 정본이 바뀌면 검사가 실패합니다(D-033).

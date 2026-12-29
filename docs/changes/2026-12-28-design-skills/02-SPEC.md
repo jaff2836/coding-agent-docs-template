@@ -60,7 +60,7 @@ D-030은 `design-doc`을 "메뉴에서 `design`과 붙어 나옴"이라는 이�
 
 - `docs/template/DESIGN.md`를 `docs/template/DESIGN_DOCS_GUIDE.md`로 바꿉니다. 절 번호는 유지하고 §1, §2, §3에 새 설계의 조건과 산출물을 더합니다.
 - `docs/template/LONG-TERM-DESIGN.md`와 변경 양식의 이름은 그대로 둡니다.
-- 이미 끝난 변경 문서와 `CHANGELOG`의 옛 이름은 고치지 않습니다. 문서 검사가 깨지는 세 문서는 그 링크와 절 참조만 바꿉니다.
+- 이미 끝난 변경 문서와 `CHANGELOG`의 옛 이름은 고치지 않습니다. 문서 검사가 깨지는 네 문서는 그 링크와 절 참조만 바꿉니다.
 - 새 루트 `DESIGN.md`는 프로젝트가 소유합니다. artifact에 넣지 않고 `visual-design`이 필요할 때 만듭니다.
 - 스킬과 안내 문서에서는 두 문서를 항상 저장소 루트 기준 경로로 적습니다.
 

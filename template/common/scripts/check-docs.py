@@ -151,8 +151,8 @@ SKILL_PAIRS: List[Tuple[str, str]] = [
         ".claude/skills/bugfix/SKILL.md",
     ),
     (
-        ".agents/skills/change-design/SKILL.md",
-        ".claude/skills/change-design/SKILL.md",
+        ".agents/skills/design-docs/SKILL.md",
+        ".claude/skills/design-docs/SKILL.md",
     ),
     (
         ".agents/skills/pr-review/SKILL.md",
@@ -332,7 +332,7 @@ def skill_reference_pairs() -> List[Tuple[str, str]]:
     return [
         (".agents/skills/%s/references/%s" % (skill, name),
          ".claude/skills/%s/references/%s" % (skill, name))
-        for skill, name in (("change-design", "fallback.md"),
+        for skill, name in (("design-docs", "fallback.md"),
                             ("review-round", "fallback.md"),
                             ("pr-review", "review-method.md"),
                             ("pr-review", "report-and-publish.md"),

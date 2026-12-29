@@ -30,7 +30,7 @@ Handle them the same way as §3.1.
 | Rejected or deferred directions | The Rejected or Deferred Ideas section of `docs/00-PROJECT.md`, and documents not counted as long-term design documents because their Status is `Rejected` or `Superseded` (§3.1) | Rejection and deferral history confirmed in documents and comments |
 | Changes in progress | Change folders under `docs/changes/` that are neither completed nor cancelled | None |
 | Quality gates | `docs/CI.md` | The lint, type check, test, and build standards the project already has |
-| Where an approved design goes | The design procedure `docs/template/DESIGN.md`, the long-term design template `docs/template/LONG-TERM-DESIGN.md`, and the change templates in `docs/template/changes/` | Where the repository keeps design documents; none if there is no such place |
+| Where an approved design goes | The design procedure `docs/template/DESIGN_DOCS_GUIDE.md`, the long-term design template `docs/template/LONG-TERM-DESIGN.md`, and the change templates in `docs/template/changes/` | Where the repository keeps design documents; none if there is no such place |
 
 Check whether the documents in this table exist at the repository root of the analysis baseline, not from the skill installation path. §9 covers how to proceed with and without long-term design documents and the template.
 
@@ -132,7 +132,7 @@ Mark each judgment and finding as one of the following three.
 | The stage 0 safety net and the checks in each stage's completion criteria | Verification Criteria |
 
 - Write chapter 2 current structure as a candidate update for the Current Architecture section of `docs/00-PROJECT.md`, and the bugs in chapter 8 as candidate task-list items. Do not move them into a long-term design document.
-- In a repository with `docs/template/DESIGN.md`, carry the approved scope into that document's procedure (the `change-design` skill) and, following the location written in chapter 9 of the proposal, create a change document or a long-term design document and the decision and task entries. This skill does not create or edit those documents. Without `docs/template/DESIGN.md`, proceed in the way the user specifies.
+- In a repository with `docs/template/DESIGN_DOCS_GUIDE.md`, carry the approved scope into that document's procedure (the `design-docs` skill) and, following the location written in chapter 9 of the proposal, create a change document or a long-term design document and the decision and task entries. This skill does not create or edit those documents. Without `docs/template/DESIGN_DOCS_GUIDE.md`, proceed in the way the user specifies.
 - To keep the proposal as evidence of approval, the user must decide where to preserve it. The closing report in §10 says so.
 
 ## 10. Closing Report

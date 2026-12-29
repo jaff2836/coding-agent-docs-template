@@ -48,7 +48,7 @@ Run the documentation checker regression tests when changing `scripts/check-docs
 - [Documentation Guide](./docs/template/DOCS_GUIDE.md): documentation system, sources of truth, and template completion checklist
 - [Changelog Guide](./docs/template/CHANGELOG_GUIDE.md): boundaries and maintenance rules for optional project release notes
 - [00-PROJECT.md](./docs/00-PROJECT.md): product overview, base design, current and target structures, decisions, and design index
-- [DESIGN.md](./docs/template/DESIGN.md): pre-implementation design process for changes to structure or contracts
+- [DESIGN_DOCS_GUIDE.md](./docs/template/DESIGN_DOCS_GUIDE.md): pre-implementation design process for changes to structure or contracts
 - [02-TODO.md](./docs/02-TODO.md): project-wide changes, priorities, dependencies, and integration results
 - [LONG-TERM-DESIGN.md](./docs/template/LONG-TERM-DESIGN.md): template for a long-term design (extension or structural transition) shared by multiple changes. Copy it to `docs/designs/<name>.md` when you need one
 - [TEMPLATE_RECORD.md](./docs/TEMPLATE_RECORD.md): applied template source, revision, release status, and adoption details

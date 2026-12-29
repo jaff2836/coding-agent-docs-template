@@ -209,7 +209,7 @@ def _zip_bytes(members: tuple[tuple[str, bytes], ...]) -> bytes:
     return output.getvalue()
 
 
-SKILLS = ("bugfix", "change-design", "pr-review", "project-analysis", "refactor", "review-round")
+SKILLS = ("bugfix", "design-docs", "pr-review", "project-analysis", "refactor", "review-round")
 APP_ICON = (b'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
             b'<rect width="96" height="96" rx="22" fill="#047857"/>'
             b'<path d="M25 28h46v40H25z M34 39h28 M34 48h28 M34 57h20" '

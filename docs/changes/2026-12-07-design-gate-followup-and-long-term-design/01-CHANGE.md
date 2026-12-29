@@ -132,7 +132,7 @@
 | R-012 | 장기 설계 공용 양식을 `docs/template/LONG-TERM-DESIGN.md`(`copy`)로 둔다. 확장과 구조 전환이 같은 양식을 쓰고 `Kind`로 구분한다 | 새 artifact를 설치 | 양식이 그 경로에 있고 `docs/10-EXTENSION.md`는 없다 | `tests/test_export_template.py`, `check-locales.py` inventory |
 | R-013 | 복사본은 `docs/designs/<이름>.md`에 둔다. 양식을 그대로 복사해도 상대 링크가 해석된다 | 양식을 `docs/designs/sample.md`로 복사한 artifact | artifact `check-docs.py`가 종료 코드 0 | `template/common/tests/test_check_docs.py` 새 사례 |
 | R-014 | 장기 설계 문서는 PROJECT의 설계 문서 인덱스에 연결한다. 기본 설치의 인덱스는 지울 링크 없이 경로 형식만 보여 준다 | 설치 직후의 `docs/00-PROJECT.md` | 인덱스 행이 `docs/designs/<이름>.md`를 코드 경로로 적고 깨진 링크가 없다 | artifact `check-docs.py` |
-| R-015 | `DESIGN.md`가 장기 설계를 산출물로 다룬다. 여러 변경이 계약과 단계별 완료 조건을 공유하면 장기 설계 문서를 쓰고, 승인된 단계의 구현은 그 문서를 참조한다 | `docs/template/DESIGN.md` §2 표와 §6 | 장기 설계 행이 있고, 확장 전용 서술이 장기 설계로 바뀌어 있다 | 문서 대조, D-033 hash 갱신 |
+| R-015 | `DESIGN.md`가 장기 설계를 산출물로 다룬다. 여러 변경이 계약과 단계별 완료 조건을 공유하면 장기 설계 문서를 쓰고, 승인된 단계의 구현은 그 문서를 참조한다 | `docs/template/DESIGN_DOCS_GUIDE.md` §2 표와 §6 | 장기 설계 행이 있고, 확장 전용 서술이 장기 설계로 바뀌어 있다 | 문서 대조, D-033 hash 갱신 |
 | R-016 | 기본 설치는 지금처럼 루트에 템플릿의 `LICENSE`를 `decide`로 쓴다. 배포 검사기는 루트 `LICENSE`가 템플릿 고지 그대로면 경고하고 통과한다 | `install` 직후의 artifact, 그리고 `LICENSE`를 지우거나 고친 artifact | 앞의 경우 `check-docs.py`가 exit 0과 경고, 뒤의 경우 경고 없음 | `tests/test_export_template.py`, `tests/test_check_docs.py` |
 | R-017 | `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 두고, 도구를 쓸 때 도구 경로로 복사한다 | `install` 직후, 그리고 양식을 도구 경로로 복사한 artifact | 설치 직후에는 `.cursor/`와 `.omp/`가 없다. 복사한 artifact는 `check-docs.py`를 통과한다 | 같은 테스트, artifact 검사 새 사례 |
 | R-018 | B-2까지 마친 artifact의 `decide` 정책 경로는 `LICENSE`뿐이다. installer와 release 검증의 `decide`·`decision` 처리는 그대로 둔다 | 새 manifest | `adoption_policy`의 값이 `copy`·`merge`와 `LICENSE`의 `decide`뿐이고 과거 release의 plan 검증이 통과한다 | `check-locales.py`, `tests/test_verify_release.py` |
@@ -236,7 +236,7 @@
   - manifest의 section marker 계약 `project-invariants`가 가리키는 경로를 양식 경로로 바꿉니다. artifact `check-docs.py`는 지금도 두 파일이 없으면 생략으로 인정하고, 있을 때만 `WATCHDOG.md`의 import와 `BUGBOT.md`의 불변조건 사본을 검사합니다. 이 동작은 그대로 두고, 양식에도 같은 검사를 할지는 구현 때 정합니다.
   - `check_locales.py`의 `DELETABLE_PATHS`에서 `docs/10-EXTENSION.md`, `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`를 뺍니다. `LICENSE`는 남깁니다.
   - root `.cursor/BUGBOT.md`는 이 저장소가 쓰는 사본으로 남기고, D-019의 대조 대상을 ko 양식으로 바꿉니다.
-  - TEMPLATE_GUIDE 8단계: 도구를 쓰면 양식을 도구 경로로 복사해 채웁니다. `docs/template/DESIGN.md` §2의 "`.cursor/BUGBOT.md`의 해당 복제본을 함께 갱신"은 "있으면"으로 한정합니다.
+  - TEMPLATE_GUIDE 8단계: 도구를 쓰면 양식을 도구 경로로 복사해 채웁니다. `docs/template/DESIGN_DOCS_GUIDE.md` §2의 "`.cursor/BUGBOT.md`의 해당 복제본을 함께 갱신"은 "있으면"으로 한정합니다.
 - **manifest·installer·검사(R-018·R-019·R-023)**
   - `adoption_policy`: 세 경로를 빼고 새 경로 세 개를 `copy`로 더합니다. `localized_paths`·`common_paths`와 `check_locales.py`의 경로 목록을 맞춥니다.
   - installer의 `ADOPTION_POLICIES`·`ADOPTION_STATUSES`, `verify_release.py`의 `decide` 분기는 고치지 않습니다.
