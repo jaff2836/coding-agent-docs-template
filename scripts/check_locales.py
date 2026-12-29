@@ -2509,7 +2509,7 @@ def optional_skill_paths() -> Tuple[str, ...]:
             for name in (
                 "SKILL.md",
                 "agents/openai.yaml",
-                *("references/" + path for path in OPTIONAL_SKILL_REFERENCES[skill_id]),
+                *("references/" + path for path in OPTIONAL_SKILL_REFERENCES.get(skill_id, ())),
             )
         )
     )

@@ -55,7 +55,7 @@ If a required reference cannot be read or the target files are not accessible, s
 If the repository root has a `DESIGN.md`, read all of it first.
 
 - If it is a visual design document, show the sections and values you would change, and edit only those after agreement.
-- If it serves another purpose, such as system design, leave it alone and propose another path such as `docs/visual/DESIGN.md`.
+- If it serves another purpose, such as system design, leave it alone and propose another path such as `docs/visual/DESIGN.md`. If a file already exists there, apply the rules of this section to it too.
 
 If there is none, write a new one at the root as the task requires. For a direction task, write it only after the user has chosen a direction.
 
