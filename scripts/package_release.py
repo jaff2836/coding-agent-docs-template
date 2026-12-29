@@ -337,14 +337,18 @@ def _app_bundle(members: tuple[tuple[str, bytes], ...], locale: str, app: str,
                    "## 등록 방법\n\n"
                    "앱 대신 %s에서 쓰려면 스킬 ZIP을 풀고 `skills/` 안의 스킬 폴더를 `%s`에 복사하세요. "
                    "공식 문서(2026-12-29 확인)에 있는 개인 스킬 경로이며, 이 경로로 설치하는 시험은 하지 않았습니다. "
-                   "같은 이름의 폴더가 있으면 덮어쓰기 전에 내용을 확인하세요.\n" % (bundled, optional, tool, folder))
+                   "같은 이름의 폴더가 있으면 덮어쓰기 전에 내용을 확인하세요. "
+                   "이 도구가 읽는 저장소의 스킬 폴더에 기본 스킬이 이미 있으면 선택 스킬만 복사하고, `--skills`로 기본 스킬을 빼고 설치했으면 기본 스킬도 복사하세요. "
+                   "둘 다 두면 개인 경로의 스킬이 프로젝트 사본 대신 쓰이거나 두 번 표시될 수 있습니다.\n" % (bundled, optional, tool, folder))
     else:
         readme += ("\n## Included skills\n\n- Bundled skills: %s. The project template also contains them.\n"
                    "- Optional skills: %s. Only this bundle contains them. They also work in repositories that have not adopted the template.\n\n"
                    "## Registration\n\n"
                    "To use a skill in %s instead of the app, extract its ZIP and copy the skill folder inside `skills/` to `%s`. "
                    "This is the personal skill path in the official documentation (checked on 2026-12-29); installing through it has not been tested. "
-                   "If a folder with the same name exists, check its contents before overwriting it.\n" % (bundled, optional, tool, folder))
+                   "If a folder with the same name exists, check its contents before overwriting it. "
+                   "If the repository skill folder that this tool reads already contains the bundled skills, copy only the optional ones; if they were left out at installation with `--skills`, copy the bundled ones too. "
+                   "When both exist, the skill in the personal path can be used instead of the project copy or be listed twice.\n" % (bundled, optional, tool, folder))
     if app == "chatgpt":
         readme += ("\nChatGPT: 웹 Admin console → Plugins → Add → Upload plugin. 권한이 필요할 수 있습니다. 확인한 범위: 2026-12-11에 개인 계정의 Plugin Creator로 같은 형식의 시험본을 비공개 등록했습니다. 이 메뉴 경로와 대화에서의 동작은 확인하지 않았습니다.\n" if locale == "ko" else
                    "\nChatGPT: web Admin console → Plugins → Add → Upload plugin; upload permission may be required. Verified so far: test builds in this format were registered privately on 2026-12-11 with Plugin Creator on a personal account. This menu path and behavior in chats are unverified.\n")

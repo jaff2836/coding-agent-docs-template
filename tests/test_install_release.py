@@ -966,7 +966,7 @@ class InstallerTests(unittest.TestCase):
         optional = [
             path.name for path in (REPOSITORY_ROOT / "optional-skills/ko").iterdir()
         ]
-        self.assertIn("visual-design", optional)
+        self.assertEqual(sorted(optional), ["game-quality", "visual-design"])
         installed = self.temp_root() / "real-install"
         target = self.temp_root() / "real-target"
         target.mkdir()

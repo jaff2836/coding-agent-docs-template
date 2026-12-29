@@ -354,9 +354,39 @@ SKILL_FIXTURE_REGISTRY: Mapping[str, Mapping[str, Any]] = {
 OPTIONAL_SKILLS_ROOT = "optional-skills"
 OPTIONAL_SKILL_POLICY = "policy:\n  allow_implicit_invocation: false\n"
 OPTIONAL_SKILL_REFERENCES: Mapping[str, Tuple[str, ...]] = {
+    "game-quality": (
+        "analysis.md",
+        "difficulty.md",
+        "ideas.md",
+        "proposal.md",
+        "sources.md",
+        "workflow.md",
+    ),
     "visual-design": ("design-md.md", "direction.md", "review.md"),
 }
 OPTIONAL_SKILLS: Mapping[str, Mapping[str, Tuple[str, Tuple[str, ...]]]] = {
+    "game-quality": {
+        "game-quality-explicit-only": (
+            "> [template-contract:v1] MUST_REQUIRE_EXPLICIT_USER_INVOCATION",
+            (),
+        ),
+        "game-quality-proposal-only": (
+            "> [template-contract:v1] MUST_ONLY_WRITE_THE_PROPOSAL_DRAFT",
+            ("mode=proposal-only", "game-quality-rfc.md"),
+        ),
+        "game-quality-keep-current-alternative": (
+            "> [template-contract:v1] MUST_COMPARE_AGAINST_KEEPING_CURRENT_DIRECTION",
+            ("alternative=keep-current-direction",),
+        ),
+        "game-quality-sourced-references": (
+            "> [template-contract:v1] MUST_SOURCE_EVERY_CITED_REFERENCE",
+            ("reference_status=primary|secondary|unverified",),
+        ),
+        "game-quality-difficulty-curve": (
+            "> [template-contract:v1] MUST_DESIGN_AN_EXPLICIT_DIFFICULTY_CURVE",
+            ("references/difficulty.md",),
+        ),
+    },
     "visual-design": {
         "visual-design-explicit-only": (
             "> [template-contract:v1] MUST_REQUIRE_EXPLICIT_USER_INVOCATION",

@@ -10,7 +10,7 @@
 |---|---|---|
 | 용도·규모·구조 | `AGENTS.md`의 Project Overview, `docs/00-PROJECT.md`의 Context 절 | `README.md`, 디렉터리 구조, 설정 파일(`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `CMakeLists.txt`, `Makefile`, CI 설정 등), 진입점 |
 | 검사 명령 | `AGENTS.md`의 Commands | 설정 파일과 스크립트에 정의된 Lint·Typecheck·Test·Build 명령 |
-| 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements(그 절의 첫 줄에 `Proposed` 표시가 있으면 제외) | 코드에서 확인한 외부 경계(DB, 외부 API, 큐·스케줄러, 파일·객체 스토리지, 인증·권한)와 공개 계약(API 시그니처, CLI 옵션·입출력, 데이터 모델·직렬화 스키마, 오류 처리 규칙, 신뢰 경계, 하위 호환성) |
+| 유지할 외부 계약 | `docs/00-PROJECT.md`의 Constraints 절, Current Architecture 절의 External Boundaries와 Contracts and Core Design, Target Architecture 절의 Compatibility Requirements(그 절에 `**Status:** Proposed`로 시작하는 줄이 있으면 제외) | 코드에서 확인한 외부 경계(DB, 외부 API, 큐·스케줄러, 파일·객체 스토리지, 인증·권한)와 공개 계약(API 시그니처, CLI 옵션·입출력, 데이터 모델·직렬화 스키마, 오류 처리 규칙, 신뢰 경계, 하위 호환성) |
 | 불변조건 | `docs/REVIEW.md`의 Project-specific Invariants 절 | 깨지면 데이터 손상·보안 사고·상태 불일치를 일으키는 핵심 규칙을 코드에서 확인 |
 | 앞으로 하려는 것 | `docs/02-TODO.md`의 In Progress·Next·Blocked·Backlog, 있으면 Status가 `Accepted`인 장기 설계 문서의 단계 가운데 실행 정본(TODO 항목이나 변경별 PLAN)이 완료·취소로 표시하지 않은 단계 | 로드맵 문서, 코드의 `TODO`·`FIXME`·`HACK` 주석 |
 
