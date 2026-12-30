@@ -8,12 +8,15 @@ root LICENSE that is still the template's own license notice: that prints a
 warning, and fails when the root or ``docs/`` also has another license file.
 Any failure produces exit code 1. Pass ``--root`` to check an arbitrary materialized
 artifact; otherwise the artifact root is inferred from this script's location.
+Markdown discovery leaves out generated and vendored folders, nested checkouts,
+directory symlinks outside the contract folders and each ``--exclude`` path.
 """
 
 from __future__ import annotations
 
 import argparse
 import bisect
+import errno
 import hashlib
 import itertools
 import os
@@ -26,7 +29,11 @@ from urllib.parse import unquote, urlsplit
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 ROOT = DEFAULT_ROOT
-EXCLUDED_TOP_LEVEL_NAMES = frozenset()
+# Paths below the root, in POSIX form, that Markdown discovery leaves out.
+EXCLUDED_PATHS = frozenset()
+# Folders the documentation contract lives in: always scanned, never skipped
+# as a nested checkout or a directory symlink.
+CONTRACT_FOLDERS = ("docs", ".agents", ".claude")
 
 SKIP_DIR_NAMES = {
     ".git",
@@ -94,6 +101,8 @@ LIST_ITEM_RE = re.compile(
     r"^( *)(?!([-*_])(?:[ \t]*\2){2,}[ \t]*$)(?:[-+*]|(\d{1,9})[.)])"
     r"([ \t]{1,4}(?=[^ \t])|[ \t])"
 )
+UNESCAPED_PIPE_RE = re.compile(r"(?<!\\)\|")
+TABLE_DELIMITER_CELL_RE = re.compile(r"[ \t]*:?-+:?[ \t]*")
 # An escape pair and a plain character never share a backslash, so a label
 # ends at its first unescaped `]` and the match stays linear.
 REFERENCE_DEFINITION_RE = re.compile(
@@ -208,6 +217,27 @@ LICENSE_NAME_RE = re.compile(
 ALLOW_TEMPLATE_LICENSE = False
 # Files that a check had to read but that are not UTF-8, with the first bad offset.
 NON_UTF8_FILES: Dict[Path, int] = {}
+# Files or folders that could not be read, with the reason.
+UNREADABLE_FILES: Dict[Path, str] = {}
+# Paths Markdown discovery left out on purpose, with the reason.
+SKIPPED_PATHS: Dict[str, str] = {}
+
+
+def skip_reason(path: Path) -> Optional[str]:
+    """Return why Markdown discovery leaves a directory out, or None to scan it."""
+
+    parts = path.relative_to(ROOT).parts
+    if "/".join(parts) in EXCLUDED_PATHS:
+        return "excluded"
+    if len(parts) == 1 and parts[0] in CONTRACT_FOLDERS:
+        return None
+    if path.is_symlink():
+        # A link out of the root, or inside a contract folder, stays an error.
+        if parts[0] in CONTRACT_FOLDERS or not is_inside_root(path):
+            return None
+        return "directory symlink"
+    # A submodule or another worktree is checked by its own repository.
+    return "nested checkout" if os.path.lexists(path / ".git") else None
 
 
 def md_files(errors: Optional[List[str]] = None) -> List[Path]:
@@ -216,14 +246,15 @@ def md_files(errors: Optional[List[str]] = None) -> List[Path]:
         ROOT, topdown=True, followlinks=False
     ):
         parent = Path(directory)
-        at_root = parent == ROOT
         retained_directories = []
         for name in child_directories:
-            if name in SKIP_DIR_NAMES or (
-                at_root and name in EXCLUDED_TOP_LEVEL_NAMES
-            ):
+            if name in SKIP_DIR_NAMES:
                 continue
             path = parent / name
+            reason = skip_reason(path)
+            if reason is not None:
+                SKIPPED_PATHS[rel(path)] = reason
+                continue
             if path.is_symlink():
                 message = (
                     "Markdown directory symlinks are not supported: %s" % rel(path)
@@ -241,11 +272,12 @@ def md_files(errors: Optional[List[str]] = None) -> List[Path]:
         child_directories[:] = retained_directories
 
         for name in child_files:
-            if not name.endswith(".md") or (
-                at_root and name in EXCLUDED_TOP_LEVEL_NAMES
-            ):
+            if not name.endswith(".md"):
                 continue
             path = parent / name
+            if rel(path) in EXCLUDED_PATHS:
+                SKIPPED_PATHS[rel(path)] = "excluded"
+                continue
             if not is_inside_root(path):
                 message = "Markdown source escapes artifact root: %s" % rel(path)
                 if errors is not None and message not in errors:
@@ -278,17 +310,40 @@ def is_inside_root(path: Path) -> bool:
 
 
 def read_text(path: Path) -> str:
-    """Read UTF-8 text; record another encoding so one file cannot stop the run."""
+    """Read UTF-8 text; record a failure so one file cannot stop the run."""
 
     try:
-        return path.read_text(encoding="utf-8")
-    except UnicodeDecodeError as error:
-        NON_UTF8_FILES[path] = error.start
-        return path.read_text(encoding="utf-8", errors="replace")
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            NON_UTF8_FILES[path] = error.start
+            text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError as error:
+        record_unreadable(path, error)
+        return ""
+    # A byte-order mark is encoding metadata, not part of the first line.
+    return text[1:] if text.startswith("\ufeff") else text
+
+
+def read_bytes(path: Path) -> Optional[bytes]:
+    try:
+        return path.read_bytes()
+    except OSError as error:
+        record_unreadable(path, error)
+        return None
+
+
+def record_unreadable(path: Path, error: OSError) -> None:
+    UNREADABLE_FILES[path] = error.strerror or str(error)
 
 
 def is_file_inside_root(path: Path) -> bool:
-    return is_inside_root(path) and path.is_file()
+    try:
+        return is_inside_root(path) and path.is_file()
+    except OSError as error:
+        if error.errno != errno.ENAMETOOLONG:  # Such a name is simply missing.
+            record_unreadable(path, error)
+        return False
 
 
 def path_entry_exists(path: Path) -> bool:
@@ -344,29 +399,67 @@ def skill_reference_pairs() -> List[Tuple[str, str]]:
     ]
 
 
+def skill_folder(relative: str) -> Path:
+    """Return the skill folder that holds a bundled path."""
+
+    return ROOT.joinpath(*Path(relative).parts[:3])
+
+
+def project_owned_skill(folder: Path) -> bool:
+    """Return whether *folder* holds a skill of the project's own.
+
+    Every bundled SKILL.md carries the contract marker of its folder name, so an
+    entry without it belongs to the project, whatever the folder is called.
+    """
+    entry = folder / "SKILL.md"
+    if not is_file_inside_root(entry):
+        return False
+    text = read_text(entry)
+    marker = r"^<!-- template-skill-contract:%s:v\d+ -->[ \t]*$" % re.escape(folder.name)
+    return entry not in UNREADABLE_FILES and re.search(marker, text, re.MULTILINE) is None
+
+
 def bundled_skills_omitted() -> bool:
     """Return whether no bundled skill or reference file exists in either tool folder.
 
-    Installing with ``--skills none`` leaves the whole bundle out. Omitting only
-    some skills stays an error, so a missing or renamed skill is still caught.
+    Installing with ``--skills none`` leaves the whole bundle out, and a project
+    may then keep its own skill under a bundled name. Omitting only some skills
+    stays an error, so a missing or renamed skill is still caught.
     """
     return not any(
-        path_entry_exists(ROOT / path)
+        path_entry_exists(ROOT / path) and not project_owned_skill(skill_folder(path))
         for pair in SKILL_PAIRS + skill_reference_pairs() for path in pair
     )
 
 
-def omitted_skill_link(dest: Path) -> bool:
-    """Return whether a missing link target lies in a bundled skill folder."""
+def omitted_skill_link(source: Path, dest: Path) -> bool:
+    """Return whether a missing link target belongs to an omitted bundled skill.
 
-    target = dest.resolve()
+    A project's own skill of a bundled name keeps its broken links, both those
+    into its folder and those it writes. Only a template document linking a path
+    the bundle installs still means the bundle.
+    """
+    origins = source.resolve().parents
     for pair in SKILL_PAIRS:
         for path in pair:
+            folder = skill_folder(path)
+            if folder.resolve() in origins and project_owned_skill(folder):
+                return False
+    target = dest.resolve()
+    bundle = [path for pair in SKILL_PAIRS + skill_reference_pairs() for path in pair]
+    bundle += [config for _, config in SKILL_CONFIGS]
+    for pair in SKILL_PAIRS:
+        for path in pair:
+            folder = skill_folder(path)
             try:
-                target.relative_to((ROOT / path).parent.resolve())
+                target.relative_to(folder.resolve())
             except ValueError:
                 continue
-            return True
+            if not project_owned_skill(folder):
+                return True
+            return rel(source).startswith(TEMPLATE_DIR + "/") and any(
+                target == (ROOT / name).resolve() for name in bundle
+            )
     return False
 
 
@@ -392,8 +485,17 @@ def check_relative_links(errors: List[str], notes: List[str]) -> None:
             dest = md.parent / target
             if not is_inside_root(dest):
                 broken.append("%s: %s (target escapes artifact root)" % (rel(md), target))
-            elif not dest.exists():
-                if skills_omitted and omitted_skill_link(dest):
+            else:
+                try:
+                    exists = dest.exists()
+                except OSError as error:  # An overlong name, or no access.
+                    broken.append(
+                        "%s: %s (%s)" % (rel(md), target, error.strerror or error)
+                    )
+                    continue
+                if exists:
+                    continue
+                if skills_omitted and omitted_skill_link(md, dest):
                     skipped += 1
                 else:
                     broken.append("%s: %s" % (rel(md), target))
@@ -424,7 +526,7 @@ def check_skill_copies(errors: List[str], notes: List[str]) -> None:
         if (left, right) in reference_pairs:
             unsafe = False
             for relative, path in ((left, a), (right, b)):
-                skill_dir = ROOT.joinpath(*Path(relative).parts[:3])
+                skill_dir = skill_folder(relative)
                 if path_entry_exists(path) and not is_file_inside_root(skill_dir / "SKILL.md"):
                     errors.append("Skill entry is missing for reference: %s" % relative)
                     unsafe = True
@@ -456,7 +558,10 @@ def check_skill_copies(errors: List[str], notes: List[str]) -> None:
             else:
                 notes.append("Skill copy omitted (allowed): %s" % right)
             continue
-        if a.read_bytes() != b.read_bytes():
+        first, second = read_bytes(a), read_bytes(b)
+        if first is None or second is None:
+            continue  # Named under the files that cannot be read.
+        if first != second:
             errors.append("Skill copies differ: %s ↔ %s" % (left, right))
         else:
             notes.append("Skill copies match: %s" % left)
@@ -508,6 +613,8 @@ def read_implicit_invocation_policy(path: Path) -> Optional[bool]:
 
 
 def check_skill_configs(errors: List[str], notes: List[str]) -> None:
+    if bundled_skills_omitted():  # Any skill here is the project's own.
+        return
     for skill, config in SKILL_CONFIGS:
         if not is_file_inside_root(ROOT / skill):
             continue
@@ -921,6 +1028,7 @@ class CommentOpenerSearch:
         )
         self.pairing_start = 0
         self.next_backtick = text.find("`")
+        self.table_rows = table_row_starts(text)
         self.span = (0, 0)
         self.closers = [match.start() for match in re.finditer("-->", text)]
         # Per blockquote depth and item column: openers in [low, high) share the
@@ -982,7 +1090,7 @@ class CommentOpenerSearch:
             start = self.next_backtick
             if start < 0 or start > position:
                 return -1
-            opening_end, closing_end = code_span_at(self.text, start)
+            opening_end, closing_end = code_span_at(self.text, start, self.table_rows)
             if closing_end is None:
                 self.pairing_start = opening_end
             else:
@@ -1039,11 +1147,12 @@ def inline_code_spans(text: str) -> List[Tuple[int, int]]:
 
     spans = []
     cursor = 0
+    rows = table_row_starts(text)
     while cursor < len(text):
         start = text.find("`", cursor)
         if start < 0:
             break
-        opening_end, closing_end = code_span_at(text, start)
+        opening_end, closing_end = code_span_at(text, start, rows)
         if closing_end is None:
             cursor = opening_end
             continue
@@ -1061,13 +1170,79 @@ def mask_inline_code_spans(text: str) -> str:
     return "".join(characters)
 
 
-def code_span_at(text: str, start: int) -> Tuple[int, Optional[int]]:
+def table_cells(content: str) -> List[str]:
+    """Split a table line on unescaped pipes; the outer pipes add no cell."""
+
+    cells = UNESCAPED_PIPE_RE.split(content.strip())
+    if len(cells) > 1 and not cells[0]:
+        del cells[0]
+    if len(cells) > 1 and not cells[-1]:
+        del cells[-1]
+    return cells
+
+
+def table_row_starts(text: str) -> List[int]:
+    """Return the offsets where GFM table rows start, header rows included.
+
+    A table is a header line, a delimiter line with as many cells, and the
+    lines after it up to a blank line or another block.
+    """
+    offsets: List[int] = []
+    lines: List[Tuple[int, str]] = []
+    position = 0
+    for line in text.split("\n"):
+        offsets.append(position)
+        lines.append(strip_blockquote_markers(line))
+        position += len(line) + 1
+    starts: Set[int] = set()
+    for index in range(1, len(lines)):
+        depth, content = lines[index]
+        if "|" not in content or offsets[index] in starts:
+            continue
+        cells = table_cells(content)
+        header_depth, header = lines[index - 1]
+        # A table may open on a list item's line; its delimiter is then indented
+        # to the item's content.
+        indent = 0
+        marker = LIST_ITEM_RE.match(header)
+        while marker:
+            indent += marker.end()
+            header = header[marker.end() :]
+            marker = LIST_ITEM_RE.match(header)
+        if (
+            not all(TABLE_DELIMITER_CELL_RE.fullmatch(cell) for cell in cells)
+            or len(content) - len(content.lstrip(" ")) < indent
+            or header_depth != depth
+            or not header.strip()
+            or starts_block(header)
+            or len(table_cells(header)) != len(cells)
+        ):
+            continue
+        starts.update((offsets[index - 1], offsets[index]))
+        for row in range(index + 1, len(lines)):
+            row_depth, body = lines[row]
+            if (
+                row_depth != depth
+                or not body.strip()
+                or starts_block(body)
+                or LIST_ITEM_RE.match(body)
+            ):
+                break
+            starts.add(offsets[row])
+    return sorted(starts)
+
+
+def code_span_at(
+    text: str, start: int, rows: Sequence[int]
+) -> Tuple[int, Optional[int]]:
     """Return the end of the backtick run at *start* and of its code span.
 
     The code span ends after the next run of the same length; without one the
     run is literal text and its span end is ``None``. An escaped backtick is
     literal and consumes only itself. A span stays in its paragraph or heading
-    line: it never closes past a line that ends the paragraph.
+    line: it never closes past a line that ends the paragraph. In a table it
+    also stays in its cell, and prose before a table never reaches into it;
+    *rows* are the offsets of ``table_row_starts(text)``.
     """
 
     if is_escaped(text, start):
@@ -1084,6 +1259,13 @@ def code_span_at(text: str, start: int) -> Tuple[int, Optional[int]]:
     depth, content = strip_blockquote_markers(text[line_start:line_end])
     column = paragraph_item_column(content)
     limit = line_end if HEADING_RE.match(content) else len(text)
+    row = bisect.bisect_left(rows, line_start)
+    if row < len(rows) and rows[row] == line_start:
+        # GFM splits a row into cells before it reads the spans in them.
+        pipe = UNESCAPED_PIPE_RE.search(text, opening_end, line_end)
+        limit = pipe.start() if pipe else line_end
+    elif row < len(rows):
+        limit = min(limit, rows[row])
     candidate = opening_end
     while candidate < limit:
         closing_start = text.find("`", candidate, limit)
@@ -1519,6 +1701,8 @@ def reference_definition(line: str) -> Optional[Tuple[str, str]]:
     definition = REFERENCE_DEFINITION_RE.match(line)
     if definition is None:
         return None
+    if re.match(r"\^\S+\Z", definition.group(1)):  # A GFM footnote, not a link.
+        return None
     label = normalize_reference_label(definition.group(1))
     cursor = definition.end()
     destination = []
@@ -1716,7 +1900,7 @@ def section_bullets(
             continue
         line = lines[index]
         stripped = line.strip()
-        bullet_match = re.match(r"^( {0,3})[-+*]\s+", line)
+        bullet_match = re.match(r"^( {0,3})(?:[-+*]|\d{1,9}[.)])\s+", line)
         if bullet_match is not None and bullet_indent is None:
             bullet_indent = len(bullet_match.group(1))
         if (
@@ -1829,7 +2013,7 @@ def normalize_license_text(data: bytes) -> Optional[str]:
     """Return license text with line endings and trailing spaces normalized."""
 
     try:
-        text = data.decode("utf-8")
+        text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         return None
     return "\n".join(line.rstrip() for line in text.splitlines()).strip("\n") + "\n"
@@ -1964,7 +2148,7 @@ def check_section_refs(errors: List[str], notes: List[str]) -> None:
                     (
                         candidate
                         for candidate in (md.parent / local_ref, ROOT / local_ref)
-                        if is_inside_root(candidate) and candidate.is_file()
+                        if is_file_inside_root(candidate)
                     ),
                     None,
                 )
@@ -2157,6 +2341,12 @@ def _run_checks() -> int:
     errors[:0] = [
         "%s is not UTF-8 text (first invalid byte at offset %d)" % (rel(path), offset)
         for path, offset in sorted(NON_UTF8_FILES.items())
+    ] + [
+        "%s cannot be read: %s" % (rel(path), reason)
+        for path, reason in sorted(UNREADABLE_FILES.items())
+    ]
+    notes += [
+        "Not scanned: %s (%s)" % item for item in sorted(SKIPPED_PATHS.items())
     ]
     for line in notes:
         sys.stdout.write(line + "\n")
@@ -2169,10 +2359,20 @@ def _run_checks() -> int:
     return 0
 
 
+def excluded_path(value: str) -> Optional[str]:
+    """Return a root-relative exclusion in POSIX form, or None if it is not one."""
+
+    path = Path(value)
+    if not path.parts or path.anchor or ".." in path.parts:
+        return None
+    return path.as_posix()
+
+
 def run_checks(
     root: Path = DEFAULT_ROOT,
     *,
     excluded_top_level: Sequence[str] = (),
+    excluded_paths: Sequence[str] = (),
     allow_template_license: bool = False,
 ) -> int:
     """Run checks at ``root`` with optional source-repository exclusions.
@@ -2180,31 +2380,39 @@ def run_checks(
     ``excluded_top_level`` is an internal integration hook for a maintainer
     wrapper. It excludes only matching first path components from recursive
     Markdown discovery; fixed contract paths such as ``docs/REVIEW.md`` remain
-    checked. ``allow_template_license`` drops only the warning for a root
+    checked. ``excluded_paths`` (``--exclude``) does the same for any path below
+    the root. ``allow_template_license`` drops only the warning for a root
     LICENSE that is the template's own notice, for the template's source
-    repository. The public CLI intentionally does not expose these options.
+    repository. The public CLI exposes only ``excluded_paths``.
     """
-    exclusions = frozenset(excluded_top_level)
-    for name in exclusions:
+    for name in excluded_top_level:
         if not name or Path(name).parts != (name,) or name in {".", ".."}:
             raise ValueError(
                 "excluded_top_level entries must be single relative path names: %r"
                 % name
             )
+    exclusions = set(excluded_top_level)
+    for value in excluded_paths:
+        path = excluded_path(value)
+        if path is None:
+            raise ValueError("excluded_paths entries must stay inside the root: %r" % value)
+        exclusions.add(path)
 
-    global ROOT, EXCLUDED_TOP_LEVEL_NAMES, ALLOW_TEMPLATE_LICENSE
+    global ROOT, EXCLUDED_PATHS, ALLOW_TEMPLATE_LICENSE
     previous_root = ROOT
-    previous_exclusions = EXCLUDED_TOP_LEVEL_NAMES
+    previous_exclusions = EXCLUDED_PATHS
     previous_allow_license = ALLOW_TEMPLATE_LICENSE
     ROOT = root.expanduser().resolve()
-    EXCLUDED_TOP_LEVEL_NAMES = exclusions
+    EXCLUDED_PATHS = frozenset(exclusions)
     ALLOW_TEMPLATE_LICENSE = allow_template_license
     NON_UTF8_FILES.clear()
+    UNREADABLE_FILES.clear()
+    SKIPPED_PATHS.clear()
     try:
         return _run_checks()
     finally:
         ROOT = previous_root
-        EXCLUDED_TOP_LEVEL_NAMES = previous_exclusions
+        EXCLUDED_PATHS = previous_exclusions
         ALLOW_TEMPLATE_LICENSE = previous_allow_license
 
 
@@ -2218,8 +2426,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         default=DEFAULT_ROOT,
         help="materialized artifact root (default: inferred from this script)",
     )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="root-relative folder or Markdown file to leave out of the Markdown "
+        "scan; repeatable",
+    )
     args = parser.parse_args(argv)
-    return run_checks(args.root)
+    for value in args.exclude:
+        if excluded_path(value) is None:
+            parser.error("--exclude needs a path inside the root: %r" % value)
+    return run_checks(args.root, excluded_paths=args.exclude)
 
 
 if __name__ == "__main__":

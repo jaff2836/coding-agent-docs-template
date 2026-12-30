@@ -46,6 +46,12 @@ def long_term_design_source() -> Path:
     return REPOSITORY_ROOT.parents[1] / "locales/en/docs/template/LONG-TERM-DESIGN.md"
 
 
+def skill_entry(name: str) -> str:
+    """An entry file of a bundled skill; the marker tells it from a project's own."""
+
+    return "# Skill\n\n<!-- template-skill-contract:%s:v1 -->\n" % name
+
+
 def write_minimal_artifact(root: Path) -> None:
     write(root, "AGENTS.md", "# Project\n")
     write(root, "CLAUDE.md", "@AGENTS.md\n")
@@ -54,9 +60,9 @@ def write_minimal_artifact(root: Path) -> None:
         "docs/template/DOCS_GUIDE.md",
         "# Documentation Guide\n\n- **Template version:** 1.0.0\n",
     )
-    write(root, ".agents/skills/design-docs/SKILL.md", "# Design\n")
-    write(root, ".agents/skills/project-analysis/SKILL.md", "# Analysis\n")
-    write(root, ".agents/skills/review-round/SKILL.md", "# Review\n")
+    write(root, ".agents/skills/design-docs/SKILL.md", skill_entry("design-docs"))
+    write(root, ".agents/skills/project-analysis/SKILL.md", skill_entry("project-analysis"))
+    write(root, ".agents/skills/review-round/SKILL.md", skill_entry("review-round"))
     for name in ("design-docs", "review-round"):
         write(root, ".agents/skills/%s/references/fallback.md" % name, "# Fallback\n")
     for name in ("review-method.md", "report-and-publish.md"):
@@ -67,7 +73,7 @@ def write_minimal_artifact(root: Path) -> None:
             write(root, ".agents/skills/%s/references/%s" % (skill, name), "# Analysis\n")
     for name in ("bugfix", "pr-review", "refactor", "review-round"):
         if name != "review-round":
-            write(root, ".agents/skills/%s/SKILL.md" % name, "# Skill\n")
+            write(root, ".agents/skills/%s/SKILL.md" % name, skill_entry(name))
         write(
             root,
             ".agents/skills/%s/agents/openai.yaml" % name,
@@ -111,7 +117,7 @@ class CheckDocsTests(unittest.TestCase):
                 CHECK_DOCS.check_skill_copies(errors, [])
             self.assertIn("Skill files are missing: %s, %s" % (relative, copy), errors)
             write(root, relative, "# Fallback\n")
-            write(root, ".claude/skills/design-docs/SKILL.md", "# Design\n")
+            write(root, ".claude/skills/design-docs/SKILL.md", skill_entry("design-docs"))
             write(root, copy, "# Different\n")
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
@@ -135,7 +141,7 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            write(root, ".claude/skills/design-docs/SKILL.md", "# Design\n")
+            write(root, ".claude/skills/design-docs/SKILL.md", skill_entry("design-docs"))
             source = root / ".agents/skills/design-docs/references"
             link = root / ".claude/skills/design-docs/references"
             if os.name == "nt":
@@ -162,7 +168,7 @@ class CheckDocsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_minimal_artifact(root)
-            write(root, ".claude/skills/design-docs/SKILL.md", "# Design\n")
+            write(root, ".claude/skills/design-docs/SKILL.md", skill_entry("design-docs"))
             errors = []
             with patch.object(CHECK_DOCS, "ROOT", root):
                 CHECK_DOCS.check_skill_copies(errors, [])
@@ -203,7 +209,7 @@ class CheckDocsTests(unittest.TestCase):
             skill = root / ".agents/skills/review-round/SKILL.md"
             config = root / ".agents/skills/review-round/agents/openai.yaml"
             config.parent.mkdir(parents=True)
-            skill.write_text("skill", encoding="utf-8")
+            skill.write_text(skill_entry("review-round"), encoding="utf-8")
 
             for value in ("true", '"false"', "false#note", "fAlSe", "missing"):
                 if value == "missing":
@@ -318,7 +324,7 @@ class CheckDocsTests(unittest.TestCase):
             parent = Path(directory)
             root = parent / "artifact"
             outside = parent / "SKILL.md"
-            write(root, ".agents/skills/design-docs/SKILL.md", "# Design\n")
+            write(root, ".agents/skills/design-docs/SKILL.md", skill_entry("design-docs"))
             outside.write_text("# Design\n", encoding="utf-8")
             copy = root / ".claude/skills/design-docs/SKILL.md"
             copy.parent.mkdir(parents=True)
@@ -2500,7 +2506,7 @@ Translated guidance
                 "docs/template/DOCS_GUIDE.md",
                 "# Documentation Guide\n\n- **Template version:** 1.0.0\n",
             )
-            write(root, ".claude/skills/bugfix/SKILL.md", "# Skill\n")
+            write(root, ".claude/skills/bugfix/SKILL.md", skill_entry("bugfix"))
 
             stdout = io.StringIO()
             stderr = io.StringIO()
@@ -2547,6 +2553,292 @@ Translated guidance
                 result = CHECK_DOCS.main(["--root", str(root)])
             self.assertEqual(result, 1)
             self.assertIn("locales/en/BROKEN.md", stderr.getvalue())
+
+    def run_artifact(self, root: Path, *arguments: str) -> tuple[object, str, str]:
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            try:
+                result = CHECK_DOCS.main(["--root", str(root), *arguments])
+            except SystemExit as error:
+                result = error.code
+            except OSError as error:
+                self.fail("the checker stopped at a path it cannot read: %s" % error)
+        return result, stdout.getvalue(), stderr.getvalue()
+
+    def test_directory_symlinks_outside_contract_folders_are_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, "env/lib/notes.md", "# Note\n")
+            write(root, "assets/shared/readme.md", "# Shared\n")
+            (root / "public").mkdir()
+            self.symlink_or_skip(root / "env/lib64", "lib", target_is_directory=True)
+            self.symlink_or_skip(
+                root / "public/shared", Path("..", "assets", "shared"), target_is_directory=True
+            )
+            result, stdout, stderr = self.run_artifact(root)
+            self.assertEqual(result, 0, stderr)
+            self.assertIn("env/lib64 (directory symlink)", stdout)
+            self.assertIn("public/shared (directory symlink)", stdout)
+
+    def test_directory_symlinks_in_contract_folders_stay_errors(self) -> None:
+        for link in ("docs/shared", ".claude/shared", ".agents/shared"):
+            with self.subTest(link=link), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write_minimal_artifact(root)
+                write(root, "assets/readme.md", "# Shared\n")
+                (root / link).parent.mkdir(exist_ok=True)
+                self.symlink_or_skip(root / link, Path("..", "assets"), target_is_directory=True)
+                result, _, stderr = self.run_artifact(root)
+                self.assertEqual(result, 1)
+                self.assertIn("Markdown directory symlinks are not supported: " + link, stderr)
+
+    def test_nested_checkouts_are_not_scanned(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, ".claude/worktrees/feature/.git", "gitdir: /elsewhere\n")
+            write(root, "libs/module/.git/HEAD", "ref: refs/heads/main\n")
+            for folder in (".claude/worktrees/feature", "libs/module"):
+                write(root, folder + "/README.md", "[broken](./NOPE.md)\n")
+            result, stdout, stderr = self.run_artifact(root)
+            self.assertEqual(result, 0, stderr)
+            self.assertIn(".claude/worktrees/feature (nested checkout)", stdout)
+            self.assertIn("libs/module (nested checkout)", stdout)
+
+    def test_contract_folders_are_scanned_despite_a_git_entry(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, "docs/.git", "gitdir: /elsewhere\n")
+            write(root, "docs/BROKEN.md", "[broken](./NOPE.md)\n")
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn("docs/BROKEN.md: ./NOPE.md", stderr)
+
+    def test_exclude_option_skips_the_named_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            for name in ("ios/Pods/Lib/README.md", "deps/README.md", "NOTES.md"):
+                write(root, name, "[broken](./NOPE.md)\n")
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn("ios/Pods/Lib/README.md", stderr)
+            result, stdout, stderr = self.run_artifact(
+                root, "--exclude", "ios/Pods", "--exclude", "deps/", "--exclude", "NOTES.md"
+            )
+            self.assertEqual(result, 0, stderr)
+            self.assertIn("ios/Pods (excluded)", stdout)
+            for value in ("", ".", "..", "docs/../..", str(root)):
+                with self.subTest(value=value):
+                    result, stdout, stderr = self.run_artifact(root, "--exclude", value)
+                    self.assertEqual(result, 2)
+                    self.assertIn("--exclude needs a path inside the root", stderr)
+                    self.assertNotIn("All checks passed", stdout)
+
+    def test_a_project_skill_sharing_a_bundled_name_is_not_a_bundle_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "AGENTS.md", "# Project\n\n[design](./.agents/skills/design-docs/SKILL.md)\n")
+            write(root, "CLAUDE.md", "@AGENTS.md\n")
+            write(
+                root,
+                "docs/template/DOCS_GUIDE.md",
+                "# Documentation Guide\n\n- **Template version:** 1.0.0\n",
+            )
+            write(root, ".claude/skills/pr-review/SKILL.md", "# Our own review\n")
+            write(root, ".agents/skills/refactor/SKILL.md", "# Our own refactor\n")
+            result, stdout, stderr = self.run_artifact(root)
+            self.assertEqual(result, 0, stderr)
+            self.assertIn("Bundled skills omitted (allowed)", stdout)
+            write(
+                root,
+                ".claude/skills/pr-review/SKILL.md",
+                "# Our own review\n\n[steps](./references/steps.md)\n",
+            )
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn(".claude/skills/pr-review/SKILL.md: ./references/steps.md", stderr)
+
+            # A name the bundle also uses is still the project's own file, except
+            # where a template document means the bundle.
+            write(root, ".agents/skills/review-round/SKILL.md", "# Our own round\n")
+            write(
+                root,
+                "docs/template/GUIDE.md",
+                "[policy](../../.agents/skills/review-round/agents/openai.yaml)\n",
+            )
+            write(
+                root,
+                ".claude/skills/pr-review/SKILL.md",
+                "# Our own review\n\n[flow](./references/workflow.md)\n",
+            )
+            write(root, "docs/ours.md", "[m](../.claude/skills/pr-review/references/review-method.md)\n")
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn(".claude/skills/pr-review/SKILL.md: ./references/workflow.md", stderr)
+            self.assertIn(
+                "docs/ours.md: ../.claude/skills/pr-review/references/review-method.md", stderr
+            )
+            self.assertNotIn("openai.yaml", stderr)
+
+            # A link written in that skill stays its own, even into the other
+            # tool folder, which holds no skill of the name.
+            write(
+                root,
+                ".claude/skills/pr-review/SKILL.md",
+                "# Our own review\n\n[other](../../../.agents/skills/pr-review/SKILL.md)\n",
+            )
+            write(
+                root,
+                ".claude/skills/pr-review/references/note.md",
+                "[far](../../bugfix/SKILL.md)\n",
+            )
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn(
+                ".claude/skills/pr-review/SKILL.md: ../../../.agents/skills/pr-review/SKILL.md",
+                stderr,
+            )
+            self.assertIn(
+                ".claude/skills/pr-review/references/note.md: ../../bugfix/SKILL.md", stderr
+            )
+
+    def test_a_bundle_copy_that_lost_its_marker_is_still_compared(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, ".claude/skills/bugfix/SKILL.md", "# Skill\n")
+            errors: list[str] = []
+            with patch.object(CHECK_DOCS, "ROOT", root):
+                CHECK_DOCS.check_skill_copies(errors, [])
+            self.assertIn(
+                "Skill copies differ: .agents/skills/bugfix/SKILL.md ↔ "
+                ".claude/skills/bugfix/SKILL.md",
+                errors,
+            )
+
+    def test_utf8_byte_order_mark_is_not_part_of_the_text(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            bom = b"\xef\xbb\xbf"
+            (root / "CLAUDE.md").write_bytes(bom + b"@AGENTS.md\n")
+            (root / "docs/bom.md").write_bytes(bom + b"[ref]: ./template/DOCS_GUIDE.md\n\n[x][ref]\n")
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 0, stderr)
+            (root / "docs/bom.md").write_bytes(bom + b"# \xff\n")
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn("docs/bom.md is not UTF-8 text (first invalid byte at offset 5)", stderr)
+
+    def test_numbered_list_invariants_are_compared_across_locales(self) -> None:
+        source = (
+            "# Review\n## Invariants\n<!-- template-section:project-invariants -->\n\n"
+            "1. **Rule:** first\n2) **Other:** second\n"
+        )
+        bullets = CHECK_DOCS.section_bullets(source, CHECK_DOCS.PROJECT_INVARIANTS_MARKER)
+        self.assertEqual(bullets, ["1. **Rule:** first", "2) **Other:** second"])
+
+    def test_footnotes_are_not_reference_definitions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(root, "docs/note.md", "Text[^1] and [^why].\n\n[^1]: See\n[^why]: history\n")
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 0, stderr)
+
+    def test_a_backtick_in_a_table_cell_does_not_hide_other_cells(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(
+                root,
+                "docs/table.md",
+                "| Name ` | [h](./header-missing.md) |\n"
+                "| --- | --- |\n"
+                "| a ` | [a](./a-missing.md) |\n"
+                "| b ` | [b](./b-missing.md) |\n"
+                "| `[in](./in-code.md)` | [c](./c-missing.md) |\n"
+                "| `x \\| [in](./in-code.md)` | ok |\n"
+                "\n"
+                "> | x ` | y |\n"
+                "> | :-- | --: |\n"
+                "> | [q](./quoted-missing.md) | ` |\n"
+                "\n"
+                "Prose ` before a table\n"
+                "[d](./d-missing.md) ` | pipes without outer ones\n"
+                "--- | ---\n"
+                "e ` | [e](./e-missing.md)\n"
+                "\n"
+                "- | Name ` | [f](./f-missing.md) |\n"
+                "  | --- | --- |\n"
+                "  | g ` | [g](./g-missing.md) |\n"
+                "\n"
+                "1. - | k ` | [k](./k-missing.md) |\n"
+                "     | --- | --- |\n"
+                "     | x ` | y |\n"
+                "\n"
+                # Not indented to the item, so it continues the item's paragraph.
+                "- | m ` | n |\n"
+                "| --- | --- |\n"
+                "[in](./in-code.md) ` | o |\n",
+            )
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            reported = sorted(
+                line.rsplit("/", 1)[-1] for line in stderr.splitlines() if "-missing.md" in line
+            )
+            self.assertEqual(
+                reported,
+                sorted(
+                    name + "-missing.md"
+                    for name in ("header", "a", "b", "c", "quoted", "d", "e", "f", "g", "k")
+                ),
+            )
+            self.assertNotIn("in-code", stderr)
+
+    def test_an_overlong_link_target_is_reported_not_raised(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            name = "n" * 300 + ".md"
+            write(root, "docs/long.md", "[x](./%s)\n\nSee [y](./%s) §1.\n" % (name, name))
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn("docs/long.md: ./%s" % name, stderr)
+            self.assertIn("(document target does not exist)", stderr)
+            self.assertNotIn("cannot be read", stderr)
+
+    def test_an_unreadable_file_is_named_and_other_checks_still_run(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            write_minimal_artifact(root)
+            write(root, "docs/locked.md", "# Locked\n")
+            write(root, "docs/other.md", "[x](./MISSING.md)\n")
+            write(root, ".claude/skills/bugfix/SKILL.md", skill_entry("bugfix"))
+            locked = {root / "docs/locked.md", root / ".claude/skills/bugfix/SKILL.md"}
+            read_text, read_bytes = Path.read_text, Path.read_bytes
+
+            def refuse(read):
+                def reader(path, *args, **kwargs):
+                    if path in locked:
+                        raise PermissionError(13, "Permission denied", str(path))
+                    return read(path, *args, **kwargs)
+
+                return reader
+
+            with patch.object(Path, "read_text", refuse(read_text)), patch.object(
+                Path, "read_bytes", refuse(read_bytes)
+            ):
+                result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            errors = stderr.splitlines()
+            self.assertIn("docs/locked.md cannot be read: Permission denied", errors)
+            self.assertIn(".claude/skills/bugfix/SKILL.md cannot be read: Permission denied", errors)
+            self.assertFalse(any("Skill copies differ: .agents/skills/bugfix" in line for line in errors), errors)
+            self.assertTrue(any("docs/other.md: ./MISSING.md" in line for line in errors), errors)
 
 
 if __name__ == "__main__":
