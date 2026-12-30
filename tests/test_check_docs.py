@@ -389,7 +389,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
                 COMMON_TESTS.write(source, tree + "/BROKEN.md", "[bad](MISSING.md)\n")
             checker = MAINTAINER_CHECKER.CHECK_DOCS
             initial_root = checker.ROOT
-            initial_exclusions = checker.EXCLUDED_TOP_LEVEL_NAMES
+            initial_exclusions = checker.EXCLUDED_PATHS
             for arguments, expected in (
                 ([], 0),
                 (["--root", str(artifact)], 0),
@@ -403,7 +403,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
                         self.assertIn("docs/template/TEMPLATE_GUIDE.md", stderr)
                         self.assertIn("template-section:release-history", stderr)
                     self.assertEqual(checker.ROOT, initial_root)
-                    self.assertEqual(checker.EXCLUDED_TOP_LEVEL_NAMES, initial_exclusions)
+                    self.assertEqual(checker.EXCLUDED_PATHS, initial_exclusions)
             for tree in ("locales", "optional-skills", "template"):
                 broken = tree + "/BROKEN.md"
                 COMMON_TESTS.write(artifact, broken, "[bad](MISSING.md)\n")
@@ -498,6 +498,7 @@ class TemplateLicenseCheckTests(unittest.TestCase):
         for data in (
             self.TEMPLATE_LICENSE,
             self.TEMPLATE_LICENSE.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"),
+            b"\xef\xbb\xbf" + self.TEMPLATE_LICENSE,
         ):
             text = self.CHECK_DOCS.normalize_license_text(data)
             self.assertIsNotNone(text)
