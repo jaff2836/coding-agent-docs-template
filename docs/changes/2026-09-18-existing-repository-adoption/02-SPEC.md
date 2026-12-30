@@ -100,6 +100,8 @@ packager는 이 값을 release manifest의 각 member record에 `policy`로 복�
 3. policy가 `decide`이면 대상 상태와 무관하게 `decision`입니다.
 4. 대상이 없으면 `missing`, byte가 같으면 `identical`, 다르면 `merge`입니다.
 
+2026-12-30: 이 비교는 줄 끝에 한해 [D-046](../2026-12-30-adopt-line-endings/01-CHANGE.md)으로 바뀌었습니다. CRLF와 LF만 다르면 같은 내용으로 봅니다.
+
 `blocked`가 policy보다 우선합니다. 대상 상태 값은 `absent`, `file`, `symlink`, `special`, `unreadable`, `parent-symlink`, `parent-not-directory`, `case-variant`입니다.
 
 이 목록은 D-006의 최초 계약입니다. 후속 [D-011](../2026-09-23-windows-junction-boundary/01-CHANGE.md)의 R-003은 Windows directory junction에 대해 `junction`·`parent-junction` 대상 상태를 추가합니다. 기존 release의 report 계약은 바꾸지 않습니다.

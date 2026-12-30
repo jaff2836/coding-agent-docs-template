@@ -17,6 +17,8 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 import export_template as EXPORT_TEMPLATE  # noqa: E402
 import installer as INSTALLER  # noqa: E402
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+from git_env import isolate_git_environment  # noqa: E402
 
 
 def _ignore_generated(_directory: str, names: list[str]) -> list[str]:
@@ -25,6 +27,7 @@ def _ignore_generated(_directory: str, names: list[str]) -> list[str]:
 
 class ExportTemplateTests(unittest.TestCase):
     def setUp(self) -> None:
+        isolate_git_environment(self)
         self.temporary = tempfile.TemporaryDirectory(prefix="template-export-test-")
         self.temp_root = Path(self.temporary.name)
 
