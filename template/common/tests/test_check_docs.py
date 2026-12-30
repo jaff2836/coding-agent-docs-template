@@ -2661,6 +2661,28 @@ Translated guidance
             self.assertEqual(result, 1)
             self.assertIn(".claude/skills/pr-review/SKILL.md: ./references/steps.md", stderr)
 
+            # A name the bundle also uses is still the project's own file, except
+            # where a template document means the bundle.
+            write(root, ".agents/skills/review-round/SKILL.md", "# Our own round\n")
+            write(
+                root,
+                "docs/template/GUIDE.md",
+                "[policy](../../.agents/skills/review-round/agents/openai.yaml)\n",
+            )
+            write(
+                root,
+                ".claude/skills/pr-review/SKILL.md",
+                "# Our own review\n\n[flow](./references/workflow.md)\n",
+            )
+            write(root, "docs/ours.md", "[m](../.claude/skills/pr-review/references/review-method.md)\n")
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn(".claude/skills/pr-review/SKILL.md: ./references/workflow.md", stderr)
+            self.assertIn(
+                "docs/ours.md: ../.claude/skills/pr-review/references/review-method.md", stderr
+            )
+            self.assertNotIn("openai.yaml", stderr)
+
     def test_a_bundle_copy_that_lost_its_marker_is_still_compared(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

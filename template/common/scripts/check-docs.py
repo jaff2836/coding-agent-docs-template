@@ -432,11 +432,11 @@ def bundled_skills_omitted() -> bool:
     )
 
 
-def omitted_skill_link(dest: Path) -> bool:
+def omitted_skill_link(source: Path, dest: Path) -> bool:
     """Return whether a missing link target belongs to an omitted bundled skill.
 
-    Inside a project's own skill of a bundled name only the paths the bundle
-    installs count, so the project's broken links are still reported.
+    A project's own skill of a bundled name keeps its broken links. Only a
+    template document linking a path the bundle installs still means the bundle.
     """
     target = dest.resolve()
     bundle = [path for pair in SKILL_PAIRS + skill_reference_pairs() for path in pair]
@@ -448,7 +448,9 @@ def omitted_skill_link(dest: Path) -> bool:
                 target.relative_to(folder.resolve())
             except ValueError:
                 continue
-            return not project_owned_skill(folder) or any(
+            if not project_owned_skill(folder):
+                return True
+            return rel(source).startswith(TEMPLATE_DIR + "/") and any(
                 target == (ROOT / name).resolve() for name in bundle
             )
     return False
@@ -486,7 +488,7 @@ def check_relative_links(errors: List[str], notes: List[str]) -> None:
                     continue
                 if exists:
                     continue
-                if skills_omitted and omitted_skill_link(dest):
+                if skills_omitted and omitted_skill_link(md, dest):
                     skipped += 1
                 else:
                     broken.append("%s: %s" % (rel(md), target))
