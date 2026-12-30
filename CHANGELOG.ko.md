@@ -14,7 +14,7 @@
 - `visual-design`과 `game-quality`를 앱용 ZIP으로만 배포하는 선택 skill로 더했습니다. 앱·locale별 ZIP 묶음에는 기본 skill 여섯 개와 선택 skill 두 개의 ZIP이 함께 들어갑니다.
 - `adopt`가 CRLF와 LF의 차이를 같은 내용으로 분류하고, 템플릿이 배포한 파일만 `text eol=lf`로 checkout하는 `.gitattributes`를 artifact에 더했습니다.
 - `scripts/check-docs.py`의 거짓 실패와 놓침을 고쳤습니다. 새로 보고되는 깨진 링크·절 참조·번호 목록 불변조건 차이·읽기 오류가 있으면 업그레이드 뒤 검사가 실패할 수 있습니다.
-- `bugfix`·`refactor`·`game-quality` skill의 Git LFS worktree·결과 파일 이름 충돌 처리와 `docs/template/tools/WATCHDOG.md`의 절 참조를 고쳤습니다.
+- `bugfix`·`refactor` skill의 Git LFS worktree·결과 파일 이름 충돌 처리, `game-quality`의 레퍼런스 확인 범위와 `docs/template/tools/WATCHDOG.md`의 절 참조를 고쳤습니다.
 - 업그레이드할 때는 이 판의 `installer.py`를 새로 받아 `adopt --version 8.0.0 --base-version <적용한 판>`(`v7.0.0`에서 올라오면 `7.0.0`)을 돌리고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v8.0.0 항목의 절차를 따르세요. Python 3.12 하한과 installer 명령·옵션은 `v7.0.0`과 같습니다.
 
 **적용 저장소용 상세**
@@ -28,7 +28,7 @@
   - `SKILL.md`에 `template-skill-contract` marker가 없는 같은 이름의 skill은 프로젝트 자체 skill로 보고 사본과 Codex 설정 검사를 건너뛰되, 그 skill이 쓰는 깨진 링크는 계속 보고합니다. marker를 잃은 배포 사본과 일부 배포 skill 삭제는 계속 실패합니다. Codex 정책 검사를 모두 건너뛸 때는 note로 알립니다.
   - UTF-8 BOM을 허용하고 `docs/REVIEW.md`·`.cursor/BUGBOT.md`의 번호 목록 불변조건도 비교합니다. GFM 각주를 reference definition으로 읽지 않으며 각주 정의 뒤의 reference definition은 검사합니다. 표에서는 code span을 cell 안으로 제한하고 짝수 개 backslash 뒤의 `|`도 cell 구분자로 판정합니다. 긴 링크 이름과 읽을 수 없는 파일·디렉터리는 traceback 대신 검사 오류로 보고합니다.
   - 새로 보고되는 깨진 링크·절 참조, 번호 목록 불변조건 차이, 읽기 오류가 있으면 업그레이드 뒤 `scripts/check-docs.py`가 실패할 수 있습니다. 검사기가 읽는 형식의 정확한 범위는 §3에서 "검사는 CommonMark 전체를 구현하지 않고"로 시작하는 문단에 있습니다.
-- `bugfix`·`refactor`·`game-quality` skill의 Git LFS worktree 절차와 결과 파일 이름 충돌 처리, `docs/template/tools/WATCHDOG.md`의 절 참조를 고쳤습니다. 변경 양식의 설계 문서 링크도 새 이름을 씁니다.
+- `bugfix`·`refactor` skill의 Git LFS worktree 절차와 결과 파일 이름 충돌 처리, `game-quality`의 레퍼런스 확인 범위와 `docs/template/tools/WATCHDOG.md`의 절 참조를 고쳤습니다. 변경 양식의 설계 문서 링크도 새 이름을 씁니다.
 - 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
   1. 이 판의 `installer.py`를 새로 받아 `adopt --version 8.0.0 --base-version <적용한 판>`을 돌립니다. `v7.0.0`에서 올라오면 `7.0.0`이고, `--skills`로 skill을 뺐다면 같은 값을 줍니다. release manifest `schema_version`은 3 그대로여서 이전 판 installer도 이 판을 받을 수 있지만, 줄 끝 비교와 `.gitattributes` 분류는 이 판 installer부터 적용됩니다.
   2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. skill은 `references/`를 포함한 폴더 전체를 바꾸세요. `SKILL.md`만 바꾸면 검사가 실패합니다. 저장소 밖(사용자 설정 폴더, plugin)에 등록한 사본도 폴더 전체로 바꿉니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」은 새 판에 다시 적용하고, 「보존·제외」의 생략은 그대로 둡니다.
