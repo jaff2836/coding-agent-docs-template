@@ -8,7 +8,7 @@ This file records version-specific changes. See [README.md](./README.md) for cur
 
 Each version's "Details for adopting repositories" lists what changed and what to verify when a repository that adopted the template moves to that version. Versions before `v2.0.0` have only these details. In the details, "this document", "this guide", and section numbers without a document name (such as §2) refer to the artifact's `docs/template/TEMPLATE_GUIDE.md` (`docs/TEMPLATE_GUIDE.md` before `v4.0.0`). Old filenames and section numbers describe the structure at that time and are not steps to follow at current paths. The template repository preserves versions with Git tags (`v1.1`, `v1.2`, and so on), so inspect the source with a command such as `git diff v1.1 v1.2`. `v1.7.1` and the versions before `v1.1` have no tag.
 
-## v8.0.0 (unpublished candidate) — `design-docs` redesign, optional skills and app ZIPs, checker and `adopt` improvements
+## [v8.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v8.0.0) — `design-docs` redesign, optional skills and app ZIPs, checker and `adopt` improvements
 
 - Renamed the `change-design` skill to `design-docs` and `docs/template/DESIGN.md` to `docs/template/DESIGN_DOCS_GUIDE.md`. The invocation name and paths change, so this is a major release.
 - Added `visual-design` and `game-quality` as optional skills distributed only in app ZIPs. Each app and locale bundle contains ZIPs for the six bundled skills and the two optional skills.

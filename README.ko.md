@@ -71,7 +71,7 @@ python3 installer.py adopt --version latest --locale ko --repo-root /path/to/exi
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
-| `--version` | `latest` 또는 `7.0.0` 같은 정확한 SemVer | 적용할 release |
+| `--version` | `latest` 또는 `8.0.0` 같은 정확한 SemVer | 적용할 release |
 | `--locale` | `en`, `ko` | artifact의 locale. release의 locale은 `list-locales`로 확인 |
 | `--repo-root` | 기존 프로젝트 경로 | 비교할 프로젝트. 고치지 않음 |
 | `--output` | 빈 디렉터리 경로 | `artifact/`와 `adoption-plan.json`을 쓸 곳. 프로젝트 밖이어야 함 |
@@ -89,7 +89,7 @@ python3 installer.py install --version latest --locale ko --repo-root /path/to/n
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
-| `--version` | `latest` 또는 `7.0.0` 같은 정확한 SemVer | 설치할 release |
+| `--version` | `latest` 또는 `8.0.0` 같은 정확한 SemVer | 설치할 release |
 | `--locale` | `en`, `ko` | 설치할 locale. release의 locale은 `list-locales`로 확인 |
 | `--repo-root` | 새 경로 또는 빈 디렉터리 | 파일을 쓸 곳 |
 | `--skills` | `all`(기본값), `agents`, `none` | 선택. `agents`는 `.claude/skills/`를, `none`은 두 skill 경로를 모두 설치하지 않음 |
@@ -107,7 +107,7 @@ python3 installer.py export --version latest --locale ko --output /path/to/empty
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
-| `--version` | `latest` 또는 `7.0.0` 같은 정확한 SemVer | 내보낼 release |
+| `--version` | `latest` 또는 `8.0.0` 같은 정확한 SemVer | 내보낼 release |
 | `--locale` | `en`, `ko` | 내보낼 locale. release의 locale은 `list-locales`로 확인 |
 | `--output` | 빈 디렉터리 경로 | 파일을 쓸 곳 |
 | `--release-url` | GitHub Releases root | 선택. 기본값 `https://github.com/jaff2836/coding-agent-docs-template/releases` |
@@ -120,7 +120,7 @@ installer는 쓰기 전에 release manifest, checksum과 자기 자신의 byte�
 
 1. `README.md`와 `AGENTS.md`의 placeholder, 프로젝트 정보와 명령을 실제 값으로 바꿉니다.
 2. 제품 기준은 `docs/00-PROJECT.md`, 진행 상태는 `docs/02-TODO.md`에 기록합니다.
-3. 구조·공개 계약을 바꾸는 작업은 `change-design` 절차를 사용합니다.
+3. 새 제품 설계 초안과 구조·공개 계약을 바꾸는 작업은 `design-docs` 절차를 사용합니다.
 4. PR 리뷰는 `docs/REVIEW.md`를 따르고, 반복 수정·재리뷰가 필요할 때만 `review-round`를 명시적으로 호출합니다.
 
 각 도구는 `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`의 고정 경로를 통해 같은 계약을 읽습니다. Bugbot(Grok Build PR 리뷰)과 OMP advisor는 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`를 읽으며, 그 도구를 쓸 때 `docs/template/tools/`의 양식을 복사해 만듭니다.
@@ -152,7 +152,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 - **공통 지침:** `AGENTS.md`, `CLAUDE.md`와 도구별 연결 파일
 - **문서 체계:** 프로젝트 기준, 설계, TODO, 리뷰 및 CI 가이드
-- **스킬:** `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`
+- **스킬:** `design-docs`, `project-analysis`, `review-round`, `bugfix`, `refactor`, `pr-review`
 - **다국어 배포:** `template/common/`, `locales/en/`, `locales/ko/`, manifest와 schema
 - **도구:** 문서·locale 검사, export, release package·검증, installer
 
@@ -160,7 +160,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 ## 번들 스킬
 
-- **`change-design`:** 구조나 공개 계약을 바꾸기 전에 필요한 최소 Intent·Spec·실행 계획과 사용자 합의를 정리합니다.
+- **`design-docs`:** 새 제품의 기본 설계 초안을 다루고 구조나 공개 계약을 바꾸기 전에 필요한 최소 Intent·Spec·실행 계획과 사용자 합의를 정리합니다.
 - **`project-analysis`:** 명시적으로 요청된 프로젝트 전체를 기본 읽기 전용으로 근거 중심 분석하고 GO·조건부 GO·NO-GO·근거 부족 중 하나로 판단합니다.
 - **`review-round`:** 명시적으로 시작한 PR 리뷰·수정 라운드를 exact head 기준으로 진행하고, 설정한 gate 통과와 사용자 확인 후에만 merge합니다.
 - **`bugfix`:** 명시적으로 호출하면 저장소의 버그와 품질 개선 지점을 찾아 보고서 파일 하나로 남깁니다. 코드는 고치지 않습니다.
@@ -171,7 +171,7 @@ Codex·OMP·Grok Build Agents Window는 `.agents/skills/`, Claude Code는 byte-i
 
 ## 앱에 스킬 등록 (선택)
 
-`v7.0.0`부터 [GitHub Releases](https://github.com/jaff2836/coding-agent-docs-template/releases)에 ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP 묶음이 앱과 locale별로 있습니다(`coding-agent-skills-<앱>-<locale>-v<버전>.zip`, `<앱>`은 `chatgpt` 또는 `claude`). 받은 묶음 안의 `README.md`를 따르세요. 저장소에 설치하는 파일이 아닙니다. 앱에서 확인한 것은 등록뿐이며 대화에서의 동작과 자동 호출 제한은 확인하지 않았습니다. 등록한 스킬은 새 release로 자동 갱신되지 않습니다.
+`v7.0.0`부터 [GitHub Releases](https://github.com/jaff2836/coding-agent-docs-template/releases)에 ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP 묶음이 앱과 locale별로 있습니다(`coding-agent-skills-<앱>-<locale>-v<버전>.zip`, `<앱>`은 `chatgpt` 또는 `claude`). `v8.0.0`부터 묶음에 선택 스킬 `visual-design`과 `game-quality` ZIP도 함께 들어갑니다. 선택 스킬은 저장소에 설치하지 않습니다. 받은 묶음 안의 `README.md`를 따르세요. 저장소에 설치하는 파일이 아닙니다. 앱에서 확인한 것은 등록뿐이며 대화에서의 동작과 자동 호출 제한은 확인하지 않았습니다. 등록한 스킬은 새 release로 자동 갱신되지 않습니다. 등록한 `change-design`은 이름이 자동으로 바뀌지 않으므로 `v8.0.0` 묶음에서 `design-docs`를 추가하고, 쓰는 저장소를 모두 `v8.0.0`으로 올린 뒤 `change-design`을 제거합니다.
 
 ## 릴리스 노트
 

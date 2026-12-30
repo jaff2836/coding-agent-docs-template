@@ -16,6 +16,12 @@
 - [ ] W-006: 권한 있는 비공개 앱 계정에서 생성 산출물 업로드·reference·개별 등록/제거·명시/일반 호출 실험. 실제 외부 게시·merge 없이 수행하고 결과를 기록. 앱별 제한으로 완료 불가하면 지원 주장에 반영.
 - [x] W-007: 통합 후 별도 release 절차와 사용자 승인에 따라 공개하고 원격 asset 상태를 검증한다.
 
+## 2026-12-30 release 공개
+
+- `v8.0.0`을 exact source `8b467fd8d3ac50c7fb2ecab938d2e1ceba5f4b76`로 공개했습니다(T-124). 앱 묶음 네 개에 기본 skill ZIP 여섯 개와 선택 skill ZIP 두 개(`visual-design`, `game-quality`)가 들어가고, asset 수는 9개 그대로입니다.
+- 검증: candidate(`--base-version 7.0.0`)와 로컬 clean clone, Buildkite Linux Build #445·Windows Build #465의 published 검증이 통과했습니다. 앱 등록·대화에서의 동작은 확인하지 않았고 W-006이 남아 있습니다.
+- 선택 skill ZIP은 저장소 artifact와 installer의 `--skills` 대상이 아닙니다. 앱에서 `change-design`을 등록한 사용자는 `design-docs`를 새로 추가하고 이전 것을 제거해야 합니다.
+
 ## 2026-12-27 release 공개
 
 - `v7.0.0`을 exact source `9aea4a5b1ff9fb76bd9f9473619118c35a88099e`로 공개했다(T-111). asset 9개에 앱 묶음 네 개가 있다.
