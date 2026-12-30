@@ -110,6 +110,8 @@ base asset fetch는 current 경로와 같은 release URL·exact asset URL 구성
 
 경로 집합은 base와 current release inventory의 합집합이며 target tree 전체를 순회하지 않습니다. 각 경로의 비교 값은 base artifact `B`, current artifact `C`, target `T`의 file byte이고 부재도 하나의 값으로 취급합니다. symlink·특수 파일·읽기 실패·상위 경로 충돌은 equality 비교 전에 `blocked`입니다.
 
+2026-12-30: 이 비교는 줄 끝에 한해 [D-046](../2026-12-30-adopt-line-endings/01-CHANGE.md)으로 바뀌었습니다. CRLF와 LF만 다르면 같은 내용으로 봅니다.
+
 base mode는 target이 지정한 exact base release에서 적용·관리됐다는 사용자의 선언을 전제로 합니다. byte 비교만으로 “프로젝트가 base 파일을 삭제함”과 “그 파일을 처음부터 적용하지 않음”을 구분할 수 없으므로, 이 provenance를 자동 추론하지 않습니다.
 
 | `upgrade_status` | 조건 | 의미 |
@@ -167,6 +169,8 @@ base를 지정한 실행만 `format_version: 2`를 냅니다.
 #### Maintainer release verification
 
 `verify-release.py published`에는 선택형 `--base-version <older-exact-semver>`을 추가합니다. 생략하면 D-007의 기존 published E2E와 CLI 동작을 유지합니다. 지정하면 candidate 단계에는 새 network 요구를 만들지 않고, published 단계가 모든 공식 locale에서 `latest`와 exact current selector로 base-aware `adopt`를 실행해 format 2의 두 provenance, cardinality·null 불변식과 target 불변을 확인합니다. 이 임시 fixture 검증은 실제 consumer 검증을 대체하지 않으며 W-005가 별도 consumer에서 결과를 독립 대조합니다.
+
+2026-12-30: base-aware 검증은 base release의 파일을 installer의 base 로더로 읽어 report의 base hash, base 경로의 누락, 분류를 대조합니다([D-046 변경](../2026-12-30-adopt-line-endings/01-CHANGE.md)의 리뷰 라운드에서 정함). 로더가 installer의 것이므로 W-005의 독립 대조는 그대로 둡니다.
 
 ### 2.4 상위 설계에 미치는 영향
 

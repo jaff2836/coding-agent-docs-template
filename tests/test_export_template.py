@@ -17,6 +17,8 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 import export_template as EXPORT_TEMPLATE  # noqa: E402
 import installer as INSTALLER  # noqa: E402
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+from git_env import isolate_git_environment  # noqa: E402
 
 
 def _ignore_generated(_directory: str, names: list[str]) -> list[str]:
@@ -25,6 +27,7 @@ def _ignore_generated(_directory: str, names: list[str]) -> list[str]:
 
 class ExportTemplateTests(unittest.TestCase):
     def setUp(self) -> None:
+        isolate_git_environment(self)
         self.temporary = tempfile.TemporaryDirectory(prefix="template-export-test-")
         self.temp_root = Path(self.temporary.name)
 
@@ -59,6 +62,60 @@ class ExportTemplateTests(unittest.TestCase):
                 manifest["artifact"]["common_paths"]
                 + manifest["artifact"]["localized_paths"]
             )
+        )
+
+    def git(self, *arguments: str, cwd: Path | None = None) -> None:
+        env = dict(
+            os.environ,
+            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_ATTR_NOSYSTEM="1",
+            GIT_AUTHOR_NAME="Fixture",
+            GIT_AUTHOR_EMAIL="fixture@example.test",
+            GIT_COMMITTER_NAME="Fixture",
+            GIT_COMMITTER_EMAIL="fixture@example.test",
+        )
+        subprocess.run(
+            ["git", "-c", "core.attributesFile=", *arguments],
+            cwd=cwd, env=env, check=True, capture_output=True,
+        )
+
+    def test_payload_gitattributes_lists_exactly_the_template_paths(self) -> None:
+        # D-046: README.md, LICENSE, and .gitignore usually belong to the project.
+        text = (REPOSITORY_ROOT / "template/common/.gitattributes").read_text(
+            encoding="utf-8"
+        )
+        rules = [line for line in text.splitlines() if line and not line.startswith("#")]
+        self.assertEqual(
+            rules,
+            [
+                "/%s text eol=lf" % path
+                for path in self.expected_paths()
+                if path not in (".gitignore", "LICENSE", "README.md")
+            ],
+        )
+
+    def test_exported_gitattributes_keep_only_template_files_lf(self) -> None:
+        project = self.temp_root / "project"
+        EXPORT_TEMPLATE.export_locale(
+            REPOSITORY_ROOT, "ko", project, require_complete=True
+        )
+        (project / "own.md").write_bytes(b"project\nfile\n")
+        self.git("init", "--quiet", str(project))
+        self.git("add", "--all", cwd=project)
+        self.git("commit", "--quiet", "-m", "apply", cwd=project)
+        clone = self.temp_root / "clone"
+        self.git(
+            "-c", "core.autocrlf=true", "clone", "--quiet",
+            "-c", "core.autocrlf=true", str(project), str(clone),
+        )
+        self.assertEqual(
+            {
+                path
+                for path in (*self.expected_paths(), "own.md")
+                if b"\r\n" in (clone / path).read_bytes()
+            },
+            {".gitignore", "LICENSE", "README.md", "own.md"},
         )
 
     def test_exports_each_locale_with_exact_inventory_and_bytes(self) -> None:

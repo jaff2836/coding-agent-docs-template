@@ -7,6 +7,7 @@ import io
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,8 @@ from unittest.mock import patch
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+from git_env import isolate_git_environment  # noqa: E402
 
 
 def load_module(name: str, path: Path):
@@ -445,6 +448,7 @@ class MaintainerCheckDocsTests(unittest.TestCase):
             self.assertIn("Current version is absent from CHANGELOG.md history: 1.0.0", stderr)
 
     def test_source_git_attributes_keep_maintainer_and_payload_paths_lf(self) -> None:
+        isolate_git_environment(self)
         paths = (
             "AGENTS.md", "scripts/check-docs.py",
             "template/common/scripts/check-docs.py", "locales/ko/docs/template/TEMPLATE_GUIDE.md",

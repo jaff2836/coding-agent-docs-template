@@ -1259,7 +1259,7 @@ class InstallerTests(unittest.TestCase):
             )
         finally:
             INSTALLER.os.listdir = real_listdir
-        self.assertEqual(state, ("unreadable", None))
+        self.assertEqual(state, ("unreadable", None, None))
         self.assertEqual(INSTALLER._adoption_status("merge", "unreadable", None, "a" * 64), "blocked")
 
     def test_adopt_base_version_classifies_the_inventory_union(self) -> None:
@@ -1398,6 +1398,138 @@ class InstallerTests(unittest.TestCase):
                 "upgrade diverged:",
                 "upgrade blocked:",
             ],
+        )
+
+    def adopt_plan(self, base_url: str, target: Path, *extra: str) -> dict:
+        output = Path(tempfile.mkdtemp(dir=self.temp_root())) / "output"
+        completed = self.run_cli(
+            "adopt", "--release-url", base_url, "--locale", "ko",
+            "--repo-root", str(target), "--output", str(output), *extra,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        return json.loads((output / "adoption-plan.json").read_text(encoding="utf-8"))
+
+    def write_target(self, name: str, files: dict[str, bytes]) -> Path:
+        target = self.temp_root() / name
+        target.mkdir()
+        for path, data in files.items():
+            (target / path).write_bytes(data)
+        return target
+
+    def test_adopt_ignores_line_ending_differences_when_classifying(self) -> None:
+        # D-046: a core.autocrlf=true checkout holds CRLF copies of LF files.
+        base_members = {
+            "unchanged.md": b"one\ntwo\n",
+            "template.md": b"base\nline\n",
+            "project.md": b"one\ntwo\n",
+            "converged.md": b"base\nline\n",
+            "diverged.md": b"base\nline\n",
+            "removed.md": b"old\nline\n",
+        }
+        current_members = {
+            "unchanged.md": b"one\ntwo\n",
+            "template.md": b"current\nline\n",
+            "project.md": b"one\ntwo\n",
+            "converged.md": b"current\nline\n",
+            "diverged.md": b"current\nline\n",
+        }
+        target_values = {
+            "unchanged.md": b"one\ntwo\n",
+            "template.md": b"base\nline\n",
+            "project.md": b"project\nline\n",
+            "converged.md": b"current\nline\n",
+            "diverged.md": b"project\nline\n",
+            "removed.md": b"old\nline\n",
+        }
+        payloads = build_release_payloads(
+            version="2.0.0", members=base_members, publish_latest=False
+        )
+        payloads.update(build_release_payloads(version="2.1.0", members=current_members))
+        server = FakeReleaseServer(payloads)
+        self.addCleanup(server.close)
+
+        for ending, newline in (("lf", b"\n"), ("crlf", b"\r\n")):
+            with self.subTest(ending=ending):
+                files = {
+                    name: data.replace(b"\n", newline)
+                    for name, data in target_values.items()
+                }
+                target = self.write_target("endings-" + ending, files)
+                before = _tree_snapshot(target)
+                upgrade = self.adopt_plan(
+                    server.base_url, target, "--version", "2.1.0", "--base-version", "2.0.0"
+                )
+                plain = self.adopt_plan(server.base_url, target, "--version", "2.1.0")
+                self.assertEqual(_tree_snapshot(target), before)
+                self.assertEqual(
+                    {e["path"]: e["upgrade_status"] for e in upgrade["paths"]},
+                    {
+                        "converged.md": "converged",
+                        "diverged.md": "diverged",
+                        "project.md": "project-only",
+                        "removed.md": "template-only",
+                        "template.md": "template-only",
+                        "unchanged.md": "unchanged",
+                    },
+                )
+                self.assertEqual(
+                    {e["path"]: e["status"] for e in plain["paths"]},
+                    {
+                        "converged.md": "identical",
+                        "diverged.md": "merge",
+                        "project.md": "merge",
+                        "template.md": "merge",
+                        "unchanged.md": "identical",
+                    },
+                )
+                expected_reason = (
+                    "The target file already matches the artifact."
+                    if ending == "lf"
+                    else "The target file matches the artifact; only the line endings differ."
+                )
+                for plan in (plain, upgrade):
+                    entry = {e["path"]: e for e in plan["paths"]}["unchanged.md"]
+                    self.assertEqual(entry["target_sha256"], _sha256(files["unchanged.md"]))
+                    self.assertEqual(
+                        entry["artifact_sha256"], _sha256(current_members["unchanged.md"])
+                    )
+                    self.assertEqual(entry["reason"], expected_reason)
+
+    def test_adopt_keeps_byte_differences_other_than_crlf(self) -> None:
+        members = {
+            "bom.md": b"a\nb\n",
+            "final-newline.md": b"a\nb\n",
+            "lone-cr.md": b"a\nb\n",
+            "stray-cr.md": b"ab\n",
+            "text.md": b"a\nb\n",
+            "trailing-cr.md": b"a",
+        }
+        target = self.write_target("other-differences", {
+            "bom.md": b"\xef\xbb\xbfa\r\nb\r\n",
+            "final-newline.md": b"a\r\nb",
+            "lone-cr.md": b"a\rb\n",
+            "stray-cr.md": b"a\rb\n",
+            "text.md": b"a\r\nc\r\n",
+            "trailing-cr.md": b"a\r",
+        })
+        plan = self.adopt_plan(self.publish(members=members), target, "--version", "2.0.0")
+        self.assertEqual(
+            {e["path"]: e["status"] for e in plan["paths"]},
+            {name: "merge" for name in members},
+        )
+
+    def test_adopt_compares_line_endings_across_read_chunks(self) -> None:
+        # The target is hashed in 64 KiB reads, so put each CR last in a read.
+        head = b"a" * 65535
+        members = {"crlf.md": head + b"\nrest\n", "lone-cr.md": head + b"\rrest\n"}
+        target = self.write_target(
+            "chunked",
+            {"crlf.md": head + b"\r\nrest\n", "lone-cr.md": head + b"\rrest\n"},
+        )
+        plan = self.adopt_plan(self.publish(members=members), target, "--version", "2.0.0")
+        self.assertEqual(
+            {e["path"]: e["status"] for e in plan["paths"]},
+            {"crlf.md": "identical", "lone-cr.md": "identical"},
         )
 
     def test_adopt_base_version_reports_files_that_became_templates(self) -> None:

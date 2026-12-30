@@ -100,6 +100,8 @@ packager는 이 값을 release manifest의 각 member record에 `policy`로 복�
 3. policy가 `decide`이면 대상 상태와 무관하게 `decision`입니다.
 4. 대상이 없으면 `missing`, byte가 같으면 `identical`, 다르면 `merge`입니다.
 
+2026-12-30: 이 비교는 줄 끝에 한해 [D-046](../2026-12-30-adopt-line-endings/01-CHANGE.md)으로 바뀌었습니다. CRLF와 LF만 다르면 같은 내용으로 봅니다.
+
 `blocked`가 policy보다 우선합니다. 대상 상태 값은 `absent`, `file`, `symlink`, `special`, `unreadable`, `parent-symlink`, `parent-not-directory`, `case-variant`입니다.
 
 이 목록은 D-006의 최초 계약입니다. 후속 [D-011](../2026-09-23-windows-junction-boundary/01-CHANGE.md)의 R-003은 Windows directory junction에 대해 `junction`·`parent-junction` 대상 상태를 추가합니다. 기존 release의 report 계약은 바꾸지 않습니다.
@@ -130,7 +132,7 @@ output은 다음 두 항목만 가집니다. 임시 디렉터리에서 모두 �
 
 - `paths`는 path 순으로 정렬하며 JSON은 key 정렬, UTF-8, LF, 마지막 개행으로 씁니다. 대상 절대 경로, 실행 시각, 사용자 이름은 기록하지 않습니다.
 - `target_sha256`은 대상이 읽을 수 있는 일반 파일일 때만 값을 가집니다.
-- `reason`은 policy·status·대상 상태로 정해지는 고정 영어 문장입니다. locale별 prompt나 병합 지시문은 넣지 않습니다.
+- `reason`은 policy·status·대상 상태로 정해지는 고정 영어 문장입니다. 2026-12-30부터 줄 끝만 달라 `identical`인 항목에는 그 차이를 알리는 고정 문장을 씁니다([D-046](../2026-12-30-adopt-line-endings/01-CHANGE.md)). locale별 prompt나 병합 지시문은 넣지 않습니다.
 - `stability: experimental`인 동안 필드는 minor release에서 바뀔 수 있습니다. 호환을 보장하는 schema 파일은 공개하지 않습니다.
 - stdout은 release·locale, status별 개수, `identical`이 아닌 경로 목록과 대상이 변경되지 않았다는 문장을 출력합니다.
 

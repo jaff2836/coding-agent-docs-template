@@ -20,6 +20,7 @@
 ├── AGENTS.md                  # AI 개발 도구의 공통 프로젝트 지침
 ├── CLAUDE.md                  # @AGENTS.md 참조
 ├── LICENSE                    # 템플릿 자체의 MIT 라이선스. 프로젝트 라이선스로 교체하거나 삭제
+├── .gitattributes             # 템플릿이 배포한 파일만 LF로 checkout
 ├── .gitignore
 ├── scripts/
 │   └── check-docs.py          # 의존성 없는 문서 검사: 링크·스킬 정책·import·버전
@@ -129,6 +130,8 @@ python3 installer.py adopt --version {{VERSION}} --locale {{LOCALE}} --repo-root
 
 `adoption-plan.json`은 `stability: experimental` 형식이며 minor release에서 필드가 바뀔 수 있습니다. 적용을 취소하려면 output 디렉터리를 삭제합니다.
 
+`adopt`는 CRLF와 LF의 차이를 같은 내용으로 봅니다. 그래서 `core.autocrlf=true`(Git for Windows 설치 기본값)로 checkout한 저장소에서도 줄 끝 때문에 다르게 분류하지 않습니다. report의 `*_sha256`은 실제 파일의 hash라, 줄 끝만 다른 `identical` 항목은 hash가 서로 다르고 `reason`에 그 사실이 적힙니다. 홀로 있는 CR, BOM, 마지막 줄바꿈의 유무는 차이로 봅니다.
+
 과거 exact release에서 유래한 저장소를 업그레이드하려면 그 이전 full SemVer를 base로 지정합니다. base에는 `latest`를 쓸 수 없으며 최초 adoption에서는 `--base-version`을 생략합니다.
 
 ```sh
@@ -166,7 +169,7 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 아래 13단계를 한 번에 끝낼 필요는 없습니다. agent가 이 저장소에서 일하려면 1~5단계, 8단계의 선택 파일 결정, §3의 `LICENSE` 결정, 10단계의 도구 로딩 확인과 `scripts/check-docs.py` 통과면 됩니다. 6·7단계(리뷰 불변조건·리뷰 라운드), 11단계(외부 방법론 도구), 13단계(CI)와 Checklist의 해당 항목은 그 기능을 처음 쓸 때 해도 됩니다. 6단계를 미루면 [REVIEW.md](../REVIEW.md)와, 복사해 둔 `.cursor/BUGBOT.md`가 있으면 그 파일에서도 불변조건 예시와 marker, placeholder 두 줄을 함께 지웁니다. 한쪽만 지우면 `scripts/check-docs.py`가 불변조건 목록 차이로 실패합니다. 미룬 단계는 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 적용 기록」에 적습니다.
 
-1. `install`한 새 프로젝트 또는 `adopt` report에 따라 병합한 저장소에서 §5에 따라 원본 위치·commit과 release 구분을 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 기록합니다. 숨김 항목인 `.agents/`, `.claude/`와 `.gitignore`, `docs/template/changes/`의 네 양식과 `docs/template/tools/`의 두 양식도 artifact inventory에 포함되었는지 확인하세요. source 저장소 root를 직접 복사하지 마세요.
+1. `install`한 새 프로젝트 또는 `adopt` report에 따라 병합한 저장소에서 §5에 따라 원본 위치·commit과 release 구분을 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)에 기록합니다. 숨김 항목인 `.agents/`, `.claude/`, `.gitattributes`와 `.gitignore`, `docs/template/changes/`의 네 양식과 `docs/template/tools/`의 두 양식도 artifact inventory에 포함되었는지 확인하세요. source 저장소 root를 직접 복사하지 마세요.
 2. 루트 [README.md](../../README.md)는 이미 선택한 locale의 적용 프로젝트 양식입니다. 프로젝트 이름, 설명, 요구사항, 설치·실행·검증 방법, 보안 안내 및 라이선스를 작성합니다.
    프로젝트에 root `CHANGELOG.md`가 필요한지는 별도로 결정합니다. 기존 형식을 보존하고 [CHANGELOG_GUIDE.md](./CHANGELOG_GUIDE.md)를 따르며, 템플릿은 그 파일을 만들거나 덮어쓰지 않습니다.
 3. [AGENTS.md](../../AGENTS.md)의 프로젝트 정보와 명령을 실제 저장소에 맞게 작성합니다. README의 실행 방법과 서로 일치하도록 확인하세요.
@@ -186,6 +189,17 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 공식 locale은 `en`과 `ko`입니다. 다른 언어가 필요하면 영어 artifact를 출발점으로 사용하고 [AGENTS.md](../../AGENTS.md)의 Communication 정책과 프로젝트 소유 문서를 원하는 언어로 수정할 수 있습니다. 이 수동 변경을 공식 locale 지원이나 locale parity 검증으로 표시하지 마세요.
 
 기존 `REVIEW.md`와 병합해 절 번호가 바뀌거나 [00-PROJECT.md](../00-PROJECT.md)의 조건부 절을 삭제하면, 절 번호로 참조하는 [REVIEW_ROUND.md](../REVIEW_ROUND.md), [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md), 복사해 둔 `.cursor/BUGBOT.md`, `.omp/WATCHDOG.md`의 참조도 실제 헤딩에 맞게 고치세요. 그래서 `docs/template/`의 문서를 고쳤다면 [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 남겨 다음 업그레이드에서 다시 적용합니다. 도입 전부터 큰 설계 문서가 있는 저장소는 [DESIGN_DOCS_GUIDE.md](./DESIGN_DOCS_GUIDE.md) §6을 먼저 읽으세요. 기존 문서는 기본적으로 유지하고 사용자가 통합을 요청한 경우에만 근거와 참조를 보존해 병합합니다.
+
+### 줄 끝과 `.gitattributes`
+
+artifact의 `.gitattributes`는 템플릿이 배포한 파일을 하나씩 `text eol=lf`로 지정합니다. 이 파일들은 `core.autocrlf` 설정과 상관없이 LF로 checkout되고, 프로젝트의 다른 파일은 그대로입니다. 프로젝트가 원래 갖고 있던 `README.md`·`LICENSE`·`.gitignore`는 목록에 없습니다. 목록에는 `--skills`로 뺀 skill의 줄도 들어 있습니다. 그 경로에 프로젝트 자체 파일이 있으면 규칙이 그 파일에도 적용되므로, 뺀 skill의 줄은 옮기지 않거나 지웁니다.
+
+기존 저장소에 적용할 때는 다음을 확인합니다.
+
+- 프로젝트에 `.gitattributes`가 이미 있으면 템플릿 줄을 **파일 끝에** 붙입니다. 뒤에 있는 규칙이 이기므로, `* text eol=crlf` 같은 규칙보다 앞에 두면 적용되지 않습니다.
+- `docs/.gitattributes`처럼 하위 폴더에 있는 `.gitattributes`는 루트 파일보다 우선합니다. 병합한 뒤 `git check-attr text eol -- <파일>`로 실제 적용값을 확인하고, `text: set`과 `eol: lf`가 함께 나오지 않으면 하위 파일의 규칙을 고칩니다. `text: unset`(하위 파일의 `-text`나 `binary`)이면 `eol: lf`가 보여도 변환하지 않습니다. 하위 파일에서 원인을 찾지 못하면 `git rev-parse --git-path info/attributes`가 가리키는 파일을 확인합니다. 이 clone에만 적용되는 이 파일은 모든 `.gitattributes`보다 우선하며, 의도해서 둔 규칙이면 그대로 둡니다.
+- 이미 CRLF인 작업 파일은 `.gitattributes`를 더해도, `git checkout -- <파일>`을 실행해도 바뀌지 않습니다. `adopt` 분류에는 영향이 없으므로 그대로 둬도 됩니다. LF로 바꾸려면 먼저 commit하고, 바꿀 파일을 지우지 말고 저장소 밖으로 옮긴 뒤 `git checkout -- <파일>`을 실행합니다. `git diff --no-ext-diff --no-textconv --no-index --ignore-cr-at-eol -- <옮긴 파일> <파일>`이 종료 코드 0으로 끝날 때만 옮긴 파일을 지웁니다(bash는 `echo $?`, PowerShell은 `$LASTEXITCODE`로 확인합니다). 파일이 되살아나지 않았거나 종료 코드가 0이 아니면, 내용이 다르거나 비교하지 못한 것이므로 옮긴 파일을 제자리에 되돌립니다. Git이 추적하지 않는 파일(ignore 등)이나, `assume-unchanged`·`skip-worktree`로 표시해 `git status`에 변경이 보이지 않는 파일에서 이런 일이 생길 수 있습니다. CRLF나 혼합 줄 끝으로 commit한 파일은 아래 항목을 먼저 합니다.
+- 저장소에 CRLF나 혼합 줄 끝으로 commit한 파일(`git ls-files --eol`의 `i/crlf`, `i/mixed`)은 규칙을 더하면 수정된 것으로 나타납니다. `git add --renormalize <파일>`로 줄 끝만 바꾸는 commit을 따로 만듭니다. 그 파일에 commit하지 않은 변경이 있으면 함께 stage되므로 먼저 commit합니다. `git add --renormalize`는 그 경로의 clean filter(LFS 등)도 다시 적용하므로, `git diff --cached --no-ext-diff --no-textconv --ignore-cr-at-eol --exit-code`가 종료 코드 0일 때만 commit합니다. 0이 아니면 줄 끝 외의 변경이 stage됐거나 확인하지 못한 것이므로, diff에 나온 파일을 `git reset -- <파일>`로 stage에서 뺍니다. `git add --renormalize`는 index만 바꾸므로 작업 파일도 LF로 바꾸려면 commit한 뒤 위 항목처럼 파일을 옮기고 checkout해 비교합니다.
 
 ### 번호 체계로 이관하기
 
@@ -342,7 +356,7 @@ git status --short --untracked-files=all
 - §6의 변경 이력을 읽고 반영할 변경을 고릅니다. 기록된 판이 §6에 없다면 §6 첫머리가 가리키는 원본 저장소의 changelog에서 그 사이 판을 읽습니다. 이력은 요약이므로 **원본 저장소에서** 기록된 이전 SHA와 새 SHA를 `git diff <이전 원본 SHA> <새 원본 SHA> -- <파일>`로 비교합니다. 두 기준이 정확히 tag와 일치하면 `git diff v1.1 v1.2 -- <파일>`처럼 비교해도 됩니다. 기존 기록이 판 번호뿐이라면 해당 tag의 SHA를 확인해 보완하되, 당시 미릴리스 변경을 포함했는지 알 수 없으면 확정된 복사 기준으로 단정하지 않습니다.
 - 그 결과를 적용 저장소의 파일과 대조합니다(`git diff --no-index <템플릿 파일> <적용 파일>`). 프로젝트가 의도적으로 바꾼 부분까지 되돌리지 마세요. 이력에 없는 차이는 템플릿 쪽 누락인지 프로젝트의 의도적 변경인지 구분합니다.
 - `docs/template/`은 새 artifact 판으로 바꾸고, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정만 다시 적용합니다. 같은 문서의 source·revision·release는 새 복사 기준으로 고치고 이전 값은 「이전 기준」에 남깁니다. 같은 판 안의 다른 commit을 반영해도 revision은 갱신합니다. 프로젝트 소유 문서에 일부만 반영했다면 적용·제외한 항목과 이유를 같은 문서의 「템플릿 적용 기록」에 남겨 해당 SHA 전체를 적용한 것으로 오해하지 않게 합니다. `CHANGELOG.md`가 있으면 새 기준과 반영 항목을 요약합니다.
-- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 줄바꿈 같은 차이만으로도 나오므로 내용을 확인합니다. 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다. 예전 판의 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 바뀌었습니다. 그 도구를 쓰고 있으면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 아직 채우지 않은 것이므로 8단계대로 채웁니다.
+- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 마지막 줄바꿈의 유무 같은 작은 차이로도 나오므로 내용을 확인합니다(CRLF와 LF의 차이는 무시합니다). 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다. 예전 판의 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 바뀌었습니다. 그 도구를 쓰고 있으면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 아직 채우지 않은 것이므로 8단계대로 채웁니다.
 - 예전 판의 `docs/template/DESIGN.md`는 `docs/template/DESIGN_DOCS_GUIDE.md`로, `change-design` 스킬은 `design-docs`로 이름이 바뀌었습니다. 다음 순서로 옮깁니다.
   1. 새 경로인 `design-docs` 스킬 폴더와 `docs/template/DESIGN_DOCS_GUIDE.md`에 프로젝트가 만든 파일이 이미 있는지 확인합니다. report의 upgrade status가 `diverged`나 `blocked`인 새 경로는 덮어쓰지 말고, 기존 파일을 보존한 채 합칠 방법을 먼저 정합니다.
   2. 프로젝트가 쓰는 스킬·검사기·테스트와 `docs/template/`을 새 판으로 함께 반영합니다. `--skills`나 적용 기록으로 제외한 경로는 계속 제외합니다.

@@ -87,6 +87,8 @@ A를 권고했고 사용자가 이를 선택했습니다. B는 추가 검사 유
 | R-006 | 검색의 기존 책임·한계 유지 | 적용 후 실제 문서, 숨김 지침, `.git`, 설명 guide·복사용 `_template`, TG 삭제 | 숨김 Markdown 확인·Git 내부 제외·guide Metadata 수동 확인 유지. `_template` 결과는 복사용으로 판정하고 실제 변경은 교체. 삭제 전에 검색 설정·명령 보존; 검색 0건을 완전 검증으로 설명하지 않음 |
 | R-007 | 변경을 source/artifact 검증으로 연결 | source 전체 gate, 두 locale export와 artifact 자체 checker·tests | 기존 Windows/Linux CI·전체 unittest, en/ko export inventory·byte 검증 통과; 소비자 CLI에 maintainer 파일 의존성 없음 |
 
+2026-12-30: R-004의 "artifact에 `.gitattributes` 추가 없음"은 [D-046](../2026-12-30-adopt-line-endings/01-CHANGE.md)으로 바뀌었습니다. 배포본에는 템플릿 파일의 경로별 규칙을 담은 `template/common/.gitattributes`를 넣고, root `* text=auto eol=lf`는 계속 배포하지 않습니다.
+
 미선택 B안은 R-002~R-004·R-006의 안내와 수동 사본·검색 확인만 보강하는 대안입니다.
 R-001·R-005의 새 gate와 추가 CLI 회귀를 제외하는 이 대안은 이번 승인·실행 범위가 아닙니다.
 
