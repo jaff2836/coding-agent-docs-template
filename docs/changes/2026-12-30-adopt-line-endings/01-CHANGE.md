@@ -37,7 +37,7 @@
 
 ### 1.3 범위와 비범위
 
-- 범위: `scripts/installer.py`의 `adopt` 비교, `template/common/.gitattributes` 추가, `locales/manifest.json`의 inventory·adoption policy, en·ko 적용 가이드, 관련 테스트
+- 범위: `scripts/installer.py`의 `adopt` 비교, `scripts/verify_release.py`의 report 분류 확인, `template/common/.gitattributes` 추가, `locales/manifest.json`의 inventory·adoption policy, en·ko 적용 가이드, 관련 테스트
 - 비범위: 대상 저장소의 파일을 다시 쓰는 기능, 프로젝트 전체를 LF로 바꾸는 규칙, 배포 검사기 변경, `.gitattributes`가 없는 이전 release의 수정
 
 ### 1.4 제약
@@ -63,7 +63,7 @@
 | R-005 | LF 대상의 출력은 바뀌지 않습니다 | 기존 fixture | plan byte와 stdout이 같습니다 | 기존 회귀 |
 | R-006 | 템플릿 파일은 LF로 checkout됩니다 | `install`한 저장소를 commit하고 `core.autocrlf=true`로 clone | 목록의 파일은 LF, `README.md`·`LICENSE`·`.gitignore`와 프로젝트가 따로 만든 파일은 CRLF | 임시 git 저장소 테스트 |
 | R-007 | `.gitattributes`의 목록은 inventory와 같습니다 | inventory에 경로를 더하거나 뺌 | 목록을 맞추지 않으면 검사가 실패합니다 | 목록 대조 테스트 |
-| R-008 | 가이드가 기존 저장소의 적용 방법을 알립니다 | en·ko 적용 가이드 | §2.5의 세 경우를 적습니다 | 문서·locale 검사와 대조 |
+| R-008 | 가이드가 기존 저장소의 적용 방법을 알립니다 | en·ko 적용 가이드 | §2.5의 네 경우를 적습니다 | 문서·locale 검사와 대조 |
 
 ### 2.2 대안과 선택 이유
 
@@ -90,13 +90,13 @@
 **`template/common/.gitattributes`**
 
 - artifact 경로마다 `/<경로> text eol=lf` 한 줄이며 경로순입니다. `.gitattributes` 자신은 넣고 §1.5의 세 파일은 넣지 않습니다(66줄).
-- `--skills`로 뺀 skill의 줄은 남습니다. 없는 파일의 줄은 영향이 없습니다.
+- `--skills`로 뺀 skill의 줄은 남습니다. 없는 파일의 줄은 영향이 없지만 그 경로에 프로젝트 자체 파일이 있으면 적용되므로, 가이드와 파일 머리말은 뺀 skill의 줄을 옮기지 않거나 지우라고 안내합니다.
 - `locales/manifest.json`의 `common_paths`에 더하고 adoption policy는 `merge`입니다.
 
 ### 2.4 상위 설계에 미치는 영향
 
 - D-006의 "byte가 같으면 `identical`"과 D-008의 "비교 값은 file byte"를 **줄 끝에 한해** 바꿉니다. 나머지 분류 규칙, report 형식, 대상 무변경은 유지합니다.
-- artifact inventory가 늘어납니다. 기존 적용 저장소의 report에는 `.gitattributes`가 새 경로로 나옵니다(없으면 `missing`·`template-only`, 있으면 `merge`·`diverged`).
+- artifact inventory가 늘어납니다. 기존 적용 저장소의 report에는 `.gitattributes`가 새 경로로 나옵니다(없으면 `missing`·`template-only`, 새 판과 줄 끝만 빼고 같으면 `identical`·`converged`, 다르면 `merge`·`diverged`). release 검증기(`scripts/verify_release.py`)도 같은 기준으로 report의 분류를 확인합니다.
 
 ### 2.5 위험·호환성·rollback
 
@@ -105,13 +105,14 @@
 | 경우 | 확인한 동작 | 가이드 |
 |---|---|---|
 | 이미 CRLF인 작업 파일 | `.gitattributes`를 더하고 commit해도 CRLF입니다. `git checkout -- <파일>`로도 바뀌지 않고, 지운 뒤 checkout하면 LF가 됩니다 | 그대로 둬도 `adopt` 분류에는 영향이 없습니다. 바꾸려면 먼저 commit한 뒤 해당 파일만 지우고 checkout합니다 |
-| 저장소에 CRLF로 commit된 파일 | 규칙을 더한 뒤 git이 파일을 다시 읽으면 수정으로 나타나고, `git add --renormalize`가 줄 끝만 바꾸는 변경을 만듭니다 | 줄 끝만 바꾸는 commit을 따로 만듭니다 |
+| 저장소에 CRLF로 commit된 파일 | 규칙을 더한 뒤 git이 파일을 다시 읽으면 수정으로 나타나고, `git add --renormalize`가 줄 끝만 바꾸는 변경을 만듭니다. 이 명령은 index만 바꿔 작업 파일은 CRLF로 남고, commit한 뒤 지우고 checkout하면 LF가 됩니다 | 줄 끝만 바꾸는 commit을 따로 만들고, 작업 파일도 바꾸려면 그 뒤에 지우고 checkout합니다 |
+| 하위 폴더의 `.gitattributes`에 `eol=crlf` | 루트 파일보다 우선해 `crlf`가 됩니다 | `git check-attr text eol -- <파일>`로 적용값을 확인합니다 |
 | 프로젝트의 `.gitattributes`에 `* … eol=crlf` | 뒤에 있는 줄이 이깁니다. 템플릿 줄을 앞에 두면 `crlf`가 됩니다 | 템플릿 줄을 **파일 끝에** 붙입니다 |
 
 - 일부러 CRLF로 둔 템플릿 파일도 같다고 분류하고, 새 checkout에서는 LF가 됩니다.
 - rollback: installer 비교를 되돌리고 `.gitattributes` member를 뺍니다. 적용 저장소는 붙인 줄을 지웁니다. 저장 형식이나 데이터 변환은 없습니다.
 - `installer.py`와 artifact가 바뀌므로 release가 필요합니다. 다음 release는 이미 major입니다.
-- 다음 release note에는 `adopt`가 줄 끝 차이를 같은 내용으로 분류한다는 것, 새 파일 `.gitattributes`와 위 표의 세 경우를 적습니다.
+- 다음 release note에는 `adopt`가 줄 끝 차이를 같은 내용으로 분류한다는 것, 새 파일 `.gitattributes`와 위 표의 네 경우를 적습니다.
 
 ### 2.6 완료 조건과 미해결 사항
 

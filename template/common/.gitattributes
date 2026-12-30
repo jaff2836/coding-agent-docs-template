@@ -1,6 +1,8 @@
 # Check out the files this template ships with LF line endings. Other files in
 # the project keep its own settings. When merging into an existing
 # .gitattributes, append these lines at the end so earlier rules do not win.
+# Leave out the lines for skills you did not install: they would also apply to
+# your own files at those paths.
 /.agents/skills/bugfix/SKILL.md text eol=lf
 /.agents/skills/bugfix/agents/openai.yaml text eol=lf
 /.agents/skills/bugfix/references/analysis.md text eol=lf
