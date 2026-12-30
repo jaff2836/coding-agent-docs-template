@@ -26,12 +26,15 @@ GIT_TESTS = (
 
 
 class GitEnvironmentTests(unittest.TestCase):
-    def test_git_tests_leave_the_repository_a_git_hook_selects_alone(self) -> None:
-        environment = {
+    def test_git_tests_ignore_the_callers_git_repository_and_configuration(self) -> None:
+        inherited = {
             name: value
             for name, value in os.environ.items()
             if not name.startswith("GIT_")
         }
+        environment = dict(
+            inherited, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1"
+        )
         with tempfile.TemporaryDirectory(prefix="git-env-caller-") as directory:
             caller = Path(directory)
 
@@ -47,11 +50,20 @@ class GitEnvironmentTests(unittest.TestCase):
             git("commit", "--quiet", "--allow-empty", "-m", "caller")
             head = git("rev-parse", "HEAD")
             index = caller / "hook-index"
+            # A user configuration under which every commit fails.
+            home = caller / "home"
+            home.mkdir()
+            (home / ".gitconfig").write_text(
+                "[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = no-such-gpg\n",
+                encoding="utf-8",
+            )
             result = subprocess.run(
                 [sys.executable, "-m", "unittest", *GIT_TESTS],
                 cwd=TESTS_ROOT,
                 env=dict(
-                    environment,
+                    inherited,
+                    HOME=str(home),
+                    XDG_CONFIG_HOME=str(home),
                     GIT_DIR=str(caller / ".git"),
                     GIT_INDEX_FILE=str(index),
                 ),

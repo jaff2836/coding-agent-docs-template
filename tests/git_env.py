@@ -1,4 +1,4 @@
-"""Keep the git commands run by tests away from the caller's repository."""
+"""Keep the git commands run by tests away from the caller's repository and settings."""
 
 from __future__ import annotations
 
@@ -8,10 +8,12 @@ from unittest.mock import patch
 
 
 def isolate_git_environment(testcase: unittest.TestCase) -> None:
-    """Drop the inherited GIT_* variables until *testcase* ends.
+    """Run git without the inherited GIT_* variables and user or system config.
 
-    A git hook sets GIT_DIR or GIT_INDEX_FILE, and those override cwd: git run
-    in a temporary repository would then commit to the caller's repository.
+    The change lasts until *testcase* ends. A git hook sets GIT_DIR or
+    GIT_INDEX_FILE, and those override cwd: git run in a temporary repository
+    would then commit to the caller's repository. A user setting such as
+    commit.gpgsign would make the fixture commits fail.
     """
 
     environment = patch.dict(os.environ)
@@ -19,3 +21,5 @@ def isolate_git_environment(testcase: unittest.TestCase) -> None:
     testcase.addCleanup(environment.stop)
     for name in [name for name in os.environ if name.startswith("GIT_")]:
         del os.environ[name]
+    os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
+    os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
