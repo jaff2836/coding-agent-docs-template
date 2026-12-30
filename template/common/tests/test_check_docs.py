@@ -2683,6 +2683,28 @@ Translated guidance
             )
             self.assertNotIn("openai.yaml", stderr)
 
+            # A link written in that skill stays its own, even into the other
+            # tool folder, which holds no skill of the name.
+            write(
+                root,
+                ".claude/skills/pr-review/SKILL.md",
+                "# Our own review\n\n[other](../../../.agents/skills/pr-review/SKILL.md)\n",
+            )
+            write(
+                root,
+                ".claude/skills/pr-review/references/note.md",
+                "[far](../../bugfix/SKILL.md)\n",
+            )
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn(
+                ".claude/skills/pr-review/SKILL.md: ../../../.agents/skills/pr-review/SKILL.md",
+                stderr,
+            )
+            self.assertIn(
+                ".claude/skills/pr-review/references/note.md: ../../bugfix/SKILL.md", stderr
+            )
+
     def test_a_bundle_copy_that_lost_its_marker_is_still_compared(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -2748,7 +2770,20 @@ Translated guidance
                 "Prose ` before a table\n"
                 "[d](./d-missing.md) ` | pipes without outer ones\n"
                 "--- | ---\n"
-                "e ` | [e](./e-missing.md)\n",
+                "e ` | [e](./e-missing.md)\n"
+                "\n"
+                "- | Name ` | [f](./f-missing.md) |\n"
+                "  | --- | --- |\n"
+                "  | g ` | [g](./g-missing.md) |\n"
+                "\n"
+                "1. - | k ` | [k](./k-missing.md) |\n"
+                "     | --- | --- |\n"
+                "     | x ` | y |\n"
+                "\n"
+                # Not indented to the item, so it continues the item's paragraph.
+                "- | m ` | n |\n"
+                "| --- | --- |\n"
+                "[in](./in-code.md) ` | o |\n",
             )
             result, _, stderr = self.run_artifact(root)
             self.assertEqual(result, 1)
@@ -2759,7 +2794,7 @@ Translated guidance
                 reported,
                 sorted(
                     name + "-missing.md"
-                    for name in ("header", "a", "b", "c", "quoted", "d", "e")
+                    for name in ("header", "a", "b", "c", "quoted", "d", "e", "f", "g", "k")
                 ),
             )
             self.assertNotIn("in-code", stderr)

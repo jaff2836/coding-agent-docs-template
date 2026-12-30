@@ -435,9 +435,16 @@ def bundled_skills_omitted() -> bool:
 def omitted_skill_link(source: Path, dest: Path) -> bool:
     """Return whether a missing link target belongs to an omitted bundled skill.
 
-    A project's own skill of a bundled name keeps its broken links. Only a
-    template document linking a path the bundle installs still means the bundle.
+    A project's own skill of a bundled name keeps its broken links, both those
+    into its folder and those it writes. Only a template document linking a path
+    the bundle installs still means the bundle.
     """
+    origins = source.resolve().parents
+    for pair in SKILL_PAIRS:
+        for path in pair:
+            folder = skill_folder(path)
+            if folder.resolve() in origins and project_owned_skill(folder):
+                return False
     target = dest.resolve()
     bundle = [path for pair in SKILL_PAIRS + skill_reference_pairs() for path in pair]
     bundle += [config for _, config in SKILL_CONFIGS]
@@ -1194,8 +1201,17 @@ def table_row_starts(text: str) -> List[int]:
             continue
         cells = table_cells(content)
         header_depth, header = lines[index - 1]
+        # A table may open on a list item's line; its delimiter is then indented
+        # to the item's content.
+        indent = 0
+        marker = LIST_ITEM_RE.match(header)
+        while marker:
+            indent += marker.end()
+            header = header[marker.end() :]
+            marker = LIST_ITEM_RE.match(header)
         if (
             not all(TABLE_DELIMITER_CELL_RE.fullmatch(cell) for cell in cells)
+            or len(content) - len(content.lstrip(" ")) < indent
             or header_depth != depth
             or not header.strip()
             or starts_block(header)
