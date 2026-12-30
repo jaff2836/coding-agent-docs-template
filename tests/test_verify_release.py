@@ -765,7 +765,7 @@ class VerifyReleaseTests(unittest.TestCase):
         ), patch.object(VERIFY_RELEASE, "_check_artifact") as artifact_check, patch.object(
             VERIFY_RELEASE.installer,
             "_verified_base_release",
-            return_value=({}, {}, {}),
+            return_value=({}, {}, {"README.md": members["README.md"]}),
         ) as base_release:
             VERIFY_RELEASE._verify_published_e2e(
                 self.root,
@@ -884,7 +884,7 @@ class VerifyReleaseTests(unittest.TestCase):
                     "policy": None,
                     "status": None,
                     "upgrade_status": "converged",
-                    "base_sha256": "c" * 64,
+                    "base_sha256": VERIFY_RELEASE.installer._sha256(b"old\n"),
                     "artifact_sha256": None,
                     "target_sha256": None,
                     "target": "absent",
@@ -910,7 +910,7 @@ class VerifyReleaseTests(unittest.TestCase):
             plan,
             expected_current=expected,
             expected_target={},
-            base_members={},
+            base_members={"OLD.md": b"old\n"},
             repository=REPOSITORY,
             current_version=VERSION,
             base_version="2.0.0",
@@ -953,7 +953,7 @@ class VerifyReleaseTests(unittest.TestCase):
                         candidate,
                         expected_current=expected,
                         expected_target={},
-                        base_members={},
+                        base_members={"OLD.md": b"old\n"},
                         repository=REPOSITORY,
                         current_version=VERSION,
                         base_version="2.0.0",
@@ -1027,9 +1027,20 @@ class VerifyReleaseTests(unittest.TestCase):
             )
 
         validate(plan)
-        # Bytes that are not the ones the report hashed are not trusted.
-        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "classification"):
+        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "base hash"):
             validate(plan, dict(base_members, **{"mixed.md": b"one\ntwo\r\n"}))
+        # A base hash made up from the current file is not the base release's.
+        invented = json.loads(json.dumps(plan))
+        invented["paths"][1]["base_sha256"] = VERIFY_RELEASE.installer._sha256(b"new\r\n")
+        invented["paths"][1]["upgrade_status"] = "project-only"
+        invented["upgrade_summary"].update({"diverged": 0, "project-only": 3})
+        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "base hash"):
+            validate(invented)
+        dropped = json.loads(json.dumps(plan))
+        del dropped["paths"][2]
+        dropped["upgrade_summary"]["template-only"] -= 1
+        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "base paths"):
+            validate(dropped)
         forged = json.loads(json.dumps(plan))
         forged["paths"][1]["upgrade_status"] = "project-only"
         forged["upgrade_summary"].update({"diverged": 0, "project-only": 3})

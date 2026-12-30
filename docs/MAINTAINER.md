@@ -180,7 +180,7 @@ release candidate는 clean exact source commit에서 package하고 tag·manifest
 asset provenance를 대조한 뒤, draft와 byte가 같은 asset을 loopback release
 root로 제공해 공개 전에 latest·exact 설치, export와 adopt를 확인합니다.
 `--base-version`에 직전 release를 주면 그 공개 asset도 같은 root로 제공해
-base-aware adopt까지 확인합니다. candidate는 draft가 prerelease로 표시되지 않았는지도
+base-aware adopt까지 확인하며, report의 base hash와 분류는 그 asset의 파일과 대조합니다. candidate는 draft가 prerelease로 표시되지 않았는지도
 확인하고, source gate의 `git diff --check`는 commit 전체를 빈 tree와 비교합니다
 (T-101). 공개 후에는 published verifier로 immutable
 asset, latest·exact 설치, export와 지원 locale 경로를 확인합니다. published
