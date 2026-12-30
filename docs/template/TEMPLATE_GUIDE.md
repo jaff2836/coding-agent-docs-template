@@ -192,13 +192,14 @@ python3 installer.py export --version {{VERSION}} --locale {{LOCALE}} --output {
 
 ### 줄 끝과 `.gitattributes`
 
-artifact의 `.gitattributes`는 템플릿이 배포한 파일을 하나씩 `text eol=lf`로 지정합니다. 이 파일들은 `core.autocrlf` 설정과 상관없이 LF로 checkout되고, 프로젝트의 다른 파일은 그대로입니다. 프로젝트가 원래 갖고 있던 `README.md`·`LICENSE`·`.gitignore`는 목록에 없습니다. `--skills`로 뺀 skill의 줄이 남아도 영향은 없습니다.
+artifact의 `.gitattributes`는 템플릿이 배포한 파일을 하나씩 `text eol=lf`로 지정합니다. 이 파일들은 `core.autocrlf` 설정과 상관없이 LF로 checkout되고, 프로젝트의 다른 파일은 그대로입니다. 프로젝트가 원래 갖고 있던 `README.md`·`LICENSE`·`.gitignore`는 목록에 없습니다. 목록에는 `--skills`로 뺀 skill의 줄도 들어 있습니다. 그 경로에 프로젝트 자체 파일이 있으면 규칙이 그 파일에도 적용되므로, 뺀 skill의 줄은 옮기지 않거나 지웁니다.
 
 기존 저장소에 적용할 때는 다음을 확인합니다.
 
 - 프로젝트에 `.gitattributes`가 이미 있으면 템플릿 줄을 **파일 끝에** 붙입니다. 뒤에 있는 규칙이 이기므로, `* text eol=crlf` 같은 규칙보다 앞에 두면 적용되지 않습니다.
-- 이미 CRLF인 작업 파일은 `.gitattributes`를 더해도, `git checkout -- <파일>`을 실행해도 바뀌지 않습니다. `adopt` 분류에는 영향이 없으므로 그대로 둬도 됩니다. LF로 바꾸려면 먼저 commit하고, 바꿀 파일만 지운 뒤 `git checkout -- <파일>`을 실행합니다.
-- 저장소에 CRLF로 commit한 파일(`git ls-files --eol`의 `i/crlf`)은 규칙을 더하면 수정된 것으로 나타납니다. `git add --renormalize <파일>`로 줄 끝만 바꾸는 commit을 따로 만듭니다.
+- `docs/.gitattributes`처럼 하위 폴더에 있는 `.gitattributes`는 루트 파일보다 우선합니다. 병합한 뒤 `git check-attr text eol -- <파일>`로 실제 적용값을 확인하고, `eol: lf`가 아니면 하위 파일의 규칙을 고칩니다.
+- 이미 CRLF인 작업 파일은 `.gitattributes`를 더해도, `git checkout -- <파일>`을 실행해도 바뀌지 않습니다. `adopt` 분류에는 영향이 없으므로 그대로 둬도 됩니다. LF로 바꾸려면 먼저 commit하고, 바꿀 파일만 지운 뒤 `git checkout -- <파일>`을 실행합니다. CRLF로 commit한 파일은 아래 항목을 먼저 합니다.
+- 저장소에 CRLF로 commit한 파일(`git ls-files --eol`의 `i/crlf`)은 규칙을 더하면 수정된 것으로 나타납니다. `git add --renormalize <파일>`로 줄 끝만 바꾸는 commit을 따로 만듭니다. 이 명령은 index만 바꾸므로 작업 파일도 LF로 바꾸려면 commit한 뒤 파일을 지우고 `git checkout -- <파일>`을 실행합니다.
 
 ### 번호 체계로 이관하기
 
@@ -355,7 +356,7 @@ git status --short --untracked-files=all
 - §6의 변경 이력을 읽고 반영할 변경을 고릅니다. 기록된 판이 §6에 없다면 §6 첫머리가 가리키는 원본 저장소의 changelog에서 그 사이 판을 읽습니다. 이력은 요약이므로 **원본 저장소에서** 기록된 이전 SHA와 새 SHA를 `git diff <이전 원본 SHA> <새 원본 SHA> -- <파일>`로 비교합니다. 두 기준이 정확히 tag와 일치하면 `git diff v1.1 v1.2 -- <파일>`처럼 비교해도 됩니다. 기존 기록이 판 번호뿐이라면 해당 tag의 SHA를 확인해 보완하되, 당시 미릴리스 변경을 포함했는지 알 수 없으면 확정된 복사 기준으로 단정하지 않습니다.
 - 그 결과를 적용 저장소의 파일과 대조합니다(`git diff --no-index <템플릿 파일> <적용 파일>`). 프로젝트가 의도적으로 바꾼 부분까지 되돌리지 마세요. 이력에 없는 차이는 템플릿 쪽 누락인지 프로젝트의 의도적 변경인지 구분합니다.
 - `docs/template/`은 새 artifact 판으로 바꾸고, [TEMPLATE_RECORD.md](../TEMPLATE_RECORD.md)의 「템플릿 소유 파일의 수정」에 적은 수정만 다시 적용합니다. 같은 문서의 source·revision·release는 새 복사 기준으로 고치고 이전 값은 「이전 기준」에 남깁니다. 같은 판 안의 다른 commit을 반영해도 revision은 갱신합니다. 프로젝트 소유 문서에 일부만 반영했다면 적용·제외한 항목과 이유를 같은 문서의 「템플릿 적용 기록」에 남겨 해당 SHA 전체를 적용한 것으로 오해하지 않게 합니다. `CHANGELOG.md`가 있으면 새 기준과 반영 항목을 요약합니다.
-- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 줄바꿈 같은 차이만으로도 나오므로 내용을 확인합니다. 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다. 예전 판의 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 바뀌었습니다. 그 도구를 쓰고 있으면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 아직 채우지 않은 것이므로 8단계대로 채웁니다.
+- 새 판에서 없어진 artifact 경로는 `adopt --base-version` report에 base에만 있는 경로로 나오며, installer는 그 파일을 지우거나 옮기지 않습니다. 예전 판의 `docs/10-EXTENSION.md`는 장기 설계 양식(`docs/template/LONG-TERM-DESIGN.md`)으로 바뀌었습니다. upgrade status가 `template-only`이면 양식 그대로이므로 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. `diverged`는 마지막 줄바꿈의 유무 같은 작은 차이로도 나오므로 내용을 확인합니다(CRLF와 LF의 차이는 무시합니다). 설계를 채웠으면 그대로 두고 PROJECT의 설계 문서 인덱스에 장기 설계 문서로 연결하고, 양식 그대로면 `template-only`처럼 처리합니다. 예전 판의 `.cursor/BUGBOT.md`와 `.omp/WATCHDOG.md`는 `docs/template/tools/`의 양식으로 바뀌었습니다. 그 도구를 쓰고 있으면 그대로 두고, 쓰지 않으면 지우고 프로젝트 소유 문서에서 들어오는 링크를 정리합니다. 쓰는 `.cursor/BUGBOT.md`가 `template-only`이면 아직 채우지 않은 것이므로 8단계대로 채웁니다.
 - 예전 판의 `docs/template/DESIGN.md`는 `docs/template/DESIGN_DOCS_GUIDE.md`로, `change-design` 스킬은 `design-docs`로 이름이 바뀌었습니다. 다음 순서로 옮깁니다.
   1. 새 경로인 `design-docs` 스킬 폴더와 `docs/template/DESIGN_DOCS_GUIDE.md`에 프로젝트가 만든 파일이 이미 있는지 확인합니다. report의 upgrade status가 `diverged`나 `blocked`인 새 경로는 덮어쓰지 말고, 기존 파일을 보존한 채 합칠 방법을 먼저 정합니다.
   2. 프로젝트가 쓰는 스킬·검사기·테스트와 `docs/template/`을 새 판으로 함께 반영합니다. `--skills`나 적용 기록으로 제외한 경로는 계속 제외합니다.

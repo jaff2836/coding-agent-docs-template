@@ -948,6 +948,64 @@ class VerifyReleaseTests(unittest.TestCase):
                         locale="ko",
                     )
 
+    def test_upgrade_plan_reads_crlf_and_lf_alike_like_the_installer(self) -> None:
+        current = {"AGENTS.md": b"one\ntwo\n", "NEW.md": b"new\n", "README.md": b"readme\n"}
+        base_members = {
+            "AGENTS.md": b"one\r\ntwo\r\n",
+            "NEW.md": b"old\n",
+            "OLD.md": b"gone\r\n",
+            "README.md": b"readme\r\n",
+        }
+        target = {"OLD.md": b"gone\n", "README.md": b"readme\r\n"}
+
+        def record(members):
+            return {"members": [{"path": name, "policy": "merge"} for name in members]}
+
+        def manifest(version, commit):
+            return {"repository": REPOSITORY, "version": version, "source_commit": commit}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, data in target.items():
+                (root / name).write_bytes(data)
+            plan = VERIFY_RELEASE.installer.upgrade_adoption_plan(
+                root,
+                manifest(VERSION, SOURCE_COMMIT),
+                "ko",
+                record(current),
+                current,
+                manifest("2.0.0", "b" * 40),
+                record(base_members),
+                base_members,
+            )
+        self.assertEqual(
+            {entry["path"]: entry["upgrade_status"] for entry in plan["paths"]},
+            {
+                "AGENTS.md": "project-only",
+                "NEW.md": "diverged",
+                "OLD.md": "template-only",
+                "README.md": "unchanged",
+            },
+        )
+
+        def validate(candidate):
+            VERIFY_RELEASE._validated_upgrade_plan(
+                candidate,
+                expected_current=current,
+                expected_target=target,
+                repository=REPOSITORY,
+                current_version=VERSION,
+                base_version="2.0.0",
+                locale="ko",
+            )
+
+        validate(plan)
+        forged = json.loads(json.dumps(plan))
+        forged["paths"][1]["upgrade_status"] = "project-only"
+        forged["upgrade_summary"].update({"diverged": 0, "project-only": 2})
+        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "classification"):
+            validate(forged)
+
     def test_remote_names_reject_option_or_url_injection(self) -> None:
         for value in ("--upload-pack=bad", "https://example.test/repo", "bad name"):
             with self.subTest(value=value):

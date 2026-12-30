@@ -441,6 +441,20 @@ def _validated_adoption_summary(plan: Any) -> Mapping[str, int]:
     return summary
 
 
+def _lf(data: bytes) -> bytes:
+    return data.replace(b"\r\n", b"\n")
+
+
+def _line_ending_hashes(data: bytes) -> set[str]:
+    """Return the hashes of *data* as it is, with LF endings and with CRLF endings."""
+
+    lf = _lf(data)
+    return {
+        hashlib.sha256(form).hexdigest()
+        for form in (data, lf, lf.replace(b"\n", b"\r\n"))
+    }
+
+
 def _validated_upgrade_plan(
     plan: Any,
     *,
@@ -456,6 +470,10 @@ def _validated_upgrade_plan(
     Base hashes are checked for shape, nullability, and classification
     consistency. The verifier does not duplicate the installer's historical
     release parser; independent base-byte comparison remains a consumer step.
+
+    The report carries raw hashes but classifies CRLF as LF (D-046). Without the
+    base bytes, a base that differs only in line endings is recognised when its
+    hash is the LF or CRLF form of the current or target bytes.
     """
 
     if not isinstance(plan, dict) or set(plan) != {
@@ -576,15 +594,29 @@ def _validated_upgrade_plan(
             raise VerificationError(
                 "upgrade adoption plan target does not match the verification fixture"
             )
+        current_bytes = expected_current.get(path)
+        fixture_bytes = expected_target.get(path)
+        # The hashes to compare: equal whenever only line endings differ.
+        base_compared, target_compared = base_sha256, target_sha256
+        if (
+            current_bytes is not None
+            and fixture_bytes is not None
+            and _lf(current_bytes) == _lf(fixture_bytes)
+        ):
+            target_compared = artifact_sha256
+        if current_bytes is not None and base_sha256 in _line_ending_hashes(current_bytes):
+            base_compared = artifact_sha256
+        elif fixture_bytes is not None and base_sha256 in _line_ending_hashes(fixture_bytes):
+            base_compared = target_compared
         if target not in ("absent", "file"):
             expected_upgrade_status = "blocked"
-        elif base_sha256 == artifact_sha256 == target_sha256:
+        elif base_compared == artifact_sha256 == target_compared:
             expected_upgrade_status = "unchanged"
-        elif base_sha256 == target_sha256 and artifact_sha256 != base_sha256:
+        elif base_compared == target_compared and artifact_sha256 != base_compared:
             expected_upgrade_status = "template-only"
-        elif base_sha256 == artifact_sha256 and target_sha256 != base_sha256:
+        elif base_compared == artifact_sha256 and target_compared != base_compared:
             expected_upgrade_status = "project-only"
-        elif artifact_sha256 == target_sha256 and base_sha256 != artifact_sha256:
+        elif artifact_sha256 == target_compared and base_compared != artifact_sha256:
             expected_upgrade_status = "converged"
         else:
             expected_upgrade_status = "diverged"
@@ -604,7 +636,7 @@ def _validated_upgrade_plan(
                 expected_status = "decision"
             elif target == "absent":
                 expected_status = "missing"
-            elif target_sha256 == artifact_sha256:
+            elif target_compared == artifact_sha256:
                 expected_status = "identical"
             else:
                 expected_status = "merge"
