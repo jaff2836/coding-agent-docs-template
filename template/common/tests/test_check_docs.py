@@ -414,7 +414,7 @@ class CheckDocsTests(unittest.TestCase):
             root = Path(directory)
             write(root, "docs/README.md", "# Docs\n")
 
-            def fake_walk(path: Path, *, topdown: bool, followlinks: bool):
+            def fake_walk(path: Path, *, topdown: bool, followlinks: bool, onerror=None):
                 self.assertEqual(path, root)
                 self.assertTrue(topdown)
                 self.assertFalse(followlinks)
@@ -2705,6 +2705,52 @@ Translated guidance
                 ".claude/skills/pr-review/references/note.md: ../../bugfix/SKILL.md", stderr
             )
 
+    def test_project_owned_skills_are_skipped_when_other_bundles_exist(self) -> None:
+        for location in (".agents", ".claude"):
+            with self.subTest(location=location), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write_minimal_artifact(root)
+                for relative in (
+                    ".agents/skills/refactor/SKILL.md",
+                    ".agents/skills/refactor/references/analysis.md",
+                    ".agents/skills/refactor/references/proposal.md",
+                    ".agents/skills/refactor/references/workflow.md",
+                    ".agents/skills/refactor/agents/openai.yaml",
+                ):
+                    (root / relative).unlink()
+                write(
+                    root,
+                    location + "/skills/refactor/SKILL.md",
+                    "# Our own refactor\n",
+                )
+                result, _, stderr = self.run_artifact(root)
+                self.assertEqual(result, 0, stderr)
+                self.assertNotIn("Codex explicit-invocation config is missing", stderr)
+                self.assertNotIn("Skill files are missing", stderr)
+
+    def test_codex_policy_skip_is_reported_when_bundle_is_omitted(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            write(
+                root,
+                ".agents/skills/bugfix/agents/openai.yaml",
+                "policy:\n  allow_implicit_invocation: true\n",
+            )
+            result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            self.assertIn("Codex implicit invocation is enabled", stderr)
+            for entry in (root / ".agents/skills").glob("*/SKILL.md"):
+                text = entry.read_text(encoding="utf-8")
+                marker = "<!-- template-skill-contract:%s:v1 -->" % entry.parent.name
+                entry.write_text(text.replace(marker, ""), encoding="utf-8")
+            result, stdout, stderr = self.run_artifact(root)
+            self.assertEqual(result, 0, stderr)
+            self.assertIn(
+                "Codex explicit-invocation policy checks skipped (bundled skills omitted)",
+                stdout,
+            )
+
     def test_a_bundle_copy_that_lost_its_marker_is_still_compared(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -2749,6 +2795,22 @@ Translated guidance
             result, _, stderr = self.run_artifact(root)
             self.assertEqual(result, 0, stderr)
 
+    def test_reference_definition_after_footnote_is_checked(self) -> None:
+        for document, target in (
+            ("Text[^1].\n\n[^1]: See\n[ref]: ./missing-ref.md\n", "missing-ref.md"),
+            (
+                "Prose line\n[^1]: See\n[ref]: ./paragraph-ref.md\n",
+                "paragraph-ref.md",
+            ),
+        ):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write_minimal_artifact(root)
+                write(root, "docs/note.md", document)
+                result, _, stderr = self.run_artifact(root)
+                self.assertEqual(result, 1)
+                self.assertIn("docs/note.md: ./" + target, stderr)
+
     def test_a_backtick_in_a_table_cell_does_not_hide_other_cells(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -2762,6 +2824,8 @@ Translated guidance
                 "| b ` | [b](./b-missing.md) |\n"
                 "| `[in](./in-code.md)` | [c](./c-missing.md) |\n"
                 "| `x \\| [in](./in-code.md)` | ok |\n"
+                "| `x \\\\| [even](./even-missing.md) ` |\n"
+                "| `x \\\\\\| [in](./in-code.md)` | ok |\n"
                 "\n"
                 "> | x ` | y |\n"
                 "> | :-- | --: |\n"
@@ -2794,7 +2858,7 @@ Translated guidance
                 reported,
                 sorted(
                     name + "-missing.md"
-                    for name in ("header", "a", "b", "c", "quoted", "d", "e", "f", "g", "k")
+                    for name in ("header", "a", "b", "c", "quoted", "d", "e", "even", "f", "g", "k")
                 ),
             )
             self.assertNotIn("in-code", stderr)
@@ -2838,6 +2902,27 @@ Translated guidance
             self.assertIn("docs/locked.md cannot be read: Permission denied", errors)
             self.assertIn(".claude/skills/bugfix/SKILL.md cannot be read: Permission denied", errors)
             self.assertFalse(any("Skill copies differ: .agents/skills/bugfix" in line for line in errors), errors)
+            self.assertTrue(any("docs/other.md: ./MISSING.md" in line for line in errors), errors)
+
+    def test_an_unreadable_directory_is_named_and_other_checks_still_run(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            write_minimal_artifact(root)
+            write(root, "docs/locked/BROKEN.md", "[x](./MISSING-LOCKED.md)\n")
+            write(root, "docs/other.md", "[x](./MISSING.md)\n")
+            locked = root / "docs/locked"
+            scandir = os.scandir
+
+            def refuse(path):
+                if os.path.normcase(str(path)) == os.path.normcase(str(locked)):
+                    raise PermissionError(13, "Permission denied", str(locked))
+                return scandir(path)
+
+            with patch.object(CHECK_DOCS.os, "scandir", side_effect=refuse):
+                result, _, stderr = self.run_artifact(root)
+            self.assertEqual(result, 1)
+            errors = stderr.splitlines()
+            self.assertIn("docs/locked cannot be read: Permission denied", errors)
             self.assertTrue(any("docs/other.md: ./MISSING.md" in line for line in errors), errors)
 
 

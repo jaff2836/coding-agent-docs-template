@@ -101,7 +101,6 @@ LIST_ITEM_RE = re.compile(
     r"^( *)(?!([-*_])(?:[ \t]*\2){2,}[ \t]*$)(?:[-+*]|(\d{1,9})[.)])"
     r"([ \t]{1,4}(?=[^ \t])|[ \t])"
 )
-UNESCAPED_PIPE_RE = re.compile(r"(?<!\\)\|")
 TABLE_DELIMITER_CELL_RE = re.compile(r"[ \t]*:?-+:?[ \t]*")
 # An escape pair and a plain character never share a backslash, so a label
 # ends at its first unescaped `]` and the match stays linear.
@@ -243,7 +242,7 @@ def skip_reason(path: Path) -> Optional[str]:
 def md_files(errors: Optional[List[str]] = None) -> List[Path]:
     files = []
     for directory, child_directories, child_files in os.walk(
-        ROOT, topdown=True, followlinks=False
+        ROOT, topdown=True, followlinks=False, onerror=record_walk_error
     ):
         parent = Path(directory)
         retained_directories = []
@@ -337,6 +336,15 @@ def record_unreadable(path: Path, error: OSError) -> None:
     UNREADABLE_FILES[path] = error.strerror or str(error)
 
 
+def record_walk_error(error: OSError) -> None:
+    """Record a directory listing failure that ``os.walk`` reports."""
+
+    if error.filename is None:
+        record_unreadable(ROOT, error)
+    else:
+        record_unreadable(Path(os.fsdecode(error.filename)), error)
+
+
 def is_file_inside_root(path: Path) -> bool:
     try:
         return is_inside_root(path) and path.is_file()
@@ -417,6 +425,29 @@ def project_owned_skill(folder: Path) -> bool:
     text = read_text(entry)
     marker = r"^<!-- template-skill-contract:%s:v\d+ -->[ \t]*$" % re.escape(folder.name)
     return entry not in UNREADABLE_FILES and re.search(marker, text, re.MULTILINE) is None
+
+
+def bundled_skill_project_owned(relative: str) -> bool:
+    """Return whether *relative* belongs to a skill of the project's own.
+
+    A skill is the project's own when at least one tool copy exists and every
+    existing ``SKILL.md`` lacks the template contract marker. No existing copy
+    is still a bundle omission, and a marker in either copy marks the bundle.
+    """
+
+    name = Path(relative).parts[2]
+    for left, right in SKILL_PAIRS:
+        if Path(left).parts[2] != name:
+            continue
+        existing = [
+            entry
+            for entry in (ROOT / left, ROOT / right)
+            if path_entry_exists(entry)
+        ]
+        return bool(existing) and all(
+            project_owned_skill(entry.parent) for entry in existing
+        )
+    return False
 
 
 def bundled_skills_omitted() -> bool:
@@ -521,6 +552,8 @@ def check_skill_copies(errors: List[str], notes: List[str]) -> None:
         return
     reference_pairs = skill_reference_pairs()
     for left, right in SKILL_PAIRS + reference_pairs:
+        if bundled_skill_project_owned(left):
+            continue
         a = ROOT / left
         b = ROOT / right
         if (left, right) in reference_pairs:
@@ -613,9 +646,14 @@ def read_implicit_invocation_policy(path: Path) -> Optional[bool]:
 
 
 def check_skill_configs(errors: List[str], notes: List[str]) -> None:
-    if bundled_skills_omitted():  # Any skill here is the project's own.
+    if bundled_skills_omitted():
+        notes.append(
+            "Codex explicit-invocation policy checks skipped (bundled skills omitted)"
+        )
         return
     for skill, config in SKILL_CONFIGS:
+        if bundled_skill_project_owned(skill):
+            continue
         if not is_file_inside_root(ROOT / skill):
             continue
         config_path = ROOT / config
@@ -1173,7 +1211,16 @@ def mask_inline_code_spans(text: str) -> str:
 def table_cells(content: str) -> List[str]:
     """Split a table line on unescaped pipes; the outer pipes add no cell."""
 
-    cells = UNESCAPED_PIPE_RE.split(content.strip())
+    content = content.strip()
+    cells: List[str] = []
+    start = 0
+    while True:
+        position = find_unescaped_pipe(content, start, len(content))
+        if position < 0:
+            cells.append(content[start:])
+            break
+        cells.append(content[start:position])
+        start = position + 1
     if len(cells) > 1 and not cells[0]:
         del cells[0]
     if len(cells) > 1 and not cells[-1]:
@@ -1232,6 +1279,17 @@ def table_row_starts(text: str) -> List[int]:
     return sorted(starts)
 
 
+def find_unescaped_pipe(text: str, start: int, end: int) -> int:
+    """Return the index of the first unescaped ``|`` in ``[start, end)``, or -1."""
+
+    position = text.find("|", start, end)
+    while position >= 0:
+        if not is_escaped(text, position):
+            return position
+        position = text.find("|", position + 1, end)
+    return -1
+
+
 def code_span_at(
     text: str, start: int, rows: Sequence[int]
 ) -> Tuple[int, Optional[int]]:
@@ -1262,8 +1320,8 @@ def code_span_at(
     row = bisect.bisect_left(rows, line_start)
     if row < len(rows) and rows[row] == line_start:
         # GFM splits a row into cells before it reads the spans in them.
-        pipe = UNESCAPED_PIPE_RE.search(text, opening_end, line_end)
-        limit = pipe.start() if pipe else line_end
+        pipe = find_unescaped_pipe(text, opening_end, line_end)
+        limit = pipe if pipe >= 0 else line_end
     elif row < len(rows):
         limit = min(limit, rows[row])
     candidate = opening_end
@@ -1660,9 +1718,14 @@ def markdown_reference_definitions(text: str) -> List[Tuple[str, str]]:
                 paragraph = False
             line = line[width:]
         # A definition cannot interrupt a paragraph; it is paragraph text then.
+        # A GFM footnote definition is a block and may end an open paragraph.
+        footnote = footnote_definition(line)
         definition = None if paragraph else reference_definition(line)
         if definition is not None:
             definitions.append(definition)
+        elif footnote:
+            # A footnote definition is a block, so the next line starts fresh.
+            paragraph = False
         elif (
             not source.strip()
             or index in comment_lines
@@ -1692,6 +1755,16 @@ def interrupts_paragraph(list_item: "re.Match[str]") -> bool:
     start_number = list_item.group(3)
     return (start_number is None or int(start_number) == 1) and bool(
         list_item.string[list_item.end() :].strip()
+    )
+
+
+def footnote_definition(line: str) -> bool:
+    """Return whether *line* starts a GFM footnote definition."""
+
+    definition = REFERENCE_DEFINITION_RE.match(line)
+    return (
+        definition is not None
+        and re.match(r"\^\S+\Z", definition.group(1)) is not None
     )
 
 
