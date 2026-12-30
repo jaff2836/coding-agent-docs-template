@@ -115,6 +115,8 @@ root [`.gitattributes`](../.gitattributes)의 `* text=auto eol=lf`는 Windows를
 포함한 maintainer checkout에서 텍스트를 LF로 유지합니다. payload source의
 UTF-8·LF·최종 newline은 locale 검사로도 확인합니다. 이 attribute 파일은
 artifact inventory에 포함되지 않으며 적용 프로젝트의 Git 설정을 바꾸지 않습니다.
+배포하는 `.gitattributes`는 이 파일이 아니라 템플릿 파일의 경로별 규칙만 담은
+[`template/common/.gitattributes`](../template/common/.gitattributes)입니다(D-046).
 
 템플릿을 적용한 직후 실제 변경 폴더와 프로젝트 소유 문서에 남은
 placeholder를 확인합니다. 검색 선언·rg/grep 명령의 정본은
@@ -178,7 +180,7 @@ release candidate는 clean exact source commit에서 package하고 tag·manifest
 asset provenance를 대조한 뒤, draft와 byte가 같은 asset을 loopback release
 root로 제공해 공개 전에 latest·exact 설치, export와 adopt를 확인합니다.
 `--base-version`에 직전 release를 주면 그 공개 asset도 같은 root로 제공해
-base-aware adopt까지 확인합니다. candidate는 draft가 prerelease로 표시되지 않았는지도
+base-aware adopt까지 확인하며, report의 base hash와 분류는 그 asset의 파일과 대조합니다. candidate는 draft가 prerelease로 표시되지 않았는지도
 확인하고, source gate의 `git diff --check`는 commit 전체를 빈 tree와 비교합니다
 (T-101). 공개 후에는 published verifier로 immutable
 asset, latest·exact 설치, export와 지원 locale 경로를 확인합니다. published

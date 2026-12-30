@@ -98,7 +98,7 @@ Python 3.13.5, `PYTHONDONTWRITEBYTECODE=1`에서 위 commit을 대상으로 실�
 
 - **위치:** `scripts/installer.py:1259-1269`, `scripts/export_template.py:86-93`
 - **문제:** `_require_separate_trees`가 `resolve()`한 경로 문자열의 포함 관계만 비교합니다. 같은 디렉터리를 다른 경로로 지정하면(bind mount, 하위 에이전트 재현; macOS 대소문자 변형은 추론) `--output`이 대상 저장소 안이어도 통과해 그 안에 씁니다. 기존 파일은 덮어쓰지 않습니다. `docs/REVIEW.md §6`의 `adopt` 읽기 전용 불변조건과 어긋납니다.
-- **수정:** output의 존재하는 조상들과 root를 `os.path.samefile`로 양방향 비교합니다.
+- **수정:** output의 존재하는 조상들과 root를 `os.path.samefile`로 양방향 비교합니다. 이 비교는 저장소 root의 별칭만 찾습니다. root가 아닌 하위 디렉터리만 밖에서 별칭으로 보이는 경우(bind mount)는 찾지 못하므로, T-120에서 output의 조상을 저장소 하위 디렉터리와도 비교할지 정하고 하지 않으면 이 한계를 남깁니다.
 - **검증·위험:** symlink 조상을 거친 output에 `Path.resolve`를 identity로 patch해 alias를 흉내 냅니다. 수정 전에는 쓰고, 후에는 거부하며 대상 snapshot이 불변이어야 합니다. 위험 낮음.
 
 #### B-05 · 버그 · P2 · 확인됨 — 게시한 output 디렉터리의 권한이 `0700`
@@ -293,7 +293,7 @@ Python 3.13.5, `PYTHONDONTWRITEBYTECODE=1`에서 위 commit을 대상으로 실�
 2026-12-30 답: 1번은 정의 유지, 2~4번은 권장안대로, 6번은 등록(T-119~T-122)입니다. 5번은 줄 끝을 LF로 맞춰 분류하고 템플릿 파일만 `.gitattributes`로 LF를 고정하기로 해 T-123에 등록했습니다(설계는 `docs/changes/2026-12-30-adopt-line-endings/01-CHANGE.md`).
 
 1. `cases.md`에서 영상·발표 소개만 확인한 행을 계속 `primary`로 둘까요? 권장: **유지**합니다. `analysis.md`는 `primary`를 자료를 낸 주체로 정의하고, 사용 제한은 `cases.md:6`에 이미 있습니다(제한의 조건은 B-08에서 고칩니다).
-2. B-01에서 디렉터리 symlink 거부를 어디까지 좁힐까요? 권장: 대상이 저장소 안이고 계약 경로 밖이면 건너뛰고, 나머지는 지금처럼 실패시킵니다.
+2. B-01에서 디렉터리 symlink 거부를 어디까지 좁힐까요? 권장: symlink 자체가 계약 경로 밖에 있고 대상이 저장소 안이면 건너뛰고, 나머지(계약 경로 안에 놓인 symlink, 저장소 밖을 가리키는 symlink)는 지금처럼 실패시킵니다.
 3. 평문 경로의 절 참조(Q-03)를 검사할까요, 가이드에만 적을까요? 권장: **가이드에만** 적습니다. 검사를 넓히면 지금 통과하는 저장소가 실패할 수 있습니다.
 4. root `REVIEW.md`의 자리 표시(B-24)를 채우도록 D-019 대조의 예외를 넓힐까요? 권장: Metadata와 프로젝트 이름 줄만 허용합니다.
 5. CRLF checkout의 업그레이드 분류를 가이드에 한계로 적을까요, report의 `reason`에 "줄 끝만 다름"을 구분해 넣을까요? 권장: 우선 **가이드에 적습니다**.

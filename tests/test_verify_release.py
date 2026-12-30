@@ -762,10 +762,14 @@ class VerifyReleaseTests(unittest.TestCase):
             VERIFY_RELEASE.export_template, "export_locale", side_effect=source_export
         ), patch.object(
             VERIFY_RELEASE, "_command", side_effect=command
-        ), patch.object(VERIFY_RELEASE, "_check_artifact") as artifact_check:
+        ), patch.object(VERIFY_RELEASE, "_check_artifact") as artifact_check, patch.object(
+            VERIFY_RELEASE.installer,
+            "_verified_base_release",
+            return_value=({}, {}, {"README.md": members["README.md"]}),
+        ) as base_release:
             VERIFY_RELEASE._verify_published_e2e(
                 self.root,
-                release_url="https://example.test/releases",
+                release_url="https://example.test/releases/",
                 version=VERSION,
                 artifacts=artifacts,
                 base_version="2.0.0",
@@ -774,6 +778,9 @@ class VerifyReleaseTests(unittest.TestCase):
         self.assertEqual(set(invoked_installer_bytes), {b"installer"})
         self.assertEqual(artifact_check.call_count, 1)
         self.assertEqual(len(base_aware_invocations), 2)
+        base_release.assert_called_with(
+            "https://example.test/releases", "2.0.0", "ko", artifacts.manifest
+        )
         self.assertEqual(len(refused_install_targets), 4)
         self.assertEqual(
             set(refused_install_targets),
@@ -877,7 +884,7 @@ class VerifyReleaseTests(unittest.TestCase):
                     "policy": None,
                     "status": None,
                     "upgrade_status": "converged",
-                    "base_sha256": "c" * 64,
+                    "base_sha256": VERIFY_RELEASE.installer._sha256(b"old\n"),
                     "artifact_sha256": None,
                     "target_sha256": None,
                     "target": "absent",
@@ -903,6 +910,7 @@ class VerifyReleaseTests(unittest.TestCase):
             plan,
             expected_current=expected,
             expected_target={},
+            base_members={"OLD.md": b"old\n"},
             repository=REPOSITORY,
             current_version=VERSION,
             base_version="2.0.0",
@@ -945,6 +953,7 @@ class VerifyReleaseTests(unittest.TestCase):
                         candidate,
                         expected_current=expected,
                         expected_target={},
+                        base_members={"OLD.md": b"old\n"},
                         repository=REPOSITORY,
                         current_version=VERSION,
                         base_version="2.0.0",
@@ -952,14 +961,26 @@ class VerifyReleaseTests(unittest.TestCase):
                     )
 
     def test_upgrade_plan_reads_crlf_and_lf_alike_like_the_installer(self) -> None:
-        current = {"AGENTS.md": b"one\ntwo\n", "NEW.md": b"new\n", "README.md": b"readme\n"}
+        current = {
+            "AGENTS.md": b"one\ntwo\n",
+            "NEW.md": b"new\n",
+            "README.md": b"readme\n",
+            "mixed.md": b"one\ntwo\n",
+            "tmixed.md": b"new\n",
+        }
         base_members = {
             "AGENTS.md": b"one\r\ntwo\r\n",
             "NEW.md": b"old\n",
             "OLD.md": b"gone\r\n",
             "README.md": b"readme\r\n",
+            "mixed.md": b"one\r\ntwo\n",
+            "tmixed.md": b"one\r\ntwo\n",
         }
-        target = {"OLD.md": b"gone\n", "README.md": b"readme\r\n"}
+        target = {
+            "OLD.md": b"gone\n",
+            "README.md": b"readme\r\n",
+            "tmixed.md": b"one\ntwo\n",
+        }
 
         def record(members):
             return {"members": [{"path": name, "policy": "merge"} for name in members]}
@@ -988,14 +1009,17 @@ class VerifyReleaseTests(unittest.TestCase):
                 "NEW.md": "diverged",
                 "OLD.md": "template-only",
                 "README.md": "unchanged",
+                "mixed.md": "project-only",
+                "tmixed.md": "template-only",
             },
         )
 
-        def validate(candidate):
+        def validate(candidate, base=base_members):
             VERIFY_RELEASE._validated_upgrade_plan(
                 candidate,
                 expected_current=current,
                 expected_target=target,
+                base_members=base,
                 repository=REPOSITORY,
                 current_version=VERSION,
                 base_version="2.0.0",
@@ -1003,9 +1027,23 @@ class VerifyReleaseTests(unittest.TestCase):
             )
 
         validate(plan)
+        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "base hash"):
+            validate(plan, dict(base_members, **{"mixed.md": b"one\ntwo\r\n"}))
+        # A base hash made up from the current file is not the base release's.
+        invented = json.loads(json.dumps(plan))
+        invented["paths"][1]["base_sha256"] = VERIFY_RELEASE.installer._sha256(b"new\r\n")
+        invented["paths"][1]["upgrade_status"] = "project-only"
+        invented["upgrade_summary"].update({"diverged": 0, "project-only": 3})
+        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "base hash"):
+            validate(invented)
+        dropped = json.loads(json.dumps(plan))
+        del dropped["paths"][2]
+        dropped["upgrade_summary"]["template-only"] -= 1
+        with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "base paths"):
+            validate(dropped)
         forged = json.loads(json.dumps(plan))
         forged["paths"][1]["upgrade_status"] = "project-only"
-        forged["upgrade_summary"].update({"diverged": 0, "project-only": 2})
+        forged["upgrade_summary"].update({"diverged": 0, "project-only": 3})
         with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "classification"):
             validate(forged)
 

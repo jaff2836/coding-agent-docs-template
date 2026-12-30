@@ -170,6 +170,8 @@ base를 지정한 실행만 `format_version: 2`를 냅니다.
 
 `verify-release.py published`에는 선택형 `--base-version <older-exact-semver>`을 추가합니다. 생략하면 D-007의 기존 published E2E와 CLI 동작을 유지합니다. 지정하면 candidate 단계에는 새 network 요구를 만들지 않고, published 단계가 모든 공식 locale에서 `latest`와 exact current selector로 base-aware `adopt`를 실행해 format 2의 두 provenance, cardinality·null 불변식과 target 불변을 확인합니다. 이 임시 fixture 검증은 실제 consumer 검증을 대체하지 않으며 W-005가 별도 consumer에서 결과를 독립 대조합니다.
 
+2026-12-30: base-aware 검증은 base release의 파일을 installer의 base 로더로 읽어 report의 base hash, base 경로의 누락, 분류를 대조합니다([D-046 변경](../2026-12-30-adopt-line-endings/01-CHANGE.md)의 리뷰 라운드에서 정함). 로더가 installer의 것이므로 W-005의 독립 대조는 그대로 둡니다.
+
 ### 2.4 상위 설계에 미치는 영향
 
 D-006의 대상 무변경, 검증된 staging, 자동 merge·overwrite 제외, experimental report 원칙은 유지합니다. D-006 §3.1 CLI와 §3.3 분류, §3.4 report를 선택형 upgrade 모드로 확장합니다. D-007의 `published`에 선택형 base-aware E2E를 추가하지만 candidate·remote mutation 경계는 유지합니다. release manifest schema 2와 D-004 transport는 바꾸지 않습니다. D-008로 결정하고 PROJECT §11의 T-007 질문을 닫았습니다.

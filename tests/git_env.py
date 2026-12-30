@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -23,3 +24,9 @@ def isolate_git_environment(testcase: unittest.TestCase) -> None:
         del os.environ[name]
     os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
     os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
+    # The attributes and ignore files under XDG_CONFIG_HOME, and the system
+    # attributes, apply without any configuration.
+    empty = tempfile.TemporaryDirectory(prefix="git-env-")
+    testcase.addCleanup(empty.cleanup)
+    os.environ["XDG_CONFIG_HOME"] = empty.name
+    os.environ["GIT_ATTR_NOSYSTEM"] = "1"

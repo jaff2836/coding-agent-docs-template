@@ -445,14 +445,10 @@ def _lf(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n")
 
 
-def _line_ending_hashes(data: bytes) -> set[str]:
-    """Return the hashes of *data* as it is, with LF endings and with CRLF endings."""
+def _compared_sha256(data: Optional[bytes]) -> Optional[str]:
+    """Hash *data* with CRLF read as LF (D-046); None for a missing file."""
 
-    lf = _lf(data)
-    return {
-        hashlib.sha256(form).hexdigest()
-        for form in (data, lf, lf.replace(b"\n", b"\r\n"))
-    }
+    return None if data is None else hashlib.sha256(_lf(data)).hexdigest()
 
 
 def _validated_upgrade_plan(
@@ -460,20 +456,19 @@ def _validated_upgrade_plan(
     *,
     expected_current: Mapping[str, bytes],
     expected_target: Mapping[str, bytes],
+    base_members: Mapping[str, bytes],
     repository: str,
     current_version: str,
     base_version: str,
     locale: str,
 ) -> None:
-    """Validate format 2 against current bytes and the controlled E2E target.
+    """Validate format 2 against the current, target and base bytes.
 
-    Base hashes are checked for shape, nullability, and classification
-    consistency. The verifier does not duplicate the installer's historical
-    release parser; independent base-byte comparison remains a consumer step.
-
-    The report carries raw hashes but classifies CRLF as LF (D-046). Without the
-    base bytes, a base that differs only in line endings is recognised when its
-    hash is the LF or CRLF form of the current or target bytes.
+    *base_members* come from the base release through the installer's base
+    reader. Every base hash must match them, every base path must be listed and
+    the classification is recomputed from the three files with CRLF read as LF
+    (D-046). The reader is the installer's own, so an independent comparison of
+    base bytes remains a consumer step.
     """
 
     if not isinstance(plan, dict) or set(plan) != {
@@ -594,29 +589,26 @@ def _validated_upgrade_plan(
             raise VerificationError(
                 "upgrade adoption plan target does not match the verification fixture"
             )
-        current_bytes = expected_current.get(path)
-        fixture_bytes = expected_target.get(path)
-        # The hashes to compare: equal whenever only line endings differ.
-        base_compared, target_compared = base_sha256, target_sha256
-        if (
-            current_bytes is not None
-            and fixture_bytes is not None
-            and _lf(current_bytes) == _lf(fixture_bytes)
+        base_bytes = base_members.get(path)
+        if base_sha256 != (
+            None if base_bytes is None else hashlib.sha256(base_bytes).hexdigest()
         ):
-            target_compared = artifact_sha256
-        if current_bytes is not None and base_sha256 in _line_ending_hashes(current_bytes):
-            base_compared = artifact_sha256
-        elif fixture_bytes is not None and base_sha256 in _line_ending_hashes(fixture_bytes):
-            base_compared = target_compared
+            raise VerificationError(
+                "upgrade adoption plan base hash does not match the base release"
+            )
+        # The hashes to compare: equal whenever only line endings differ.
+        base_compared = _compared_sha256(base_bytes)
+        artifact_compared = _compared_sha256(expected_current.get(path))
+        target_compared = _compared_sha256(expected_target.get(path))
         if target not in ("absent", "file"):
             expected_upgrade_status = "blocked"
-        elif base_compared == artifact_sha256 == target_compared:
+        elif base_compared == artifact_compared == target_compared:
             expected_upgrade_status = "unchanged"
-        elif base_compared == target_compared and artifact_sha256 != base_compared:
+        elif base_compared == target_compared and artifact_compared != base_compared:
             expected_upgrade_status = "template-only"
-        elif base_compared == artifact_sha256 and target_compared != base_compared:
+        elif base_compared == artifact_compared and target_compared != base_compared:
             expected_upgrade_status = "project-only"
-        elif artifact_sha256 == target_compared and base_compared != artifact_sha256:
+        elif artifact_compared == target_compared and base_compared != artifact_compared:
             expected_upgrade_status = "converged"
         else:
             expected_upgrade_status = "diverged"
@@ -636,7 +628,7 @@ def _validated_upgrade_plan(
                 expected_status = "decision"
             elif target == "absent":
                 expected_status = "missing"
-            elif target_compared == artifact_sha256:
+            elif target_compared == artifact_compared:
                 expected_status = "identical"
             else:
                 expected_status = "merge"
@@ -666,6 +658,8 @@ def _validated_upgrade_plan(
         raise VerificationError("upgrade adoption plan paths are not sorted")
     if current_paths != set(expected_current):
         raise VerificationError("upgrade adoption plan does not cover current paths")
+    if not set(base_members) <= seen:
+        raise VerificationError("upgrade adoption plan does not cover base paths")
     if summary_counts != summary or sum(summary.values()) != len(expected_current):
         raise VerificationError("upgrade adoption plan current summary is inconsistent")
     if upgrade_counts != upgrade_summary or sum(upgrade_summary.values()) != len(paths):
@@ -912,10 +906,17 @@ def _verify_published_e2e(
                         raise VerificationError(
                             "base-aware adopt did not write a valid plan"
                         ) from exc
+                    base_members = installer._verified_base_release(
+                        release_url.rstrip("/"),
+                        base_version,
+                        locale,
+                        artifacts.manifest,
+                    )[2]
                     _validated_upgrade_plan(
                         upgrade_plan,
                         expected_current=expected,
                         expected_target=expected_target,
+                        base_members=base_members,
                         repository=artifacts.manifest["repository"],
                         current_version=version,
                         base_version=base_version,
