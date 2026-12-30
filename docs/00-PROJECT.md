@@ -9,7 +9,7 @@
 - **Project:** coding-agent-docs-template
 - **Status:** Active — immutable Latest `v7.0.0` 공개와 Linux·Windows published 검증 완료
 - **Owner:** Chae Sangwon
-- **Last reviewed:** 2026-12-29
+- **Last reviewed:** 2026-12-30
 - **Review cadence:** 아키텍처·범위 변경 시 또는 마일스톤 종료 시
 
 ## 1. Context
@@ -58,7 +58,7 @@ Claude, Codex, Grok Build(옛 Cursor)와 OMP가 같은 문서·설계·리뷰 �
 - D-040의 T-097 응답 언어 규칙 확장(GitLab MR !42, `main` `ab70009`)은 source에 통합됐고 `v7.0.0`에서 공개했습니다(T-111). root `AGENTS.md`는 통합으로 바로 적용됐습니다. T-098 Grok Build 서술 갱신(MR !43, `main` `468f608`)도 같은 판으로 공개했습니다.
 - D-041의 T-102 skill reference 분리(GitLab MR !51, `main` `b7d3970`)와 D-042의 T-099 앱 등록용 skill ZIP·release manifest schema 3(MR !44, `main` `ae133a0`)은 source에 통합됐고 `v7.0.0`에서 공개했습니다(T-111). 앱에서는 등록까지만 확인했고 대화에서의 동작은 미확인입니다.
 - D-043의 T-103~T-106 배포 문서 검사기 범위 확장(GitLab MR !46·!47·!48·!50, `main` `ce77ae9`)과 T-108 UTF-8이 아닌 파일의 오류 처리(MR !52, `main` `27619d8`)는 source에 통합됐고 `v7.0.0`에서 공개했습니다(T-111). T-101(MR !45)과 T-107(MR !49)은 maintainer 도구라 통합으로 바로 적용됐습니다.
-- D-044의 T-112 설계 문서 skill 개편(`design-docs`와 `DESIGN_DOCS_GUIDE.md`, GitLab MR !57·!58·!59)과 D-045의 T-113 선택 skill 배포 구조·`visual-design`(MR !60), T-114 `game-quality` 편입(MR !61), T-115 보강(MR !62)은 source에 통합됐고 아직 release로 공개하지 않았습니다. 문서와 skill의 경로가 바뀌어 다음 release는 major입니다. root 문서와 검사기에는 통합으로 바로 적용됐습니다. 앱 등록과 Codex·Grok Build·OMP에서의 동작은 미확인입니다.
+- D-044의 T-112 설계 문서 skill 개편(`design-docs`와 `DESIGN_DOCS_GUIDE.md`, GitLab MR !57·!58·!59)과 D-045의 T-113 선택 skill 배포 구조·`visual-design`(MR !60), T-114 `game-quality` 편입(MR !61), T-115·T-116 보강(MR !62·!64), T-117 인계 수정(MR !64)은 source에 통합됐고 T-124 `v8.0.0`으로 공개합니다. 문서와 skill의 경로가 바뀌어 major입니다. D-046의 T-123 `adopt` 줄 끝 처리·`.gitattributes` LF 고정(MR !65)과 T-119 배포 문서 검사기 결함 수정(MR !66·!67)도 같은 판에 포함합니다. root 문서와 검사기에는 통합으로 바로 적용됐습니다. 앱 등록과 Codex·Grok Build·OMP에서의 동작은 미확인입니다.
 - 기존 적용 저장소의 사용자 수정 문서는 자동 덮어쓰기나 locale 자동 전환 대상이 아닙니다.
 
 현재 구현·검증된 지원 범위와 그 근거를 기록합니다. 설계 승인·코드 구현·통합·릴리스·지원 검증을 구분합니다. 열린 PR이나 브랜치별 상세 상태를 여기에 복제하지 않습니다.
@@ -124,7 +124,7 @@ exporter는 manifest의 common과 선택 locale inventory만 외부 빈 디렉�
 
 합의되었지만 아직 완전히 구현되지 않은 목표 구조를 기록합니다. **제안만 있고 합의되지 않은 항목은 여기 두지 않습니다.** 미합의 항목은 §11 Open Questions 또는 §12 Rejected or Deferred Ideas에 두고, 결정이 내려진 뒤에만 이 절로 옮깁니다. 이 절만 읽는 사람은 여기 있는 것을 이미 결정된 것으로 읽습니다.
 
-현재 합의했지만 구현되지 않은 구조는 없습니다. 합의한 구조는 모두 구현되어 §5에 있습니다. 설계 문서 skill 개편(D-044)과 선택 skill(D-045)은 source에 통합됐고 다음 major release에서 공개합니다. 선택형 파일 양식화(D-037)는 `v6.0.0`에서 공개했습니다(T-095). 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
+현재 합의했지만 구현되지 않은 구조는 없습니다. 합의한 구조는 모두 구현되어 §5에 있습니다. 설계 문서 skill 개편(D-044)과 선택 skill(D-045), `adopt` 줄 끝 처리(D-046), T-119 검사기 수정은 source에 통합됐고 T-124 `v8.0.0`으로 공개합니다. 선택형 파일 양식화(D-037)는 `v6.0.0`에서 공개했습니다(T-095). 템플릿 소유 문서 분리(D-023)는 `v4.0.0`으로 공개했습니다(T-077). 결정과 상세 설계는 §8과 §13이 연결합니다.
 
 ## 7. Transition Plan
 

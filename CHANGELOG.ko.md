@@ -8,6 +8,44 @@
 
 각 판의 「적용 저장소용 상세」는 템플릿을 적용한 저장소가 그 판으로 올릴 때 바뀐 것과 확인할 것입니다. `v2.0.0` 이전 판은 이 상세만 있습니다. 상세에서 '이 문서'와 문서 이름이 없는 절 번호(§2 등)는 artifact의 `docs/template/TEMPLATE_GUIDE.md`(`v4.0.0` 전에는 `docs/TEMPLATE_GUIDE.md`)를 가리킵니다. 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다. 템플릿 저장소는 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로 원문은 `git diff v1.1 v1.2`처럼 봅니다. `v1.1` 이전 판과 `v1.7.1`은 tag가 없습니다.
 
+## v8.0.0 (미공개 후보) — `design-docs` 개편, 선택 skill과 앱 ZIP, 문서 검사기·`adopt` 개선
+
+- `change-design` skill을 `design-docs`로, `docs/template/DESIGN.md`를 `docs/template/DESIGN_DOCS_GUIDE.md`로 이름을 바꿨습니다. 호출 이름과 경로가 바뀌어 major입니다.
+- `visual-design`과 `game-quality`를 앱용 ZIP으로만 배포하는 선택 skill로 더했습니다. 앱·locale별 ZIP 묶음에는 기본 skill 여섯 개와 선택 skill 두 개의 ZIP이 함께 들어갑니다.
+- `adopt`가 CRLF와 LF의 차이를 같은 내용으로 분류하고, 템플릿이 배포한 파일만 `text eol=lf`로 checkout하는 `.gitattributes`를 artifact에 더했습니다.
+- `scripts/check-docs.py`의 거짓 실패와 놓침을 고쳤습니다. 새로 보고되는 깨진 링크·절 참조·번호 목록 불변조건 차이·읽기 오류가 있으면 업그레이드 뒤 검사가 실패할 수 있습니다.
+- `bugfix`·`refactor`·`game-quality` skill의 Git LFS worktree·결과 파일 이름 충돌 처리와 `docs/template/tools/WATCHDOG.md`의 절 참조를 고쳤습니다.
+- 업그레이드할 때는 이 판의 `installer.py`를 새로 받아 `adopt --version 8.0.0 --base-version <적용한 판>`(`v7.0.0`에서 올라오면 `7.0.0`)을 돌리고 artifact의 `docs/template/TEMPLATE_GUIDE.md` §6 v8.0.0 항목의 절차를 따르세요. Python 3.12 하한과 installer 명령·옵션은 `v7.0.0`과 같습니다.
+
+**적용 저장소용 상세**
+
+- `change-design` skill을 `design-docs`로, `docs/template/DESIGN.md`를 `docs/template/DESIGN_DOCS_GUIDE.md`로 이름을 바꿨습니다. `design-docs`는 새 제품의 기본 설계 초안도 다루며, 합의 전 초안은 PROJECT에 `Draft`·`Proposed`와 미합의 표시로 쓰고 변경 폴더를 만들지 않습니다. 호출 이름과 경로가 바뀌어 major입니다. 루트 `DESIGN.md`는 템플릿 artifact에 넣지 않고 시각 디자인 문서로 프로젝트가 소유합니다.
+- `visual-design`과 `game-quality`를 앱용 ZIP으로만 배포하는 선택 skill로 더했습니다. 저장소 artifact와 installer에는 들어가지 않으며 `--skills`의 대상도 아닙니다. 앱·locale별 ZIP 묶음에는 기본 skill 여섯 개의 ZIP과 선택 skill 두 개의 ZIP이 함께 들어가고, 묶음 `README.md`가 기본과 선택을 나눕니다. release manifest `schema_version`은 3 그대로입니다. 앱이 명시 호출 전용 설정을 지키는지는 확인하지 않았습니다.
+- 앱에 등록한 `change-design`은 자동으로 바뀌지 않습니다. 새 ZIP으로 `design-docs`를 추가하고, 쓰는 저장소를 모두 새 판으로 올린 뒤 `change-design`을 제거하세요. Claude 앱에 이미 같은 skill이 등록돼 있으면 같은 항목의 새 버전 업로드가 `Plugin failed validation` 오류로 실패한 사례가 있으므로, 새 버전 업로드를 쓰지 말고 새로 추가한 뒤 이전 것을 제거하세요.
+- `adopt`는 CRLF와 LF의 차이를 같은 내용으로 분류합니다. report의 `target_sha256`·`artifact_sha256`·`base_sha256`은 실제 byte hash를 유지하며, 줄 끝만 다른 `identical` 항목은 `reason`에 그 사실을 적습니다. artifact에 `.gitattributes`를 더해 템플릿이 배포한 파일만 `text eol=lf`로 checkout합니다. `README.md`·`LICENSE`·`.gitignore`는 목록에서 뺐습니다. artifact inventory는 locale마다 68개에서 69개로 늘었고, 새 `.gitattributes`의 adoption policy는 `merge`입니다.
+- `scripts/check-docs.py`를 고쳤습니다.
+  - 저장소 안을 가리키는 디렉터리 symlink는 따라가지 않고 건너뛰고, `.git`이 있는 하위 디렉터리(submodule, 다른 worktree)는 검사하지 않습니다. `--exclude`로 루트 기준 디렉터리나 Markdown 파일을 검색에서 뺄 수 있습니다. `--exclude`로 지정한 경로는 symlink여도 건너뜁니다. 계약 경로(`docs/`, `.agents/`, `.claude/`) 안의 symlink와 저장소 밖을 가리키는 symlink는 계속 실패합니다.
+  - `SKILL.md`에 `template-skill-contract` marker가 없는 같은 이름의 skill은 프로젝트 자체 skill로 보고 사본과 Codex 설정 검사를 건너뛰되, 그 skill이 쓰는 깨진 링크는 계속 보고합니다. marker를 잃은 배포 사본과 일부 배포 skill 삭제는 계속 실패합니다. Codex 정책 검사를 모두 건너뛸 때는 note로 알립니다.
+  - UTF-8 BOM을 허용하고 `docs/REVIEW.md`·`.cursor/BUGBOT.md`의 번호 목록 불변조건도 비교합니다. GFM 각주를 reference definition으로 읽지 않으며 각주 정의 뒤의 reference definition은 검사합니다. 표에서는 code span을 cell 안으로 제한하고 짝수 개 backslash 뒤의 `|`도 cell 구분자로 판정합니다. 긴 링크 이름과 읽을 수 없는 파일·디렉터리는 traceback 대신 검사 오류로 보고합니다.
+  - 새로 보고되는 깨진 링크·절 참조, 번호 목록 불변조건 차이, 읽기 오류가 있으면 업그레이드 뒤 `scripts/check-docs.py`가 실패할 수 있습니다. 검사기가 읽는 형식의 정확한 범위는 §3에서 "검사는 CommonMark 전체를 구현하지 않고"로 시작하는 문단에 있습니다.
+- `bugfix`·`refactor`·`game-quality` skill의 Git LFS worktree 절차와 결과 파일 이름 충돌 처리, `docs/template/tools/WATCHDOG.md`의 절 참조를 고쳤습니다. 변경 양식의 설계 문서 링크도 새 이름을 씁니다.
+- 적용 저장소에서 확인할 것: 아래 순서로 업그레이드하세요.
+  1. 이 판의 `installer.py`를 새로 받아 `adopt --version 8.0.0 --base-version <적용한 판>`을 돌립니다. `v7.0.0`에서 올라오면 `7.0.0`이고, `--skills`로 skill을 뺐다면 같은 값을 줍니다. release manifest `schema_version`은 3 그대로여서 이전 판 installer도 이 판을 받을 수 있지만, 줄 끝 비교와 `.gitattributes` 분류는 이 판 installer부터 적용됩니다.
+  2. 프로젝트가 쓰는 `copy` 정책 파일(skill과 Codex 설정, `scripts/check-docs.py`, `tests/test_check_docs.py`)과 `docs/template/`을 같은 release 판으로 함께 바꿉니다. skill은 `references/`를 포함한 폴더 전체를 바꾸세요. `SKILL.md`만 바꾸면 검사가 실패합니다. 저장소 밖(사용자 설정 폴더, plugin)에 등록한 사본도 폴더 전체로 바꿉니다. `TEMPLATE_RECORD.md`의 「템플릿 소유 파일의 수정」은 새 판에 다시 적용하고, 「보존·제외」의 생략은 그대로 둡니다.
+  3. `merge` 정책 파일은 업그레이드로 바뀌지 않으므로 직접 병합합니다. 이 판에서 `AGENTS.md`(설계 skill 경로와 새 제품 설계 초안), `README.md`(설계 절차 링크), `docs/00-PROJECT.md`(Target Architecture 초안 예외)가 바뀌었습니다. 새 `.gitattributes`도 `merge` 경로입니다.
+     - 프로젝트 `.gitattributes`가 있으면 템플릿 줄을 파일 끝에 붙입니다. 뒤의 규칙이 이기므로 `* text eol=crlf` 같은 규칙보다 앞에 두면 적용되지 않습니다. 하위 폴더의 `.gitattributes`가 더 우선하므로 `git check-attr text eol -- <파일>`로 `text: set`과 `eol: lf`를 확인하고, `-text`·`binary` 규칙과 `git rev-parse --git-path info/attributes`도 확인합니다.
+     - `--skills`로 뺀 skill의 줄도 `.gitattributes`에 남습니다. 그 경로에 프로젝트 자체 파일이 있으면 규칙이 적용되므로, 뺀 skill의 줄은 옮기지 않거나 지웁니다.
+     - 이미 CRLF인 작업 파일은 `.gitattributes`를 더해도 바뀌지 않으므로 `adopt` 분류에는 영향이 없습니다. LF로 바꾸려면 commit한 뒤 파일을 저장소 밖으로 옮기고 `git checkout -- <파일>`로 다시 받아, `git diff --no-ext-diff --no-textconv --no-index --ignore-cr-at-eol -- <옮긴 파일> <파일>`이 종료 코드 0일 때만 옮긴 파일을 지웁니다. 그 밖에는 옮긴 파일을 되돌립니다.
+     - CRLF나 혼합 줄 끝으로 commit한 파일은 규칙을 더하면 수정으로 나타납니다. 다른 변경을 먼저 commit하고 `git add --renormalize <파일>`로 줄 끝만 바꾸는 commit을 따로 만든 뒤, `git diff --cached --no-ext-diff --no-textconv --ignore-cr-at-eol --exit-code`가 0일 때만 commit합니다. 0이 아니면 `git reset -- <파일>`로 stage에서 뺍니다.
+  4. `.omp/WATCHDOG.md`를 쓰면 `docs/template/tools/WATCHDOG.md`에서 바뀐 설계 문서 경로와 절 참조를 복사본에 반영합니다.
+  5. `change-design` skill 폴더와 `docs/template/DESIGN.md`를 `design-docs`와 `docs/template/DESIGN_DOCS_GUIDE.md`로 옮깁니다.
+     - 새 경로에 프로젝트가 만든 파일이 있으면 덮어쓰지 말고 먼저 합칠 방법을 정합니다.
+     - 옛 파일과 옛 skill 폴더를 적용한 판의 원본과 비교해 프로젝트가 고친 내용을 새 위치로 옮깁니다. 옮긴 내용이 가리키는 프로젝트 파일 가운데 옛 skill 폴더 안의 파일(예: `references/`에 추가한 파일)만 함께 옮기고, 폴더 밖의 파일은 제자리에 둡니다. 다른 프로젝트 파일은 보존합니다.
+     - 프로젝트 문서의 옛 경로 링크, `DESIGN.md §2` 같은 절 참조, 옛 호출 이름과 `#change-design` 앵커를 고치고 끝난 변경 기록의 링크와 절 참조도 고칩니다. 확장자 없이 적은 옛 절 참조(`DESIGN` 뒤에 절 번호)는 검사기가 보고하지 않으므로 직접 검색합니다. 루트 `DESIGN.md`가 있으면 시각 디자인 문서로 프로젝트가 소유하므로 덮어쓰지 않습니다.
+     - 이관이 끝난 템플릿 파일만 지우고 빈 폴더만 지웁니다. 같은 이름이라도 프로젝트가 따로 만든 skill은 지우지 않습니다.
+  6. `scripts/check-docs.py`와 `tests/test_check_docs.py`를 돌립니다. 새로 보고된 깨진 링크·절 참조·번호 목록 불변조건·읽기 오류를 고치세요.
+- Python 3.12 하한과 installer 명령·옵션은 `v7.0.0`과 같습니다.
+
 ## [v7.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v7.0.0) — skill `references/` 분리, 문서 검사기의 검사 범위 확대, 앱 등록용 skill ZIP
 
 - skill 여섯 개의 상세 절차를 `SKILL.md`에서 같은 폴더의 `references/`로 옮겼습니다. 호출 이름, 절차와 권한 범위는 같습니다. skill은 이제 폴더 전체를 복사해야 하고 release manifest의 `schema_version`이 3으로 바뀌므로 major입니다.
