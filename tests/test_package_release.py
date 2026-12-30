@@ -19,6 +19,8 @@ sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 import export_template as EXPORT_TEMPLATE  # noqa: E402
 import installer as INSTALLER  # noqa: E402
 import package_release as PACKAGE_RELEASE  # noqa: E402
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+from git_env import isolate_git_environment  # noqa: E402
 
 
 # The packager requires the release version to equal the guides' Template version.
@@ -49,6 +51,7 @@ def _ignore_generated(_directory: str, names: list[str]) -> list[str]:
 
 class PackageReleaseTests(unittest.TestCase):
     def setUp(self) -> None:
+        isolate_git_environment(self)
         self.temporary = tempfile.TemporaryDirectory(prefix="template-package-test-")
         self.temp_root = Path(self.temporary.name)
         self.repository = self.temp_root / "repository"

@@ -16,6 +16,8 @@ import sys
 sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 import package_release as PACKAGE_RELEASE  # noqa: E402
 import verify_release as VERIFY_RELEASE  # noqa: E402
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+from git_env import isolate_git_environment  # noqa: E402
 
 
 VERSION = "2.1.0"
@@ -26,6 +28,7 @@ REPOSITORY = "jaff2836/coding-agent-docs-template"
 
 class VerifyReleaseTests(unittest.TestCase):
     def setUp(self) -> None:
+        isolate_git_environment(self)
         self.temporary = tempfile.TemporaryDirectory(prefix="verify-release-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)

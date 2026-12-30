@@ -110,6 +110,8 @@ base asset fetch는 current 경로와 같은 release URL·exact asset URL 구성
 
 경로 집합은 base와 current release inventory의 합집합이며 target tree 전체를 순회하지 않습니다. 각 경로의 비교 값은 base artifact `B`, current artifact `C`, target `T`의 file byte이고 부재도 하나의 값으로 취급합니다. symlink·특수 파일·읽기 실패·상위 경로 충돌은 equality 비교 전에 `blocked`입니다.
 
+2026-12-30: 이 비교는 줄 끝에 한해 [D-046](../2026-12-30-adopt-line-endings/01-CHANGE.md)으로 바뀌었습니다. CRLF와 LF만 다르면 같은 내용으로 봅니다.
+
 base mode는 target이 지정한 exact base release에서 적용·관리됐다는 사용자의 선언을 전제로 합니다. byte 비교만으로 “프로젝트가 base 파일을 삭제함”과 “그 파일을 처음부터 적용하지 않음”을 구분할 수 없으므로, 이 provenance를 자동 추론하지 않습니다.
 
 | `upgrade_status` | 조건 | 의미 |

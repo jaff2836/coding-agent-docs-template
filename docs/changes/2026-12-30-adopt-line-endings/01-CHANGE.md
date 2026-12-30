@@ -106,7 +106,7 @@
 |---|---|---|
 | 이미 CRLF인 작업 파일 | `.gitattributes`를 더하고 commit해도 CRLF입니다. `git checkout -- <파일>`로도 바뀌지 않고, 지운 뒤 checkout하면 LF가 됩니다 | 그대로 둬도 `adopt` 분류에는 영향이 없습니다. 바꾸려면 먼저 commit한 뒤 해당 파일만 지우고 checkout합니다 |
 | 저장소에 CRLF로 commit된 파일 | 규칙을 더한 뒤 git이 파일을 다시 읽으면 수정으로 나타나고, `git add --renormalize`가 줄 끝만 바꾸는 변경을 만듭니다. 이 명령은 index만 바꿔 작업 파일은 CRLF로 남고, commit한 뒤 지우고 checkout하면 LF가 됩니다 | 줄 끝만 바꾸는 commit을 따로 만들고, 작업 파일도 바꾸려면 그 뒤에 지우고 checkout합니다 |
-| 하위 폴더의 `.gitattributes`에 `eol=crlf` | 루트 파일보다 우선해 `crlf`가 됩니다 | `git check-attr text eol -- <파일>`로 적용값을 확인합니다 |
+| 하위 폴더의 `.gitattributes`에 `eol=crlf`나 `-text` | 루트 파일보다 우선해 `crlf`가 되거나 변환이 꺼집니다 | `git check-attr text eol -- <파일>`에 `text: set`과 `eol: lf`가 함께 나오는지 확인합니다 |
 | 프로젝트의 `.gitattributes`에 `* … eol=crlf` | 뒤에 있는 줄이 이깁니다. 템플릿 줄을 앞에 두면 `crlf`가 됩니다 | 템플릿 줄을 **파일 끝에** 붙입니다 |
 
 - 일부러 CRLF로 둔 템플릿 파일도 같다고 분류하고, 새 checkout에서는 LF가 됩니다.
