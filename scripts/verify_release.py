@@ -455,11 +455,27 @@ def _line_ending_hashes(data: bytes) -> set[str]:
     }
 
 
+def _matches_base(
+    data: bytes, base_sha256: Optional[str], base_data: Optional[bytes]
+) -> bool:
+    """Tell whether the base differs from *data* at most in line endings."""
+
+    if base_sha256 in _line_ending_hashes(data):
+        return True
+    # A base with mixed endings cannot be derived from *data*.
+    return (
+        base_data is not None
+        and hashlib.sha256(base_data).hexdigest() == base_sha256
+        and _lf(base_data) == _lf(data)
+    )
+
+
 def _validated_upgrade_plan(
     plan: Any,
     *,
     expected_current: Mapping[str, bytes],
     expected_target: Mapping[str, bytes],
+    base_members: Mapping[str, bytes],
     repository: str,
     current_version: str,
     base_version: str,
@@ -471,9 +487,10 @@ def _validated_upgrade_plan(
     consistency. The verifier does not duplicate the installer's historical
     release parser; independent base-byte comparison remains a consumer step.
 
-    The report carries raw hashes but classifies CRLF as LF (D-046). Without the
-    base bytes, a base that differs only in line endings is recognised when its
-    hash is the LF or CRLF form of the current or target bytes.
+    The report carries raw hashes but classifies CRLF as LF (D-046). A base that
+    differs only in line endings is recognised when its hash is the LF or CRLF
+    form of the current or target bytes; for mixed endings *base_members*, read
+    with the installer's base reader, supplies the bytes.
     """
 
     if not isinstance(plan, dict) or set(plan) != {
@@ -604,9 +621,10 @@ def _validated_upgrade_plan(
             and _lf(current_bytes) == _lf(fixture_bytes)
         ):
             target_compared = artifact_sha256
-        if current_bytes is not None and base_sha256 in _line_ending_hashes(current_bytes):
+        base_data = base_members.get(path)
+        if current_bytes is not None and _matches_base(current_bytes, base_sha256, base_data):
             base_compared = artifact_sha256
-        elif fixture_bytes is not None and base_sha256 in _line_ending_hashes(fixture_bytes):
+        elif fixture_bytes is not None and _matches_base(fixture_bytes, base_sha256, base_data):
             base_compared = target_compared
         if target not in ("absent", "file"):
             expected_upgrade_status = "blocked"
@@ -912,10 +930,17 @@ def _verify_published_e2e(
                         raise VerificationError(
                             "base-aware adopt did not write a valid plan"
                         ) from exc
+                    base_members = installer._verified_base_release(
+                        release_url.rstrip("/"),
+                        base_version,
+                        locale,
+                        artifacts.manifest,
+                    )[2]
                     _validated_upgrade_plan(
                         upgrade_plan,
                         expected_current=expected,
                         expected_target=expected_target,
+                        base_members=base_members,
                         repository=artifacts.manifest["repository"],
                         current_version=version,
                         base_version=base_version,

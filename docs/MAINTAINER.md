@@ -115,6 +115,8 @@ root [`.gitattributes`](../.gitattributes)의 `* text=auto eol=lf`는 Windows를
 포함한 maintainer checkout에서 텍스트를 LF로 유지합니다. payload source의
 UTF-8·LF·최종 newline은 locale 검사로도 확인합니다. 이 attribute 파일은
 artifact inventory에 포함되지 않으며 적용 프로젝트의 Git 설정을 바꾸지 않습니다.
+배포하는 `.gitattributes`는 이 파일이 아니라 템플릿 파일의 경로별 규칙만 담은
+[`template/common/.gitattributes`](../template/common/.gitattributes)입니다(D-046).
 
 템플릿을 적용한 직후 실제 변경 폴더와 프로젝트 소유 문서에 남은
 placeholder를 확인합니다. 검색 선언·rg/grep 명령의 정본은

@@ -197,9 +197,9 @@ artifact의 `.gitattributes`는 템플릿이 배포한 파일을 하나씩 `text
 기존 저장소에 적용할 때는 다음을 확인합니다.
 
 - 프로젝트에 `.gitattributes`가 이미 있으면 템플릿 줄을 **파일 끝에** 붙입니다. 뒤에 있는 규칙이 이기므로, `* text eol=crlf` 같은 규칙보다 앞에 두면 적용되지 않습니다.
-- `docs/.gitattributes`처럼 하위 폴더에 있는 `.gitattributes`는 루트 파일보다 우선합니다. 병합한 뒤 `git check-attr text eol -- <파일>`로 실제 적용값을 확인하고, `text: set`과 `eol: lf`가 함께 나오지 않으면 하위 파일의 규칙을 고칩니다. `text: unset`(하위 파일의 `-text`나 `binary`)이면 `eol: lf`가 보여도 변환하지 않습니다.
-- 이미 CRLF인 작업 파일은 `.gitattributes`를 더해도, `git checkout -- <파일>`을 실행해도 바뀌지 않습니다. `adopt` 분류에는 영향이 없으므로 그대로 둬도 됩니다. LF로 바꾸려면 먼저 commit하고, 바꿀 파일만 지운 뒤 `git checkout -- <파일>`을 실행합니다. `git ls-files -- <파일>`에 나오지 않는 파일(ignore 등으로 Git이 추적하지 않는 파일)은 지우면 checkout으로 되살릴 수 없으므로 지우지 않습니다. CRLF나 혼합 줄 끝으로 commit한 파일은 아래 항목을 먼저 합니다.
-- 저장소에 CRLF나 혼합 줄 끝으로 commit한 파일(`git ls-files --eol`의 `i/crlf`, `i/mixed`)은 규칙을 더하면 수정된 것으로 나타납니다. `git add --renormalize <파일>`로 줄 끝만 바꾸는 commit을 따로 만듭니다. 그 파일에 commit하지 않은 변경이 있으면 함께 stage되므로 먼저 commit합니다. 이 명령은 index만 바꾸므로 작업 파일도 LF로 바꾸려면 commit한 뒤 파일을 지우고 `git checkout -- <파일>`을 실행합니다.
+- `docs/.gitattributes`처럼 하위 폴더에 있는 `.gitattributes`는 루트 파일보다 우선합니다. 병합한 뒤 `git check-attr text eol -- <파일>`로 실제 적용값을 확인하고, `text: set`과 `eol: lf`가 함께 나오지 않으면 하위 파일의 규칙을 고칩니다. `text: unset`(하위 파일의 `-text`나 `binary`)이면 `eol: lf`가 보여도 변환하지 않습니다. 하위 파일에서 원인을 찾지 못하면 `git rev-parse --git-path info/attributes`가 가리키는 파일을 확인합니다. 이 clone에만 적용되는 이 파일은 모든 `.gitattributes`보다 우선하며, 의도해서 둔 규칙이면 그대로 둡니다.
+- 이미 CRLF인 작업 파일은 `.gitattributes`를 더해도, `git checkout -- <파일>`을 실행해도 바뀌지 않습니다. `adopt` 분류에는 영향이 없으므로 그대로 둬도 됩니다. LF로 바꾸려면 먼저 commit하고, 바꿀 파일을 지우지 말고 저장소 밖으로 옮긴 뒤 `git checkout -- <파일>`을 실행합니다. `git diff --no-index --ignore-cr-at-eol -- <옮긴 파일> <파일>`에 차이가 없으면 옮긴 파일을 지웁니다. 파일이 되살아나지 않거나 차이가 있으면 옮긴 파일을 제자리에 되돌립니다. Git이 추적하지 않는 파일(ignore 등)이나, `assume-unchanged`·`skip-worktree`로 표시해 `git status`에 변경이 보이지 않는 파일에서 이런 일이 생길 수 있습니다. CRLF나 혼합 줄 끝으로 commit한 파일은 아래 항목을 먼저 합니다.
+- 저장소에 CRLF나 혼합 줄 끝으로 commit한 파일(`git ls-files --eol`의 `i/crlf`, `i/mixed`)은 규칙을 더하면 수정된 것으로 나타납니다. `git add --renormalize <파일>`로 줄 끝만 바꾸는 commit을 따로 만듭니다. 그 파일에 commit하지 않은 변경이 있으면 함께 stage되므로 먼저 commit합니다. 이 명령은 index만 바꾸므로 작업 파일도 LF로 바꾸려면 commit한 뒤 위 항목처럼 파일을 옮기고 checkout해 비교합니다.
 
 ### 번호 체계로 이관하기
 

@@ -57,6 +57,12 @@ class GitEnvironmentTests(unittest.TestCase):
                 "[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = no-such-gpg\n",
                 encoding="utf-8",
             )
+            # git reads these from XDG_CONFIG_HOME without any configuration.
+            (home / "git").mkdir()
+            (home / "git" / "attributes").write_text(
+                "* text eol=crlf\n*.md whitespace=-blank-at-eol\n", encoding="utf-8"
+            )
+            (home / "git" / "ignore").write_text("*.md\n", encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, "-m", "unittest", *GIT_TESTS],
                 cwd=TESTS_ROOT,

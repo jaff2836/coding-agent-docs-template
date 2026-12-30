@@ -132,7 +132,7 @@ output은 다음 두 항목만 가집니다. 임시 디렉터리에서 모두 �
 
 - `paths`는 path 순으로 정렬하며 JSON은 key 정렬, UTF-8, LF, 마지막 개행으로 씁니다. 대상 절대 경로, 실행 시각, 사용자 이름은 기록하지 않습니다.
 - `target_sha256`은 대상이 읽을 수 있는 일반 파일일 때만 값을 가집니다.
-- `reason`은 policy·status·대상 상태로 정해지는 고정 영어 문장입니다. locale별 prompt나 병합 지시문은 넣지 않습니다.
+- `reason`은 policy·status·대상 상태로 정해지는 고정 영어 문장입니다. 2026-12-30부터 줄 끝만 달라 `identical`인 항목에는 그 차이를 알리는 고정 문장을 씁니다([D-046](../2026-12-30-adopt-line-endings/01-CHANGE.md)). locale별 prompt나 병합 지시문은 넣지 않습니다.
 - `stability: experimental`인 동안 필드는 minor release에서 바뀔 수 있습니다. 호환을 보장하는 schema 파일은 공개하지 않습니다.
 - stdout은 release·locale, status별 개수, `identical`이 아닌 경로 목록과 대상이 변경되지 않았다는 문장을 출력합니다.
 
