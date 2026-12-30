@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix="t017-junction-") as temporary:
         member_state = installer._adoption_target(
             base, PurePosixPath("member-junction/leaf.txt"), {}
         )
-        if member_state != ("parent-junction", None):
+        if member_state != ("parent-junction", None, None):
             raise AssertionError("adopt member through junction: %r" % (member_state,))
         print("adopt member through junction: blocked")
 
