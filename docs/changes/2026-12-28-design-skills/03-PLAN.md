@@ -85,12 +85,16 @@ W-002(이름 변경)와 W-003(내용 확장)을 나눠, 기계적인 변경과 �
 
 ## 5. 인계
 
-- T-112~T-115를 `main`에 통합했고 전역 TODO와 PROJECT를 갱신했습니다. 남은 일은 공개 release이며 아직 등록하지 않았습니다.
+- T-112~T-115를 `main`에 통합했고 전역 TODO와 PROJECT를 갱신했습니다. 공개 release는 2026-12-30 T-124 `v8.0.0`으로 했습니다.
 - T-116(W-008)은 MR !64로 `main`에 통합했으며 바뀐 방향·진단 절차의 행동 시험이 남아 있습니다.
 - MR !64 리뷰에서 고치지 않고 넘긴 선택 스킬 항목(전역 T-118):
   - `4598458639/2`(P2·blocking, confidence 0.94, 유효): `game-quality`의 `analysis.md`와 `cases.md`는 원문을 열지 못했을 때만 작성 주체 미확인 소개문의 인용을 제한하므로, 일부만 열어도 제한이 풀립니다. 확인 범위를 적는 규칙은 있습니다. 완료 조건: en·ko가 해당 주장을 뒷받침하는 구간을 확인했는지를 기준으로 삼습니다.
   - `4598335879/2`(P2·blocking, confidence 0.94, 닫음): `cases.md`에서 영상·발표 소개만 확인한 행이 `primary`입니다. 2026-12-30 사용자가 정의 유지로 정했습니다. `primary`는 자료를 누가 냈는지를 뜻하고, 소개만 확인한 자료의 사용 제한은 별도 규칙이 맡습니다. 고칠 것은 없습니다.
   - `4598267756/2`(P3, confidence 0.97, 유효): `docs/VISUAL_REFERENCES.md`가 WCAG 2.2와 ARIA APG를 한 `표준` 행에 둡니다. 완료 조건: 기준과 권장 패턴을 다른 행으로 나눕니다.
   - 리뷰 밖에서 확인: `game-quality`의 `references/workflow.md`는 `git lfs checkout`, `미확인` 판정, 판단 기준 ref가 없는 이전 LFS 절차이며, `git worktree add`가 실패할 때 멈추는 규칙도 없습니다. 완료 조건: `bugfix`·`refactor`의 절차와 맞출지 정하고 en·ko를 함께 고칩니다.
-- 다음 release는 이름을 바꾼 파일이 있어 major입니다. 공개 뒤 `adopt --base-version` report로 업그레이드를 다시 확인합니다.
-- root `README.md`·`README.ko.md`는 공개된 `latest`를 설명하므로 새 이름이 든 release를 공개한 뒤에 바꿉니다.
+- 이름을 바꾼 파일이 있어 major(`v8.0.0`)로 공개했습니다. 공개 기록은 아래 §6에 있습니다.
+- root `README.md`·`README.ko.md`는 공개된 `latest`를 설명하므로 `v8.0.0` 공개 뒤 `design-docs`와 선택 skill ZIP 안내로 바꿨습니다.
+
+## 6. 공개 기록
+
+- 2026-12-30: T-124 `v8.0.0`(exact source `8b467fd8d3ac50c7fb2ecab938d2e1ceba5f4b76`)로 공개했습니다. candidate(`--base-version 7.0.0`)와 로컬 clean clone, Buildkite Linux Build #445·Windows Build #465의 published 검증, 업그레이드 안내 수동 적용(en·ko × `--skills` all·agents·none)이 통과했습니다. 앱 ZIP에는 선택 skill ZIP 두 개가 더해졌고, root README의 skill 이름과 앱 안내를 갱신했습니다. P3 릴리스 노트 정정은 MR !69에서 반영했고 `game-quality` LFS 절차는 T-118에 남겼습니다.

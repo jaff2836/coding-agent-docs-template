@@ -8,7 +8,7 @@
 
 각 판의 「적용 저장소용 상세」는 템플릿을 적용한 저장소가 그 판으로 올릴 때 바뀐 것과 확인할 것입니다. `v2.0.0` 이전 판은 이 상세만 있습니다. 상세에서 '이 문서'와 문서 이름이 없는 절 번호(§2 등)는 artifact의 `docs/template/TEMPLATE_GUIDE.md`(`v4.0.0` 전에는 `docs/TEMPLATE_GUIDE.md`)를 가리킵니다. 옛 파일명·절 번호는 당시 구조를 설명하며 현재 경로에서 따를 절차가 아닙니다. 템플릿 저장소는 판을 git tag(`v1.1`, `v1.2`, …)로 남기므로 원문은 `git diff v1.1 v1.2`처럼 봅니다. `v1.1` 이전 판과 `v1.7.1`은 tag가 없습니다.
 
-## v8.0.0 (미공개 후보) — `design-docs` 개편, 선택 skill과 앱 ZIP, 문서 검사기·`adopt` 개선
+## [v8.0.0](https://github.com/jaff2836/coding-agent-docs-template/releases/tag/v8.0.0) — `design-docs` 개편, 선택 skill과 앱 ZIP, 문서 검사기·`adopt` 개선
 
 - `change-design` skill을 `design-docs`로, `docs/template/DESIGN.md`를 `docs/template/DESIGN_DOCS_GUIDE.md`로 이름을 바꿨습니다. 호출 이름과 경로가 바뀌어 major입니다.
 - `visual-design`과 `game-quality`를 앱용 ZIP으로만 배포하는 선택 skill로 더했습니다. 앱·locale별 ZIP 묶음에는 기본 skill 여섯 개와 선택 skill 두 개의 ZIP이 함께 들어갑니다.

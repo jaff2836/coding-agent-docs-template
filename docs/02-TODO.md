@@ -14,8 +14,8 @@
 
 ## Current Milestone
 
-- **Name:** `v8.0.0` — 미공개 payload 변경 공개 (T-112~T-117, T-119, T-123, T-124)
-- **Status:** In Progress — `v7.0.0` 뒤 GitLab `main`에 통합된 payload 변경 T-112(D-044), T-113·T-114(D-045), T-115, T-116, T-117, T-119, T-123(D-046)을 T-124 `v8.0.0`으로 공개합니다. 문서와 skill 경로가 바뀌어 major입니다. T-099·T-102의 앱 대화와 실제 PR host 시험은 남아 In Progress에 두고, T-116의 행동 시험과 T-118 인계는 남아 있습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다.
+- **Name:** 없음
+- **Status:** `v8.0.0` 공개로 미공개 payload 변경 공개 마일스톤(T-112~T-117, T-119, T-123, T-124)이 끝났습니다. T-099·T-102의 앱 대화와 실제 PR host 시험, T-116의 행동 시험과 T-118 인계는 남아 있습니다. 첫 번째 분석의 `SECURITY.md` 제안은 읽는 agent가 있을 때만 추가하기로 해 보류 중이고, 적용 저장소 업그레이드는 아직 등록하지 않았으며, T-043은 보류(Blocked)입니다. 다음 마일스톤은 사용자와 정합니다.
 
 ## 운영 규칙
 
@@ -33,19 +33,13 @@
 
 ## In Progress
 
-- [ ] **T-124 `v8.0.0` release** — 2026-12-30 사용자의 "새 main 버전은 7.1이 맞나 8.0이 맞나? release 준비하자." 요청으로 시작했고 판 번호는 `v8.0.0`(major)으로 정합니다. branch `claude/v8.0.0-release-prep`으로 준비합니다.
-  - 바꾼 것: root `CHANGELOG.md`·`CHANGELOG.ko.md`에 `v8.0.0` 미공개 후보 항목과 적용 저장소용 상세, en·ko locale 안내 문서의 변경 이력 절을 `v8.0.0` 항목만으로 교체(새 major), en·ko와 root 안내 문서의 `Template version` 8.0.0.
-  - 확인: 이 작업 트리에서 export한 en·ko artifact의 `scripts/check-docs.py`가 `Template version` 8.0.0과 현재 판 이력을 확인하며 통과했고, `scripts/check-locales.py --require-stable`과 `test_check_docs.py` 161건·`test_check_locales.py` 94건이 통과했습니다. 공개된 `v7.0.0` 설치본에 대한 업그레이드 절차 확인과 candidate 검증은 준비 MR 통합 뒤에 합니다.
-  - 남은 일: 준비 MR의 리뷰·필수 CI·통합, clean clone에서 package와 candidate 검증(`--base-version 7.0.0`), 공개된 `v7.0.0` 설치본 업그레이드 절차 확인, 사용자의 tag·draft·공개, Linux·Windows published 검증과 공개 기록입니다. tag와 공개는 사용자가 합니다.
-- [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. `v7.0.0`에서 공개했습니다(T-111). 앱 대화에서의 동작 시험이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
+- [ ] **T-099 skill 앱 등록용 패키지** — D-042, [SPEC](./changes/2026-12-10-app-skill-distribution/02-SPEC.md). ChatGPT·Claude 앱에 스킬을 하나씩 등록할 수 있는 ZIP을 앱·locale별 묶음 네 개로 release에 넣습니다(manifest schema 3). 통합: MR !44. Claude 앱에는 `change-design` 하나의 등록을 확인했습니다. `v7.0.0`에서 공개했습니다(T-111). `v8.0.0`에서 선택 skill ZIP 두 개를 더해 다시 공개했습니다(T-124). 앱 대화에서의 동작 시험이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-10-app-skill-distribution/03-PLAN.md)이 소유합니다.
 - [ ] **T-102 skill reference 분리** — D-041, [SPEC](./changes/2026-12-09-portable-skill-references/02-SPEC.md). 여섯 skill의 `SKILL.md`를 7,500 bytes 이하로 줄이고 상세 절차를 `references/`로 옮깁니다. 통합: MR !51. 실제 PR host와 앱에서의 행동 시험(W-005)이 남아 있고, 상세 상태는 [PLAN](./changes/2026-12-09-portable-skill-references/03-PLAN.md)이 소유합니다. 앱 배포는 T-099입니다. `v7.0.0`에서 공개했습니다(T-111).
-- [ ] **T-116 `visual-design` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.4. 글자·색·모션의 시작값(`craft.md`), 방향 정하기와 진단 점검 항목, 용도별 대표 링크를 더합니다. 범위, 작업 세 가지, fixture는 그대로입니다. 통합: MR !64. 작업·검증 상태는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) W-008이 소유합니다. `main`에 통합했고 행동 시험이 남아 있습니다.
-- [ ] **T-123 `adopt`의 줄 끝 처리와 템플릿 파일의 LF 고정** — D-046, [변경 문서](./changes/2026-12-30-adopt-line-endings/01-CHANGE.md). `adopt`가 CRLF와 LF의 차이를 같은 내용으로 분류하고, artifact의 `.gitattributes`가 템플릿 파일을 `eol=lf`로 고정합니다. 완료 조건은 변경 문서 §2.6입니다. MR !65(`6676dcb`)로 `main`에 통합했습니다. 공개는 T-124 `v8.0.0`입니다.
-- [ ] **T-119 배포 문서 검사기의 거짓 실패와 놓침** — [bugfix 보고서](./bugfix-quality-report.md) B-01~B-03·B-13~B-17. `template/common/scripts/check-docs.py`의 8건을 고칩니다. (1) 저장소 안을 가리키는 디렉터리 symlink는 건너뜀(`docs/`·`.agents/`·`.claude/`의 symlink와 저장소 밖을 가리키는 symlink는 계속 실패, 2026-12-30 사용자 결정. `--exclude`로 지정한 경로는 symlink여도 검색에서 빼며, 2026-12-30 리뷰 라운드에서 사용자가 이 동작을 유지하고 가이드에 적기로 결정), (2) `.git`이 있는 하위 디렉터리를 건너뛰고 `--exclude` 공개, (3) `template-skill-contract` marker가 없는 같은 이름의 skill은 프로젝트 자체 skill로 판단, (4) UTF-8 BOM 무시, (5) 번호 목록 불변조건 비교, (6) GFM 각주를 reference definition에서 제외, (7) 표의 code span을 cell 안으로 제한, (8) 긴 링크 이름·읽을 수 없는 파일을 traceback 대신 검사 오류로 보고. 완료 조건은 항목마다 red-green과 `main` 통합입니다. 원 8건은 MR !66(`a74b4db`), 2026-12-30 리뷰의 후속 5건은 MR !67(`b340b34`)으로 `main`에 통합했습니다. 공개는 T-124 `v8.0.0`이며, release note에 (2)로 검사 범위가 줄고 `--exclude`가 생긴 점과 (5) 때문에 통과하던 저장소가 실패할 수 있는 점을 적습니다.
+- [ ] **T-116 `visual-design` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.4. 글자·색·모션의 시작값(`craft.md`), 방향 정하기와 진단 점검 항목, 용도별 대표 링크를 더합니다. 범위, 작업 세 가지, fixture는 그대로입니다. 통합: MR !64. 작업·검증 상태는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) W-008이 소유합니다. `main`에 통합했고 `v8.0.0`에서 공개했습니다(T-124). 행동 시험이 남아 있습니다.
 
 ## Next
 
-T-124 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증(`--base-version 7.0.0`), 사용자의 tag·draft·공개, Linux·Windows published 검증과 공개 기록 순서로 진행합니다. T-116의 행동 시험과 T-099·T-102의 남은 시험은 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
+진행 중인 release는 없습니다. T-116의 행동 시험과 T-099·T-102의 남은 시험, T-118 인계는 각 PLAN이 소유합니다. 새 작업은 사용자와 정한 뒤 MR 단위로 리뷰·필수 CI·통합을 거칩니다.
 
 ## Blocked
 
@@ -85,11 +79,14 @@ T-124 준비 MR을 리뷰·필수 CI를 거쳐 통합한 뒤 candidate 검증(`-
 
 상세 기록은 [완료 작업 보관](./TODO_ARCHIVE.md)에 있습니다. 새 완료 항목은 한 줄로 적고 상세 근거는 PR과 변경 문서에 둡니다.
 
-- [x] **T-117 인계된 소규모 문제 4건** — `game-quality` 레퍼런스 확인 범위, WATCHDOG 양식의 절 참조, `bugfix`·`refactor`의 결과 파일 이름 충돌과 Git LFS worktree를 고쳤습니다. 통합: MR !64(검사한 head `67b6d35`). 행동 시험은 하지 않았고, 리뷰에서 넘긴 항목은 T-118입니다. 공개 전입니다.
-- [x] **T-115 `game-quality` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.5. 규칙·시스템 축, 장르별 기준, 검증의 한계, 출처를 확인한 게임 사례를 더했습니다. 통합: MR !62. 공개 전입니다.
-- [x] **T-114 `game-quality` 편입** — D-045. 계정에만 있던 스킬을 en·ko source로 옮기고 절차를 `references/`로 나눴습니다. 통합: MR !61. 공개 전입니다.
-- [x] **T-113 선택 스킬 배포와 `visual-design`** — D-045. 저장소에 설치하지 않고 앱용 ZIP으로만 배포하는 스킬 구분을 만들고 그래픽 디자인 스킬을 더했습니다. 통합: MR !60. 공개 전입니다.
-- [x] **T-112 `design-docs` 스킬과 설계 절차 문서** — D-044. `change-design`과 `docs/template/DESIGN.md`의 이름을 바꾸고 새 설계 초안을 범위에 더했습니다. 통합: 설계 MR !57, 이름 변경 MR !58, 새 설계 절차 MR !59. 공개 전이며 경로가 바뀌어 다음 release는 major입니다. 상세 검증과 한계는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) §3에 있습니다.
+- [x] **T-124 `v8.0.0` release** — 준비는 MR !68(merge `abb3eed`)과 P3 릴리스 노트 정정 MR !69(merge `8b467fd`; prview 승인 0건)로 통합됐고 판 번호 `v8.0.0`(major)은 2026-12-30 사용자의 "새 main 버전은 7.1이 맞나 8.0이 맞나? release 준비하자." 요청에 따라 정했습니다. annotated tag `v8.0.0`을 exact source `8b467fd8d3ac50c7fb2ecab938d2e1ceba5f4b76`에 만들고 draft를 2026-12-30 07:52:34Z에 immutable Latest로 공개했습니다(asset 9개). candidate(`--base-version 7.0.0`)와 로컬 clean clone, Buildkite Linux Build #445·Windows Build #465의 published 검증(`--base-version 7.0.0`)이 모두 통과했습니다. 준비 중 업그레이드 안내 수동 적용 확인(en·ko × `--skills` 세 값)은 `abb3eed` artifact로 통과했습니다. 공개 기록에서 root README의 설계 skill 이름·앱 ZIP 안내와 공개 문서를 갱신했습니다.
+- [x] **T-123 `adopt`의 줄 끝 처리와 템플릿 파일의 LF 고정** — D-046, [변경 문서](./changes/2026-12-30-adopt-line-endings/01-CHANGE.md). `adopt`가 CRLF와 LF의 차이를 같은 내용으로 분류하고, artifact의 `.gitattributes`가 템플릿 파일을 `eol=lf`로 고정합니다. 완료 조건은 변경 문서 §2.6입니다. MR !65(`6676dcb`)로 `main`에 통합했고 `v8.0.0`에서 공개했습니다(T-124).
+- [x] **T-119 배포 문서 검사기의 거짓 실패와 놓침** — [bugfix 보고서](./bugfix-quality-report.md) B-01~B-03·B-13~B-17. `template/common/scripts/check-docs.py`의 8건을 고칩니다. (1) 저장소 안을 가리키는 디렉터리 symlink는 건너뜀(`docs/`·`.agents/`·`.claude/`의 symlink와 저장소 밖을 가리키는 symlink는 계속 실패, 2026-12-30 사용자 결정. `--exclude`로 지정한 경로는 symlink여도 검색에서 빼며, 2026-12-30 리뷰 라운드에서 사용자가 이 동작을 유지하고 가이드에 적기로 결정), (2) `.git`이 있는 하위 디렉터리를 건너뛰고 `--exclude` 공개, (3) `template-skill-contract` marker가 없는 같은 이름의 skill은 프로젝트 자체 skill로 판단, (4) UTF-8 BOM 무시, (5) 번호 목록 불변조건 비교, (6) GFM 각주를 reference definition에서 제외, (7) 표의 code span을 cell 안으로 제한, (8) 긴 링크 이름·읽을 수 없는 파일을 traceback 대신 검사 오류로 보고. 완료 조건은 항목마다 red-green과 `main` 통합입니다. 원 8건은 MR !66(`a74b4db`), 2026-12-30 리뷰의 후속 5건은 MR !67(`b340b34`)으로 `main`에 통합했고 `v8.0.0`에서 공개했습니다(T-124). release note에 (2)로 검사 범위가 줄고 `--exclude`가 생긴 점과 (5) 때문에 통과하던 저장소가 실패할 수 있는 점을 적었습니다.
+- [x] **T-117 인계된 소규모 문제 4건** — `game-quality` 레퍼런스 확인 범위, WATCHDOG 양식의 절 참조, `bugfix`·`refactor`의 결과 파일 이름 충돌과 Git LFS worktree를 고쳤습니다. 통합: MR !64(검사한 head `67b6d35`). 행동 시험은 하지 않았고, 리뷰에서 넘긴 항목은 T-118입니다. `v8.0.0`에서 공개했습니다(T-124).
+- [x] **T-115 `game-quality` 보강** — D-045, [SPEC](./changes/2026-12-28-design-skills/02-SPEC.md) §3.5. 규칙·시스템 축, 장르별 기준, 검증의 한계, 출처를 확인한 게임 사례를 더했습니다. 통합: MR !62. `v8.0.0`에서 공개했습니다(T-124).
+- [x] **T-114 `game-quality` 편입** — D-045. 계정에만 있던 스킬을 en·ko source로 옮기고 절차를 `references/`로 나눴습니다. 통합: MR !61. `v8.0.0`에서 공개했습니다(T-124).
+- [x] **T-113 선택 스킬 배포와 `visual-design`** — D-045. 저장소에 설치하지 않고 앱용 ZIP으로만 배포하는 스킬 구분을 만들고 그래픽 디자인 스킬을 더했습니다. 통합: MR !60. `v8.0.0`에서 공개했습니다(T-124).
+- [x] **T-112 `design-docs` 스킬과 설계 절차 문서** — D-044. `change-design`과 `docs/template/DESIGN.md`의 이름을 바꾸고 새 설계 초안을 범위에 더했습니다. 통합: 설계 MR !57, 이름 변경 MR !58, 새 설계 절차 MR !59. `v8.0.0`에서 공개했습니다(T-124). 경로가 바뀌어 major였고, 상세 검증과 한계는 [PLAN](./changes/2026-12-28-design-skills/03-PLAN.md) §3에 있습니다.
 - [x] **T-111 `v7.0.0` release** — 준비는 MR !53(merge `db1660b`)과 !54(merge `9aea4a5`)로 통합됐고, 판 번호 `v7.0.0`(major)은 2026-12-24 사용자가 정했습니다. 사용자가 exact source `9aea4a5b1ff9fb76bd9f9473619118c35a88099e`에 annotated tag를 만들고 draft를 2026-12-27 KST 00:47에 immutable Latest로 공개했습니다(asset 9개). candidate(`--base-version 6.0.0`, 같은 source의 전체 테스트·문서 검사·locale 검사 포함)와 로컬 clean clone, Buildkite Linux Build #355·Windows Build #374의 published 검증(`--base-version 6.0.0`)이 모두 통과했습니다. 준비 중의 업그레이드 안내 수동 적용 확인(en·ko × `--skills` 세 값)은 commit 전 작업 트리로 만든 artifact로 해 head SHA가 없습니다. 공개 기록에서 root README에 앱 등록 안내를 더했습니다. 통합: 이 변경의 MR.
 - [x] **T-108 UTF-8이 아닌 파일의 검사기 오류** — 배포 문서 검사기가 CP949처럼 UTF-8이 아닌 문서를 만나면 파일 이름 없이 `UnicodeDecodeError` traceback으로 멈췄습니다. 이제 해당 파일마다 이름과 위치를 오류로 보고하고 다른 파일의 검사를 계속합니다. 2026-12-24 bugfix 분석의 B-003입니다. 통합: MR !52. `v7.0.0`에서 공개했습니다(T-111).
 - [x] **T-103~T-107 검사기 범위 확장** — D-043, [변경 문서](./changes/2026-12-13-checker-scope/01-CHANGE.md). 배포 문서 검사기의 절 참조·inline destination·HTML 주석·블록 구조 판정과 maintainer 검사기의 인용 블록·locale 범위를 고쳤습니다. 목록 marker 규칙(R-010의 일부)은 구현하지 않았고 사용자 확인을 기다립니다. 통합: T-103 !46, T-104 !47, T-105 !48, T-107 !49, T-106 !50. T-103~T-106은 `v7.0.0`에서 공개했고(T-111) T-107은 release가 필요 없습니다.

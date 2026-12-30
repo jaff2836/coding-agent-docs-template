@@ -38,7 +38,7 @@
 
 ### 1.5 미해결 질문
 
-없습니다. candidate의 실제 draft 성공 경로는 `v2.1.1`·`v2.2.0`·`v2.3.0`·`v2.3.1`·`v2.3.2`·`v2.3.3`·`v2.4.0`·`v2.5.0`·`v3.0.0`·`v3.0.1`·`v3.1.0`·`v3.2.0`·`v3.3.1`·`v4.0.0`·`v5.0.0`·`v6.0.0`·`v7.0.0`에서 운영 검증했습니다.
+없습니다. candidate의 실제 draft 성공 경로는 `v2.1.1`·`v2.2.0`·`v2.3.0`·`v2.3.1`·`v2.3.2`·`v2.3.3`·`v2.4.0`·`v2.5.0`·`v3.0.0`·`v3.0.1`·`v3.1.0`·`v3.2.0`·`v3.3.1`·`v4.0.0`·`v5.0.0`·`v6.0.0`·`v7.0.0`·`v8.0.0`에서 운영 검증했습니다.
 
 ## 2. Spec
 
@@ -85,7 +85,7 @@ D-004의 transport·source identity·게시 순서는 유지합니다. D-004가 
 
 ### 2.6 완료 조건과 미해결 사항
 
-브랜치 구현 완료는 새 unit test, 전체 unittest, root docs, stable locale, Python compile과 `git diff --check` 통과입니다. 공개 경로는 immutable `v2.1.0`의 exact checkout에서 최초 실환경 `published` 검증으로 확인했고, 실제 `candidate`와 `published` 성공 경로는 `v2.1.1`·`v2.2.0`·`v2.3.0`·`v2.3.1`·`v2.3.2`·`v2.3.3`·`v2.4.0`·`v2.5.0`·`v3.0.0`·`v3.0.1`·`v3.1.0`·`v3.2.0`·`v3.3.1`·`v4.0.0`·`v5.0.0`·`v6.0.0`·`v7.0.0`에서 반복 검증했습니다. `v2.2.0`부터는 각각 직전 release를 `--base-version`으로 지정해 모든 공식 locale의 base-aware 공개 E2E를 확인했습니다. Origin 통합과 공개는 각각 실제 remote 상태로 확인합니다.
+브랜치 구현 완료는 새 unit test, 전체 unittest, root docs, stable locale, Python compile과 `git diff --check` 통과입니다. 공개 경로는 immutable `v2.1.0`의 exact checkout에서 최초 실환경 `published` 검증으로 확인했고, 실제 `candidate`와 `published` 성공 경로는 `v2.1.1`·`v2.2.0`·`v2.3.0`·`v2.3.1`·`v2.3.2`·`v2.3.3`·`v2.4.0`·`v2.5.0`·`v3.0.0`·`v3.0.1`·`v3.1.0`·`v3.2.0`·`v3.3.1`·`v4.0.0`·`v5.0.0`·`v6.0.0`·`v7.0.0`·`v8.0.0`에서 반복 검증했습니다. `v2.2.0`부터는 각각 직전 release를 `--base-version`으로 지정해 모든 공식 locale의 base-aware 공개 E2E를 확인했습니다. Origin 통합과 공개는 각각 실제 remote 상태로 확인합니다.
 
 ## 3. 변경 기록
 
@@ -112,3 +112,4 @@ D-004의 transport·source identity·게시 순서는 유지합니다. D-004가 
 - 2026-12-07: 사용자가 `v5.0.0` exact source `df0152bfc465c11011a59d3836eb7cfca0f0fc27`에 annotated tag와 draft를 만들었습니다. tag 명령은 GitHub `main`이 준비 MR !28의 merge commit인지와 root·en·ko guide 6곳의 판 번호를 먼저 확인했습니다(T-076의 tag 사고). `candidate --base-version 4.0.0`이 draft byte를 loopback release root로 제공해 en·ko latest·exact의 installer E2E와 base-aware `adopt`까지 통과했고, 5개 asset을 교체 없이 immutable Latest로 공개했습니다. candidate·공개·published 실행 시 GitLab·GitHub `main`은 같은 source commit이었습니다. published 검증은 Linux Buildkite Build #256과 native Windows Buildkite Build #275(`main` `df0152b`)에서 통과했습니다(TODO T-088).
 - 2026-12-08: 사용자가 `v6.0.0` exact source `9aca2c4e5b21425459758d4358b380308233f94c`에 annotated tag와 draft를 만들었습니다. agent가 GitHub clean clone의 exact source에서 asset을 package했고, `candidate --base-version 5.0.0`이 draft byte를 loopback release root로 제공해 installer E2E를 통과했습니다. 사용자가 draft를 immutable Latest로 공개한 뒤 로컬 clean clone과 Buildkite Linux Build #301·Windows Build #320에서 `published --base-version 5.0.0`이 통과했습니다.
 - 2026-12-27: 사용자가 `v7.0.0` exact source `9aea4a5b1ff9fb76bd9f9473619118c35a88099e`에 annotated tag와 draft를 만들었습니다. agent가 GitHub clean clone의 exact source에서 asset을 package했고, `candidate --base-version 6.0.0`이 draft byte를 loopback release root로 제공해 installer E2E를 통과했습니다. 사용자가 draft를 immutable Latest로 공개한 뒤 로컬 clean clone과 Buildkite Linux Build #355·Windows Build #374에서 `published --base-version 6.0.0`이 통과했습니다. asset은 9개이며 앱용 skill ZIP 묶음 네 개가 처음 포함됐습니다.
+- 2026-12-30: 사용자 지시로 `v8.0.0` exact source `8b467fd8d3ac50c7fb2ecab938d2e1ceba5f4b76`에 annotated tag와 draft를 만들었습니다. agent가 clean clone의 exact source에서 asset을 package했고, `candidate --base-version 7.0.0`이 draft byte를 loopback release root로 제공해 installer E2E를 통과했습니다. draft를 immutable Latest로 공개한 뒤 로컬 clean clone과 Buildkite Linux Build #445·Windows Build #465에서 `published --base-version 7.0.0`이 통과했습니다. asset은 9개이며 앱용 skill ZIP 묶음 네 개에 선택 skill ZIP 두 개가 더해졌습니다.

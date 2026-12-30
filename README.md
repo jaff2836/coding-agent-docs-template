@@ -71,7 +71,7 @@ python3 installer.py adopt --version latest --locale en --repo-root /path/to/exi
 
 | Option | Value | Description |
 | --- | --- | --- |
-| `--version` | `latest` or an exact SemVer such as `7.0.0` | Release to adopt |
+| `--version` | `latest` or an exact SemVer such as `8.0.0` | Release to adopt |
 | `--locale` | `en`, `ko` | Locale of the artifact; `list-locales` shows the locales of a release |
 | `--repo-root` | Path to the existing project | Project to compare against; never modified |
 | `--output` | Path to an empty directory | Where `artifact/` and `adoption-plan.json` go; must be outside the project |
@@ -89,7 +89,7 @@ python3 installer.py install --version latest --locale en --repo-root /path/to/n
 
 | Option | Value | Description |
 | --- | --- | --- |
-| `--version` | `latest` or an exact SemVer such as `7.0.0` | Release to install |
+| `--version` | `latest` or an exact SemVer such as `8.0.0` | Release to install |
 | `--locale` | `en`, `ko` | Locale to install; `list-locales` shows the locales of a release |
 | `--repo-root` | A new path or an empty directory | Where the files are written |
 | `--skills` | `all` (default), `agents`, `none` | Optional. `agents` does not install `.claude/skills/`, and `none` installs neither skill path |
@@ -107,7 +107,7 @@ python3 installer.py export --version latest --locale en --output /path/to/empty
 
 | Option | Value | Description |
 | --- | --- | --- |
-| `--version` | `latest` or an exact SemVer such as `7.0.0` | Release to export |
+| `--version` | `latest` or an exact SemVer such as `8.0.0` | Release to export |
 | `--locale` | `en`, `ko` | Locale to export; `list-locales` shows the locales of a release |
 | `--output` | Path to an empty directory | Where the files are written |
 | `--release-url` | GitHub Releases root | Optional. Defaults to `https://github.com/jaff2836/coding-agent-docs-template/releases` |
@@ -120,7 +120,7 @@ The installer verifies the release manifest, checksums, and its own bytes before
 
 1. Replace the placeholders, project information, and commands in `README.md` and `AGENTS.md`.
 2. Record the product baseline in `docs/00-PROJECT.md` and current work in `docs/02-TODO.md`.
-3. Use the `change-design` process for changes to architecture or public contracts.
+3. Use the `design-docs` process for new product design drafts and for changes to architecture or public contracts.
 4. Follow `docs/REVIEW.md` for PR reviews; invoke `review-round` only for an iterative fix-and-rereview cycle.
 
 Each tool reads the same contract through fixed paths in `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, and `.claude/skills/`. Bugbot (Grok Build PR review) and the OMP advisor read `.cursor/BUGBOT.md` and `.omp/WATCHDOG.md`, which you copy from `docs/template/tools/` when you use those tools.
@@ -152,7 +152,7 @@ python3 scripts/verify-release.py published --version {{VERSION}} --source-commi
 
 - **Shared instructions:** `AGENTS.md`, `CLAUDE.md`, and tool-specific integration files
 - **Document system:** project baseline, design, TODO, review, and CI guidance
-- **Skills:** `change-design`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review`
+- **Skills:** `design-docs`, `project-analysis`, `review-round`, `bugfix`, `refactor`, and `pr-review`
 - **Multilingual delivery:** `template/common/`, `locales/en/`, `locales/ko/`, the manifest, and the schema
 - **Tools:** documentation and locale checks, export, release packaging and verification, and installation
 
@@ -160,7 +160,7 @@ Structure and adoption checklists: [English Template Guide](./locales/en/docs/te
 
 ## Bundled skills
 
-- **`change-design`:** turns structural or public-contract changes into the minimum necessary intent, specification, and execution plan before implementation.
+- **`design-docs`:** covers a new product's base design draft and turns structural or public-contract changes into the minimum necessary intent, specification, and execution plan before implementation.
 - **`project-analysis`:** performs an explicitly requested, evidence-based whole-project assessment, read-only by default, and reaches a GO, conditional, no-go, or insufficient-evidence decision.
 - **`review-round`:** runs an explicitly invoked review/fix cycle against the exact PR head and merges only after the configured gate passes and the user confirms.
 - **`bugfix`:** when explicitly invoked, finds bugs and quality improvements in the repository and records them in a single report file; it does not fix code.
@@ -171,7 +171,7 @@ Codex, OMP, and the Grok Build Agents Window load the `.agents/skills/` copies; 
 
 ## Registering skills in apps (optional)
 
-From `v7.0.0`, [GitHub Releases](https://github.com/jaff2836/coding-agent-docs-template/releases) has a ZIP bundle per app and locale for registering the skills one by one in the ChatGPT and Claude apps (`coding-agent-skills-<app>-<locale>-v<version>.zip`, where `<app>` is `chatgpt` or `claude`). Follow the `README.md` inside the bundle. These are not files to install in a repository. In the apps, only registration was checked; behavior in chats and the limit on automatic invocation are unverified. Registered skills are not updated by a new release.
+From `v7.0.0`, [GitHub Releases](https://github.com/jaff2836/coding-agent-docs-template/releases) has a ZIP bundle per app and locale for registering the skills one by one in the ChatGPT and Claude apps (`coding-agent-skills-<app>-<locale>-v<version>.zip`, where `<app>` is `chatgpt` or `claude`). From `v8.0.0`, each bundle also includes the optional skills `visual-design` and `game-quality`, which are not installed in repositories. Follow the `README.md` inside the bundle. These are not files to install in a repository. In the apps, only registration was checked; behavior in chats and the limit on automatic invocation are unverified. Registered skills are not updated by a new release. A `change-design` registration is not renamed automatically: add `design-docs` from the `v8.0.0` bundle and remove `change-design` after moving your repositories to `v8.0.0`.
 
 ## Release notes
 

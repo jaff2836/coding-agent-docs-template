@@ -122,3 +122,7 @@
 ## 3. 변경 기록
 
 - 2026-12-30: 초안 작성. 같은 날 §1.5의 질문을 결정하고 승인했습니다.
+
+## 4. 공개 기록
+
+- 2026-12-30: T-124 `v8.0.0`(exact source `8b467fd8d3ac50c7fb2ecab938d2e1ceba5f4b76`)으로 공개했습니다. candidate(`--base-version 7.0.0`)와 로컬 clean clone, Buildkite Linux Build #445·Windows Build #465의 published 검증이 통과했습니다. 업그레이드 안내 수동 적용(en·ko × `--skills` all·agents·none)도 `abb3eed` artifact로 통과했습니다. artifact inventory는 69개이고 새 `.gitattributes`는 merge 정책으로 공개 asset에 포함됐습니다.
