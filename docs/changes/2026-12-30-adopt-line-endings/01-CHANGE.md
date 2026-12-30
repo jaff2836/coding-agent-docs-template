@@ -85,7 +85,7 @@
 - base·current artifact와 대상 파일의 비교 값은 `CRLF`를 `LF`로 바꾼 byte의 SHA-256입니다. 바꾼 결과는 메모리에서만 쓰고 파일에 쓰지 않습니다.
 - 대상은 지금처럼 나눠 읽으면서 원본 hash와 비교용 hash를 함께 계산합니다. 조각 끝의 `CR`은 다음 조각과 이어서 판단합니다.
 - report의 `target_sha256`·`artifact_sha256`·`base_sha256`은 원본 byte의 hash를 유지합니다. 그래서 `identical`인데 hash가 다를 수 있고, 그때 `reason`에 줄 끝만 다르다고 적습니다. 새 field와 `format_version` 변경은 없습니다.
-- artifact 파일은 모두 텍스트라 binary 판별은 두지 않습니다(2026-12-30 inventory 68개: `md`·`yaml`·`py`·`.gitignore`·`LICENSE`).
+- artifact 파일은 모두 텍스트라 binary 판별은 두지 않습니다(2026-12-30 inventory 69개: `md`·`yaml`·`py`·`.gitignore`·`.gitattributes`·`LICENSE`).
 
 **`template/common/.gitattributes`**
 
@@ -104,7 +104,7 @@
 
 | 경우 | 확인한 동작 | 가이드 |
 |---|---|---|
-| 이미 CRLF인 작업 파일 | `.gitattributes`를 더하고 commit해도 CRLF입니다. `git checkout -- <파일>`로도 바뀌지 않고, 작업 파일을 없앤 뒤 checkout하면 LF가 됩니다. 지우는 방식은 `assume-unchanged` 파일의 편집을 잃고, `skip-worktree` 파일과 추적하지 않는 파일은 되살아나지 않습니다 | 그대로 둬도 `adopt` 분류에는 영향이 없습니다. 바꾸려면 먼저 commit한 뒤 파일을 저장소 밖으로 옮기고 checkout해 줄 끝만 다른지 비교한 다음 옮긴 파일을 지웁니다. 다르거나 되살아나지 않으면 옮긴 파일을 되돌립니다 |
+| 이미 CRLF인 작업 파일 | `.gitattributes`를 더하고 commit해도 CRLF입니다. `git checkout -- <파일>`로도 바뀌지 않고, 작업 파일을 없앤 뒤 checkout하면 LF가 됩니다. 지우는 방식은 `assume-unchanged` 파일의 편집을 잃고, `skip-worktree` 파일과 추적하지 않는 파일은 되살아나지 않습니다 | 그대로 둬도 `adopt` 분류에는 영향이 없습니다. 바꾸려면 먼저 commit한 뒤 파일을 저장소 밖으로 옮기고 checkout해 비교합니다. 비교가 종료 코드 0으로 끝날 때만 옮긴 파일을 지우고, 그 밖에는 되돌립니다 |
 | 저장소에 CRLF나 혼합 줄 끝으로 commit된 파일 | 규칙을 더한 뒤 git이 파일을 다시 읽으면 수정으로 나타나고, `git add --renormalize`가 줄 끝만 바꾸는 변경을 만듭니다(파일에 commit하지 않은 변경이 있으면 함께 stage되고, 그 경로의 clean filter도 다시 적용됩니다). 이 명령은 index만 바꿔 작업 파일은 CRLF로 남고, commit한 뒤 작업 파일을 없애고 checkout하면 LF가 됩니다 | 다른 변경을 먼저 commit하고, stage된 차이가 줄 끝뿐인지 확인한 뒤 줄 끝만 바꾸는 commit을 따로 만듭니다. 작업 파일도 바꾸려면 위 행처럼 옮기고 checkout해 비교합니다 |
 | 하위 폴더의 `.gitattributes`에 `eol=crlf`나 `-text` | 루트 파일보다 우선해 `crlf`가 되거나 변환이 꺼집니다 | `git check-attr text eol -- <파일>`에 `text: set`과 `eol: lf`가 함께 나오는지 확인합니다 |
 | 프로젝트의 `.gitattributes`에 `* … eol=crlf` | 뒤에 있는 줄이 이깁니다. 템플릿 줄을 앞에 두면 `crlf`가 됩니다 | 템플릿 줄을 **파일 끝에** 붙입니다 |

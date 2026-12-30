@@ -27,7 +27,6 @@ import package_release
 
 ROOT = Path(__file__).resolve().parent.parent
 REMOTE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
-COMMIT_RE = re.compile(r"[0-9a-f]{40}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 FILE_MODE = 0o644
 ADOPTION_POLICIES = frozenset(("copy", "decide", "merge"))
@@ -460,12 +459,14 @@ def _validated_upgrade_plan(
     repository: str,
     current_version: str,
     base_version: str,
+    current_commit: str,
+    base_commit: str,
     locale: str,
 ) -> None:
     """Validate format 2 against the current, target and base bytes.
 
-    *base_members* come from the base release through the installer's base
-    reader. Every base hash must match them, every base path must be listed and
+    *base_commit* and *base_members* come from the base release through the
+    installer's base reader. Every base hash must match the members, every base path must be listed and
     the classification is recomputed from the three files with CRLF read as LF
     (D-046). The reader is the installer's own, so an independent comparison of
     base bytes remains a consumer step.
@@ -492,7 +493,10 @@ def _validated_upgrade_plan(
         or plan["guide"] != "artifact/docs/template/TEMPLATE_GUIDE.md §2"
     ):
         raise VerificationError("upgrade adoption plan identity is invalid")
-    for key, version in (("base_release", base_version), ("release", current_version)):
+    for key, version, commit in (
+        ("base_release", base_version, base_commit),
+        ("release", current_version, current_commit),
+    ):
         release = plan[key]
         if not isinstance(release, dict) or set(release) != {
             "repository",
@@ -508,8 +512,7 @@ def _validated_upgrade_plan(
             or release["version"] != version
             or not isinstance(release["locale"], str)
             or release["locale"] != locale
-            or not isinstance(release["source_commit"], str)
-            or COMMIT_RE.fullmatch(release["source_commit"]) is None
+            or release["source_commit"] != commit
         ):
             raise VerificationError("upgrade adoption plan %s provenance is invalid" % key)
 
@@ -906,12 +909,12 @@ def _verify_published_e2e(
                         raise VerificationError(
                             "base-aware adopt did not write a valid plan"
                         ) from exc
-                    base_members = installer._verified_base_release(
+                    base_manifest, _, base_members = installer._verified_base_release(
                         release_url.rstrip("/"),
                         base_version,
                         locale,
                         artifacts.manifest,
-                    )[2]
+                    )
                     _validated_upgrade_plan(
                         upgrade_plan,
                         expected_current=expected,
@@ -920,6 +923,8 @@ def _verify_published_e2e(
                         repository=artifacts.manifest["repository"],
                         current_version=version,
                         base_version=base_version,
+                        current_commit=artifacts.manifest["source_commit"],
+                        base_commit=base_manifest["source_commit"],
                         locale=locale,
                     )
                     _compare_assets(
