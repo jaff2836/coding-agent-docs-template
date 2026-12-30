@@ -636,6 +636,7 @@ class VerifyReleaseTests(unittest.TestCase):
             manifest={
                 "version": VERSION,
                 "repository": REPOSITORY,
+                "source_commit": SOURCE_COMMIT,
                 "locales": {"ko": {"asset": "locale.zip"}},
             },
         )
@@ -765,7 +766,11 @@ class VerifyReleaseTests(unittest.TestCase):
         ), patch.object(VERIFY_RELEASE, "_check_artifact") as artifact_check, patch.object(
             VERIFY_RELEASE.installer,
             "_verified_base_release",
-            return_value=({}, {}, {"README.md": members["README.md"]}),
+            return_value=(
+                {"source_commit": "b" * 40},
+                {},
+                {"README.md": members["README.md"]},
+            ),
         ) as base_release:
             VERIFY_RELEASE._verify_published_e2e(
                 self.root,
@@ -914,6 +919,8 @@ class VerifyReleaseTests(unittest.TestCase):
             repository=REPOSITORY,
             current_version=VERSION,
             base_version="2.0.0",
+            current_commit=SOURCE_COMMIT,
+            base_commit="b" * 40,
             locale="ko",
         )
         malformed = []
@@ -957,6 +964,8 @@ class VerifyReleaseTests(unittest.TestCase):
                         repository=REPOSITORY,
                         current_version=VERSION,
                         base_version="2.0.0",
+                        current_commit=SOURCE_COMMIT,
+                        base_commit="b" * 40,
                         locale="ko",
                     )
 
@@ -1023,6 +1032,8 @@ class VerifyReleaseTests(unittest.TestCase):
                 repository=REPOSITORY,
                 current_version=VERSION,
                 base_version="2.0.0",
+                current_commit=SOURCE_COMMIT,
+                base_commit="b" * 40,
                 locale="ko",
             )
 
@@ -1036,6 +1047,13 @@ class VerifyReleaseTests(unittest.TestCase):
         invented["upgrade_summary"].update({"diverged": 0, "project-only": 3})
         with self.assertRaisesRegex(VERIFY_RELEASE.VerificationError, "base hash"):
             validate(invented)
+        for release in ("base_release", "release"):
+            relabelled = json.loads(json.dumps(plan))
+            relabelled[release]["source_commit"] = "c" * 40
+            with self.subTest(release=release), self.assertRaisesRegex(
+                VERIFY_RELEASE.VerificationError, "%s provenance" % release
+            ):
+                validate(relabelled)
         dropped = json.loads(json.dumps(plan))
         del dropped["paths"][2]
         dropped["upgrade_summary"]["template-only"] -= 1
